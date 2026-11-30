@@ -14730,6 +14730,25 @@ const scaleFlyField=Object.freeze({width:6800,height:5600,offsetX:2175,offsetY:1
 const scaleFlyStern=1420+scaleFlyField.offsetY;
 const scaleFlyFighterSize=shipDefinitions.riftSize;
 const scaleFlyArt=shipDefinitions.capitalShips;
+// Start from the existing class hull HP: carriers, Crosswind's fleet-battle hull,
+// and Resolute's combat hull. The mutable pool belongs only to each SANDBOX run.
+const scaleFlyHullHp=Object.freeze({pegasus:carrierMaxHp,crosswind:66,resolute:resoluteBattleHP,bifrost:carrierMaxHp});
+function scaleFlyHullText(hull){
+ return 'Hull '+Math.ceil(hull.hp)+' / '+hull.maxHp+' HP'+(hull.hp===0?' · Disabled':'');
+}
+function damageScaleFlyHull(hull,damage){
+ if(!Number.isFinite(damage)||damage<=0||!Number.isFinite(hull.hp)||hull.hp<=0)return;
+ hull.hp=Math.max(0,hull.hp-damage);
+ if(hull.hp>0)return;
+ // Keep the hull, collision profile and pads available for practice, even at 0 HP.
+ Object.assign(hull,{shield:0,autoMove:false,slowTurn:null,turretAI:false,thrust:0,vx:0,vy:0,impactSpin:0,invMass:0,impactInvI:0});
+ Object.assign(hull.drive,{chargeAt:null,boostUntil:0});
+ if(hull.reactiveShield)hull.reactiveShield.shield=0;
+ if(hull.outerWall)hull.outerWall.hp=0;
+ if(hull.activeShield)hull.activeShield.pending=false;
+ if(hull.helmBroadside)hull.helmBroadside.burst=null;
+ for(const turret of hull.resoluteGuns??[])turret.pending=null;
+}
 const scaleFlyLand=document.getElementById('scale-fly-land');
 const scaleFlyView=document.getElementById('scale-fly-overview');
 const scaleFlyHelmMenu=document.getElementById('scale-fly-helm');
@@ -14774,7 +14793,7 @@ function scaleFlyDriveHasMomentum(h){
 }
 scaleFlyDriveButton?.addEventListener('click',event=>{
  const h=scaleFlyHelm(),drive=h?.drive;
- if(!event.isTrusted||!drive||state!=='play'||document.hidden||flightMode.simWatch)return;
+ if(!event.isTrusted||!drive||h.hp===0||state!=='play'||document.hidden||flightMode.simWatch)return;
  if(drive.chargeAt!=null){drive.chargeAt=null;}
  else if(!h.slowTurn?.edge&&elapsed>=drive.readyAt&&scaleFlyDriveHasMomentum(h)){
   const start=elapsed;
@@ -14805,7 +14824,7 @@ function stepScaleFlyDrive(h,driving){
 }
 scaleFlyAutoMove?.addEventListener('click',event=>{
  const helm=scaleFlyHelm();
- if(!event.isTrusted||state!=='play'||document.hidden||flightMode.simWatch||!helm)return;
+ if(!event.isTrusted||state!=='play'||document.hidden||flightMode.simWatch||!helm||helm.hp===0)return;
  helm.autoMove=!helm.autoMove;
  syncScaleFlyHelm();liveFocus();
 });
@@ -14815,7 +14834,7 @@ function orderScaleFlySlowTurn(ship,side){
 }
 for(const [i,button] of scaleFlyTurnButtons.entries())button?.addEventListener('click',event=>{
  const helm=scaleFlyHelm(),side=i?1:-1;
- if(!event.isTrusted||state!=='play'||document.hidden||!helm||flightMode.simWatch||scaleFlyTurnMenu.hidden)return;
+ if(!event.isTrusted||state!=='play'||document.hidden||!helm||helm.hp===0||flightMode.simWatch||scaleFlyTurnMenu.hidden)return;
  clearInput();
  if(helm.slowTurn?.side===side){helm.slowTurn=null;helm.wanted=helm.yaw;}
  else orderScaleFlySlowTurn(helm,side);
@@ -14828,7 +14847,7 @@ const scaleFlyTurretButtons=resoluteMounts.map(m=>document.getElementById('scale
 const scaleFlyTurretBank=document.getElementById('scale-turret-bank'),scaleFlyTurretAI=document.getElementById('scale-turret-ai');
 scaleFlyTurretAI?.addEventListener('click',event=>{
  const h=scaleFlyHelm();
- if(!event.isTrusted||state!=='play'||document.hidden||flightMode.simWatch||h?.group!==2)return;
+ if(!event.isTrusted||state!=='play'||document.hidden||flightMode.simWatch||h?.group!==2||h.hp===0)return;
  h.turretAI=!h.turretAI;
  if(h.turretAI)unlockAudio(undefined,event);
  for(const [i,turret] of h.resoluteGuns.entries())turret.autoAt=elapsed+i*.14;
@@ -15024,7 +15043,7 @@ function startScaleShieldCooldown(hull,now){
 }
 function canActivateScaleShield(hull,now){
  const module=hull?.activeShield;
- return !!module&&hull.shield<=0&&now+1e-8>=module.readyAt&&!hull.power.starved&&hull.power.he3>=module.spec.activationHe3;
+ return !!module&&hull.hp!==0&&hull.shield<=0&&now+1e-8>=module.readyAt&&!hull.power.starved&&hull.power.he3>=module.spec.activationHe3;
 }
 function activateScaleShield(hull,s,now){
  if(!canActivateScaleShield(hull,now))return false;
@@ -15046,7 +15065,8 @@ function syncScaleAstralButton(helm){
  const cooldown=Math.max(0,Math.ceil(module.readyAt-elapsed));
  const label=helm.shield>0?module.spec.name+' · '+Math.ceil(helm.shield)+' / '+helm.shieldMax:
   cooldown?module.spec.name+' · '+cooldown+'s':button.disabled?module.spec.name+' · Need '+module.spec.activationHe3+' He3':'Activate '+module.spec.name+' · '+module.spec.activationHe3+' He3';
- if(button.textContent!==label)button.textContent=label;
+ const text=helm.hp===0?module.spec.name+' · Offline':label;
+ if(button.textContent!==text)button.textContent=text;
 }
 scaleFlyAstralButton?.addEventListener('click',event=>{
  if(!event.isTrusted||state!=='play'||document.hidden||flightMode.simWatch||scaleFlyAstralButton.hidden)return;
@@ -15061,7 +15081,7 @@ function syncScaleFlyPower(helm){
  if(!helm)return;
  const p=helm.power,charge=Math.floor(p.he3+1e-8);
  const wall=helm.outerWall,outer=activeScaleOuterWall(helm);
- const text='He3 '+charge+' / '+p.capacity+' · Gen '+p.generation+'/s · Shield '+(p.starved?'unpowered':helm.shield>0?p.shieldDraw+' He3/s':'down')+(wall?' · Outer '+(outer?Math.ceil(wall.hp)+' / '+scaleBackupWall.hp+' HP':elapsed<wall.readyAt?'recovering':'standby'):'');
+ const text=scaleFlyHullText(helm)+' · He3 '+charge+' / '+p.capacity+' · Gen '+p.generation+'/s · Shield '+(p.starved?'unpowered':helm.shield>0?p.shieldDraw+' He3/s':'down')+(wall?' · Outer '+(outer?Math.ceil(wall.hp)+' / '+scaleBackupWall.hp+' HP':elapsed<wall.readyAt?'recovering':'standby'):'');
  if(scaleFlyPowerStatus.textContent!==text)scaleFlyPowerStatus.textContent=text;
 }
 function rechargeScaleReactiveShield(hull,s,dt){
@@ -15079,6 +15099,7 @@ function rechargeScaleReactiveShield(hull,s,dt){
 function rechargeScaleFlyShields(s,dt){
  if(!(dt>0))return;
  for(const hull of s.fleet){
+  if(hull.hp===0)continue;
   const before=hull.shield,p=hull.power;
   const outer=activeScaleOuterWall(hull),draw=((before>0||hull.reactiveShield?.shield>0)&&!p.starved?p.shieldDraw:0)+(outer?scaleBackupWall.draw:0);
   p.he3=clamp(p.he3+(p.generation-draw)*dt,0,p.capacity);
@@ -15219,7 +15240,7 @@ function stepScaleFlyGuns(s,dt){
    fireScaleFlyBarrel(corvette,s,i,pending,pending.barrel);
   }
  }
- if(corvette.turretAI&&scaleFlyHelm()===corvette&&!flightMode.simWatch){
+ if(corvette.hp!==0&&corvette.turretAI&&scaleFlyHelm()===corvette&&!flightMode.simWatch){
   for(const [i,gun] of corvette.resoluteGuns.entries()){
    if(gun.pending)continue;
    const aim=aimScaleFlyTurret(corvette,s,i);
@@ -15369,6 +15390,7 @@ function stepScaleFlyGuns(s,dt){
      const force=clamp(power+speed*.08,100,750);
      if(speed>0)addScaleFlyImpulse(shieldShip,shot.vx/speed*force,shot.vy/speed*force,at.x,at.y);
     }
+    damageScaleFlyHull(shieldShip,damage);
     if(shot.sector===s.sector){if(damage>0)playHullImpact(at.x,at.y,shieldShip===scaleFlyHelm(),kinetic==='cannon'||kinetic==='missile',shot.group===-1?guns[shot.weapon]:shot.playerHullHitModule);burstRing(at.x,at.y,11,'#ffc685');}
    }
    stopProjectileVoice(shot);shot.life=0;
@@ -15406,9 +15428,9 @@ function syncScaleFlyHelm(){
   if(helm)arenaScreen.dataset.capitalHelm='true';
   else delete arenaScreen.dataset.capitalHelm;
  }
- if(scaleFlyTurnMenu)scaleFlyTurnMenu.hidden=!(helm&&!flightMode.simWatch);
+ if(scaleFlyTurnMenu)scaleFlyTurnMenu.hidden=!(helm&&helm.hp!==0&&!flightMode.simWatch);
  if(scaleFlyAutoMove){
-  scaleFlyAutoMove.hidden=!helm||!!flightMode.simWatch;
+  scaleFlyAutoMove.hidden=!helm||helm.hp===0||!!flightMode.simWatch;
   scaleFlyAutoMove.setAttribute('aria-pressed',String(!!helm?.autoMove));
   const label=helm?.autoMove?'Stop auto move':'Auto move';
   if(scaleFlyAutoMove.textContent!==label)scaleFlyAutoMove.textContent=label;
@@ -15417,14 +15439,14 @@ function syncScaleFlyHelm(){
   const d=helm?.drive,charging=d?.chargeAt!=null,boosting=!!d&&d.boostUntil>elapsed;
   scaleFlyDriveButton.hidden=!helm||!!flightMode.simWatch;
   const momentum=!!helm&&scaleFlyDriveHasMomentum(helm);
-  scaleFlyDriveButton.disabled=!d||boosting||(!charging&&(d.readyAt>elapsed||!!helm.slowTurn?.edge||!momentum));
+  scaleFlyDriveButton.disabled=!d||helm.hp===0||boosting||(!charging&&(d.readyAt>elapsed||!!helm.slowTurn?.edge||!momentum));
   const text=charging?'Spooling '+Math.max(1,Math.ceil(scaleFlyDriveModule.spool-(elapsed-d.chargeAt)))+'s · Cancel':
    boosting?'Hyperdrive burst':d?.readyAt>elapsed?'Drive cooldown':helm?.slowTurn?.edge?'Drive held at edge':helm&&!momentum?'Hyperdrive · Build speed':scaleFlyDriveModule.name;
   if(scaleFlyDriveButton.textContent!==text)scaleFlyDriveButton.textContent=text;
   scaleFlyDriveButton.setAttribute('aria-pressed',String(charging||boosting));
  }
  const weapons=helm?.helmBroadside?'Broadside cannons':helm?.group===2?'Twin-barrel turrets':'';
- const visible=!!helm&&!flightMode.simWatch,armed=visible&&!!weapons;
+ const visible=!!helm&&!flightMode.simWatch,armed=visible&&helm.hp!==0&&!!weapons;
  const turretBank=armed&&helm.group===2,broadside=armed&&helm.group===1;
  const volley=broadside&&!!helm.helmBroadside?.burst,loading=broadside&&elapsed<(helm.helmBroadside?.readyAt??0);
  if(scaleFlyGunMenu){
@@ -15433,8 +15455,8 @@ function syncScaleFlyHelm(){
   if(armed)delete scaleFlyGunMenu.dataset.unarmed;
   else scaleFlyGunMenu.dataset.unarmed='true';
  }
- const weapon=armed?weapons:visible?'Pegasus is unarmed':'';
- const status=!armed?'':turretBank?(helm.turretAI?'AI active':'Independent fire'):
+ const weapon=armed?weapons:visible?(helm.hp===0?'Systems offline':helm.profile.name+' is unarmed'):'';
+ const status=helm?.hp===0?'Hull disabled':!armed?'':turretBank?(helm.turretAI?'AI active':'Independent fire'):
   volley?'Volley firing':loading?'Reloading':'Ready';
  if(scaleFlyGunWeapon&&scaleFlyGunWeapon.textContent!==weapon)scaleFlyGunWeapon.textContent=weapon;
  if(scaleFlyGunStatus&&scaleFlyGunStatus.textContent!==status)scaleFlyGunStatus.textContent=status;
@@ -15561,7 +15583,8 @@ function makeScaleFlyLineup(){
   const capacity=h===corvette?1000:scaleCapitalPower.capacity;
   const skill=h===corvette?{spec:astralShieldModule,readyAt:0}:null;
   const shieldCapacity=skill?.spec.capacity??spec.shield;
-  Object.assign(h,{group,sector:0,activeShield:skill,reactiveShield:skill?{shield:spec.shield,shieldMax:spec.shield,shieldBreakDesign:'reactive',shieldRipples:[],rechargeElapsed:0}:null,shield:skill?0:shieldCapacity,shieldMax:shieldCapacity,shieldBreakDesign:spec.shieldBreakDesign??'reactive',shieldRipples:[],outerWall:null,power:{...scaleCapitalPower,capacity,he3:capacity,starved:false},drive:{chargeAt:null,note:0,boostUntil:0,readyAt:0},invMass:1/profile.mass,impactSpin:0,impactInvI:16/(profile.mass*(lengths[group]**2+widths[group]**2)),originX:h.x,originY:h.y,yaw:0,wanted:0,vx:0,vy:0,thrust:0,profile});
+  const maxHp=scaleFlyHullHp[['pegasus','crosswind','resolute','bifrost'][group]];
+  Object.assign(h,{group,sector:0,hp:maxHp,maxHp,activeShield:skill,reactiveShield:skill?{shield:spec.shield,shieldMax:spec.shield,shieldBreakDesign:'reactive',shieldRipples:[],rechargeElapsed:0}:null,shield:skill?0:shieldCapacity,shieldMax:shieldCapacity,shieldBreakDesign:spec.shieldBreakDesign??'reactive',shieldRipples:[],outerWall:null,power:{...scaleCapitalPower,capacity,he3:capacity,starved:false},drive:{chargeAt:null,note:0,boostUntil:0,readyAt:0},invMass:1/profile.mass,impactSpin:0,impactInvI:16/(profile.mass*(lengths[group]**2+widths[group]**2)),originX:h.x,originY:h.y,yaw:0,wanted:0,vx:0,vy:0,thrust:0,profile});
   for(const obj of [...hulls[group],...pads.filter(pad=>pad.group===group),...referenceFlights.filter(f=>f.group===group)]){
    obj.lx=obj.x-h.x;obj.ly=obj.y-h.y;
   }
@@ -15661,6 +15684,7 @@ function stepScaleFlyHelm(dt,x,y,main){
   if(s.watchTurnTime>=2.7){s.watchTurnDone=true;orderScaleFlySlowTurn(s.carrier,-1);}
  }
  for(const h of s.fleet){
+  if(h.hp===0)continue;
   const driving=h===active,profile=h.profile,touchSteer=driving&&h.group===1?aimPtr?.crosswindSteer:null;
   if(touchSteer&&touchSteer.power>.24&&h.slowTurn&&!h.slowTurn.edge){
    h.slowTurn=null;h.wanted=h.yaw;
@@ -16072,7 +16096,7 @@ function paintScaleFlyLineup(t,camera,s){
   const span=Math.max(camera.w,camera.h)/Math.min(f.x,f.y)+Math.max(s.widths[ship.group],s.lengths[ship.group]);
   const local={x:-span,y:-span,w:span*2,h:span*2};
   inHullFrame(ship,()=>{
-   g.scale(f.x,f.y);draw({...ship,x:0,y:0},local);
+   g.scale(f.x,f.y);if(ship.hp===0)g.globalAlpha*=.55;draw({...ship,x:0,y:0},local);
   });
   const inner=ship.reactiveShield;
   if(inner){
@@ -16092,16 +16116,20 @@ function paintScaleFlyLineup(t,camera,s){
    Object.assign(wall,{x:ship.x,y:ship.y});
    paintLargeShieldImpact(wall,camera,shape,elapsed,ship.yaw,false);
   }
-  if(inner||(ship.shieldHitAt!=null&&elapsed-ship.shieldHitAt<5)){
-   const size=scaleFlyHullSize(ship,s);
-   g.save();g.fillStyle='#a8eaff';g.font='750 '+(12/camera.zoom)+'px system-ui';g.textAlign='center';
-   if(inner){
-    const gutter=Math.min(camera.w/2,85/camera.zoom);
-    const x=clamp(ship.x,camera.x+gutter,camera.x+camera.w-gutter);
-    const top=clamp(ship.y-scaleFlyShieldShape(s,ship).ry-24/camera.zoom,camera.y+78/camera.zoom,camera.y+camera.h-85/camera.zoom);
-    g.fillStyle='#ffd97d';g.fillText('Astral · '+Math.ceil(ship.shield)+' / '+ship.shieldMax,x,top);
-    g.fillStyle='#a8eaff';g.fillText('Reactive · '+Math.ceil(inner.shield)+' / '+inner.shieldMax,x,top+16/camera.zoom);
-   }else g.fillText(ship.profile.name+' shield · '+Math.ceil(ship.shield)+' / '+ship.shieldMax,ship.x,ship.y-size.h/2-30);
+  if(!s.overview){
+   const {zoom:z}=camera, size=scaleFlyHullSize(ship,s), showShield=ship.hp>0&&(inner||elapsed-(ship.shieldHitAt??-Infinity)<5);
+   const line=16/z, pad=Math.min(camera.w/2,91/z);
+   const x=inner?clamp(ship.x,camera.x+pad,camera.x+camera.w-pad):ship.x;
+   const y=inner?clamp(ship.y-scaleFlyShieldShape(s,ship).ry-24/z,camera.y+78/z,camera.y+camera.h-85/z):ship.y-size.h/2-30/z;
+   g.save();g.font='750 '+(12/z)+'px system-ui';g.textAlign='center';g.strokeStyle='#09131d';g.lineWidth=3/z;
+   function label(text,color,height){
+    g.fillStyle=color;g.strokeText(text,x,height);g.fillText(text,x,height);
+   }
+   label(ship.profile.name+' · '+scaleFlyHullText(ship),ship.hp===0?'#ffc58b':'#ecf8ff',y);
+   if(showShield){
+    label(inner?'Astral · '+Math.ceil(ship.shield)+' / '+ship.shieldMax:'Shield · '+Math.ceil(ship.shield)+' / '+ship.shieldMax,inner?'#ffd97d':'#a8eaff',y+line);
+    if(inner)label('Reactive · '+Math.ceil(inner.shield)+' / '+inner.shieldMax,'#a8eaff',y+line*2);
+   }
    g.restore();
   }
  }
@@ -16141,7 +16169,8 @@ function paintScaleFlyLineup(t,camera,s){
   for(const h of fleet){
    if(h.sector!==s.sector)continue;
    const y=h.y+scaleFlyHullSize(h,s).h/2+49;
-   g.strokeText(h.profile.name,h.x,y);g.fillText(h.profile.name,h.x,y);
+   const label=h.profile.name+' · '+scaleFlyHullText(h);
+   g.strokeText(label,h.x,y);g.fillText(label,h.x,y);
   }
   g.restore();
  }

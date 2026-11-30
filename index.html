@@ -17,7 +17,7 @@
 <script src="blaster-sfx.js" defer></script>
 <script src="ballistic-sfx.js?v=13" defer></script>
 <script src="ballistic-burst-echo-sfx.js?v=2" defer></script>
-<script src="./story-book.js?v=serein-exterior-3" defer></script>
+<script src="./story-book.js?v=serein-fleet-exit-4" defer></script>
 <script src="./director-scenes.js?v=serein-shared-radio-1" defer></script>
 <script src="./pilot-missions.js?v=repair-pegasus-route-1" defer></script>
 <script src="wing-rendezvous.js?v=story-book-1" defer></script>
@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-exterior-3" defer></script>
+<script src="game.js?v=serein-fleet-exit-4" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -1237,9 +1237,10 @@
 #serein-cockpit-cinema[data-exterior] #serein-escort-radio{bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:2}
 #serein-cockpit-cinema[data-exterior]::after{z-index:3}
 @media(max-aspect-ratio:4/5){
- #serein-cockpit-cinema[data-exterior] #serein-cockpit-exterior{top:45%;height:auto;aspect-ratio:20/9;object-fit:fill;transform:translateY(-50%) scale(calc(var(--serein-out-zoom,1.05) + .10));mask-image:linear-gradient(transparent,#000 14%,#000 76%,transparent)}
+ #serein-cockpit-cinema[data-exterior] #serein-cockpit-exterior{inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 46%;transform:none;mask-image:none}
 }
 #serein-cockpit-exterior{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform:translate(var(--serein-out-x,0px),var(--serein-out-y,0px)) scale(var(--serein-out-zoom,1.035))}
+#serein-exterior-picture{position:absolute;inset:0;display:block}
 #serein-cockpit-layer{position:absolute;inset:-1%;display:block;transform:translate(var(--serein-in-x,0px),var(--serein-in-y,0px)) scale(var(--serein-in-zoom,1.02))}
 #serein-cockpit-art{display:block;width:100%;height:100%;object-fit:fill;clip-path:url(#serein-cockpit-window)}
 @media(max-aspect-ratio:4/5){
@@ -1250,6 +1251,6 @@
 #serein-cockpit-caption{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 24px);font:600 11px system-ui;letter-spacing:.17em;color:#d6f1f5;text-shadow:0 1px 8px black}
 #serein-cockpit-skip{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);min-height:44px;background:#07151ee8;border:1px solid #86bdcb;border-radius:8px;padding:0 13px;color:#effaff;font:600 13px system-ui}
 </style>
-<section id="serein-cockpit-cinema" aria-label="Serein approach from inside the cockpit" role="dialog" aria-modal="true" hidden><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="serein-cockpit-window" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" d="M0 0H1V1H0Z M.161 .078 Q.271 .045 .546 .061 L.810 .088 Q.898 .118 .915 .181 L.839 .596 Q.796 .706 .696 .693 Q.541 .699 .408 .709 Q.305 .756 .244 .722 Q.154 .678 .087 .180 Q.106 .106 .161 .078 Z"/></clipPath></defs></svg><img id="serein-cockpit-exterior" alt="The Serein spaceport fills the freighter’s front windows"><picture id="serein-cockpit-layer"><source id="serein-cockpit-phone" media="(max-aspect-ratio:4/5)"><img id="serein-cockpit-art" alt=""></picture><span id="serein-cockpit-caption">SEREIN SPACEPORT</span><button type="button" id="serein-cockpit-skip">Continue</button></section>
+<section id="serein-cockpit-cinema" aria-label="Serein approach from inside the cockpit" role="dialog" aria-modal="true" hidden><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="serein-cockpit-window" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" d="M0 0H1V1H0Z M.161 .078 Q.271 .045 .546 .061 L.810 .088 Q.898 .118 .915 .181 L.839 .596 Q.796 .706 .696 .693 Q.541 .699 .408 .709 Q.305 .756 .244 .722 Q.154 .678 .087 .180 Q.106 .106 .161 .078 Z"/></clipPath></defs></svg><picture id="serein-exterior-picture"><source id="serein-exterior-portrait" media="(max-aspect-ratio:4/5)"><img id="serein-cockpit-exterior" alt="The horizontal Serein spaceport ring above a blue-green planet"></picture><picture id="serein-cockpit-layer"><source id="serein-cockpit-phone" media="(max-aspect-ratio:4/5)"><img id="serein-cockpit-art" alt=""></picture><span id="serein-cockpit-caption">SEREIN SPACEPORT</span><button type="button" id="serein-cockpit-skip">Continue</button></section>
 </body>
 </html>

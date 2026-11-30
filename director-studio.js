@@ -119,7 +119,11 @@ function dispatch({phase,event:e,key}){
   const stage=$('stage-portrait');
   if(scene.id==='serein-escort-reveal'&&e.id==='serein-exterior-reveal'){
    portrait('serein-donut-horizontal.webp',stage);
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-out'});
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:0},{opacity:1}],{duration:760,easing:'ease-in-out'});
+  }else if(scene.id==='serein-escort-reveal'&&e.id==='serein-exterior-return'){
+   const reset=()=>{if(scene.id==='serein-escort-reveal'&&stage.getAttribute('src')?.endsWith('serein-donut-horizontal.webp'))portrait(D.actor(scene,'navy-escort').art,stage);};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)reset();
+   else stage.animate([{opacity:1},{opacity:0}],{duration:e.duration*1000,easing:'ease-in-out'}).finished.then(reset).catch(()=>{});
   }
   stage.style.transform='scale('+(e.zoom??1)+')';
  }

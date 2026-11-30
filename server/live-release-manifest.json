@@ -1493,6 +1493,11 @@
       "encoding": "raw",
       "sha256": "42f3396895daa6469dd49e1249f8b6b1a290b27cab96f73025a659ea0c729742"
     },
+    "/serein-donut-portrait.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "73d4469d6e3bacee152d056ab971340a766b19452d062051ff0b386615849b5c"
+    },
     "/serein-donut-horizontal.webp": {
       "type": "image/webp",
       "encoding": "raw",

@@ -2689,6 +2689,11 @@ function updateThruster(){
  if(!routeParked&&state==='play'&&!onlineBattle&&isPegasusFreighterLaunch(capitalShip)){startThruster(freighterTakeoffGain);return;}
  const takeoff=pegasusFighterTakeoffGain();
  if(takeoff!==null){startThruster(takeoff);return;}
+ const border=missionBorderOn();
+ if(border&&!border.cinematic&&state==='play'&&!routeParked&&p?.hp>0){
+  const u=clamp(border.clock/border.duration,0,1);
+  startThruster(.08+.10*u*u);return;
+ }
  const input=movePtr??moveKey;
  const flight=state==='play'&&!supplyZone?.docked&&(surgeActive()||freighterBoostHeld()||thrustPtr||shiftThrustHeld()||(input?(input.thrust||input.x!==0||input.y!==0):has('KeyA')!==has('KeyD')||has('KeyW')!==has('KeyS')));
  if(flight){startThruster();return;}
@@ -3720,13 +3725,15 @@ const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPort
 const sereinCockpit=document.getElementById('serein-cockpit-cinema');
 const sereinCockpitArt=document.getElementById('serein-cockpit-art');
 const sereinCockpitExterior=document.getElementById('serein-cockpit-exterior');
+const sereinExteriorPortrait=document.getElementById('serein-exterior-portrait');
 const sereinCockpitPhone=document.getElementById('serein-cockpit-phone');
 const sereinCockpitSkip=document.getElementById('serein-cockpit-skip');
 const sereinRadioHome=sereinRadio?.parentNode,sereinRadioNext=sereinRadio?.nextSibling;
-const sereinExteriorAt=sereinEscortScenes?.reveal?.exteriorAt??.16,sereinExteriorFadeIn=.76,sereinExteriorFadeOut=.68;
+const sereinExteriorAt=sereinEscortScenes?.reveal?.exteriorAt??.16,sereinExteriorFadeIn=.76,
+ sereinExteriorHold=sereinEscortScenes?.reveal?.exteriorHold??5,sereinExteriorFadeOut=sereinEscortScenes?.reveal?.exteriorFadeOut??1.35;
 const sereinStoryStation=z=>z?.station?.id==='serein-resupply'&&!z.visit&&!z.mode?.visitSerein;
 const sereinFlightCue=()=>pendingCarrierSortie?.sereinDeparture??null;
-const sereinCinema=()=>pendingCarrierSortie?.sereinTransitCockpit??sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
+const sereinCinema=()=>sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
 function prepareSereinEscort(context){
  if(!context)return;
  for(const cue of Object.values(sereinEscortScenes??{})){
@@ -3748,18 +3755,7 @@ function finishSereinCockpit(z){
  if(!z?.sereinCockpit)return;
  delete z.sereinCockpit;clearInput();stopThruster(true);liveFocus();
 }
-function finishSereinTransitCockpit(sortie){
- if(sortie!==pendingCarrierSortie||!sortie.sereinTransitCockpit)return;
- delete sortie.sereinTransitCockpit;delete sortie.borderFlight;
- clearInput();stopThruster(true);
- transferCarrierSortie(sortie);
-}
-sereinCockpitSkip?.addEventListener('click',()=>{
- const shot=pendingCarrierSortie?.sereinTransitCockpit;
- if(shot?.exterior){if(shot.fadeOut===undefined)shot.fadeOut=0;}
- else if(shot)finishSereinTransitCockpit(pendingCarrierSortie);
- else finishSereinCockpit(supplyZone);
-});
+sereinCockpitSkip?.addEventListener('click',()=>finishSereinCockpit(supplyZone));
 function maybeShowSereinCockpit(){
  const z=supplyZone;
  if(!sereinStoryStation(z)||z.sereinArrival||z.cockpitCinemaSeen||z.sortie?.sereinCockpitSeen||z.cargo||z.docked||z.landing||z.lifting||z.departedCargoBerth||
@@ -3777,9 +3773,8 @@ function syncSereinCockpit(cue){
   else sereinCockpit.setAttribute('aria-label','Serein approach from inside the cockpit');
  }
  if(sereinCockpitSkip){
-  const waiting=!!exterior&&!cue.ready;
-  sereinCockpitSkip.hidden=waiting;
-  sereinCockpitSkip.disabled=waiting||!!exterior&&cue.fadeOut!==undefined;
+  sereinCockpitSkip.hidden=!!exterior;
+  sereinCockpitSkip.disabled=!!exterior;
  }
  if(exterior&&sereinRadio?.parentNode!==sereinCockpit)sereinCockpit?.append(sereinRadio);
  else if(!exterior&&sereinRadio?.parentNode===sereinCockpit)sereinRadioHome?.insertBefore(sereinRadio,sereinRadioNext);
@@ -3787,8 +3782,9 @@ function syncSereinCockpit(cue){
  if(visible){
   const u=clamp(cue.clock/(exterior?24:4.7),0,1);
   const ease=x=>{const t=clamp(x,0,1);return t*t*(3-2*t);};
-  sereinCockpit.style.setProperty('--serein-opacity',exterior?String(ease(cue.clock/sereinExteriorFadeIn)):'1');
-  const darkness=exterior?ease((cue.fadeOut??0)/sereinExteriorFadeOut):Math.max(1-u*9,cue.hold?0:(u-.84)/.16,0);
+  const alpha=ease(cue.clock/sereinExteriorFadeIn)*(1-ease((cue.clock-sereinExteriorHold)/sereinExteriorFadeOut));
+  sereinCockpit.style.setProperty('--serein-opacity',exterior?String(alpha):'1');
+  const darkness=exterior?0:Math.max(1-u*9,cue.hold?0:(u-.84)/.16,0);
   sereinCockpit.style.setProperty('--serein-veil',String(darkness));
   const v=motion?.matches?0:u;
   sereinCockpit.style.setProperty('--serein-out-x',(-5+17*v)+'px');
@@ -3818,7 +3814,8 @@ function syncSereinCinemaAudio(){
  const radioCue=cue?.departing?cue:greeting,radioAge=radioCue?.radioClock??Infinity,limit=greeting?sereinGreetingLead:sereinRadioLead;
  const script=sereinEscortScenes?.[greeting?'greeting':'reveal'];
  const radioOpen=!!radioCue&&radioAge>=.16&&radioAge<limit&&state==='play'&&!document.hidden&&!routeParked;
- syncSereinCockpit(cue?.departing&&cue.radioClock>=sereinExteriorAt&&sereinCockpitExterior?.naturalWidth?cue.exteriorShot:cue);
+ const shot=cue?.departing&&cue.radioClock>=sereinExteriorAt&&cue.exteriorShot.clock<sereinExteriorHold+sereinExteriorFadeOut&&sereinCockpitExterior?.naturalWidth?cue.exteriorShot:null;
+ syncSereinCockpit(shot??cue);
  if(sereinRadio)sereinRadio.hidden=!radioOpen;
  if(radioOpen&&sereinRadioCopy){
   const line=script?.captions?.findLast(([at])=>at<=radioAge-.16)?.[1]??script?.recordedText??(greeting?'Freighter, escort here. Stay with me.':'Look ahead. That is Serein.');
@@ -3867,6 +3864,7 @@ function warmSereinCinema(){
   if(sereinCockpitPhone)sereinCockpitPhone.srcset='./serein-cockpit-portrait.webp';
   sereinCockpitArt.src='./serein-cockpit-wide.webp';
   sereinCockpitExterior.src='./serein-donut-horizontal.webp';
+  if(sereinExteriorPortrait)sereinExteriorPortrait.srcset='./serein-donut-portrait.webp';
  }
  prepareSupplyStationMusic(audio);prepareSereinEscort(audio);preparePegasusReveal(audio);prepareSereinCockpitAudio(audio);prepareSupplyStationArt();
 }
@@ -6776,6 +6774,7 @@ const freeFlightFleetLayer=Object.freeze({
  id:'free-flight-fleet',
  defaults:Object.freeze({capitalStream:true,trackOwnedHealth:true}),
  planetPass:true,
+ boundaryExit:Object.freeze({capture:118,duration:1.50,margin:38,power:2.32,drift:.10}),
  capitalCamera:Object.freeze({maxOffset:.10,near:.25,reach:.60,easeIn:.68,easeOut:.87,blurStrength:.25,fighterBlur:1.4,focusReach:.24,focusNear:.075,focusEase:1.05})
 });
 const addFleetLayer=(id,options={})=>Object.freeze({...capitalTestFlight,...options,id,fleetLayer:freeFlightFleetLayer});
@@ -6822,7 +6821,7 @@ function privateCrossDirections(){
   [['south','south','Retreat to Home Fleet'],['north','north','Enter Hostile Fleet']];
 }
 function privateCrossNearby(){
- if(!privateCrossRun||state!=='play'||document.hidden||routeParked||hangarDialog?.open||!p?.hp||capitalShip&&capitalShip.phase!=='flight')return null;
+ if(!privateCrossRun||missionBorderOn()||state!=='play'||document.hidden||routeParked||hangarDialog?.open||!p?.hp||capitalShip&&capitalShip.phase!=='flight')return null;
  return privateCrossDirections().find(([edge])=>nearFleetReturn(tileGate(edge)));
 }
 function crossGateReached(gate,pilot){
@@ -6881,7 +6880,7 @@ function stepPrivateCross(dt){
  run.ship.hp=p.hp;
  run.session.advance(dt);
  const route=privateCrossNearby();
- if(route&&route[1]!=='south'&&elapsed>=(run.gateRetryAt??0)&&crossGateReached(tileGate(route[0]),p)&&privateCrossTransition(route))return;
+ if(current!=='south'&&route&&route[1]!=='south'&&elapsed>=(run.gateRetryAt??0)&&crossGateReached(tileGate(route[0]),p)&&privateCrossTransition(route))return;
  if(current!=='battle'||duelResult==='victory'||run.snapshots.north?.duel==='victory'||run.nextReinforcement()<=run.reinforcementsSent)return;
  const spot=tileArrivalPoint('north',155);
  const escort=makeBlackwake(spot,Math.PI/2,true,'Blackwake Reinforcement');
@@ -6924,11 +6923,15 @@ function endPrivateCrossMatch(){
 }
 privateCrossGateAction?.addEventListener('click',event=>{
  if(event.isTrusted!==true)return;
- const gate=privateCrossNearby();if(gate)privateCrossTransition(gate);
+ const route=privateCrossNearby();if(!route)return;
+ if(privateCrossRun.session.view().current==='south'){
+  const gate=tileGate(route[0]);if(!gate||capitalShip.playerEscort||!hasBattleFleetCamera())return;
+  privateCrossRun.borderFlight={...makeFleetBoundaryLeg(gate,(gate.line-p[gate.axis])*gate.sign),privateRoute:route};clearInput();
+ }else privateCrossTransition(route);
 });
 privateCrossEnd?.addEventListener('click',event=>{if(event.isTrusted&&!document.hidden&&!routeParked)endPrivateCrossMatch();});
 function paintPrivateCrossGates(camera){
- if(!privateCrossRun||state!=='play'||capitalShip&&capitalShip.phase!=='flight')return;
+ if(!privateCrossRun||missionBorderOn()||state!=='play'||capitalShip&&capitalShip.phase!=='flight')return;
  for(const [edge,next,label] of privateCrossDirections())paintTileGate(camera,edge,false,false,false,false,label.toUpperCase(),next==='south');
 }
 
@@ -7193,86 +7196,116 @@ function spawnMissionWing(plan,heading=p.aim,carry){
  syncWingmanCommands();updateDuelReadout();
 }
 // Mission exits are staged on the fleet map, then reuse the existing destination loader.
-const missionBorderOn=()=>pendingCarrierSortie?.borderFlight??null;
-const storyMissionBorder=sortie=>!!(sortie?.mode&&(sortie.mode.supplyRun?sereinStoryStation(sortie):sortie.mode.quest&&!sortie.mode.loaner&&!sortie.mode.scoutReplay));
+const missionBorderOn=()=>pendingCarrierSortie?.borderFlight??privateCrossRun?.borderFlight??null;
+const fleetBoundaryRules=()=>flightMode.fleetLayer?.boundaryExit??freeFlightFleetLayer.boundaryExit;
+const nearFleetBoundary=(remaining,steeringOut,crossed)=>steeringOut&&remaining<=fleetBoundaryRules().capture&&remaining>=-40||remaining<=0&&crossed;
+function makeFleetBoundaryLeg(gate,remaining){
+ const [dx,dy]=gate.vector,view=flightCamera(),rules=fleetBoundaryRules();
+ const span=dx?view.w:view.h;
+ const frameEdge=gate.axis==='x'?view.x+(dx>0?view.w:0):view.y+(dy>0?view.h:0);
+ const visibleDistance=(frameEdge-p[gate.axis])*gate.sign+Math.max(rules.margin,(p.r??12)+14);
+ const range=Math.max(remaining+rules.margin,visibleDistance,64);
+ const duration=clamp(rules.duration+(range-420)*.00045,1.32,1.86);
+ return {...gate,dx,dy,angle:Math.atan2(dy,dx),aim:p.aim,from:{x:p.x,y:p.y},clock:0,duration,range,view,
+  drift:span*rules.drift,power:rules.power,initialSpeed:clamp(p.vx*dx+p.vy*dy,0,.84*range/duration)};
+}
+function tryPrivateFleetBoundary(run,route,gate,steeringOut,movingOut){
+ if(run!==privateCrossRun||!route||!gate||missionBorderOn()||state!=='play'||!(p?.hp>0)||
+  !hasBattleFleetCamera()||capitalShip.phase!=='flight'||capitalShip.playerEscort||run.session.view().current!=='south'||elapsed<(run.gateRetryAt??0))return false;
+ const remaining=(gate.line-p[gate.axis])*gate.sign;
+ if(!movingOut||!nearFleetBoundary(remaining,steeringOut,gate.crossed))return false;
+ run.borderFlight={...makeFleetBoundaryLeg(gate,remaining),privateRoute:route};clearInput();return true;
+}
+function sereinCarrierClearance(gate,remaining){
+ const bound=capitalShip.hull?.reduce((v,part)=>Math.max(v,part[gate.axis]*gate.sign+(part.r??0)),-Infinity);
+ const projected=capitalShip[gate.axis]*gate.sign+(capitalShip.worldScale?.length??capitalCourse.height)*.5;
+ const sternToBow=Number.isFinite(bound)?bound:projected;
+ const clearance=sternToBow-p[gate.axis]*gate.sign+88;
+ return clamp(clearance,0,Math.max(0,remaining-95));
+}
 function missionBorderReady(sortie){
- return !!(sortie?.piloted&&!sortie.failed&&capitalShip?.phase==='flight'&&!capitalShip.playerEscort&&
+ return !!(sortie?.mode&&sortie.piloted&&!sortie.failed&&hasBattleFleetCamera()&&p?.hp>0&&capitalShip?.phase==='flight'&&!capitalShip.playerEscort&&
     (!sortie.sereinEscort||sortie.sereinEscortJoined)&&(!sortie.deckWing||sortie.deckWing.deployed)&&(!sortie.rally||sortie.rally.joined)&&!waitingMissionRally());
 }
 function tryMissionBorder(sortie,gate,steeringOut,movingOut){
- if(!storyMissionBorder(sortie)||!missionBorderReady(sortie)||!gate||!movingOut||missionBorderOn())return false;
+ if(!missionBorderReady(sortie)||!gate||!movingOut||missionBorderOn())return false;
  const remaining=(gate.line-p[gate.axis])*gate.sign;
  // Never capture a fly-by or let a moving fleet edge sweep the player into a mission.
  const cinematic=sortie.mode.supplyRun&&sereinStoryStation(sortie)&&!sortie.sereinIntroSeen;
  if(cinematic&&sortie.sereinGreeting?.radioClock<sereinGreetingLead)return false;
  const total=(gate.line-sortie.sereinRouteStart)*gate.sign;
  const quarter=cinematic&&total>150&&remaining<=total*(1-sereinPilotFraction);
- const ready=cinematic&&total>150?quarter:remaining<=118;
- if(!(steeringOut&&ready&&remaining>=-40)&&!(remaining<=0&&gate.crossed))return false;
+ if(cinematic&&total>150?!(steeringOut&&quarter&&remaining>=-40)&&!(remaining<=0&&gate.crossed):!nearFleetBoundary(remaining,steeringOut,gate.crossed))return false;
  if(!carrierSortieCurrent(sortie)){failCarrierSortie(sortie);return true;}
- const [dx,dy]=gate.vector,angle=Math.atan2(dy,dx),range=Math.max(10,remaining+8);
- const initialSpeed=Math.max(0,p.vx*dx+p.vy*dy);
- const duration=cinematic?Math.max(sereinRadioLead+sereinDepartureAfterVoice,range/Math.max(100,p.speed??100)):1.65;
- const leg=sortie.borderFlight={...gate,clock:0,duration,cinematic,dx,dy,angle,initialSpeed,
-  from:{x:p.x,y:p.y},aim:p.aim,range};
+ const leg=sortie.borderFlight=makeFleetBoundaryLeg(gate,remaining);
+ if(cinematic){
+  const clearance=sereinCarrierClearance(gate,remaining);
+  const pace=Math.max(80,leg.initialSpeed,p.speed*.82);
+  const lead=clearance/pace;
+  leg.range=Math.max(10,remaining+20);leg.cinematic=true;
+  leg.leadDistance=clearance;leg.leadSeconds=lead;leg.leadPace=pace;
+  leg.duration=lead+Math.max(sereinRadioLead+sereinDepartureAfterVoice,(leg.range-clearance)/Math.max(100,p.speed??100));
+ }
  clearInput();if(cinematic)beginSereinDeparture(sortie,leg);
  return true;
 }
 function updateMissionBorder(dt){
  const sortie=pendingCarrierSortie,leg=missionBorderOn();if(!leg)return;
- if(!missionBorderReady(sortie)||!carrierSortieCurrent(sortie)){
-  delete sortie.borderFlight;delete sortie.sereinDeparture;delete sortie.sereinTransitCockpit;
+ const run=leg.privateRoute?privateCrossRun:null;
+ if(run){
+  if(!hasBattleFleetCamera()||!p?.hp||capitalShip.phase!=='flight'||run.session.view().current!=='south'){
+   delete run.borderFlight;return;
+  }
+ }else if(!missionBorderReady(sortie)||!carrierSortieCurrent(sortie)){
+  delete sortie.borderFlight;delete sortie.sereinDeparture;
   p.vx=p.vy=0;if(!carrierSortieCurrent(sortie))failCarrierSortie(sortie);syncArenaMusic();return;
  }
- if(sortie.sereinTransitCockpit){
-  const cockpit=sortie.sereinTransitCockpit;
-  if(cockpit.exterior){
-   if(cockpit.fadeOut!==undefined){
-    cockpit.fadeOut+=dt;
-    if(cockpit.fadeOut>=sereinExteriorFadeOut)finishSereinTransitCockpit(sortie);
-   }
-  }else cockpit.clock=Math.min(3.8,cockpit.clock+dt);
-  return;
- }
- const serein=sortie.sereinDeparture;
- advanceResoluteDeparture(sortie,dt);
+ const serein=sortie?.sereinDeparture;
+ if(!run)advanceResoluteDeparture(sortie,dt);
  leg.clock=Math.min(leg.duration,leg.clock+dt);
  const u=leg.clock/leg.duration;
- // A monotone Hermite pass matches the incoming thrust and accelerates toward the exit.
- const slope=clamp(leg.initialSpeed*leg.duration/leg.range,.45,1.16),end=1.20;
- const shaped=(-2*u+3)*u*u+slope*u*(1-u)*(1-u)+end*u*u*(u-1);
- const tangent=6*u*(1-u)+slope*(1-4*u+3*u*u)+end*(3*u*u-2*u);
- const f=serein?shaped:.30*u+.70*u*u*u*u;
- const pace=leg.range*(serein?tangent:(.30+2.80*u*u*u))/leg.duration;
- p.prevX=p.x;p.prevY=p.y;p.x=leg.from.x+leg.dx*leg.range*f;p.y=leg.from.y+leg.dy*leg.range*f;
- p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.aim+headingDelta(leg.aim,leg.angle)*Math.min(1,leg.clock*1.65);
- p.mainMomentum=true;
- updateFlightVisual(p,dt,p.speed);
+ let travel,pace;
  if(serein){
-  serein.flightTime=leg.clock;serein.radioClock=Math.min(sereinRadioLead,leg.clock);
-  serein.exteriorShot.clock=Math.max(0,leg.clock-sereinExteriorAt);
-  serein.leadBlend=clamp((leg.clock-sereinRadioLead)/(leg.duration-sereinRadioLead),0,1);
-  serein.clock=sereinDepartureSeconds*serein.leadBlend;positionSereinEscort(serein,serein.leadBlend);
-  serein.escort.aim+=Math.sin(clamp((leg.clock-.78)/1.65,0,1)*TAU)*.25;
+  const spoken=Math.max(0,leg.clock-leg.leadSeconds),duration=leg.duration-leg.leadSeconds,along=leg.range-leg.leadDistance;
+  const t=clamp(spoken/duration,0,1),entry=leg.leadSeconds>0?leg.leadPace:leg.initialSpeed;
+  const slope=clamp(entry*duration/along,.45,1.16),end=1.20;
+  const shaped=(-2*t+3)*t*t+slope*t*(1-t)*(1-t)+end*t*t*(t-1);
+  const tangent=6*t*(1-t)+slope*(1-4*t+3*t*t)+end*(3*t*t-2*t);
+  travel=leg.clock<leg.leadSeconds?leg.clock*leg.leadPace:leg.leadDistance+along*shaped;
+  pace=leg.clock<leg.leadSeconds?leg.leadPace:along*tangent/duration;
+  serein.radioClock=Math.min(sereinRadioLead,spoken);
+  serein.exteriorShot.clock=Math.max(0,spoken-sereinExteriorAt);
+  serein.flightTime=leg.clock;
+  serein.leadBlend=clamp((spoken-sereinRadioLead)/(duration-sereinRadioLead),0,1);
+  serein.clock=sereinDepartureSeconds*serein.leadBlend;
+ }else{
+  const poweredDistance=leg.range-leg.initialSpeed*leg.duration;
+  travel=leg.initialSpeed*leg.clock+poweredDistance*Math.pow(u,leg.power);
+  pace=leg.initialSpeed+poweredDistance*leg.power*Math.pow(u,leg.power-1)/leg.duration;
+ }
+ p.prevX=p.x;p.prevY=p.y;p.x=leg.from.x+leg.dx*travel;p.y=leg.from.y+leg.dy*travel;
+ p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.aim+headingDelta(leg.aim,leg.angle)*Math.min(1,leg.clock*2.5);
+ p.mainMomentum=true;updateFlightVisual(p,dt,p.speed);
+ if(serein){
+  positionSereinEscort(serein,serein.leadBlend);
+  serein.escort.aim+=Math.sin(clamp((serein.radioClock-.32)/1.32,0,1)*TAU)*.25;
  }
  if(u>=1){
-  if(serein&&sereinCockpitExterior?.naturalWidth){
-   // Hold the same exposure after the guided flight. Never re-cut to a cockpit.
-   sortie.sereinCockpitSeen=true;
-   serein.exteriorShot.ready=true;sortie.sereinTransitCockpit=serein.exteriorShot;
-   stopThruster(true);
-  }else{
-   delete sortie.borderFlight;transferCarrierSortie(sortie);
+  if(run){delete run.borderFlight;privateCrossTransition(leg.privateRoute);}
+  else{
+   delete sortie.borderFlight;
+   if(serein)sortie.sereinCockpitSeen=true;
+   transferCarrierSortie(sortie);
   }
  }
 }
 function missionBorderCamera(view){
  const leg=missionBorderOn();
  if(!leg||leg.cinematic||motion?.matches)return view;
- const u=leg.clock/leg.duration,width=leg.dx?view.w:view.h;
- const n=Math.pow(u,3)*width*.56;
- return {...view,x:leg.from.x-view.w/2-leg.dx*n,y:leg.from.y-view.h/2-leg.dy*n};
+ const u=leg.clock/leg.duration,n=u*u*leg.drift;
+ return {...leg.view,x:leg.view.x-leg.dx*n,y:leg.view.y-leg.dy*n};
 }
+
 function transferCarrierSortie(sortie){
  if(pendingCarrierSortie!==sortie||sortie.failed||state!=='play'||document.hidden||routeParked||capitalShip?.phase!=='flight')return;
  if(!carrierSortieCurrent(sortie)){failCarrierSortie(sortie);return;}
@@ -12275,6 +12308,16 @@ function simulate(dt){
     if(respawned)updateCustomRange();
    }
    const sortie=pendingCarrierSortie;
+   const privateRun=privateCrossRun;
+   if(!sortie&&privateRun&&capitalShip?.phase==='flight'&&privateRun.session.view().current==='south'){
+    const route=privateCrossDirections()[0],gate=tileGate(route?.[0]);
+    if(gate){
+     const [dx,dy]=gate.vector,prior=gate.axis==='x'?fromX:fromY;
+     const input=powered&&(x*dx+y*dy>.08||mainThrust&&(Math.cos(p.aim)*dx+Math.sin(p.aim)*dy)>.08);
+     const outbound=(p[gate.axis]-prior)*gate.sign>1e-4;
+     if(tryPrivateFleetBoundary(privateRun,route,{...gate,crossed:(prior-gate.line)*gate.sign<0||input},input,outbound))return;
+    }
+   }
    if(sortie&&!sortie.failed&&capitalShip?.phase==='flight'&&!capitalShip.playerEscort){
     if(sortie.mode.tileTest||sortie.mode.supplyRun){
      const gate=oldTileGate&&tileGate(crossTile.exitEdge);
@@ -12286,9 +12329,6 @@ function simulate(dt){
       const outbound=(p[gate.axis]-prior)*gate.sign>1e-4;
       const crossed=(prior-oldTileGate.line)*gate.sign<0||input;
       if(tryMissionBorder(sortie,{...gate,crossed},input,outbound))return;
-      if(!sereinStoryStation(sortie)&&sortie.piloted&&outbound&&(p[gate.axis]-gate.line)*gate.sign>=0&&crossed){
-       transferCarrierSortie(sortie);break;
-      }
      }
      continue;
     }
@@ -12298,9 +12338,6 @@ function simulate(dt){
     // A moving fleet boundary must not sweep a stationary fighter into battle.
     if(tryMissionBorder(sortie,{axis:'y',sign:direction,line:sortieGateY(),vector:[0,direction],
       crossed:(fromY-oldGate)*direction<0||outboundInput},outboundInput,travelY*direction>1e-4))return;
-    if(!waitingMissionRally()&&sortie.piloted&&travelY*direction>1e-4&&(p.y-sortieGateY())*direction>=0&&((fromY-oldGate)*direction<0||outboundInput)){
-     transferCarrierSortie(sortie);break;
-    }
    }
   }
  }
@@ -13558,7 +13595,7 @@ function paintTileGate(camera,edge,fourWay=false,returning=false,cross=false,rej
 }
 function paintSortieGate(camera){
  const sortie=pendingCarrierSortie;
- if(!sortie||sortie.failed||capitalShip?.phase!=='flight')return;
+ if(!sortie||sortie.failed||missionBorderOn()||capitalShip?.phase!=='flight')return;
  if(sortie.mode.supplyRun){paintTileGate(camera,sortie.approach.exitEdge,false,false,false,false,sortie.title.toUpperCase());return;}
  if(sortie.mode.tileTest){if(sortie.approach)paintTileGate(camera,sortie.approach.exitEdge,!!sortie.mode.fourWay,false,!!sortie.mode.crossBattle,!!sortie.resume);return;}
  const rally=waitingMissionRally();

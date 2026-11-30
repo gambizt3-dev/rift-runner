@@ -3819,7 +3819,7 @@ function warmSereinCinema(){
  prepareSupplyStationMusic(audio);prepareSereinEscort(audio);preparePegasusReveal(audio);prepareSereinCockpitAudio(audio);prepareSupplyStationArt();
 }
 function makeSereinEscort(){
- const escort=makeAlliedFighter(p.x+104,p.y-80,null,'escort','Pegasus · Rift-3 Escort',wingTestFit('rift-fighter'));
+ const escort=makeAlliedFighter(p.x+104,p.y-80,null,'escort','Pegasus · Rift-3 Escort',{...wingTestFit('rift-fighter'),hull:'rift-fighter'});
  escort.wingExhaust=.50;return escort;
 }
 function updateSereinFleetEscort(dt){

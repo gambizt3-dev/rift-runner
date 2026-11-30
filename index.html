@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-player-wing-1" defer></script>
+<script src="game.js?v=hangar-float-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -159,7 +159,15 @@
  #arena-screen .stage #supply-flight-hud:not([hidden]){position:absolute;z-index:6;inset-inline:7px;inset-block-start:7px;inset-block-end:auto;max-width:min(365px,calc(100% - 14px));display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#102634ec;color:#e8fff6}
  #supply-unload-tally:not([hidden]){display:grid;flex:1 0 100%;box-sizing:border-box;gap:4px;padding:8px;margin-top:1px;border:1px solid #447584;border-radius:7px;background:#081d2a;color:#eefeff}
  #hangar-unload-slot:empty,#hangar-unload-slot:has(> [hidden]){display:none}
- #hangar-unload-slot{padding:6px 10px 0}
+ /* Float over the deck without adding height or blocking the controls underneath. */
+ #hangar-unload-slot{position:fixed;z-index:4;inset-inline-end:max(calc(var(--hangar-end) + 9px),calc((100% - 1010px)/2 + 9px));inset-block-end:calc(var(--hangar-bottom) + 9px);width:min(228px,calc(100% - var(--hangar-start) - var(--hangar-end) - 18px));pointer-events:none}
+ #hangar-unload-slot>#supply-unload-tally:not([hidden]){margin:0;padding:6px 8px;gap:3px;background:#081d2aeF;box-shadow:0 4px 14px #02080ba8}
+ #hangar-unload-slot #supply-unload-tally [data-resource]{grid-template-columns:18px minmax(32px,1fr) auto minmax(26px,auto);gap:4px;font-size:11px}
+ #hangar-unload-slot #supply-unload-tally img{width:17px;height:17px}
+ #hangar-unload-slot #supply-unload-tally strong{font-size:15px}
+ #hangar-unload-slot #supply-unload-retry:not([hidden]){pointer-events:auto;min-height:44px}
+ #mission-replay-tab:not([hidden]){display:grid;justify-items:start;gap:4px}
+ #mission-replay-note:not(:empty){margin:0;color:#b9d8e1;font:600 12px system-ui}
  #supply-unload-progress:not([hidden]){width:100%;height:8px;accent-color:#76dbc4}
  #supply-unload-tally header{display:flex;justify-content:space-between;align-items:center;gap:5px;font:700 11px system-ui;color:#b9d8e1}
  #supply-unload-tally [data-resource]{display:grid;grid-template-columns:27px minmax(44px,1fr) auto minmax(56px,auto);align-items:center;gap:5px;font:700 12px system-ui}
@@ -569,6 +577,10 @@
   </nav>
   <div class="main-menu-footer">
    <p id="menu-build-status" class="menu-build-status" role="status">Checking flight readiness…</p>
+   <section id="mission-replay-tab" aria-label="Mission Replay" hidden>
+    <button id="serein-replay-launch" class="hangar-back" type="button">Replay Serein Supply Run</button>
+    <p id="mission-replay-note" role="status"></p>
+   </section>
    <details class="main-menu-character" hidden>
     <summary>Character</summary>
     <a class="menu-choice" id="main-menu-pilot" href="./pilot-profile.html"><span>Manage Character</span><small>View or edit your saved pilot</small></a>
@@ -901,11 +913,6 @@
  <strong>Visit Serein Port</strong> <span id="serein-visit-note">Take a Pegasus freighter to the public dock. No mission required.</span>
  <button id="serein-visit-launch" class="fit-shop-link cockpit-board" type="button">Prepare freighter</button>
 </section>
-<details id="mission-replay-tab" style="margin:9px 12px;padding:8px 12px;background:#14353d;border:1px solid #67aeb3;border-radius:8px;color:#e6f7f7" hidden>
- <summary style="min-height:44px;align-content:center;cursor:pointer;font-weight:700">Mission Replay</summary>
- <p id="mission-replay-note" role="status">Complete the Supply Run and report back to unlock its replay.</p>
- <button id="serein-replay-launch" class="fit-shop-link cockpit-board" type="button" style="min-height:44px" hidden>Replay Serein Supply Run</button>
-</details>
 <section id="supply-hangar-start" aria-label="Supply Run" hidden>
  <div><strong>Supply Run</strong><small id="supply-hangar-step"></small></div>
  <a class="fit-shop-link" id="supply-hangar-plot" href="./galaxy-map.html?vessel=rift-carrier&amp;mission=supply" hidden>Plot course</a>

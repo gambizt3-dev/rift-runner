@@ -3547,29 +3547,26 @@ function refreshSupplyBoard(){
  for(const link of [plot,supplyPreviewPlot])if(link)link.href='./galaxy-map.html?vessel='+supplyCarrier()+'&mission=supply';
  if(supplyBoard)supplyBoard.hidden=!available||!supplyCanBoard()||supplyPadIsActive();
  if(plot)plot.hidden=!available||supplyCanBoard();
- refreshFreighterPreview();refreshMissionReplay();
+ refreshFreighterPreview();
  if(step&&available){const text=supplyPadIsActive()?supplyCarrierName()+'’s Civ-Freighter is on your pad. Select Get in cockpit.':!order.queuedAt?'Plot your route to the resupply station.':supplyArrived()?supplyCarrierName()+' has arrived. Board the mission freighter.':'Board the mission freighter while '+supplyCarrierName()+' is en route.';if(step.textContent!==text)step.textContent=text;}
 }
 const missionReplayTab=document.getElementById('mission-replay-tab'),sereinReplayLaunch=document.getElementById('serein-replay-launch'),missionReplayNote=document.getElementById('mission-replay-note');
 function sereinReplayUnlocked(){
  const saved=supplyOrder();return !!(saved?.acceptedAt&&saved.victoryAt&&saved.lodgedAt);
 }
+function canShowMissionReplay(){
+ return state==='menu'&&!mainScreen?.hidden&&!hangarDialog?.open&&!cockpitSession&&!boarding&&sereinReplayUnlocked();
+}
 function refreshMissionReplay(){
- if(!missionReplayTab)return;
- missionReplayTab.hidden=!hangarDialog?.open||state!=='menu'||!!cockpitSession||!!boarding||hangarVessel!=='rift-carrier';
- const unlocked=sereinReplayUnlocked();
- if(sereinReplayLaunch)sereinReplayLaunch.hidden=!unlocked;
- const line=unlocked?'Fly the escort and cargo run again. Your save and rewards stay unchanged.':'Complete the Supply Run and report back to unlock its replay.';
- if(missionReplayNote?.textContent!==line)missionReplayNote.textContent=line;
+ if(missionReplayTab)missionReplayTab.hidden=!canShowMissionReplay();
 }
 sereinReplayLaunch?.addEventListener('click',event=>{
- if(!event.isTrusted||document.hidden||routeParked||!hangarDialog?.open||state!=='menu'||cockpitSession||boarding||
-   hangarVessel!=='rift-carrier'||!sereinReplayUnlocked())return;
+ if(!event.isTrusted||document.hidden||routeParked||!canShowMissionReplay())return;
  const gen=currentCharacterGeneration(),stamp=supplyOrder()?.acceptedAt;
  if(gen===undefined||!stamp)return;
  const returning=returnFlightToCarrier;returnFlightToCarrier=true;
  if(!stageSupplyRun(gen,stamp,true)){returnFlightToCarrier=returning;missionReplayNote.textContent='Could not prepare the replay. Try again.';return;}
- hangarLaunching=true;unlockAudio(undefined,event);hangarDialog.close();syncArrivalControls();
+ missionReplayNote.textContent='';unlockAudio(undefined,event);syncArrivalControls();liveFocus();
 });
 const supplyArrived=()=>window.RiftGalaxyState?.supplyVoyage?.(supplyOrder())?.arrived===true;
 function prepareSereinVisit(event){
@@ -6876,6 +6873,7 @@ function showGameScreen(active){
  syncScaleFlyOverview();updateScaleFlyLandingHud();syncFlightView();
  if(mainScreen)mainScreen.hidden=active;
  if(arenaScreen)arenaScreen.hidden=!active;
+ if(!active)refreshMissionReplay();
 }
 const carrierExitLabel='Return to Carrier';
 const flightExitLabel=()=>flightMode.supplyRun?'Return to Deck Map':flightMode.redGrinSolo?'Return to Hangar':flightMode.hangarTrial?'Return to Hangar':flightMode.shopTrial?'Return to Shop':carrierExitLabel;
@@ -9333,6 +9331,7 @@ hangarDialog?.addEventListener('close',()=>{
  setWeaponPicker(null);setCanopy(false);
  const shouldResume=resumeAfterHangar,invoker=hangarInvoker,goBackToCarrier=returnHangarToCarrier;
  resumeAfterHangar=false;hangarInvoker=null;returnHangarToCarrier=false;preferredHangarOrder=null;hangarVessel=null;
+ refreshMissionReplay();
  if(launched){linkedHangarReturn=undefined;syncArrivalControls();updateDuelCountdown();liveFocus();if(flightMode.id==='free-flight'&&capitalShip)syncArenaMusic();return;}
  if(goBackToCarrier){
   // Fixed local destination; replace avoids routing Back into a newly opened modal.
@@ -9456,6 +9455,8 @@ function refreshBuildDisplays(){
  else if(fighterLoadout.shield==='aegis-s3')refreshShieldOwnership();
 }
 window.addEventListener('storage',refreshBuildDisplays);
+window.addEventListener('storage',refreshMissionReplay);
+window.addEventListener('pageshow',refreshMissionReplay);
 window.addEventListener('rift:walletchange',refreshBuildDisplays);
 window.addEventListener('pagehide',()=>{if(onlineSession){onlineSession.close();onlineSession=null;}cancelBoarding();clearHangarMissionCall();cancelCapitalHangarApproach();flushBattleDamage();routeParked=true;endWingRadio();parkAudio();});
 window.addEventListener('pageshow',event=>{if(event?.persisted&&onlineBattle&&!onlineSession){window.location?.reload?.();return;}refreshBuildDisplays();routeParked=false;if(missionDeparture||flightMode.scaleFly)last=0;enterLinkedCarrierRoute();restoreForegroundAudio();});

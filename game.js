@@ -5143,16 +5143,17 @@ window.addEventListener('message',event=>{
 function canCallResolute(){
  const c=capitalShip;
  return !!(resoluteCallButton&&state==='play'&&flightMode.id==='free-flight'&&!document.hidden&&!routeParked&&!transferTransit&&!supplyZone&&!onlineBattle&&!onlineMatch&&
- c&&c.vessel===bifrostCapital&&!c.testCarrier&&['flight','docked','stored'].includes(c.phase)&&!c.resoluteDock&&!c.transfer&&!rn002Detached()&&rn002CarrierId()!=='bifrost'&&p?.hp>0);
+ c&&[pegasusCapital,bifrostCapital].includes(c.vessel)&&!c.testCarrier&&['flight','docked','stored'].includes(c.phase)&&
+ !c.resoluteDock&&!c.transfer&&(rn002Detached()||rn002CarrierId()!==currentCapitalId(c))&&p?.hp>0);
 }
 resoluteCallButton?.addEventListener('click',event=>{
  if(!event.isTrusted||!canCallResolute())return;
- const from=capitalShip,origin='rift-carrier',target='bifrost';
+ const from=capitalShip,target=currentCapitalId(from),origin=target==='bifrost'?'rift-carrier':'bifrost';
  const url='./galaxy-map.html?escort-ride=1&escort-call=1&vessel='+origin+'&to='+target+'&tracking=chibi-1';
  const previousArmada=rn002ArmadaPreview;
  if(!showGalaxyView('resolute-call',from,url))return;
  Object.assign(transferTransit,{origin,target,previousArmada,targetChart:window.RiftGalaxyState?.watch?.(target)});
- transferTitle.textContent='RN:002 · En route to Bifrost';
+ transferTitle.textContent='RN:002 · En route to '+vesselName(target);
  transferAbort.textContent='Cancel call';
  transferStatus.textContent='Waiting for carrier positions…';
 });
@@ -5168,7 +5169,7 @@ function receiveResoluteCall(event,t){
     ['connecting','unavailable','stale','transit'].includes(position.phase))return;
  writeResolutePassageArmada({id:'RN:002',mode:'escorting',attachedTo:t.target,sector:position.sector,x:position.x,y:position.y,target:null,persistent:true,savedAt:Date.now()});
  t.from.resoluteArrival={at:null};
- t.from.transferNotice='Naomi Rook · Resolute joining Bifrost’s escort';
+ t.from.transferNotice='Naomi Rook · Resolute joining '+vesselName(t.target)+'’s escort';
  t.complete=true;closeGalaxyTransfer();syncArrivalControls();liveFocus();
 }
 function resolutePassageDestination(ship){

@@ -35,5 +35,53 @@ test('sprite points toward all cardinal and diagonal travel headings, including 
  assert.match(source,/nearView=viewMode==='ship'\|\|viewMode==='local'/);
  assert.match(source,/if\(nearView\)changed\(escortChibi,'transform','rotate\('/);
  assert.match(source,/admiralMedallion\(escortFace/);
- assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=resolute-pixel-pace-1/);
+ assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=resolute-recall-2/);
+});
+
+test('recall is available at either carrier only when Resolute is away or a passage was interrupted',()=>{
+ const text=read('game.js'),a=text.indexOf('function canCallResolute()'),b=text.indexOf('function resolutePassageDestination',a);
+ const pegasusCapital={},bifrostCapital={},notice={},button={addEventListener(t,f){this.fn=f;}},calls=[],origin='https://game.test',frame={};
+ const ctx=vm.createContext({
+  pegasusCapital,bifrostCapital,resoluteCallButton:button,state:'play',flightMode:{id:'free-flight'},document:{hidden:false},
+  routeParked:false,transferTransit:null,supplyZone:null,onlineBattle:false,onlineMatch:false,
+  capitalShip:{vessel:pegasusCapital,phase:'flight'},p:{hp:50},
+  currentCapitalId:c=>c.vessel===pegasusCapital?'rift-carrier':'bifrost',
+  vesselName:id=>id==='bifrost'?'Bifrost':'Pegasus',
+  rn002Detached:()=>ctx.detached,rn002CarrierId:()=>ctx.attached,detached:false,attached:'rift-carrier',rn002ArmadaPreview:null,
+  showGalaxyView(label,from,url){calls.push({label,url});ctx.transferTransit={ready:true,from};return true;},
+  window:{location:{origin},RiftGalaxyState:{watch:id=>({sample:()=>({id,sector:'reach',x:15,y:30,phase:'holding'})})}},
+  transferTitle:{},transferAbort:{},transferStatus:notice,transferChart:{contentWindow:frame},
+  writeResolutePassageArmada(data){ctx.saved=data;},
+  closeGalaxyTransfer(){ctx.transferTransit=null;},syncArrivalControls(){},liveFocus(){},resolutePassageStatus:()=>null
+ });
+ vm.runInContext(text.slice(a,b),ctx);
+ assert.equal(ctx.canCallResolute(),false);
+ ctx.attached='bifrost';assert.equal(ctx.canCallResolute(),true);
+ button.fn({isTrusted:false});assert.equal(calls.length,0);
+ button.fn({isTrusted:true});assert.match(calls.at(-1).url,/vessel=bifrost&to=rift-carrier/);
+ assert.match(ctx.transferTitle.textContent,/Pegasus/);assert.equal(ctx.canCallResolute(),false);
+ const arrival=(originId,target)=>ctx.receiveResoluteCall({origin,source:frame,data:{type:'rift-resolute-passage',vessel:'RN:002',phase:'arrived',origin:originId,target}},ctx.transferTransit);
+ arrival('bifrost','rift-carrier');assert.equal(ctx.saved.attachedTo,'rift-carrier');assert.equal(ctx.saved.persistent,true);
+ assert.match(ctx.capitalShip.transferNotice,/Pegasus/);
+ ctx.capitalShip={vessel:bifrostCapital,phase:'flight'};ctx.attached='rift-carrier';
+ button.fn({isTrusted:true});assert.match(calls.at(-1).url,/vessel=rift-carrier&to=bifrost/);
+ arrival('rift-carrier','bifrost');assert.equal(ctx.saved.attachedTo,'bifrost');
+ ctx.attached='bifrost';ctx.detached=true;assert.equal(ctx.canCallResolute(),true);
+ ctx.onlineBattle=true;assert.equal(ctx.canCallResolute(),false);
+});
+
+test('call resumes a detached corvette at its saved position but does not borrow an attached carrier position',()=>{
+ const a=source.indexOf('const escortKey='),b=source.indexOf(' function stepEscort(',a);
+ for(const mode of ['returning','independent','escorting']){
+  const record={id:'RN:002',mode,attachedTo:'bifrost',x:395,y:400,sector:'reach',target:null,savedAt:Date.now()};
+  const ctx=vm.createContext({
+   escortId:'RN:002',escortOrigin:'bifrost',pegasusId:'rift-carrier',bifrostId:'bifrost',
+   escortTest:true,escortRide:true,escortCall:true,tiles:{reach:{}},worldW:1000,north:0,south:1000,
+   window:{localStorage:{getItem:()=>JSON.stringify(record)},addEventListener(){}}
+  });
+  vm.runInContext(source.slice(a,b)+'\nglobalThis.snapshot=escort;globalThis.resumed=escortResumingCall;',ctx);
+  assert.equal(ctx.resumed,mode!=='escorting');
+  assert.equal(ctx.snapshot.x,mode==='escorting'?0:395);
+  assert.equal(ctx.snapshot.mode,mode==='escorting'?'escorting':'returning');
+ }
 });

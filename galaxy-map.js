@@ -653,12 +653,13 @@
  const escortKey='rift-runner.escort-preview.rn002.v1';
  const escort={id:escortId,mode:'escorting',attachedTo:escortOrigin,x:0,y:0,sector:'reach',target:null,heading:0};
  const validEscortPoint=p=>p&&Object.hasOwn(tiles,p.sector)&&Number.isFinite(p.x)&&p.x>=0&&p.x<=worldW&&Number.isFinite(p.y)&&p.y>=north&&p.y<=south;
- function restoreEscort(value){
+ function restoreEscort(value,detachedOnly=false){
   try{
    const a=JSON.parse(value);
-   if(a?.id!==escortId||!['escorting','independent','returning'].includes(a.mode)||!validEscortPoint(a)||
+   if(a?.id!==escortId||!['escorting','independent','returning'].includes(a.mode)||!validEscortPoint(a)||detachedOnly&&a.mode==='escorting'||
       !(Date.now()-a.savedAt>=0&&Date.now()-a.savedAt<3600000))return;
    Object.assign(escort,{mode:a.mode,attachedTo:a.mode==='escorting'?(a.attachedTo===bifrostId?bifrostId:pegasusId):null,sector:a.sector,x:a.x,y:a.y,heading:Number.isFinite(a.heading)?a.heading%360:0,target:validEscortPoint(a.target)&&typeof a.target.name==='string'?a.target:null});
+   return true;
   }catch{}
  }
  let escortSavedAt=0;
@@ -666,8 +667,12 @@
   escortSavedAt=Date.now();
   try{window.localStorage.setItem(escortKey,JSON.stringify({...escort,savedAt:escortSavedAt}));}catch{}
  }
+ let escortResumingCall=false;
  if(escortTest){
-  if(!escortRide)try{restoreEscort(window.localStorage.getItem(escortKey));}catch{}
+  if(!escortRide||escortCall)try{
+   const restored=restoreEscort(window.localStorage.getItem(escortKey),escortCall);
+   if(escortCall&&restored){escortResumingCall=true;escort.mode='returning';escort.target=null;}
+  }catch{}
   if(!escortCall)saveEscort();
   window.addEventListener('storage',event=>{if(event.key===escortKey&&document.hidden)restoreEscort(event.newValue);});
  }
@@ -690,7 +695,7 @@
   return false;
  }
  const escortPanel=get('escort-test-panel'),findEscort=get('escort-test-find'),escortNote=get('escort-test-status');
- let autoPatrolStarted=!escortRide&&(escort.mode!=='escorting'||escort.attachedTo===bifrostId),escortDepartureClock=0,escortPatrolClock=0;
+ let autoPatrolStarted=escortResumingCall||!escortRide&&(escort.mode!=='escorting'||escort.attachedTo===bifrostId),escortDepartureClock=0,escortPatrolClock=0;
  const escortPin=escortTest?make('g',{class:'target',display:'none','data-location':escortId,tabindex:0,role:'button',
   'aria-label':escortName+', independent corvette','aria-pressed':'false'},get('galaxy-carrier')):null;
  const escortInk=escortPin&&make('g',{'pointer-events':'none'},escortPin);

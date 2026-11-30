@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {handleCarrierStats} from '../server/carrier-stats.mjs';
+import {sharedRosterSummary} from '../server/shared-flight.mjs';
 
 const site='https://rift-runner.boundlessghost16.chatgpt.site',host='https://rift-runner.gambizt3.workers.dev';
 const launchReady={manpower:2000,weaponPower:40,fighters:20,availableNpcPilots:50,deployedNpcPilots:0,recoveringNpcPilots:0,npcCapacity:50,heldSwift:4,heldBison:4};
@@ -133,4 +134,11 @@ test('Pegasus freighters are carrier-owned and a depleted reserve never reseeds'
  const depleted=await (await fetch('rift-carrier')).json();
  assert.equal(depleted.carrierShipsByHull['civilian-freighter'],0);
  assert.equal(depleted.armada.launchReady.manpower,first.armada.launchReady.manpower,'unarmed logistics stock never adds weapon power');
+});
+
+test('50 is a starting roster, not a crew limit',()=>{
+ const roster=Array.from({length:72},(_,i)=>({vessel:'rift-carrier',slot:i+1,generation:1,readyAt:0,lease:null}));
+ const totals=sharedRosterSummary({roster},0);
+ assert.deepEqual(totals['rift-carrier'],{available:72,deployed:0,replenishing:0,capacity:72});
+ assert.equal(totals.bifrost.available,50);
 });

@@ -154,7 +154,7 @@
      if(field)field.textContent=count(value)?(value+extra).toLocaleString('en-US'):extra?extra+' delivered · base stock unavailable':data?'Not tracked':'Unavailable';
     }
     const roster=data?.npcPilots,crew=get('carrier-resource-crew'),delivery=get('carrier-story-cargo');
-    if(crew)crew.textContent=count(roster?.available)&&count(roster?.capacity)?roster.available+' / '+roster.capacity+' ready':'Unavailable';
+    if(crew)crew.textContent=count(roster?.available)?roster.available.toLocaleString('en-US')+' ready':'Unavailable';
     if(delivery){delivery.hidden=!storyDelivery;delivery.textContent=storyDelivery?'Your story delivery: +'+storyDelivery.metals+' Metals and +'+storyDelivery.he3+' He-3. Shared vessel stock is unchanged.':'';}
    };
    const renderInside=data=>{
@@ -190,7 +190,7 @@
     const {available,deployed,replenishing,capacity}=data.npcPilots??{};
     const validRoster=[available,deployed,replenishing,capacity].every(count)&&available+deployed+replenishing===capacity;
     npc.textContent=validRoster?available+' ready · '+deployed+' deployed · '+replenishing+' recovering · '+capacity+' total':'Unavailable';
-    setDeckNpc(validRoster?available+' of '+capacity+' ready':'Unavailable');
+    setDeckNpc(validRoster?available.toLocaleString('en-US')+' ready':'Unavailable');
    }catch{
     supply.textContent=pilots.textContent=npc.textContent='Unavailable';
     setDeckNpc('Unavailable');

@@ -314,12 +314,13 @@ test('Inside the carrier independently reports only the selected vessel’s aggr
 test('Deck Map updates the selected carrier pilot roster behind Stat',async()=>{
  assert.doesNotMatch(html,/<h1 id="carrier-title">Deck Map<\/h1>\s*<p[^>]+aria-label="Carrier NPC pilot roster"/);
  for(const id of ['rift-carrier','bifrost']){
-  const statsResponse={version:1,vesselId:id,npcPilots:{available:12,deployed:2,replenishing:1,capacity:15}};
+  const statsResponse={version:1,vesselId:id,npcPilots:{available:72,deployed:2,replenishing:1,capacity:75}};
   const {nodes,calls}=await view({search:'?vessel='+id,statsResponse,withDeckRoster:true});
   assert.equal(nodes['carrier-company'].open,false);
   assert.equal(calls.filter(x=>x.url.endsWith('/stats')).length,1,'one public tally feeds all locations');
   assert.ok(calls.some(x=>x.url==='/api/multicrew/vessels/'+id+'/stats'&&x.credentials==='omit'));
-  assert.equal(nodes['carrier-deck-npc'].textContent,'12 of 15 ready');
+  assert.equal(nodes['carrier-deck-npc'].textContent,'72 ready');
+  assert.equal(nodes['carrier-resource-crew'].textContent,'72 ready');
   assert.equal(nodes['carrier-deck-named-pilots'].hidden,id==='bifrost');
  }
  const wrong={version:1,vesselId:'bifrost',npcPilots:{available:15,deployed:0,replenishing:0,capacity:15}};

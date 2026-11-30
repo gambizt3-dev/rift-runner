@@ -198,7 +198,28 @@ function syncDockMusic(){
  dockMusic.level.gain.setTargetAtTime(target,now,target===0?.10:target<dockMusic.target?.19:.46);
  dockMusic.target=target;
 }
-document.addEventListener('visibilitychange',()=>{syncDockMusic();if(document.hidden)stopBayFoley();});
+let dockAudioReturning=false,dockReturnWake=null;
+document.addEventListener('visibilitychange',()=>{
+ syncDockMusic();
+ if(document.hidden){
+  stopBayFoley();
+  dockReturnWake?.();dockReturnWake=null;
+  if(!cargoMission||!bootAudio||!roomSoundOn())return;
+  dockAudioReturning=true;
+  if(dockMusic){try{dockMusic.source.stop();}catch{}dockMusic=null;}
+  if(dockEngine){try{dockEngine.source.stop();}catch{}dockEngine=null;}
+  stopWorkerVoice();
+  try{bootAudio.close()?.catch(()=>{});}catch{}
+  bootAudio=null;
+ }else if(dockAudioReturning&&roomSoundOn()){
+  dockAudioReturning=false;
+  dockReturnWake=window.RiftStoryWake?.({
+   title:'Resume loading bay sound',detail:'Continue to restore the dock audio.',
+   wake:event=>{dockReturnWake=null;unlockBootSteps(event);canvas.focus({preventScroll:true});},
+   skip:()=>{dockReturnWake=null;cargoAudioSkipped=true;canvas.focus({preventScroll:true});}
+  });
+ }
+});
 window.addEventListener('storage',e=>{if(e.key===roomSoundKey){syncDockMusic();if(!roomSoundOn())stopBayFoley();}});
 window.addEventListener('pagehide',()=>{if(dockMusic){try{dockMusic.source.stop();}catch{}dockMusic=null;}});
 function playBootStep(){

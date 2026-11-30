@@ -1929,10 +1929,17 @@ function retireAudio(keepEnginePress=null){
  if(enginePress!==keepEnginePress)cancelEngineTest();
  stopPegasusPadEngine(true);stopThruster(true);stopProjectileVoices();stopCanopyNodes();
  if(out){try{out.gain.value=0;out.disconnect();}catch{}}
- stopEffectVoices();stopWingRadioStatic();
+ stopEffectVoices();stopWingRadioStatic();stopHangarBackground();
+ if(sereinRadioPlayback){try{sereinRadioPlayback.source.stop();}catch{}sereinRadioPlayback=null;}
  if(old?.state!=='closed'&&old?.close){try{Promise.resolve(old.close()).catch(()=>{});}catch{}}
 }
+let returnAudioEpoch=0,returnAudioWake=null,restoreFlightOnSound=false,blurPausedAt=-Infinity;
 function parkAudio(){
+ returnAudioEpoch++;
+ returnAudioWake?.();returnAudioWake=null;
+ const pausedByVisibility=state==='play'||state==='arrive'||state==='pause'&&audioClock()-blurPausedAt<1500;
+ if(!audioParked)restoreFlightOnSound=pausedByVisibility;
+ blurPausedAt=-Infinity;
  stopPegasusReveal();
  resumeAfterHangar=false;
  audioParked=true;watchSound=false;syncWatchSound();stopNativePreview();releasePhoneAudio();cancelHangarPress();cancelCanopyAudio();retireAudio();
@@ -1942,6 +1949,40 @@ function showAudioReady(){
  if(!audioParked||document.hidden)return;
  audioParked=false;
  if(soundOn)audioStatus(flightMode.scaleFly&&state==='play'?'Ready. Tap a flight control to enable sound.':'Ready. Tap Resume flight or a sound test.');
+}
+function restoreForegroundAudio(){
+ const wasParked=audioParked;
+ showAudioReady();
+ if(!wasParked||!soundOn||cargoBayOn()||supplyZone?.approachWake||routeParked||
+    !['play','arrive','pause'].includes(state))return;
+ const epoch=returnAudioEpoch;
+ const current=()=>epoch===returnAudioEpoch&&!document.hidden&&!routeParked&&!cargoBayOn()&&!supplyZone?.approachWake&&soundOn&&['play','arrive','pause'].includes(state);
+ const finish=()=>{
+  if(!current())return;
+  returnAudioWake?.();returnAudioWake=null;
+  if(restoreFlightOnSound&&state==='pause')pause();
+  restoreFlightOnSound=false;
+ };
+ const prompt=()=>{
+  if(!current())return;
+  if(audio?.state==='running'&&audio.currentTime>.015){finish();return;}
+  if(returnAudioWake)return;
+  returnAudioWake=window.RiftStoryWake?.({
+   title:'Resume game sound',detail:'Continue to restore sound after switching apps.',
+   wake:event=>{
+    returnAudioWake=null;
+    if(audio?.state==='running'&&audio.currentTime<=.015)retireAudio();
+    unlockAudio(()=>setTimeout(prompt,80),event);
+    setTimeout(prompt,750);
+   },
+   skip:()=>{returnAudioWake=null;finish();}
+  });
+ };
+ if(navigator.userActivation?.hasBeenActive&&!phoneAudioOn){
+  // Resume automatically where the browser still honors the earlier tap.
+  unlockAudio(()=>setTimeout(prompt,80));
+  setTimeout(prompt,450);
+ }else prompt(); // A real tap also restores the optional iPhone media session.
 }
 function unlockAudio(onReady,event,keepEnginePress=null){
  if(event?.isTrusted===false||document.hidden)return;
@@ -5512,7 +5553,7 @@ const refreshSoundActivation=window.RiftSoundActivation?.({
  needed:()=>soundOn&&!routeParked&&!galaxyOverlayActive()&&state!=='watch'&&audio?.state!=='running'&&
   !!(window.AudioContext||window.webkitAudioContext),
  host:()=>hangarDialog?.open?hangarDialog:document.querySelector('dialog[open]')??document.body,
- skip:target=>!!(target?.closest?.('a[href], #sound-on, #test-sound, #test-engine, #test-phone-audio')||target?.closest?.('label')?.querySelector?.('#sound-on')),
+ skip:target=>!!(target?.closest?.('a[href], .rift-story-wake, #sound-on, #test-sound, #test-engine, #test-phone-audio')||target?.closest?.('label')?.querySelector?.('#sound-on')),
  start:event=>unlockAudio(refreshHangarEngineAudio,event)
 });
 let shots=[],cones=[],sparks=[],rings=[],clashBursts=[],recoil=0,practiceHits=0,practiceShots=0,hudKey='',hudNumbers=null;
@@ -9063,7 +9104,7 @@ window.addEventListener('blur',()=>{
  // Free Fly is a no-save test. Safari can drop window focus during normal
  // touch interaction; release the controls without throwing up a pause menu.
  if(flightMode.scaleFly){last=0;return;}
- if(state==='play'||state==='arrive')pause();
+ if(state==='play'||state==='arrive'){blurPausedAt=audioClock();pause();}
 });
 document.addEventListener('visibilitychange',()=>{
  if(flightMode.scaleFly){last=0;if(document.hidden)clearInput();}
@@ -9073,7 +9114,7 @@ document.addEventListener('visibilitychange',()=>{
   cancelBoarding();cancelCapitalHangarApproach();flushBattleDamage();parkAudio();
  }else{
   if(missionDeparture)last=0;
-  enterLinkedCarrierRoute();showAudioReady();refreshHangarEngineAudio();
+  enterLinkedCarrierRoute();restoreForegroundAudio();refreshHangarEngineAudio();
  }
 });
 function refreshBuildDisplays(){
@@ -9091,7 +9132,7 @@ function refreshBuildDisplays(){
 window.addEventListener('storage',refreshBuildDisplays);
 window.addEventListener('rift:walletchange',refreshBuildDisplays);
 window.addEventListener('pagehide',()=>{if(onlineSession){onlineSession.close();onlineSession=null;}cancelBoarding();clearHangarMissionCall();cancelCapitalHangarApproach();flushBattleDamage();routeParked=true;endWingRadio();parkAudio();});
-window.addEventListener('pageshow',event=>{if(event?.persisted&&onlineBattle&&!onlineSession){window.location?.reload?.();return;}refreshBuildDisplays();routeParked=false;if(missionDeparture||flightMode.scaleFly)last=0;enterLinkedCarrierRoute();showAudioReady();});
+window.addEventListener('pageshow',event=>{if(event?.persisted&&onlineBattle&&!onlineSession){window.location?.reload?.();return;}refreshBuildDisplays();routeParked=false;if(missionDeparture||flightMode.scaleFly)last=0;enterLinkedCarrierRoute();restoreForegroundAudio();});
 function fieldPoint(e){
  const box=canvas.getBoundingClientRect();
  if(box.width<=0||box.height<=0)return null;
@@ -16283,8 +16324,49 @@ function updateFlightPopulation(){
  }
  if(flightPopulation.textContent!==text)flightPopulation.textContent=text;
 }
+let hangarBackground=null,hangarBackgroundAssets=null;
+function stopHangarBackground(){
+ const mix=hangarBackground;hangarBackground=null;
+ if(!mix)return;
+ try{mix.source.stop();mix.source.disconnect();mix.level.disconnect();}catch{}
+ for(const node of mix.foley)try{node.stop();}catch{}
+}
+function prepareHangarBackground(ctx){
+ if(hangarBackgroundAssets?.ctx===ctx)return hangarBackgroundAssets;
+ const assets=hangarBackgroundAssets={ctx,music:null,metal:null};
+ for(const [key,file] of [['music','./Serein-Dock-Night-Shift.mp3'],['metal','./rr-sfx-metal-hammer-bass-1.mp3']]){
+  fetch(file).then(r=>r.ok?r.arrayBuffer():null).then(bytes=>bytes?ctx.decodeAudioData(bytes):null).then(buffer=>{
+   if(hangarBackgroundAssets===assets)assets[key]=buffer;
+  }).catch(()=>{});
+ }
+ return assets;
+}
+function syncHangarBackground(){
+ const ctx=audio;
+ if(!hangarDialog?.open||state!=='menu'||!soundOn||!master||ctx?.state!=='running'||document.hidden||routeParked||nativePreview){stopHangarBackground();return;}
+ const assets=prepareHangarBackground(ctx);
+ if(!assets.music)return;
+ if(hangarBackground?.ctx!==ctx){
+  stopHangarBackground();
+  const source=ctx.createBufferSource(),level=ctx.createGain();
+  source.buffer=assets.music;source.loop=true;level.gain.value=0;
+  source.connect(level);level.connect(master);source.start();
+  hangarBackground={ctx,source,level,gain:-1,nextMetal:ctx.currentTime+7,foley:new Set()};
+ }
+ const mix=hangarBackground,target=enginePress||hangarFormationEngine?.ready ? .06 : .25;
+ if(target!==mix.gain){
+  mix.gain=target;mix.level.gain.setTargetAtTime(target,ctx.currentTime,.35);
+ }
+ if(!assets.metal||ctx.currentTime<mix.nextMetal||enginePress||hangarFormationEngine?.ready)return;
+ mix.nextMetal=ctx.currentTime+13+Math.random()*11;
+ const source=ctx.createBufferSource(),level=ctx.createGain();
+ source.buffer=assets.metal;source.playbackRate.value=.9;level.gain.value=.095;
+ source.connect(level);level.connect(master);mix.foley.add(source);
+ source.onended=()=>{mix.foley.delete(source);source.disconnect();level.disconnect();};
+ source.start();
+}
 function tick(now){
- tickMinimizedRecall(now);
+ tickMinimizedRecall(now);syncHangarBackground();
  if(sereinCargoScene&&sereinCargoScene.zone!==supplyZone)closeSereinCargoBay(true,false);
  if(cargoBayOn()||supplyZone?.approachWake){last=now;frame=requestAnimationFrame(tick);return;}
  syncPrivateCrossHud();

@@ -1245,7 +1245,7 @@
  });
  function locate(){if(!canLocate())return;if(tileId!==shipSector)enterTile(shipSector);cameraX=ship.x;cameraY=ship.y;render();}
 
- const supplyRead=get('supply-chart-listen'),speech=window.speechSynthesis;
+ const supplyRead=get('supply-chart-listen'),supplyReadControls=get('supply-chart-controls'),supplySkip=get('supply-chart-continue'),speech=window.speechSynthesis;
  const chapter=window.RiftStoryBook?.chapters?.supply;
  const canSpeak=!!speech&&typeof SpeechSynthesisUtterance==='function';
  let callAudio=null,callSpeech=null;
@@ -1257,31 +1257,56 @@
  function speakSupply(){
   stopSupplyCall();
   const scene=supplyScene;
-  const start=()=>{if(supplyScene===scene&&supplyRead)supplyRead.hidden=true;};
-  const finish=()=>{if(supplyScene===scene)supplyBrief?.removeAttribute('data-speaking');};
+  const start=()=>{
+   if(supplyScene!==scene)return;
+   scene.voiceState='playing';scene.lastMediaMove=performance.now();
+   if(supplyRead)supplyRead.hidden=true;
+   if(supplySkip)supplySkip.hidden=true;
+  };
+  const finish=()=>{
+   if(supplyScene!==scene)return;
+   if(supplyRead){supplyRead.textContent='Replay briefing';supplyRead.hidden=false;}
+  };
+  const unavailable=()=>{
+   if(supplyScene!==scene)return;
+   scene.voiceState='blocked';
+   if(supplyRead){supplyRead.textContent='Play Bishop’s briefing';supplyRead.hidden=false;}
+   if(supplySkip)supplySkip.hidden=false;
+  };
+  if(!scene)return;
+  scene.voiceState='loading';scene.voiceRequestedAt=performance.now();
+  if(supplyRead)supplyRead.hidden=true;
   if(chapter?.chartAudio){
    const audio=new Audio(chapter.chartAudio);callAudio=audio;
-   const unavailable=()=>{if(callAudio===audio){callAudio=null;finish();if(supplyRead&&supplyScene===scene)supplyRead.hidden=false;}};
-   audio.addEventListener('playing',()=>{if(callAudio===audio)start();},{once:true});
-   audio.addEventListener('ended',()=>{if(callAudio===audio)finish();},{once:true});
-   audio.addEventListener('error',unavailable,{once:true});
-   audio.play().catch(unavailable);
+   const fail=()=>{if(callAudio===audio){callAudio=null;unavailable();}};
+   audio.addEventListener('playing',()=>{if(callAudio===audio)start();});
+   audio.addEventListener('ended',()=>{if(callAudio===audio){scene.voiceState='finished';finish();}},{once:true});
+   audio.addEventListener('error',fail,{once:true});
+   try{audio.play().catch(fail);}catch{fail();}
   }else if(canSpeak&&chapter?.chart&&supplyTarget){
    const voice=new SpeechSynthesisUtterance(chapter.chart.replace('{station}',supplyTarget.name));
    callSpeech=voice;voice.lang='en';voice.rate=.96;
    voice.onstart=()=>{if(callSpeech===voice)start();};
-   voice.onend=voice.onerror=()=>{if(callSpeech===voice){callSpeech=null;finish();}};
-   try{speech.speak(voice);}catch{callSpeech=null;finish();}
-  }
+   voice.onend=()=>{if(callSpeech===voice){callSpeech=null;scene.voiceState='finished';finish();}};
+   voice.onerror=()=>{if(callSpeech===voice){callSpeech=null;unavailable();}};
+   try{speech.speak(voice);}catch{callSpeech=null;unavailable();}
+  }else unavailable();
  }
  function supplyPanDue(scene,now){
+  if(scene.skipAudio||scene.voiceState==='finished')return true;
   const cue=chapter?.chartPanAt??8;
-  if(!chapter?.chartAudio||!callAudio)return now-scene.at>=cue*1000;
-  const time=callAudio.currentTime;
+  if(adalineSupply())return now-scene.at>=cue*1000;
+  if(scene.voiceState==='loading'){
+   if(now-scene.voiceRequestedAt>=3500){if(supplyRead)supplyRead.hidden=false;if(supplySkip)supplySkip.hidden=false;}
+   return false;
+  }
+  if(scene.voiceState!=='playing')return false;
+  if(!chapter?.chartAudio)return now-scene.lastMediaMove>=cue*1000;
+  const time=callAudio?.currentTime??0;
   if(time>=cue)return true;
   if(scene.mediaTime!==time){scene.mediaTime=time;scene.lastMediaMove=now;}
-  // Don’t block Go To if loading or autoplay fails. When audio plays, use the recording’s clock.
-  return now-(scene.lastMediaMove??scene.at)>=10000;
+  if(now-scene.lastMediaMove>=3000){if(supplyRead)supplyRead.hidden=false;if(supplySkip)supplySkip.hidden=false;}
+  return false;
  }
  function paintSupplyAction(){
   if(!supplyAction||supplyScene?.phase!=='ready')return;
@@ -1314,9 +1339,15 @@
    if(scene.phase==='carrier'&&now-scene.at>=1200){
     scene.phase='call';scene.at=now;
     supplyBrief.removeAttribute('data-fade');supplyBrief.inert=false;supplyBrief.hidden=false;
-    if(supplyRead){supplyBrief.append(supplyRead);supplyRead.hidden=adalineSupply()||!canSpeak&&!chapter?.chartAudio;}
-    if(adalineSupply()){if(supplyChartText)supplyChartText.textContent='Admiral Adaline: Set course for '+supplyTarget.name+'. Once Bifrost is on station, take the freighter in and bring our supplies home.';}
-    else speakSupply();
+    const bishop=!adalineSupply();
+    supplyBrief.toggleAttribute('data-bishop',bishop);
+    if(supplyRead){supplyReadControls.append(supplyRead);supplyReadControls.append(supplySkip);supplyRead.hidden=true;supplySkip.hidden=true;}
+    if(supplyChartText){
+     supplyChartText.hidden=false;
+     supplyChartText.textContent=bishop?'Bishop: Plot a course for '+supplyTarget.name+'. Once Pegasus arrives, take the Civ-Freighter in for metal and He-3.':
+      'Admiral Adaline: Set course for '+supplyTarget.name+'. Once Bifrost is on station, take the freighter in and bring our supplies home.';
+    }
+    if(bishop)speakSupply();
    }else if(scene.phase==='call'&&supplyPanDue(scene,now)){
     const x=cameraX,y=cameraY;
     scene.phase='pan';scene.at=now;
@@ -1332,12 +1363,16 @@
    cameraY=interpolate(scene.y,supplyTarget.y,ease);
    if(t===1){
     scene.phase='ready';supplyBrief.hidden=true;
-    if(supplyRead)supplyGo.after(supplyRead);
+    if(supplyRead&&!adalineSupply()){supplyGo.after(supplyRead);supplyRead.textContent='Replay briefing';supplyRead.hidden=false;}
     pick(supplyTarget.id);paintSupplyAction();
    }
   }
  }
  supplyRead?.addEventListener('click',()=>{if(supplyScene&&supplyOrder())speakSupply();});
+ supplySkip?.addEventListener('click',()=>{
+  if(supplyScene?.phase!=='call')return;
+  supplyScene.skipAudio=true;stopSupplyCall();supplySkip.hidden=true;
+ });
  window.addEventListener('pagehide',()=>{if(supplyStory)stopSupplyCall();});
  supplyGo?.addEventListener('click',()=>{
   const mission=supplyOrder(),target=supplyTarget;

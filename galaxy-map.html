@@ -16,14 +16,17 @@
 <script src="./fighter-registry.js?v=mid-damage-1" defer></script>
 <script src="./fighter-parking.js?v=2" defer></script>
 <script src="./frigate-hulls.js?v=1" defer></script>
-<script src="./galaxy-map.js?v=resolute-thrusters-1" defer></script>
+<script src="./galaxy-map.js?v=bishop-briefing-play-1" defer></script>
  <style>
  #supply-chart-brief{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .55s ease}
  #supply-chart-brief[hidden]{display:none}
  #supply-chart-brief[data-fade]{opacity:0}
  #supply-chart-brief .bishop-map-cutout{position:absolute;bottom:38px;left:8px;width:min(44%,480px);height:min(62%,510px);object-fit:contain;object-position:left bottom;filter:drop-shadow(0 5px 10px #02081786)}
  #supply-chart-listen{min-width:44px;min-height:44px;padding:0 9px;border-radius:6px}
- #supply-chart-brief #supply-chart-listen{position:absolute;bottom:49px;left:12px;pointer-events:auto}
+ #supply-chart-controls{position:absolute;bottom:49px;left:12px;right:12px;z-index:2;display:flex;flex-wrap:wrap;gap:6px}
+ #supply-chart-controls button{pointer-events:auto;font-size:.78rem}
+ #supply-chart-brief[data-bishop] #adaline-supply-chart-text{bottom:100px!important;max-width:min(285px,calc(100% - 24px));padding:8px!important;line-height:1.3}
+ #supply-chart-brief[data-bishop] .bishop-map-cutout{bottom:96px}
  #supply-mission-action{position:absolute;z-index:3;left:10px;bottom:48px;max-width:calc(100% - 20px)}
  #supply-mission-action[data-in-card]{position:static;margin:12px 0 0;max-width:100%}
  #supply-go{background:#174a50;border-color:#78d8ca;color:#edfffd;font-weight:800}
@@ -88,7 +91,10 @@
       <image width="1078" height="1459" href="./bishop-galaxy-cutout.webp" clip-path="url(#bishop-cutout-waist)"/>
      </svg>
      <p id="adaline-supply-chart-text" style="position:absolute;z-index:1;left:8px;bottom:46px;max-width:min(390px,85%);padding:.65em;color:#ecf8ff;background:#091827;border-radius:.4em" hidden></p>
-     <button id="supply-chart-listen" class="control" type="button" aria-label="Play Bishop’s briefing" title="Play Bishop’s briefing" hidden>🔊</button>
+     <div id="supply-chart-controls">
+      <button id="supply-chart-listen" class="control" type="button" hidden>Play Bishop’s briefing</button>
+      <button id="supply-chart-continue" class="control" type="button" hidden>Continue without audio</button>
+     </div>
     </section>
     <a class="control back" href="./carrier.html" id="galaxy-back">‹ Deck Map</a>
     <a class="control fighter-deck" id="galaxy-fighter-deck" hidden>My fighter</a>

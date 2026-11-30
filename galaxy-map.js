@@ -133,7 +133,7 @@
  const tile=()=>tiles[tileId],clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const worldToScreen=()=>scale*chartExpansion;
  const frames=window.RiftGalaxyCatalog.frames;
- const changed=(el,key,value)=>{if(el.getAttribute(key)!==value)el.setAttribute(key,value);};
+ const changed=(el,key,value)=>{const text=String(value);if(el.getAttribute(key)!==text)el.setAttribute(key,text);};
  const make=(tag,attrs,parent)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el;};
  const transitLayer=transit&&get('galaxy-fighter-transit');
  const transferPath=transitLayer&&make('path',{fill:'none',stroke:'#80f7df','stroke-width':1.5,'stroke-dasharray':'4 6','stroke-opacity':.64,'vector-effect':'non-scaling-stroke','pointer-events':'none'},transitLayer);
@@ -648,7 +648,9 @@
  const escortDestination=escortOrigin===bifrostId?pegasusId:bifrostId;
  const escortTest=(escortRide||escortParams.get('escort-test')==='1')&&!picker&&!transit&&!supplyStory;
  const escortSpeed=44; // Galaxy transit only; the same pace drives the ETA.
- let escortRidePing=0;
+ let escortRidePing=0,escortDisplayHeading=null;
+ const easeEscortHeading=(shown,target,dt)=>shown===null?target:
+  shown+(((target-shown)%360+540)%360-180)*(-Math.expm1(-dt*10));
  const postEscortRide=(phase,seconds)=>{if(escortRide)window.parent.postMessage({type:'rift-resolute-passage',vessel:escortId,origin:escortOrigin,target:escortDestination,phase,seconds},window.location.origin);};
  const escortKey='rift-runner.escort-preview.rn002.v1';
  const escort={id:escortId,mode:'escorting',attachedTo:escortOrigin,x:0,y:0,sector:'reach',target:null,heading:0};
@@ -846,7 +848,10 @@
   const copy='Elapsed '+format(Math.floor(Math.max(0,ms)/1000));
   if(eventAge.textContent!==copy)eventAge.textContent=copy;
  }
- const fixedViewSpan={ship:410,local:790,region:1250,sector:worldW+36};
+ // Map widths in world units. Keep Ship tightly framed and Local wide enough
+ // to read the route and nearby contacts, without changing either far view.
+ const fixedViewSpan={ship:230,local:970,region:1250,sector:worldW+36};
+ const nearShipArt={ship:1.45,local:.83};
  const fixedScale=mode=>{
   const wide=width/project(fixedViewSpan[mode]??fixedViewSpan.sector);
   return mode==='sector'?Math.min(wide,height/project(worldH+48)):wide;
@@ -957,7 +962,7 @@
    figure=look;
    changed(blip,'display','none');changed(bifrostBlip,'display','none');
    carrierArt.removeAttribute('display');bifrostArt.removeAttribute('display');
-   const scaleFactor=(viewMode==='ship'?1.15:viewMode==='local'?.83:.71)/scale;
+   const scaleFactor=(nearShipArt[viewMode]??.71)/scale;
    const transform='scale('+scaleFactor.toFixed(3)+')';
    changed(carrierArt,'transform',transform);changed(bifrostArt,'transform',transform);
    for(const face of [carrierFace,bifrostFace,escortFace])if(face)changed(face,'display',nearView?'none':'inline');
@@ -976,8 +981,8 @@
    const visible=escortDetached()&&tileId===escort.sector;
    changed(escortPin,'display',visible?'inline':'none');
    if(visible){
-    changed(escortPin,'transform',at(escort.x,escort.y));changed(escortInk,'transform','scale('+(1/scale).toFixed(3)+')');
-    if(nearView)changed(escortChibi,'transform','rotate('+escort.heading.toFixed(1)+')');
+    changed(escortPin,'transform',at(escort.x,escort.y));changed(escortInk,'transform','scale('+((nearShipArt[viewMode]??1)/scale).toFixed(3)+')');
+    if(nearView)changed(escortChibi,'transform','rotate('+(escortDisplayHeading??escort.heading).toFixed(1)+')');
    }
   }
   paintArmadaStars(overview);
@@ -1131,9 +1136,10 @@
    advanceEscortPatrol(dt);
    const previousSector=escort.sector,rejoined=stepEscort(escort,escort.mode==='returning'?escortCarrier(escortDestination):null,dt);
    if(rejoined||escortDetached()&&Date.now()-escortSavedAt>=2000)saveEscort();
+   escortDisplayHeading=escortDetached()?easeEscortHeading(escortDisplayHeading,escort.heading,dt):null;
    if(escortRide&&escortDetached()){
     if(chosen!==escortId||tileId!==escort.sector)pick(escortId,true,false);
-    const f=Math.min(1,dt*5);
+    const f=-Math.expm1(-dt*5);
     cameraX+=(escort.x-cameraX)*f;cameraY+=(escort.y-cameraY)*f;
    }
    if(escortRide&&now>=escortRidePing){

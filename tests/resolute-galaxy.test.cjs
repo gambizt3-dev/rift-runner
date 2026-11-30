@@ -35,7 +35,7 @@ test('sprite points toward all cardinal and diagonal travel headings, including 
  assert.match(source,/nearView=viewMode==='ship'\|\|viewMode==='local'/);
  assert.match(source,/if\(nearView\)changed\(escortChibi,'transform','rotate\('/);
  assert.match(source,/admiralMedallion\(escortFace/);
- assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=resolute-recall-2/);
+ assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=ship-local-framing-1/);
 });
 
 test('recall is available at either carrier only when Resolute is away or a passage was interrupted',()=>{
@@ -83,5 +83,17 @@ test('call resumes a detached corvette at its saved position but does not borrow
   assert.equal(ctx.resumed,mode!=='escorting');
   assert.equal(ctx.snapshot.x,mode==='escorting'?0:395);
   assert.equal(ctx.snapshot.mode,mode==='escorting'?'escorting':'returning');
+ }
+});
+
+test('Ship is a tighter fixed view than Local, with larger ship art',()=>{
+ const config=source.slice(source.indexOf('const fixedViewSpan='),source.indexOf('const overviewCards='));
+ for(const [width,height] of [[390,700],[1200,740]]){
+  const {spans,art}=vm.runInNewContext(config+
+   '({spans:["ship","local","region"].map(mode=>width/(fixedScale(mode)*1.15)),art:nearShipArt})',
+   {width,height,worldW:2400,worldH:1250,project:n=>n*1.15});
+  assert.ok(spans[1]>spans[0]*4);
+  assert.ok(spans[2]>spans[1]);
+  assert.ok(art.ship>art.local);
  }
 });

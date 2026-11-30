@@ -16230,7 +16230,9 @@ function tick(now){
  }
  syncSereinCinemaAudio();
  if(cargoRecoverySession)updateCargoRecoveryHud();
- updateFlightPopulation();updateFleetReturnHud();updateSupplyHud();syncBattleTally();updateHangarEngineVisual();updateThruster();showShieldControl();syncWingmanCommands();updateCapitalHud();updateEscortHud();updateCustomRange();updateSurgeHud();updateWingRadio(dt);syncFlightView();updateResoluteDockHud();updateBlackwaterLandingHud();if(state!=='menu'&&!cargoBayOn())draw(elapsed);
+ updateFlightPopulation();updateFleetReturnHud();updateSupplyHud();syncBattleTally();updateHangarEngineVisual();updateThruster();showShieldControl();syncWingmanCommands();updateCapitalHud();updateEscortHud();updateCustomRange();updateSurgeHud();updateWingRadio(dt);syncFlightView();updateResoluteDockHud();updateBlackwaterLandingHud();
+ // The Galaxy Map covers the flight canvas. Keep transfer logic running, but do not draw behind it.
+ if(state!=='menu'&&!cargoBayOn()&&(!transferTransit||transferView?.hidden!==false))draw(elapsed);
  if(capitalHangarApproach&&(motion?.matches||capitalHangarApproach.elapsed>=capitalHangarZoomSeconds))finishCapitalHangarApproach();
  frame=requestAnimationFrame(tick);
 }

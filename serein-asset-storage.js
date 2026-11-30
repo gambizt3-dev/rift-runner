@@ -13,3 +13,26 @@ source.decode().then(()=>{
  show(document.querySelector('#art'),{assetId:'serein.freighter.landing-gear',name:'Civ-Freighter · Landing gear',path:c.toDataURL(),behavior:'Separate retractable sprite layer'});
 }).catch(()=>{});
 document.querySelector('#play').addEventListener('toggle',e=>{const c=document.querySelector('#floor');if(e.target.open&&!c.firstChild){const f=document.createElement('iframe');f.title='Shared Serein Dock Test';f.src='./serein-dock-concept.html?storage=1';c.append(f);}});
+// The old page URL still opens the cargo assets; the hash is a shareable direct tab link.
+const assetTabs=[...document.querySelectorAll('[role="tab"]')];
+function selectAssetTab(tab,{focus=false,updateUrl=true}={}){
+ if(!tab)return;
+ for(const entry of assetTabs){
+  const selected=entry===tab;
+  entry.setAttribute('aria-selected',String(selected));entry.tabIndex=selected?0:-1;
+  document.getElementById(entry.getAttribute('aria-controls')).hidden=!selected;
+ }
+ if(updateUrl){const next='#'+tab.getAttribute('aria-controls');if(location.hash!==next)history.replaceState(null,'',next);}
+ if(focus)tab.focus();
+}
+for(const tab of assetTabs){
+ tab.addEventListener('click',()=>selectAssetTab(tab));
+ tab.addEventListener('keydown',event=>{
+  const i=assetTabs.indexOf(tab),n=assetTabs.length;
+  const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
+  if(typeof next==='number'){event.preventDefault();selectAssetTab(assetTabs[next],{focus:true});}
+ });
+}
+function syncAssetTabHash(){selectAssetTab(assetTabs.find(tab=>'#'+tab.getAttribute('aria-controls')===location.hash)??document.getElementById('tab-mission'),{updateUrl:false});}
+document.getElementById('open-mission').addEventListener('click',event=>{event.preventDefault();selectAssetTab(document.getElementById('tab-mission'),{focus:true});});
+window.addEventListener('hashchange',syncAssetTabHash);syncAssetTabHash();

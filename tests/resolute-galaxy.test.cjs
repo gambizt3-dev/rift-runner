@@ -35,7 +35,7 @@ test('sprite points toward all cardinal and diagonal travel headings, including 
  assert.match(source,/nearView=viewMode==='ship'\|\|viewMode==='local'/);
  assert.match(source,/if\(nearView\)changed\(escortChibi,'transform','rotate\('/);
  assert.match(source,/admiralMedallion\(escortFace/);
- assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=smooth-travel-backdrop-1/);
+ assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=resolute-recall-clock-1/);
 });
 
 test('recall is available at either carrier only when Resolute is away or a passage was interrupted',()=>{

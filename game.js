@@ -40,6 +40,8 @@ const crossWatchHud=document.getElementById('cross-watch-hud'),crossWatchStatus=
 const crossBattleRequest=/^\?cross-battle=blackwake&join=(intercept|reinforce)&vessel=rift-carrier$/.exec(window.location?.search??'');
 const galaxyTransferRequest=/^\?transfer=(bifrost|rift-carrier)$/.exec(window.location?.search??'');
 let transferTransit=null;
+const transferReturn=document.getElementById('fighter-transit-return');
+const galaxyOverlayActive=()=>!!transferTransit&&!transferTransit.minimized;
 let fleetReturnAuto=false;
 const fleetReturnHud=document.getElementById('fleet-return-hud'),fleetReturnStatus=document.getElementById('fleet-return-status'),fleetReturnAction=document.getElementById('fleet-return-action');
 const fleetRepairAction=document.getElementById('fleet-repair-action'),fleetRepairBar=document.getElementById('fleet-repair-progress'),
@@ -148,7 +150,7 @@ battleFleetViewToggle?.addEventListener('click',()=>{
  syncFlightView();
 });
 function canSwitchFlightView(){
- return state==='play'&&!flightMode.scaleFly&&!document.hidden&&!routeParked&&!hangarDialog?.open&&!capitalLocked()&&!transferTransit&&!playerIngress&&!capitalHangarApproach;
+ return state==='play'&&!flightMode.scaleFly&&!document.hidden&&!routeParked&&!hangarDialog?.open&&!capitalLocked()&&!galaxyOverlayActive()&&!playerIngress&&!capitalHangarApproach;
 }
 function syncFlightView(){
  if(!flightView)return;
@@ -928,7 +930,7 @@ function flightCamera(ship=missionDeparture?.craft??p){
 }
 function canPanTowardCapital(){
  return !motion?.matches&&(state==='play'||state==='pause')&&p?.hp>0&&currentFlightViewMode()==='normal'&&
-  !capitalLocked()&&!supplyZone&&!transferTransit&&!playerIngress&&!missionDeparture&&!flightMode.simWatch&&
+  !capitalLocked()&&!supplyZone&&!galaxyOverlayActive()&&!playerIngress&&!missionDeparture&&!flightMode.simWatch&&
   !flightMode.scaleFly&&!flightMode.fighterBattle&&currentDockingShipClass()==='fighter';
 }
 function nearestCapitalCameraHull(fighter,ships,reach){
@@ -1934,7 +1936,7 @@ function parkAudio(){
  stopPegasusReveal();
  resumeAfterHangar=false;
  audioParked=true;watchSound=false;syncWatchSound();stopNativePreview();releasePhoneAudio();cancelHangarPress();cancelCanopyAudio();retireAudio();
- if(!transferTransit&&!flightMode.scaleFly&&(state==='play'||state==='arrive'))pause();
+ if(!galaxyOverlayActive()&&!flightMode.scaleFly&&(state==='play'||state==='arrive'))pause();
 }
 function showAudioReady(){
  if(!audioParked||document.hidden)return;
@@ -2027,7 +2029,7 @@ function beginLandingRequest(event,ship,grant){
 function advanceLandingRequest(){
  const call=landingRequest;
  if(!call)return;
- if(call.ship!==capitalShip||state!=='play'||document.hidden||routeParked||transferTransit||hangarDialog?.open||!(p?.hp>0)){dropLandingRequest();return;}
+ if(call.ship!==capitalShip||state!=='play'||document.hidden||routeParked||galaxyOverlayActive()||hangarDialog?.open||!(p?.hp>0)){dropLandingRequest();return;}
  if(!call.ended&&elapsed<(call.playing&&soundOn?call.max:call.end))return;
  const useRadio=call.playing&&soundOn;
  dropLandingRequest();
@@ -3416,7 +3418,7 @@ function requestCapitalManeuver(event){
  const c=capitalShip;
  if(c?.resoluteDock?.phase==='approach')return requestResoluteManeuver(event);
  if(c?.blackwaterLanding?.phase==='approach')return requestCrosswindManeuver(event);
- if(!c||c.resoluteDock||c.repairReadyAt||transferTransit||event.isTrusted!==true||state!=='play'||document.hidden||routeParked||hangarDialog?.open||capitalHangarApproach)return;
+ if(!c||c.resoluteDock||c.repairReadyAt||galaxyOverlayActive()||event.isTrusted!==true||state!=='play'||document.hidden||routeParked||hangarDialog?.open||capitalHangarApproach)return;
  if(landingRequest)return;
  if(c.phase==='flight'&&!p.dockingClearance){
   if(!canDockShipClass(currentDockingShipClass(),c.vessel.hullClass))return;
@@ -5090,10 +5092,11 @@ function showGalaxyView(chart,from,url){
  transferView.dataset.chart=chart;transferView.hidden=false;refreshSoundActivation?.();
  if(arenaScreen)arenaScreen.inert=true;
  if(transferTitle)transferTitle.textContent=chart==='picker'?'Galaxy Map':'Galaxy Map · In Transit';
+ if(transferReturn)transferReturn.hidden=chart!=='resolute-call';
  if(transferAbort)transferAbort.textContent=chart==='picker'?'Back to flight':'Abort transfer';
  transferChart.setAttribute('tabindex',chart==='picker'?'0':'-1');
  transferChart.setAttribute('src',url);
- transferAbort?.focus({preventScroll:true});
+ (chart==='resolute-call'?transferReturn:transferAbort)?.focus({preventScroll:true});
  if(chart==='picker'){
   const queue=p.dockQueuedUntil;
   clearInput({preserveDockVoice:true});p.dockQueuedUntil=queue;
@@ -5116,6 +5119,31 @@ flightMapButton?.addEventListener('click',event=>{
 transferChart?.addEventListener('load',()=>{
  if(transferTransit&&transferChart.getAttribute('src')===transferTransit.url)transferTransit.ready=true;
 });
+function tickMinimizedRecall(now){
+ const t=transferTransit;
+ if(t?.chart!=='resolute-call'||!t.minimized||!t.ready||document.hidden||now<(t.nextTick??0))return;
+ t.nextTick=now+85;
+ transferChart?.contentWindow?.postMessage({type:'rift-resolute-recall-clock',background:true},window.location.origin);
+}
+function minimizeResoluteRecall(){
+ const t=transferTransit;
+ if(t?.chart!=='resolute-call'||t.minimized)return;
+ t.minimized=true;t.nextTick=0;
+ transferView.hidden=true;
+ if(arenaScreen)arenaScreen.inert=false;
+ tickMinimizedRecall(performance.now());refreshSoundActivation?.();syncArrivalControls();liveFocus();
+}
+function reopenResoluteRecall(){
+ const t=transferTransit;
+ t.minimized=false;transferView.hidden=false;
+ if(arenaScreen)arenaScreen.inert=true;
+ transferChart?.contentWindow?.postMessage({type:'rift-resolute-recall-clock',background:false},window.location.origin);
+ const queue=p.dockQueuedUntil;
+ clearInput({preserveDockVoice:true});p.dockQueuedUntil=queue;
+ refreshSoundActivation?.();
+ transferReturn?.focus({preventScroll:true});
+}
+transferReturn?.addEventListener('click',event=>{if(event.isTrusted)minimizeResoluteRecall();});
 function exitFlightMap(){
  closeGalaxyTransfer();syncArrivalControls();
  if(!flightMapButton?.hidden)flightMapButton?.focus({preventScroll:true});else liveFocus();
@@ -5147,7 +5175,9 @@ function canCallResolute(){
  !c.resoluteDock&&!c.transfer&&(rn002Detached()||rn002CarrierId()!==currentCapitalId(c))&&p?.hp>0);
 }
 resoluteCallButton?.addEventListener('click',event=>{
- if(!event.isTrusted||!canCallResolute())return;
+ if(!event.isTrusted)return;
+ if(transferTransit?.chart==='resolute-call'&&transferTransit.minimized&&!hangarDialog?.open){reopenResoluteRecall();return;}
+ if(!canCallResolute())return;
  const from=capitalShip,target=currentCapitalId(from),origin=target==='bifrost'?'rift-carrier':'bifrost';
  const url='./galaxy-map.html?escort-ride=1&escort-call=1&vessel='+origin+'&to='+target+'&tracking=chibi-1';
  const previousArmada=rn002ArmadaPreview;
@@ -5162,7 +5192,12 @@ function receiveResoluteCall(event,t){
  if(!t.ready||event.origin!==window.location.origin||event.source!==transferChart?.contentWindow||
     d?.type!=='rift-resolute-passage'||d.vessel!=='RN:002'||d.origin!==t.origin||d.target!==t.target||t.from!==capitalShip)return;
  const eta=resolutePassageStatus(d.phase,d.seconds,t.target);
- if(eta){if(transferStatus.textContent!==eta)transferStatus.textContent=eta;return;}
+ if(eta){
+  if(transferStatus.textContent!==eta)transferStatus.textContent=eta;
+  const n=Number.isFinite(d.seconds)&&d.seconds>=0&&d.seconds<=7200?Math.max(1,Math.ceil(d.seconds)):null;
+  t.countdown=n===null?null:Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  return;
+ }
  if(d.phase!=='arrived')return;
  const position=t.targetChart?.sample?.();
  if(position?.id!==t.target||!position.sector||!Number.isFinite(position.x)||!Number.isFinite(position.y)||
@@ -5170,7 +5205,8 @@ function receiveResoluteCall(event,t){
  writeResolutePassageArmada({id:'RN:002',mode:'escorting',attachedTo:t.target,sector:position.sector,x:position.x,y:position.y,target:null,persistent:true,savedAt:Date.now()});
  t.from.resoluteArrival={at:null};
  t.from.transferNotice='Naomi Rook · Resolute joining '+vesselName(t.target)+'’s escort';
- t.complete=true;closeGalaxyTransfer();syncArrivalControls();liveFocus();
+ t.complete=true;closeGalaxyTransfer();syncArrivalControls();
+ if(!t.minimized)liveFocus();
 }
 function resolutePassageDestination(ship){
  return currentCapitalId(ship)==='bifrost'?'rift-carrier':'bifrost';
@@ -5423,7 +5459,7 @@ escortAction?.addEventListener('click',event=>{
 let returnFlightToCarrier=false;
 let state='menu',p,playerIngress=null,missionDeparture=null,battleDebrief='',elapsed=0,last=0,shake=0,frame=0,movePtr=null,thrustPtr=null,moveKey=null,movePulse=null,heldMove=null,aimPtr=null,scale=1,viewW=1,viewH=1,hiDpi=1,frameW=VIEW_W,frameH=VIEW_H;
 const refreshSoundActivation=window.RiftSoundActivation?.({
- needed:()=>soundOn&&!routeParked&&!transferTransit&&state!=='watch'&&audio?.state!=='running'&&
+ needed:()=>soundOn&&!routeParked&&!galaxyOverlayActive()&&state!=='watch'&&audio?.state!=='running'&&
   !!(window.AudioContext||window.webkitAudioContext),
  host:()=>hangarDialog?.open?hangarDialog:document.querySelector('dialog[open]')??document.body,
  skip:target=>!!(target?.closest?.('a[href], #sound-on, #test-sound, #test-engine, #test-phone-audio')||target?.closest?.('label')?.querySelector?.('#sound-on')),
@@ -7439,7 +7475,7 @@ function beginMissionDeparture(){
 const restart=event=>{
  if(privateCrossRun||flightMode.directorPreview)return;
  if(playerLoss||flightMode.supplyRun)return;
- if(onlineBattle||isCrossWatch()||state==='menu'||transferTransit||playerIngress||missionDeparture||document.hidden||hangarDialog?.open)return;
+ if(onlineBattle||isCrossWatch()||state==='menu'||galaxyOverlayActive()||playerIngress||missionDeparture||document.hidden||hangarDialog?.open)return;
  if(!flushBattleDamage()){warnDamageSave();return;}
  if((requiresBattleRepair()&&p.hp<=0)||!loanerSnapshot&&!canLaunchBuild()){enterMainMenu();return;}
  unlockAudio(undefined,event);
@@ -8894,8 +8930,9 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)toggleSupplyView();return;
  }
  if(flightMode.simWatch&&(flightKeys.has(e.code)||['Digit1','Digit2','KeyQ','KeyR'].includes(e.code))){if(document.activeElement===canvas)e.preventDefault();return;}
- if(transferTransit){
+ if(galaxyOverlayActive()){
   if(e.code==='Escape'&&transferTransit.chart==='picker'){e.preventDefault();exitFlightMap();}
+  else if(e.code==='Escape'&&transferTransit.chart==='resolute-call'){e.preventDefault();minimizeResoluteRecall();}
   return;
  }
  if(flightKeyboardActive()&&['KeyQ','KeyE','KeyR'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]'))){
@@ -8945,7 +8982,7 @@ window.addEventListener('keyup',e=>{
 });
 window.addEventListener('blur',()=>{
  if(hangarDialog?.open){cancelBoarding();cancelHangarPress();}
- if(transferTransit||cargoBayOn())return;
+ if(galaxyOverlayActive()||cargoBayOn())return;
  clearInput();
  // Free Fly is a no-save test. Safari can drop window focus during normal
  // touch interaction; release the controls without throwing up a pause menu.
@@ -12506,7 +12543,7 @@ const blackwaterLandingPads=Object.freeze(crosswindHull?.pads.map(p=>p.y)??[]);
 const crosswindPadX=crosswindHull?.pads[0].x??0;
 const blackwaterLandingRange=210,blackwaterClearanceRange=280;
 function blackwaterLandingTarget(){
- if(state!=='play'||routeParked||transferTransit||hangarDialog?.open||p.hp<=0||
+ if(state!=='play'||routeParked||galaxyOverlayActive()||hangarDialog?.open||p.hp<=0||
     capitalShip?.phase!=='flight'||resoluteLatched()||pendingCarrierSortie||loanerSnapshot||
     onlineBattle||flightMode.id!=='free-flight')return null;
  return blackwaterFleetPose(capitalShip,elapsed);
@@ -12884,7 +12921,15 @@ function resoluteApproachNote(dock,check){
  return check.ready?side+' pad ready':side+' pad · '+(check.gap>resolutePad.radius?'Enter ring':'Match speed');
 }
 function updateResoluteDockHud(){
- if(resoluteCallButton){const hidden=!canCallResolute();if(resoluteCallButton.hidden!==hidden)resoluteCallButton.hidden=hidden;}
+ if(resoluteCallButton){
+  const t=transferTransit,waiting=t?.chart==='resolute-call'&&t.minimized;
+  const hidden=waiting?state!=='play'||document.hidden||routeParked:!canCallResolute();
+  if(resoluteCallButton.hidden!==hidden)resoluteCallButton.hidden=hidden;
+  const label=waiting?(t.countdown?'Resolute ETA '+t.countdown:'Resolute ETA'):'Call Resolute';
+  const compact=waiting?(t.countdown?'Resolute '+t.countdown:'Resolute ETA'):'Call Resolute';
+  if(resoluteCallButton.textContent!==label)resoluteCallButton.textContent=label;
+  if(resoluteCallButton.dataset.compact!==compact)resoluteCallButton.dataset.compact=compact;
+ }
  if(!resoluteDockHud)return;
  const craft=resoluteDockPose(),dock=capitalShip?.resoluteDock;
  const visible=state==='play'&&p.hp>0&&craft&&!transferTransit&&
@@ -16163,6 +16208,7 @@ function updateFlightPopulation(){
  if(flightPopulation.textContent!==text)flightPopulation.textContent=text;
 }
 function tick(now){
+ tickMinimizedRecall(now);
  if(sereinCargoScene&&sereinCargoScene.zone!==supplyZone)closeSereinCargoBay(true,false);
  if(cargoBayOn()){last=now;frame=requestAnimationFrame(tick);return;}
  syncPrivateCrossHud();
@@ -16184,7 +16230,7 @@ function tick(now){
   else if(state==='watch'){simulateCrossWatch(dt);if(duelResult&&arenaMusic)stopArenaMusic();}
   else if(state==='arrive')advancePlayerIngress(dt);
   else if(state==='play'&&transferTransit?.chart==='corvette'){advanceResolutePassage(dt);}
-  else if(state==='play'&&transferTransit?.chart==='resolute-call'){}
+  else if(state==='play'&&transferTransit?.chart==='resolute-call'&&!transferTransit.minimized){}
    else if(state==='play'&&missionBorderOn()){updateMissionBorder(dt);}
   else if(state==='play'&&(sereinCinema()||maybeShowSereinCockpit())){advanceSereinCinema(dt);}
   else if(state==='play'&&capitalLocked()){

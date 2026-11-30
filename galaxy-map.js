@@ -1153,8 +1153,19 @@
   }
   if(current&&pendingBifrostLocate)pick('bifrost',true,true);
  }
+ let recallInBackground=false;
+ if(escortRide&&escortCall)window.addEventListener('message',event=>{
+  const data=event.data;
+  if(event.source!==window.parent||event.origin!==window.location.origin||
+    data?.type!=='rift-resolute-recall-clock'||typeof data.background!=='boolean')return;
+  recallInBackground=data.background;
+  if(recallInBackground)advanceFrame(performance.now(),true);
+ });
  function advance(now){
   window.requestAnimationFrame(advance);
+  if(!recallInBackground)advanceFrame(now,false);
+ }
+ function advanceFrame(now,background){
   if(document.hidden){last=null;return;}
   const dt=last===null?0:Math.min(.18,Math.max(0,(now-last)/1000));last=now;
   const snapshot=online?.sample(now);
@@ -1183,6 +1194,7 @@
    else if(chosen===escortId&&previousSector!==escort.sector)updateDetail();
    escortControls();
   }
+  if(background)return;
   const supply=supplyOrder();
   if(supply?.stationId&&!supply.voyage)window.RiftMissions.ensureSupplyVoyage?.();
   advanceSupply(now,supply);

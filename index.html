@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=galaxy-map-framing-1" defer></script>
+<script src="game.js?v=resolute-return-flight-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -207,6 +207,8 @@
  #arena-screen .stage #capital-dock-action[data-named-dock]{max-width:min(148px,48vw);white-space:normal;overflow-wrap:normal;text-align:center;line-height:1.15}
  #arena-screen .stage #capital-dock-action[data-named-dock]::after{white-space:normal;line-height:1.18}
  #resolute-dock-action[hidden],#blackwater-landing-action[hidden],#resolute-passage[hidden]{display:none!important}
+ #fighter-transit .fighter-transit-actions{flex:none;display:grid;gap:4px}
+ #fighter-transit .fighter-transit-actions button{white-space:nowrap}
  #fighter-transit[data-chart=corvette] iframe,#fighter-transit[data-chart=resolute-call] iframe{pointer-events:auto}
  #arena-screen .stage #capital-dock-stage-note:not([hidden]){
   position:static;display:block;max-width:min(60ch,100%);white-space:normal;padding:3px 5px;
@@ -870,7 +872,7 @@
 </div>
 </main>
 <section id="fighter-transit" class="fighter-transit" aria-label="Fighter in transit" hidden>
- <header><div><strong id="fighter-transit-title">Galaxy Map</strong><p id="fighter-transit-status" role="status"></p></div><button id="fighter-transit-abort" class="hangar-back" type="button">Abort transfer</button></header>
+ <header><div><strong id="fighter-transit-title">Galaxy Map</strong><p id="fighter-transit-status" role="status"></p></div><div class="fighter-transit-actions"><button id="fighter-transit-return" class="hangar-back" type="button" hidden>Back to flight</button><button id="fighter-transit-abort" class="hangar-back" type="button">Abort transfer</button></div></header>
  <iframe id="fighter-transit-chart" title="Galaxy Map" tabindex="-1"></iframe>
 </section>
 <dialog id="hangar" class="hangar" aria-labelledby="hangar-title">

@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=sandbox-hull-hp-1" defer></script>
+<script src="game.js?v=hangar-unload-fade-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -167,6 +167,9 @@
  #hangar-unload-slot #supply-unload-tally img{width:17px;height:17px}
  #hangar-unload-slot #supply-unload-tally strong{font-size:15px}
  #hangar-unload-slot #supply-unload-retry:not([hidden]){pointer-events:auto;min-height:44px}
+ #hangar-unload-slot>#supply-unload-tally{transition:opacity .48s ease}
+ #hangar-unload-slot>#supply-unload-tally[data-unload-fading]{opacity:0}
+ @media(prefers-reduced-motion:reduce){#hangar-unload-slot>#supply-unload-tally{transition:none}}
  #cockpit-quest-list .cockpit-replay-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
  #cockpit-quest-list .cockpit-replay-button{min-height:44px;max-width:100%;padding-inline:8px;font-size:11px}
  #supply-unload-progress:not([hidden]){width:100%;height:8px;accent-color:#76dbc4}

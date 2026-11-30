@@ -4639,7 +4639,15 @@ function fetchSupplyStock(ship){
   }).catch(()=>{}).finally(()=>{clearTimeout(timeout);stock.pending=false;});
 }
 const supplyTallyRetry=document.getElementById('supply-unload-retry'),supplyTallyProgress=document.getElementById('supply-unload-progress');
-let supplyUnloadDisplay=null;
+let supplyUnloadDisplay=null,hangarUnloadPeek=null;
+function hangarUnloadVisibility(previous,job,phase,now){
+ // The normal countdown is a brief glance, but a failed save needs its Retry
+ // action available. Restart once to show the final transferred totals.
+ const beat=phase==='done'?'done':'active';
+ const next=previous?.job===job&&previous.beat===beat?previous:{job,beat,since:now};
+ const age=now-next.since;
+ return {next,hidden:phase!=='failed'&&age>=5500,fading:phase!=='failed'&&age>=5000};
+}
 function syncSupplyUnloadDisplay(){
  const c=capitalShip,cockpit=!supplyZone&&state==='play'&&flightMode.supplyRun&&c?.supplyReturned&&c.phase==='docked'&&!c.berthMove&&!routeParked;
  const inHangar=hangarDialog?.open&&supplyHere();
@@ -4672,7 +4680,11 @@ function syncSupplyUnloadDisplay(){
  const left=started?Math.max(0,Math.ceil((started+hold-now)/1000)):Math.ceil(hold/1000);
  const clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  if(supplyTally){
-  supplyTally.hidden=false;supplyTally.dataset.phase=phase;
+  const peek=inHangar?hangarUnloadVisibility(hangarUnloadPeek,job,phase,performance.now()):null;
+  if(peek)hangarUnloadPeek=peek.next;
+  supplyTally.hidden=peek?.hidden??false;
+  supplyTally.toggleAttribute('data-unload-fading',!!peek?.fading&&!peek.hidden);
+  supplyTally.dataset.phase=phase;
   for(const {key,total,delta} of supplyTallyRows){
    const gain=Math.floor((delivery?.[key]??0)*progress),base=job.supplyStock?.base?.[key],hasBase=validStock(base);
    const amount=supplyTallyFormat.format(hasBase?base+gain:gain),deltaText=hasBase?'+'+supplyTallyFormat.format(gain):'added · stock unavailable';
@@ -9345,7 +9357,7 @@ hangarDialog?.addEventListener('cancel',event=>{
  cancelHangarPress();
 });
 hangarDialog?.addEventListener('close',()=>{
- resetHangarFormation();
+ hangarUnloadPeek=null;resetHangarFormation();
  const launched=hangarLaunching;hangarLaunching=false;cancelBoarding();leaveCockpit(false);hangarTryHull=null;
  cancelHangarPress();cancelCanopyAudio();stopThruster(true);
  setWeaponPicker(null);setCanopy(false);

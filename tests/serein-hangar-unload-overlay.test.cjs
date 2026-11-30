@@ -41,3 +41,18 @@ test('completed combat orders cannot be preselected via a direct Hangar or launc
  assert.match(g,/if\(!order\|\|order\.victoryAt\)return null;\s*const id='intercept'/);
  assert.match(read('carrier-bridge.js'),/launch\.hidden=isWing\?!mission\?\.completedAt:!combat\|\|!mission\|\|!!mission\.victoryAt/);
 });
+test('Hangar tally waits five seconds, then fades and hides; a new completion gets its own peek',()=>{
+ const g=read('game.js'),v={};
+ vm.createContext(v);vm.runInContext(g.slice(g.indexOf('function hangarUnloadVisibility('),g.indexOf('function syncSupplyUnloadDisplay(')),v);
+ const job={},view=(prior,phase,ms,forJob=job)=>v.hangarUnloadVisibility(prior,forJob,phase,ms);
+ let x=view(null,'unloading',100);
+ assert.equal(view(x.next,'unloading',5099).fading,false);
+ assert.equal(view(x.next,'rolling',5100).fading,true);
+ assert.equal(view(x.next,'rolling',5599).hidden,false);
+ assert.equal(view(x.next,'unloading',5600).hidden,true);
+ assert.equal(view(x.next,'failed',6000).hidden,false);
+ x=view(x.next,'done',7000);assert.equal(x.hidden,false);
+ assert.equal(view(x.next,'done',12500).hidden,true);
+ assert.equal(view(null,'done',13000).hidden,false);
+ assert.match(read('index.html'),/supply-unload-tally\[data-unload-fading\]\{opacity:0\}/);
+});

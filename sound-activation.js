@@ -59,7 +59,7 @@ window.RiftStoryWake=({title,detail,wake,skip})=>{
   if(sheet.open)sheet.close();
   sheet.remove();return true;
  };
- const choose=(event,run)=>{if(!event.isTrusted)return;event.preventDefault();if(close())run?.();};
+ const choose=(event,run)=>{if(!event.isTrusted)return;event.preventDefault();if(close())run?.(event);};
  play.addEventListener('click',e=>choose(e,wake));
  silent.addEventListener('click',e=>choose(e,skip));
  sheet.addEventListener('cancel',e=>choose(e,skip));

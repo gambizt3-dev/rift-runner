@@ -1936,7 +1936,7 @@ function parkAudio(){
  stopPegasusReveal();
  resumeAfterHangar=false;
  audioParked=true;watchSound=false;syncWatchSound();stopNativePreview();releasePhoneAudio();cancelHangarPress();cancelCanopyAudio();retireAudio();
- if(!galaxyOverlayActive()&&!flightMode.scaleFly&&(state==='play'||state==='arrive'))pause();
+ if(!supplyZone?.approachWake&&!galaxyOverlayActive()&&!flightMode.scaleFly&&(state==='play'||state==='arrive'))pause();
 }
 function showAudioReady(){
  if(!audioParked||document.hidden)return;
@@ -4231,21 +4231,45 @@ function stopSupplyApproachVoice(){
  const a=supplyApproachVoice;if(!a)return;supplyApproachVoice=null;
  try{a.pause();}catch{}
 }
-function advanceSupplyPilotApproach(zone,c,time){
- if(zone.visit||zone.approachSent||state!=='play'||document.hidden||p?.hp<=0)return;
+function beginSupplyPilotApproach(zone,src,event){
+ if(zone!==supplyZone||zone.approachSent||state!=='play'||document.hidden||p?.hp<=0)return;
+ const time=elapsed;
+ zone.approachSent=true;zone.approachUntil=time+7.4;zone.trafficReplyAt=zone.approachUntil+1.35;
+ if(!soundOn||!src)return;
+ if(event)unlockAudio(undefined,event);
+ stopSupplyApproachVoice();
+ const voice=new Audio(src);supplyApproachVoice=voice;voice.volume=.88;
+ zone.approachMedia=voice;
+ voice.onended=()=>{if(supplyApproachVoice!==voice)return;supplyApproachVoice=null;zone.approachUntil=elapsed;zone.trafficReplyAt=elapsed+1.35;};
+ const failed=()=>{if(supplyApproachVoice===voice){supplyApproachVoice=null;zone.approachMedia=null;}};
+ voice.onerror=failed;
+ voice.onplaying=()=>{
+  if(supplyApproachVoice!==voice||!Number.isFinite(voice.duration))return;
+  zone.approachUntil=elapsed+Math.max(7.4,voice.duration+1.5);zone.trafficReplyAt=zone.approachUntil+1.35;
+ };
+ // Use the trusted tap itself. Delaying play() for radio static drops
+ // Safari's activation, leaving a talking portrait but no recording.
+ try{voice.play().catch(failed);}catch{failed();}
+}
+function advanceSupplyPilotApproach(zone,c){
+ if(zone.visit||zone.approachWake||zone.approachSent||state!=='play'||document.hidden||p?.hp<=0)return;
  const margin=clamp(192+Math.hypot(p.vx,p.vy)*.55,192,330);
  const near={x:c.x-margin,y:c.y-margin,w:c.w+2*margin,h:c.h+2*margin};
  if(!supplyRingInView(zone,near))return;
- zone.approachSent=true;zone.approachUntil=time+7.4;zone.trafficReplyAt=zone.approachUntil+1.35;
- const pilot=zone.approachPilot,src=zone.ship?.vessel===bifrostCapital?null:window.RiftPlayerRoster?.supplyApproachVoice?.[pilot?.voice];
- if(!soundOn)return;
- if(src){
-  stopSupplyApproachVoice();const voice=new Audio(src);supplyApproachVoice=voice;voice.volume=.88;
-  voice.onended=()=>{if(supplyApproachVoice!==voice)return;supplyApproachVoice=null;zone.approachUntil=elapsed;zone.trafficReplyAt=elapsed+1.35;};
-  voice.onerror=()=>{if(supplyApproachVoice===voice)supplyApproachVoice=null;};
-  voice.onloadedmetadata=()=>{if(supplyApproachVoice===voice&&Number.isFinite(voice.duration)){zone.approachUntil=time+Math.max(7.4,voice.duration+1.5);zone.trafficReplyAt=zone.approachUntil+1.35;}};
-  playValeCodecVoice(voice,()=>supplyApproachVoice===voice).catch(()=>{if(supplyApproachVoice===voice)supplyApproachVoice=null;});
- }else tone('sine',660,790,.075,.07);
+ const pilot=zone.approachPilot,src=zone.ship?.vessel===bifrostCapital?null:window.RiftPlayerRoster?.supplyApproachVoice?.[pilot?.voice??'male'];
+ if(src&&soundOn){
+  const resume=(event)=>{
+   zone.approachWake=null;
+   beginSupplyPilotApproach(zone,event?src:null,event);
+   if(state==='play')liveFocus();
+  };
+  zone.approachWake=window.RiftStoryWake?.({
+   title:'Incoming flight dialogue',detail:'Tap once to hear your pilot’s approach call.',
+   wake:event=>resume(event),skip:()=>resume(null)
+  });
+  if(zone.approachWake){clearInput({preserveDockVoice:true});return;}
+ }
+ beginSupplyPilotApproach(zone,src);
 }
 function advanceSupplyTrafficReply(zone){
  if(!zone.approachSent||zone.trafficReplySent||state!=='play'||document.hidden||!(p?.hp>0))return;
@@ -15799,7 +15823,7 @@ function draw(t){
   drawDepthLayers();
  }
  if(supplyZone){
-  if(!sereinCinema()){advanceSupplyPilotApproach(supplyZone,camera,elapsed);advanceSupplyTrafficReply(supplyZone);}
+  if(!sereinCinema()){advanceSupplyPilotApproach(supplyZone,camera);advanceSupplyTrafficReply(supplyZone);}
   if(!supplyZone.musicSighted&&state==='play'&&supplyRingInView(supplyZone,camera)){supplyZone.musicSighted=true;supplyZone.focusStarted=t;syncArenaMusic();}
   supplyZone.focus=spaceBaseFocus(supplyZone,p,t);
   paintSupplyDeepSpace(camera,supplyZone,t);paintSupplyFlyby(camera,supplyZone,t,true);paintSupplyInterestPlanet(camera,supplyZone);
@@ -16210,7 +16234,7 @@ function updateFlightPopulation(){
 function tick(now){
  tickMinimizedRecall(now);
  if(sereinCargoScene&&sereinCargoScene.zone!==supplyZone)closeSereinCargoBay(true,false);
- if(cargoBayOn()){last=now;frame=requestAnimationFrame(tick);return;}
+ if(cargoBayOn()||supplyZone?.approachWake){last=now;frame=requestAnimationFrame(tick);return;}
  syncPrivateCrossHud();
  if(onlineCorsair&&state==='menu'&&!document.hidden&&!routeParked&&!corsairLobbyBusy&&now>=corsairNextCheck){
   corsairNextCheck=now+2800;void refreshCorsairLobby();

@@ -33,9 +33,9 @@ test('sprite points toward all cardinal and diagonal travel headings, including 
  const craft={mode:'independent',x:2390,y:410,sector:'reach',target:{x:90,y:410,sector:'frontier'}};
  step(craft,null,1);assert.equal(craft.sector,'frontier');assert.equal(craft.x,34);assert.equal(craft.heading,90);
  assert.match(source,/nearView=viewMode==='ship'\|\|viewMode==='local'/);
- assert.match(source,/if\(nearView\)changed\(escortChibi,'transform','rotate\('/);
+ assert.match(source,/changed\(escortChibi,'transform',rotation\)/);
  assert.match(source,/admiralMedallion\(escortFace/);
- assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=resolute-recall-clock-1/);
+ assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=resolute-thrusters-1/);
 });
 
 test('recall is available at either carrier only when Resolute is away or a passage was interrupted',()=>{

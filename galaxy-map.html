@@ -16,7 +16,7 @@
 <script src="./fighter-registry.js?v=mid-damage-1" defer></script>
 <script src="./fighter-parking.js?v=2" defer></script>
 <script src="./frigate-hulls.js?v=1" defer></script>
-<script src="./galaxy-map.js?v=resolute-recall-clock-1" defer></script>
+<script src="./galaxy-map.js?v=resolute-thrusters-1" defer></script>
  <style>
  #supply-chart-brief{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .55s ease}
  #supply-chart-brief[hidden]{display:none}
@@ -59,6 +59,13 @@
 
 /* Avoid redrawing a live drop-shadow over the moving pixel sprite and label. */
 #galaxy-atlas[data-escort-tracking] .target[data-location="RN:002"]>g{filter:none;scale:none}
+.resolute-exhaust-particle{animation:rift-resolute-jet .76s linear infinite;animation-delay:var(--jet-delay)}
+@keyframes rift-resolute-jet{
+ 0%{opacity:0;transform:translate(0,0)}
+ 18%{opacity:.94}
+ 100%{opacity:0;transform:translate(var(--jet-dx),var(--jet-length))}
+}
+@media(prefers-reduced-motion:reduce){.resolute-exhaust-particle{display:none;animation:none}}
 #galaxy-atlas[data-escort-tracking] .fixed-map-view,#galaxy-atlas[data-escort-tracking] .galaxy-sector-cell{pointer-events:auto}
 </style>
 <style>

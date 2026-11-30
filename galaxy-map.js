@@ -678,7 +678,7 @@
  const escortDestination=escortOrigin===bifrostId?pegasusId:bifrostId;
  const escortTest=(escortRide||escortParams.get('escort-test')==='1')&&!picker&&!transit&&!supplyStory;
  const escortSpeed=44; // Galaxy transit only; the same pace drives the ETA.
- let escortRidePing=0,escortDisplayHeading=null;
+ let escortRidePing=0,escortDisplayHeading=null,escortThrusting=false;
  const easeEscortHeading=(shown,target,dt)=>shown===null?target:
   shown+(((target-shown)%360+540)%360-180)*(-Math.expm1(-dt*10));
  const postEscortRide=(phase,seconds)=>{if(escortRide)window.parent.postMessage({type:'rift-resolute-passage',vessel:escortId,origin:escortOrigin,target:escortDestination,phase,seconds},window.location.origin);};
@@ -731,11 +731,26 @@
  const escortPin=escortTest?make('g',{class:'target',display:'none','data-location':escortId,tabindex:0,role:'button',
   'aria-label':escortName+', independent corvette','aria-pressed':'false'},get('galaxy-carrier')):null;
  const escortInk=escortPin&&make('g',{'pointer-events':'none'},escortPin);
- let escortFace=null,escortChibi=null,escortTag=null;
+ let escortFace=null,escortChibi=null,escortTag=null,escortExhaust=null;
+ function makeEscortExhaust(parent){
+  const exhaust=make('g',{class:'resolute-exhaust','aria-hidden':'true',display:'none'},parent);
+  for(const [engine,x] of [-4.08,4.08].entries()){
+   make('path',{d:'M'+(x-1.2)+' 20.8h2.4l-.5 4.3h-1.4Z',fill:'#76e5ff',opacity:.85},exhaust);
+   for(let i=0;i<5;i++){
+    const width=i%3===0?1.65:1.05;
+    const dx=((i*7+engine*3)%9-4)*.69,dy=7+i*1.8;
+    make('rect',{class:'resolute-exhaust-particle',x:x-width/2,y:23,width,height:width,
+     fill:['#d0fbff','#81e9ff','#548cff'][i%3],
+     style:'--jet-delay:'+(-i*.15-engine*.075)+'s;--jet-dx:'+dx+'px;--jet-length:'+dy+'px'},exhaust);
+   }
+  }
+  return exhaust;
+ }
  if(escortInk){
   make('circle',{class:'world-hit',r:40},escortPin);
   escortFace=make('g',{transform:'scale(.64)'},escortInk);
   admiralMedallion(escortFace,'#dfbd77')({id:'rook',name:'Naomi Rook'});
+  escortExhaust=makeEscortExhaust(escortInk);
   escortChibi=make('image',{x:-19,y:-23,width:38,height:46,href:'./resolute-galaxy-chibi.webp?v=pixel-1',display:'none','aria-hidden':'true',style:'image-rendering:pixelated'},escortInk);
   escortTag=make('text',{class:'target-name',y:24},escortInk);escortTag.textContent=escortName;activatePin(escortPin,escortId);
  }
@@ -1014,8 +1029,12 @@
    changed(escortPin,'display',visible?'inline':'none');
    if(visible){
     changed(escortPin,'transform',at(escort.x,escort.y));changed(escortInk,'transform','scale('+((nearShipArt[viewMode]??1)/scale).toFixed(3)+')');
-    if(nearView)changed(escortChibi,'transform','rotate('+(escortDisplayHeading??escort.heading).toFixed(1)+')');
+    if(nearView){
+     const rotation='rotate('+(escortDisplayHeading??escort.heading).toFixed(1)+')';
+     changed(escortChibi,'transform',rotation);changed(escortExhaust,'transform',rotation);
+    }
    }
+   changed(escortExhaust,'display',visible&&nearView&&escortThrusting?'inline':'none');
   }
   paintArmadaStars(overview);
   const next=helmMode?travel:planPoint;
@@ -1177,7 +1196,9 @@
   useBifrost(bifrostOnline?.sample(now));
   if(escortTest){
    advanceEscortPatrol(dt);
-   const previousSector=escort.sector,rejoined=stepEscort(escort,escort.mode==='returning'?escortCarrier(escortDestination):null,dt);
+   const previousSector=escort.sector,previousX=escort.x,previousY=escort.y;
+   const rejoined=stepEscort(escort,escort.mode==='returning'?escortCarrier(escortDestination):null,dt);
+   if(dt>0)escortThrusting=escortDetached()&&(previousSector!==escort.sector||previousX!==escort.x||previousY!==escort.y);
    if(rejoined||escortDetached()&&Date.now()-escortSavedAt>=2000)saveEscort();
    escortDisplayHeading=escortDetached()?easeEscortHeading(escortDisplayHeading,escort.heading,dt):null;
    if(escortRide&&escortDetached()){

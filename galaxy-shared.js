@@ -157,7 +157,149 @@
    }
   });
  }
- window.RiftGalaxyState=Object.freeze({watch,validate});
+
+ const GALAXY_ID='rift-carrier',BIFROST_ID='bifrost',GALAXY_W=2750,GALAXY_NORTH=-850,GALAXY_SOUTH=2660,GALAXY_CRUISE=76;
+ const GALAXY_HOME={sector:'reach',x:563,y:476},GALAXY_CORSAIR={x:365,y:1160},GALAXY_MOON={x:805,y:1920};
+ const GALAXY_DESTINATIONS={rendezvous:'Rift Rendezvous',corsair:'Corsair Cluster',moon:'Uncharted Moon',frontier:'Uncharted Frontier'};
+ const galaxyClamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+ const soloTimeScale=5;
+ function soloWorld(){
+  if(soloWorld.value)return soloWorld.value;
+  const fallback=()=>({version:1,epoch:Date.now(),seed:Math.floor(Math.random()*0x100000000)});
+  let result=fallback();
+  try{
+   const storage=window.localStorage;
+   let pilot=null;
+   try{pilot=JSON.parse(storage.getItem('rift-runner.pilot-profile.v1'));}catch{}
+   const generation=storage.getItem('rift-runner.character-generation.v1');
+   const id=pilot?.version===2&&/^[a-f0-9]{32}$/.test(pilot.salt)?(generation||'pilot')+'.'+pilot.salt:'guest.'+(generation||'original');
+   const key='rift-runner.solo-galaxy.v1.'+id;
+   let saved=null;
+   try{saved=JSON.parse(storage.getItem(key));}catch{}
+   if(saved?.version===1&&epoch(saved.epoch)&&num(saved.seed,0,0xffffffff)&&Number.isInteger(saved.seed))result=saved;
+   else storage.setItem(key,JSON.stringify(result));
+  }catch{/* Storage off: still allow a private session. */}
+  return soloWorld.value=result;
+ }
+ function soloElapsed(){return Math.max(0,Date.now()-soloWorld().epoch);}
+ const BIFROST_HOME={sector:'reach',x:1700,y:-340};
+function soloPlan(seed,id=GALAXY_ID){
+ const bifrost=id===BIFROST_ID,start=bifrost?BIFROST_HOME:GALAXY_HOME;
+ let state=seed>>>0,at=0,pos={...start},heading=0,surveyAt=0;
+ const segments=[];
+ const ports=data.filter(world=>world.resupplyFor);
+ function resupply(trip){
+  const port=ports[(trip+(bifrost?2:0))%ports.length];
+  fly(port.x,port.y,port.name);
+  hold(port.name,120000,port.id);
+ }
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+ function segment(x,y,dt,rampMs,destination,nextHeading=heading){
+  segments.push({sector:pos.sector,fromX:pos.x,fromY:pos.y,toX:x,toY:y,startAt:at,endAt:at+dt,rampMs,heading:nextHeading,destination});
+  at+=dt;heading=nextHeading;pos={sector:pos.sector,x,y};
+ }
+ function hold(destination,duration,stationId){
+  segment(pos.x,pos.y,duration??(680+Math.floor(rand()*780)),0,destination);
+  if(stationId)segments.at(-1).stationId=stationId;
+ }
+ function fly(x,y,destination){
+  const dx=x-pos.x,dy=y-pos.y,range=Math.hypot(dx,dy);
+  if(range===0)return;
+  const ramp=1250,cruise=bifrost?68:GALAXY_CRUISE,duration=Math.max(2*ramp,Math.ceil(1000*range/cruise)+ramp);
+  segment(x,y,duration,ramp,destination,(450+Math.atan2(dy,dx)*180/Math.PI)%360);
+ }
+ function bearing(point,minimum,span){
+  const a=rand()*2*Math.PI,d=minimum+rand()*span;
+  return [point.x+Math.cos(a)*d,point.y+Math.sin(a)*d];
+ }
+ function gate(east,y,destination){
+  y=galaxyClamp(y,GALAXY_NORTH+120,GALAXY_SOUTH-120);
+  fly(east?GALAXY_W:0,y,destination);
+  pos={sector:east?'frontier':'reach',x:east?35:GALAXY_W-35,y};
+ }
+ // Navigators choose a seeded approach for each named destination. Long
+ // survey runs replace incidental waypoints; crossings do not insert holds.
+ const {rendezvous,corsair,moon,frontier}=GALAXY_DESTINATIONS;
+ if(bifrost){
+  // Bifrost surveys the outer reaches rather than following Pegasus.
+  // It uses different gates, observation points, and a separate timing anchor.
+  const sweep='Outer Reach Sweep',arc='Frontier Survey Arc';
+  for(let trip=0;trip<6;trip++){
+   const out=-450+rand()*690,back=1320+rand()*940;
+   gate(true,out,frontier);
+   fly(1420+rand()*580,235+rand()*580,arc);
+   fly(940+rand()*800,1410+rand()*930,arc);hold(arc);
+   gate(false,back,sweep);
+   fly(1420+rand()*480,1030+rand()*460,sweep);
+   resupply(trip);
+   fly(start.x,start.y,sweep);
+  }
+  // This encounter belongs to Pegasus, not to the independent Bifrost route.
+  return {duration:at,surveyAt:Infinity,segments};
+ }
+ for(let trip=0;trip<6;trip++){
+  hold(rendezvous);fly(...bearing(GALAXY_CORSAIR,25,27),corsair);
+  if(trip===0)surveyAt=at;
+  hold(corsair);fly(...bearing(GALAXY_MOON,35,42),moon);hold(moon);
+  const out=1410+rand()*450,back=325+rand()*510;
+  gate(true,out,frontier);
+  fly(900+rand()*330,galaxyClamp((out+back)/2+(rand()-.45)*380,GALAXY_NORTH+120,GALAXY_SOUTH-120),frontier);
+  gate(false,back,rendezvous);
+  resupply(trip);
+  fly(GALAXY_HOME.x,GALAXY_HOME.y,rendezvous);
+ }
+ return {duration:at,surveyAt,segments};
+}
+ const supplyStation=id=>data.find(w=>w.id===id&&w.resupplyFor);
+ const supplySpeed=GALAXY_CRUISE/soloTimeScale;
+ function planSupply(stationId,from,now=Date.now()){
+  const port=supplyStation(stationId);
+  if(!port||!from||!['reach','frontier'].includes(from.sector)||!Number.isFinite(from.x)||!Number.isFinite(from.y)||!Number.isSafeInteger(now))return null;
+  const x=from.x+(from.sector==='frontier'?GALAXY_W:0),y=from.y,dist=Math.hypot(x-port.x,y-port.y);
+  const duration=dist<1?0:Math.max(1000,Math.ceil(dist/supplySpeed*1000)+500);
+  return {version:1,fromX:x,fromY:y,departAt:now,arrivesAt:now+duration};
+ }
+ function supplyVoyage(order,now=Date.now()){
+  const nav=order?.voyage,port=supplyStation(order?.stationId);
+  if(!port||nav?.version!==1||!Number.isFinite(nav.fromX)||!Number.isFinite(nav.fromY)||
+   !Number.isSafeInteger(nav.departAt)||!Number.isSafeInteger(nav.arrivesAt)||nav.arrivesAt<nav.departAt)return null;
+  const dur=nav.arrivesAt-nav.departAt,t=Math.max(0,Math.min(dur,now-nav.departAt)),r=Math.min(500,dur/2);
+  const area=r===0?t:t<r?t*t/(2*r):t>dur-r?dur-r-(dur-t)**2/(2*r):t-r/2;
+  const ratio=dur?area/(dur-r):1,dx=port.x-nav.fromX,dy=port.y-nav.fromY;
+  const globalX=nav.fromX+dx*ratio,y=nav.fromY+dy*ratio,frontier=globalX>GALAXY_W,arrived=t>=dur;
+  const speed=!arrived&&r?1000*Math.hypot(dx,dy)*Math.min(1,t/r,(dur-t)/r)/(dur-r):0;
+  const crossing=frontier&&nav.fromX>GALAXY_W&&dx<0;
+  return {arrived,seconds:Math.max(0,Math.ceil((nav.arrivesAt-now)/1000)),stationId:port.id,name:port.name,
+   pose:{id:order.vessel===BIFROST_ID?BIFROST_ID:GALAXY_ID,sector:frontier?'frontier':'reach',x:frontier?globalX-GALAXY_W:globalX,y,heading:(450+Math.atan2(dy,dx)*180/Math.PI)%360,
+   speed,phase:arrived?'holding':crossing?'transit':'cruising',destination:port.name,
+   next:arrived?null:crossing?{x:0,y:nav.fromY+dy*(GALAXY_W-nav.fromX)/dx}:{x:port.x,y:port.y}}};
+ }
+ function watchSolo(id=GALAXY_ID){
+  if(!paths.has(id))return null;
+  const world=soloWorld(),plan=soloPlan((world.seed^(id===BIFROST_ID?0x4f3c:0x7531))>>>0,id);
+  return Object.freeze({close(){},sample(){
+   const age=soloElapsed()/soloTimeScale,local=age%plan.duration;
+   const p=plan.segments.find(segment=>local<segment.endAt)??plan.segments[0];
+   const result=at(p,local,age>=plan.surveyAt,false,id);
+   result.speed/=soloTimeScale;
+   if(p.stationId){
+    const elapsed=(local-p.startAt)*soloTimeScale,arrivedAt=world.epoch+(Math.floor(age/plan.duration)*plan.duration+p.startAt)*soloTimeScale;
+    result.resupply={stationId:p.stationId,arrivedAt,readyAt:arrivedAt+300000,departAt:arrivedAt+(p.endAt-p.startAt)*soloTimeScale,
+     secondsLeft:Math.max(0,Math.ceil((300000-elapsed)/1000))};
+   }
+   const order=window.RiftMissions?.getSupply?.();
+   if(id===(order?.vessel===BIFROST_ID?BIFROST_ID:GALAXY_ID)){
+    const now=Date.now(),trip=supplyVoyage(order,now);
+    if(trip&&!order.lodgedAt)return {...trip.pose,corsairSurveyed:result.corsairSurveyed,supplyVoyage:{stationId:trip.stationId,arrived:trip.arrived,seconds:trip.seconds}};
+    if(trip&&order.lodgedAt&&now-order.lodgedAt<45000&&result.sector==='reach'){
+     const a=galaxyClamp((now-order.lodgedAt)/45000,0,1),u=a*a*(3-2*a);
+     return {...result,x:trip.pose.x+(result.x-trip.pose.x)*u,y:trip.pose.y+(result.y-trip.pose.y)*u};
+    }
+   }
+   return result;
+  }});
+ }
+ window.RiftGalaxyState=Object.freeze({watch:(id,options)=>options?.shared===true?watch(id):watchSolo(id),validate,elapsed:soloElapsed,planSupply,supplyVoyage});
  const maxRange=390,columns={reach:0,frontier:1};
  function distance(origin,target){
   const valid=p=>p&&Object.hasOwn(columns,p.sector)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&!['stale','unavailable','connecting'].includes(p.phase);

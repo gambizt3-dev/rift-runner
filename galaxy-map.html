@@ -6,29 +6,78 @@
 <meta name="theme-color" content="#071326">
 <title>Galaxy Map · Rift Runner</title>
 <link rel="icon" href="./rift-192.png">
-<link rel="stylesheet" href="./galaxy-map.css?v=chart-clean-1">
-<script src="./pilot-credits.js?v=252" data-read-only defer></script>
-<script src="./pilot-missions.js?v=160" defer></script>
-<script src="./wing-rendezvous.js?v=185" defer></script>
-<script src="./galaxy-shared.js?v=224" defer></script>
-<script src="./guild-vessel-identity.js?v=254" defer></script>
-<script src="./fighter-registry.js?v=254" defer></script>
+<link rel="stylesheet" href="./galaxy-map.css?v=resolute-navy-bird-1">
+<script src="./pilot-credits.js?v=bishop-turn-in-1" data-read-only defer></script>
+<script src="./story-book.js?v=repillian-1" defer></script>
+<script src="./pilot-missions.js?v=repillian-1" defer></script>
+<script src="./wing-rendezvous.js?v=story-book-1" defer></script>
+<script src="./galaxy-shared.js?v=adaline-story-1" defer></script>
+<script src="./guild-vessel-identity.js?v=republic-navy-1" defer></script>
+<script src="./fighter-registry.js?v=mid-damage-1" defer></script>
 <script src="./fighter-parking.js?v=2" defer></script>
-<script src="./cross-battle.js?v=1" defer></script>
 <script src="./frigate-hulls.js?v=1" defer></script>
-<script src="./galaxy-map.js?v=frigate-loadout-1" defer></script>
+<script src="./galaxy-map.js?v=four-fixed-chibi-1" defer></script>
+ <style>
+ #supply-chart-brief{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .55s ease}
+ #supply-chart-brief[hidden]{display:none}
+ #supply-chart-brief[data-fade]{opacity:0}
+ #supply-chart-brief .bishop-map-cutout{position:absolute;bottom:38px;left:8px;width:min(44%,480px);height:min(62%,510px);object-fit:contain;object-position:left bottom;filter:drop-shadow(0 5px 10px #02081786)}
+ #supply-chart-listen{min-width:44px;min-height:44px;padding:0 9px;border-radius:6px}
+ #supply-chart-brief #supply-chart-listen{position:absolute;bottom:49px;left:12px;pointer-events:auto}
+ #supply-mission-action{position:absolute;z-index:3;left:10px;bottom:48px;max-width:calc(100% - 20px)}
+ #supply-mission-action[data-in-card]{position:static;margin:12px 0 0;max-width:100%}
+ #supply-go{background:#174a50;border-color:#78d8ca;color:#edfffd;font-weight:800}
+ #supply-mission-action #supply-chart-listen{margin-left:6px}
+ #supply-launch-error{margin:4px 0 0;padding:4px 7px;background:#101d30;border-radius:4px;color:#ffe3ad;font-size:.8rem}
+ @media(max-width:600px){#supply-chart-brief .bishop-map-cutout{left:4px;width:53%;height:min(51%,290px)}}
+ @media(prefers-reduced-motion:reduce){#supply-chart-brief{transition:none}}
+ </style>
+<style>#galaxy-atlas[data-escort-tracking] #galaxy-details{display:none!important}</style>
+<style>
+#galaxy-viewport .map-tools{z-index:5;gap:4px}
+#galaxy-viewport .fixed-map-view{min-width:48px;min-height:44px;padding:0 7px;font:700 12px/1 system-ui;touch-action:manipulation}
+#galaxy-viewport .fixed-map-view[aria-pressed=true]{background:#1c4c5d;border-color:#8be6ea;color:#e4ffff}
+#galaxy-fixed-overview[hidden]{display:none!important}
+#galaxy-fixed-overview{position:absolute;z-index:3;inset:clamp(78px,23%,164px) 10px 74px;display:grid;grid-template-columns:1fr 1fr;gap:7px;place-content:center center;align-items:stretch;padding:7px;background:#07101cf2;border-radius:10px}
+.galaxy-sector-cell{color:#dcf8ff;background:radial-gradient(ellipse at 33% 40%,#17354c,#0a182a);border:1px solid #4c768d;border-radius:7px;display:flex;flex-direction:column;gap:5px;text-align:left;padding:8px;min-width:0;font:600 12px/1.2 system-ui;touch-action:manipulation}
+.galaxy-sector-cell strong{font-size:clamp(11px,2.75vw,16px)}
+.galaxy-sector-cell>span:first-child{color:#90bacb;font:700 10px/1 system-ui}
+.galaxy-mini-chart{display:block;position:relative;width:100%;height:clamp(102px,18vh,170px);background-image:radial-gradient(#406477 1px,transparent 1px);background-size:18px 18px}
+.galaxy-mini-world,.galaxy-mini-contact{position:absolute;transform:translate(-50%,-50%)}
+.galaxy-mini-world{background:#8ecddd;border-radius:50%;width:3px;height:3px}
+.galaxy-mini-contact{color:#d6fff3;background:#143543e8;border-radius:4px;padding:2px 3px;white-space:nowrap;font:700 clamp(8px,2.1vw,12px)/1 system-ui}
+.galaxy-mini-contact.bifrost{color:#e1c6ff;background:#35284e}
+.galaxy-mini-contact.resolute{color:#f8d794;background:#413618}
+#galaxy-viewport[data-fixed-view=galaxy] .map-scale,#galaxy-viewport[data-fixed-view=galaxy] .chart-hint{display:none}
+#galaxy-atlas[data-escort-tracking]{pointer-events:none}
+#galaxy-atlas[data-escort-tracking] .fixed-map-view,#galaxy-atlas[data-escort-tracking] .galaxy-sector-cell{pointer-events:auto}
+</style>
+<style>
+.galaxy-mini-contact{display:inline-flex;align-items:center;gap:3px}
+.galaxy-mini-contact[hidden]{display:none}
+.galaxy-mini-contact img{width:21px;height:21px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid #8fcfdc}
+#galaxy-viewport[data-fixed-view=galaxy] #galaxy-chart{visibility:hidden}
+</style>
 </head>
 <body>
 <main id="galaxy-atlas" class="atlas" aria-labelledby="galaxy-title">
- <h1 class="atlas-sr-only" id="galaxy-title">Galaxy Map</h1>
+ <h1 class="atlas-sr-only" id="galaxy-title">Galaxy Map · Solo Private</h1>
  <div class="atlas-body">
   <div class="atlas-surface">
   <section class="chart" aria-labelledby="galaxy-sector-title">
    <div class="viewport" id="galaxy-viewport">
-    <a class="control back" href="./carrier.html" id="galaxy-back">‹ Carrier</a>
+    <section id="supply-chart-brief" aria-label="Admiral Bishop briefing" hidden>
+     <svg class="bishop-map-cutout" viewBox="0 0 1078 1030" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
+      <defs><clipPath id="bishop-cutout-waist"><rect width="1078" height="1030"/></clipPath></defs>
+      <image width="1078" height="1459" href="./bishop-galaxy-cutout.webp" clip-path="url(#bishop-cutout-waist)"/>
+     </svg>
+     <p id="adaline-supply-chart-text" style="position:absolute;z-index:1;left:8px;bottom:46px;max-width:min(390px,85%);padding:.65em;color:#ecf8ff;background:#091827;border-radius:.4em" hidden></p>
+     <button id="supply-chart-listen" class="control" type="button" aria-label="Play Bishop’s briefing" title="Play Bishop’s briefing" hidden>🔊</button>
+    </section>
+    <a class="control back" href="./carrier.html" id="galaxy-back">‹ Deck Map</a>
     <a class="control fighter-deck" id="galaxy-fighter-deck" hidden>My fighter</a>
     <div class="sector-tag" aria-label="Sector being viewed"><span id="galaxy-sector-number">Sector 01</span><b id="galaxy-sector-title">The Outer Reach</b><span id="galaxy-sector-coordinate" class="atlas-sr-only">Tile 00 · 00</span></div>
-    <button class="control helm" id="galaxy-helm" type="button" aria-pressed="false" title="Local test only; does not change the shared carrier" disabled>Take Helm</button>
+    <button class="control helm" id="galaxy-helm" type="button" aria-pressed="false" title="Practice steering without changing the carrier’s patrol" disabled>Take Helm</button>
     <div class="capital-browser">
      <button class="control capital-next" id="galaxy-next-capital" type="button" aria-label="Next capital ship" hidden>‹</button>
      <button class="control locate-bifrost" id="galaxy-locate-bifrost" type="button" aria-label="Find Bifrost on the chart">Bifrost</button>
@@ -112,6 +161,7 @@
      <rect x="-120" y="-850" width="2990" height="3510" fill="url(#sectors)" opacity=".76"/>
      <g class="sector-labels" id="galaxy-sector-labels" aria-hidden="true"><text x="249" y="201">C–02</text><text x="612" y="320">F–03</text><text x="854" y="559">H–05</text><text x="372" y="685">D–06</text></g>
      </g>
+     <path id="supply-course" fill="none" stroke="#74ffe0" stroke-dasharray="5 6" stroke-width="2.5" vector-effect="non-scaling-stroke" pointer-events="none" display="none"/>
      <path id="carrier-current-course" fill="none" stroke="#83c9dd" stroke-opacity=".37" stroke-dasharray="4 6" stroke-width="1.35" vector-effect="non-scaling-stroke" pointer-events="none" aria-hidden="true" display="none"/>
      <g id="galaxy-targets"></g>
      <g id="galaxy-carrier"></g>
@@ -120,14 +170,21 @@
      <g id="galaxy-engagement"></g>
      <g id="galaxy-fighter-transit" aria-hidden="true"></g>
     </svg>
+    <section id="galaxy-fixed-overview" aria-label="Whole galaxy: select a sector to inspect" hidden></section>
     <div class="map-tools" role="group" aria-label="Map controls">
-     <button class="control" id="galaxy-plus" type="button" aria-label="Zoom in">+</button>
-     <button class="control" id="galaxy-minus" type="button" aria-label="Zoom out">−</button>
+     <button class="control fixed-map-view" type="button" data-galaxy-view="ship" aria-pressed="false">Ship</button>
+     <button class="control fixed-map-view" type="button" data-galaxy-view="local" aria-pressed="false">Local</button>
+     <button class="control fixed-map-view" type="button" data-galaxy-view="region" aria-pressed="true">Region</button>
+     <button class="control fixed-map-view" type="button" data-galaxy-view="galaxy" aria-pressed="false">Galaxy</button>
      <button class="control home" id="galaxy-center" type="button" aria-label="Locate carrier" title="Carrier signal unavailable" disabled>⌖</button>
     </div>
     <div class="map-scale" aria-hidden="true"><span id="galaxy-scale-label"></span><i id="galaxy-scale-line"></i></div>
+    <div id="supply-mission-action" hidden>
+     <button class="control" id="supply-go" type="button">Go To</button>
+     <p id="supply-launch-error" role="status" hidden>Could not save the route. Try again.</p>
+    </div>
     <p id="galaxy-transit-status" class="transit-status" role="status" hidden></p>
-    <p class="chart-hint" id="galaxy-hint" aria-hidden="true">DRAG / PINCH · TAP TO INSPECT</p>
+    <p class="chart-hint" id="galaxy-hint" aria-hidden="true">DRAG · TAP TO INSPECT</p>
    </div>
   </section>
   <details class="location-finder" id="galaxy-location-finder">
@@ -159,16 +216,21 @@
      <p id="location-manpower-coverage"></p>
     </details>
     <p id="location-manpower-factors"></p>
-    <ul class="armada-roster" id="location-armada-roster" aria-label="Vessels in formation" hidden></ul>
-    <a class="control company-link" id="location-corvette-loadout" hidden>Inspect Corvette loadout</a>
+    <ul class="armada-roster" id="location-armada-roster" aria-label="Armada Formation" hidden></ul>
    </section>
+   <a class="control company-link" id="location-corvette-loadout" hidden>Inspect Corvette loadout</a>
+    <section id="escort-test-panel" hidden aria-label="RN:002 escort test">
+     <strong>RN:002 · Autonomous escort transfer</strong><p id="escort-test-status" aria-live="polite"></p>
+     <button class="control" type="button" id="escort-test-find" hidden>Find RN:002</button>
+    </section>
+
    <p id="location-description">Your squadron’s home berth in the Outer Reach.</p>
+   <a class="control" id="serein-open-port" href="./index.html?hangar=carrier&amp;vessel=rift-carrier&amp;visit=serein-resupply" hidden>Visit Serein Port</a>
    <p class="route-state" id="location-route" role="status" aria-live="polite">The carrier crew pilots this ship independently.</p>
    <p class="route-state" id="galaxy-event-age" hidden></p>
    <p class="route-state" id="galaxy-flight-range" hidden></p>
    <p id="location-fighter-parking" hidden></p>
-   <a class="control company-link" id="shared-fleet-beta" href="./fleet-space-beta.html">Shared fleet flight · Beta</a>
-   <style>#location-fighter-parking[hidden]+#shared-fleet-beta{display:none}</style>
+
    <a class="control company-link" id="galaxy-visit-vessel" href="./carrier.html?vessel=rift-carrier" hidden>Visit vessel</a>
    <a class="control company-link transit-link" id="galaxy-fly-to-vessel" href="./index.html" hidden>Fly to carrier</a>
    <button class="control company-link transit-link" id="galaxy-select-flight" type="button" hidden>Fly to carrier</button>

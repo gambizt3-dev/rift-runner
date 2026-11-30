@@ -57,3 +57,7 @@ nav{display:flex;flex-wrap:wrap;gap:8px}
  .bridge[data-vessel=bifrost] .scene[data-art=integrated][data-talking=true] .scene-art{transform:translate(9%,8%) scale(1.62)}
  .bridge[data-vessel=bifrost] .scene[data-art=integrated][data-talking=true] .captain{inset:14% 34% 0 36%}
 }
+
+#mission-launch[data-hangar-cue]{border-color:#82e1c6;box-shadow:0 0 0 2px #60ceb64a;animation:bridge-hangar-pulse 1.55s ease-in-out infinite}
+@keyframes bridge-hangar-pulse{0%,100%{background-color:#143038;box-shadow:0 0 0 2px #60ceb64a}50%{background-color:#285a54;box-shadow:0 0 0 4px #83e7c675,0 0 16px #54cd9a55}}
+@media(prefers-reduced-motion:reduce){#mission-launch[data-hangar-cue]{animation:none;background-color:#285a54}}

@@ -61,7 +61,8 @@
   // Keep well-formed unknown future module IDs without giving them any current privileges.
   const sparrowCopies=Object.hasOwn(data,'sparrowCopies')?data.sparrowCopies:0;
   if(!Number.isSafeInteger(sparrowCopies)||sparrowCopies<0||sparrowCopies>sparrowMax)return null;
-  return {version:3,origin:data.origin,balance:data.balance,kills,owned:data.owned,...(sparrowCopies?{sparrowCopies}:{})};
+  const turn=data.bishopTurnIn,bishopTurnIn=turn&&(turn.generation===null||typeof turn.generation==='string'&&turn.generation.length<=200)&&Number.isSafeInteger(turn.acceptedAt)&&turn.acceptedAt>0?turn:null;
+  return {version:3,origin:data.origin,balance:data.balance,kills,owned:data.owned,...(sparrowCopies?{sparrowCopies}:{}),...(bishopTurnIn?{bishopTurnIn}:{})};
  }
  function readRecord(){
   try{
@@ -142,6 +143,17 @@
   const balance=w.balance+reward;
   return saveWallet(record,{...w,balance},expectedGeneration)?{saved:true,amount:reward,balance}:failedReward();
  }
+ function claimBishopTurnIn(expectedGeneration,acceptedAt){
+  const mission=window.RiftMissions?.getIntercept?.();
+  if(expectedGeneration===undefined||window.RiftMissions?.generation?.()!==expectedGeneration||mission?.acceptedAt!==acceptedAt||
+   !mission.victoryAt||mission.lodgedAt||mission.bishopBonus!=='turn-in')return {saved:false};
+  const record=readRecord(),w=record?.wallet;
+  if(!w)return {saved:false};
+  if(w.bishopTurnIn?.generation===expectedGeneration&&w.bishopTurnIn?.acceptedAt===acceptedAt)return {saved:true,amount:reward};
+  if(w.balance>maxBalance-reward)return {saved:false};
+  const balance=w.balance+reward;
+  return saveWallet(record,{...w,balance,bishopTurnIn:{generation:expectedGeneration,acceptedAt}},expectedGeneration)?{saved:true,amount:reward}:{saved:false};
+ }
  function recordEnemyKill(expectedGeneration){
   const record=readRecord(),w=record?.wallet,failed={saved:false,kills:null};
   if(!w||w.kills>=Number.MAX_SAFE_INTEGER||w.balance>maxBalance-killReward)return failed;
@@ -157,7 +169,7 @@
  }
  // Decide new-vs-legacy before launch/fitting handlers on this page can write their
  // own preferences. A failed bootstrap is read-only until the next successful write.
- window.RiftCredits=Object.freeze({getBalance,awardVictory,ownsAegis,buyAegis,aegisPrice,getCatalog,getHullCatalog,getOwnedHullIds,ownsHull,getBuildState,owns,weaponQuantity,canBuy,buy,recordEnemyKill});
+ window.RiftCredits=Object.freeze({getBalance,awardVictory,ownsAegis,buyAegis,aegisPrice,getCatalog,getHullCatalog,getOwnedHullIds,ownsHull,getBuildState,owns,weaponQuantity,canBuy,buy,recordEnemyKill,claimBishopTurnIn});
  const initial=readRecord();
  const customFlight=/^\?launch=custom&(?:fighter|hull)=(?:bastion-9|stocky-light-fighter|rift-fighter)&vessel=(?:rift-carrier|bifrost)(?:&from=(?:shop|hangar))?$/.test(window.location?.search??'');
  const trialShop=window.location?.pathname==='/carrier-shop.html'&&/^\?vessel=(?:rift-carrier|bifrost)&view=fighters$/.test(window.location.search);

@@ -1,0 +1,144 @@
+'use strict';
+// Authoring data only. Do not define controls, ship stats, repair rules or save mutations here.
+(()=>{
+ const freeze=data=>{if(data&&typeof data==='object'&&!Object.isFrozen(data)){Object.values(data).forEach(freeze);Object.freeze(data);}return data;};
+ window.RiftStoryBook=freeze({
+  "version": 1,
+  "chapters": {
+    "starter": {
+      "id": "starter",
+      "title": "Earn Your Rift-3",
+      "kicker": "Mission 01 · Admiral Bishop",
+      "briefing": {
+        "text": "“You’re a mechanic. There’s a damaged Rift-3 on a Hangar pad. If you can repair it and fit it for flight, it’s yours. Mara has the parts you’ll need. Get it ready, then report back to me.”",
+        "audio": "./captain-starter-ship-rift-four.mp3?v=90"
+      },
+      "call": {
+        "eventId": "bishop-starter-summons",
+        "condition": "starter-unbriefed",
+        "vessel": "rift-carrier",
+        "caller": "Admiral Bishop",
+        "portrait": "./admiral-bishop-intercom.webp?v=1",
+        "openAtMs": 5000,
+        "ringAtMs": [
+          1450,
+          2350,
+          3250,
+          4150
+        ],
+        "cueOffsetMs": 5500,
+        "noVoiceHoldMs": 8500,
+        "text": "Mechanic. This is Admiral Bishop. There’s a ship in the hangar I want you to look at. Report to the bridge. I’ll brief you myself. You know the way up? Check your deck map if you need it. I’ll be waiting.",
+        "audio": "./bishop-deck-intro.mp3?v=1",
+        "guidance": {
+          "menu": "carrier-interior",
+          "destination": "carrier-bridge"
+        }
+      },
+      "objectives": {
+        "complete": {
+          "label": "Completed · Rift-3 earned",
+          "href": null
+        },
+        "awaitCall": {
+          "label": "Await Admiral Bishop’s call on the Pegasus Deck Map",
+          "href": "./carrier.html?vessel=rift-carrier"
+        },
+        "meet": {
+          "label": "Meet Admiral Bishop on the Pegasus Bridge",
+          "href": "./carrier-bridge.html?vessel=rift-carrier"
+        },
+        "repairing": {
+          "label": "Repair underway · Check the Hangar pad",
+          "href": "./index.html?hangar=carrier"
+        },
+        "repair": {
+          "label": "Start the free repair on the Hangar pad",
+          "href": "./index.html?hangar=carrier"
+        },
+        "claim": {
+          "label": "Claim the damaged Rift-3 in the Hangar",
+          "href": "./index.html?hangar=carrier"
+        },
+        "turnIn": {
+          "label": "Report back to Admiral Bishop to earn the Rift-3",
+          "href": "./carrier-bridge.html?vessel=rift-carrier"
+        },
+        "fit": {
+          "label": "Fit the four required parts in the Hangar",
+          "href": "./index.html?hangar=carrier"
+        },
+        "shop": {
+          "label": "Get the parts from Mara, then fit them in the Hangar",
+          "href": "./carrier-shop.html"
+        },
+        "fallback": {
+          "label": "Check the starter assignment with Admiral Bishop",
+          "href": "./carrier-bridge.html?vessel=rift-carrier"
+        }
+      }
+    },
+    "rendezvous": {
+      "title": "Wing Rendezvous",
+      "lines": [
+        [
+          "Ah, there you are, pilot. Come in. I’m glad you’ve got a ship of your own now.",
+          "./Order6wingman1.mp3?v=191"
+        ],
+        [
+          "Time to find you a wing. Look for Leena by the Common Room pinboard and Tomas behind the table in the Observation Lounge.",
+          "./Order6wingman2.mp3"
+        ],
+        [
+          "Tell them I’m putting the three of you together. Ask them to saddle up, then meet them in the Refuelling Bay to get acquainted and talk through your formation.",
+          "./Order6wingman3.mp3"
+        ]
+      ],
+      "pilots": [
+        {
+          "id": "aya",
+          "name": "Leena",
+          "rest": "common",
+          "idle": "Just taking a breather between flights.",
+          "join": "I’m in. I’ll get my Rift-3 ready.",
+          "ready": "I’m ready when you are."
+        },
+        {
+          "id": "ellis",
+          "name": "Tomas",
+          "rest": "observation",
+          "idle": "It’s quiet here between shifts. I’m making the most of it.",
+          "join": "Count me in. I’ll be ready to fly with you.",
+          "ready": "I’m checked in and ready to fly."
+        }
+      ]
+    },
+    "supply": {
+      "title": "Supply Run",
+      "audio": "./Mission-Bishop-Supply-Run.mp3",
+      "number": "05",
+      "order": "Pegasus needs metal plates to repair the landing deck and He-3 to power its systems. Take the Civ-Freighter to collect both. Open the Galaxy Map and I’ll plot your course.",
+      "chart": "Bishop here. You’re looking at the Galaxy Map. That moving marker is Pegasus. The dotted line shows our course. I’m bringing up {station} now. That’s your destination. Select Go To when you’re ready to prep the Civ Freighter. Wait for Pegasus to arrive before you launch. Take the freighter through the station’s side gate, load the metal ore and helium-three, and bring them back to Pegasus.",
+      "chartAudio": "./Mission-Bishop-Galaxy-Map.mp3",
+      "chartPanAt": 5.91,
+      "waitCall": {
+        "waitMs": 40000,
+        "audio": "./Mission-Bishop-Explore-Ship.mp3",
+        "portrait": "./admiral-bishop-intercom.webp?v=1",
+        "text": "We’ve still got a way to go before we reach the station. Go have a look around the ship. Just be back in the hangar when we arrive."
+      }
+    },
+    "intercept": {
+      "audio": null,
+      "title": "Repillian Intercept",
+      "number": "04",
+      "order": "“Two Repillian scouts are sweeping the asteroid field. Find them among the rocks, take them out, then report back to me.”"
+    },
+    "qualification": {
+      "title": "{rank} Qualification",
+      "wingmanOrder": "“One allied fighter will launch alongside you. Clear all six Repillian waves together, then report back to earn your Wingman badge.”",
+      "rankOrder": "“You’re ready to qualify for the {rank} badge. Clear a fresh Repillian sortie, all six waves, then report back to me.”"
+    }
+  }
+});
+})();

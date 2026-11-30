@@ -1,0 +1,191 @@
+[
+  {
+    "id": "npc01",
+    "name": "Ivo Chen",
+    "state": "stored",
+    "atlas": "ivo",
+    "cell": 0,
+    "v3SceneId": "ivo-chen",
+    "category": "mechanics"
+  },
+  {
+    "id": "npc02",
+    "name": "Bald mechanic",
+    "state": "stored",
+    "atlas": "standing",
+    "cell": 4,
+    "v3SceneId": "bald-mechanic",
+    "category": "mechanics"
+  },
+  {
+    "id": "npc03",
+    "name": "Deck trainee",
+    "state": "stored",
+    "atlas": "standing",
+    "cell": 0,
+    "v3SceneId": "standing-crew-0",
+    "category": "federal-navy"
+  },
+  {
+    "id": "npc04",
+    "name": "Clipboard crew",
+    "state": "stored",
+    "atlas": "standing",
+    "cell": 1,
+    "v3SceneId": "standing-crew-1",
+    "category": "federal-navy"
+  },
+  {
+    "id": "npc05",
+    "name": "Crew lead",
+    "state": "stored",
+    "atlas": "standing",
+    "cell": 2,
+    "v3SceneId": "standing-crew-2",
+    "category": "federal-navy"
+  },
+  {
+    "id": "npc06",
+    "name": "Training instructor",
+    "state": "stored",
+    "atlas": "standing",
+    "cell": 3,
+    "v3SceneId": "training-instructor",
+    "category": "federal-navy"
+  },
+  {
+    "id": "npc07",
+    "name": "Seated mechanic A",
+    "state": "live",
+    "atlas": "seated",
+    "cell": 0,
+    "v3SceneId": "seated-pilot-0",
+    "category": "mechanics"
+  },
+  {
+    "id": "npc08",
+    "name": "Seated mechanic B",
+    "state": "live",
+    "atlas": "seated",
+    "cell": 1,
+    "v3SceneId": "seated-pilot-5",
+    "category": "mechanics"
+  },
+  {
+    "id": "npc09",
+    "name": "Seated mechanic C",
+    "state": "live",
+    "atlas": "seated",
+    "cell": 2,
+    "v3SceneId": "seated-pilot-6",
+    "category": "mechanics"
+  },
+  {
+    "id": "npc10",
+    "name": "Seated mechanic D",
+    "state": "live",
+    "atlas": "seated",
+    "cell": 3,
+    "v3SceneId": "seated-pilot-11",
+    "category": "mechanics"
+  },
+  {
+    "id": "npc11",
+    "name": "Helmeted pilot",
+    "state": "stored",
+    "atlas": "legacy",
+    "cell": 1,
+    "v3SceneId": "helmeted-pilot",
+    "category": "federal-navy"
+  },
+  {
+    "id": "npc12",
+    "name": "Torch mechanic",
+    "state": "stored",
+    "atlas": "concept",
+    "cell": 0,
+    "v3SceneId": null,
+    "category": "mechanics"
+  },
+  {
+    "id": "npc13",
+    "name": "Toolbelt mechanic",
+    "state": "stored",
+    "atlas": "concept",
+    "cell": 1,
+    "v3SceneId": null,
+    "category": "mechanics"
+  },
+  {
+    "id": "npc14",
+    "name": "Slate mechanic",
+    "state": "stored",
+    "atlas": "concept",
+    "cell": 2,
+    "v3SceneId": null,
+    "category": "mechanics"
+  },
+  {
+    "id": "npc15",
+    "name": "Pegasus astronaut",
+    "state": "stored",
+    "atlas": "eva",
+    "cell": 0,
+    "v3SceneId": null,
+    "category": "mechanics"
+  },
+  {
+    "id": "npc16",
+    "name": "Andy \u00b7 Mechanic",
+    "state": "stored",
+    "atlas": "pilotCrew",
+    "cell": 0,
+    "v3SceneId": null,
+    "profileAvatar": "andy",
+    "category": "players",
+    "gender": "Male"
+  },
+  {
+    "id": "npc17",
+    "name": "Aya \u00b7 Mechanic",
+    "state": "stored",
+    "atlas": "pilotCrew",
+    "cell": 1,
+    "v3SceneId": null,
+    "profileAvatar": "aya",
+    "category": "players",
+    "gender": "Female"
+  },
+  {
+    "id": "npc18",
+    "name": "Ellis \u00b7 Mechanic",
+    "state": "stored",
+    "atlas": "pilotCrew",
+    "cell": 2,
+    "v3SceneId": null,
+    "profileAvatar": "ellis",
+    "category": "players",
+    "gender": "Male"
+  },
+  {
+    "id": "npc19",
+    "name": "Nia \u00b7 Mechanic",
+    "state": "stored",
+    "atlas": "pilotCrew",
+    "cell": 3,
+    "v3SceneId": null,
+    "profileAvatar": "nia",
+    "category": "players",
+    "gender": "Female"
+  },
+  {
+    "id": "npc20",
+    "name": "Original V3 walking pilot",
+    "state": "stored",
+    "atlas": "legacyPlayer",
+    "cell": 0,
+    "v3SceneId": null,
+    "category": "players",
+    "gender": "Male"
+  }
+]

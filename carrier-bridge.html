@@ -7,12 +7,18 @@
 <title>Carrier Bridge · Rift Runner</title>
 <link rel="icon" type="image/png" href="./rift-192.png">
 <script src="./sound-activation.js?v=1" defer></script>
-<script src="./vessel-exterior.js?v=214" defer></script>
-<link rel="stylesheet" href="./carrier-bridge.css?v=251">
-<script src="./pilot-credits.js?v=252" defer></script>
-<script src="./pilot-missions.js?v=160" defer></script>
-<script src="./wing-rendezvous.js?v=185" defer></script>
-<script src="./carrier-bridge.js?v=255" defer></script>
+<script src="./vessel-exterior.js?v=adaline-story-1" defer></script>
+<link rel="stylesheet" href="./carrier-bridge.css?v=hangar-cue-1">
+<script src="./pilot-credits.js?v=bishop-turn-in-1" defer></script>
+<script src="./story-book.js?v=repillian-1" defer></script>
+<script src="./pilot-missions.js?v=repillian-1" defer></script>
+<script src="./wing-rendezvous.js?v=story-book-1" defer></script>
+<script src="./carrier-bridge.js?v=repillian-1" defer></script>
+<script src="./carrier-bridge-ambience.js?v=bishop-hand-in-v1" defer></script>
+<style>body:has(#bifrost-talk-action:not([hidden])) #pegasus-crew-duty{display:none}#pegasus-crew-duty{margin:12px 0}.mission-cargo-cards:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.mission-cargo-cards>div{display:flex;align-items:center;gap:5px;min-width:0;padding:5px 6px;border:1px solid #2f5560;border-radius:7px;background:#102735}.mission-cargo-cards .resource-icon{width:clamp(30px,10vw,48px);height:auto;flex:none}.mission-cargo-cards strong,.mission-cargo-cards small{display:block;font-size:.8rem}.mission-cargo-cards small{font-size:.69rem;color:#a9c8cf}</style>
+<link rel="stylesheet" href="./bishop-supply-wait-call.css?v=vale-1">
+<script src="./radio-codec.js?v=1" defer></script>
+<script src="./bishop-supply-wait-call.js?v=vale-1" defer></script>
 </head>
 <body>
 <main class="bridge" aria-labelledby="bridge-title">
@@ -30,10 +36,14 @@
  </figure>
  <button class="button bifrost-talk-action" id="bifrost-talk-action" type="button" aria-controls="bifrost-bridge-briefings" aria-expanded="false" hidden>Talk to Admiral Adaline</button>
  <section class="brief" id="bridge-mission" aria-labelledby="mission-title" hidden>
-  <p class="eyebrow" id="mission-kicker">Starter mission 01</p>
-  <h2 id="mission-title" tabindex="-1">Outfit the Rift-3</h2>
-  <p class="orders" id="mission-orders">Get that Rift-3 ready to fly. Mara has the parts in the shop. Once you have them, fit them in the hangar.</p>
-  <audio id="captain-voice" src="./captain-starter-ship-rift-four.mp3?v=90" preload="metadata"></audio>
+  <p class="eyebrow" id="mission-kicker">Mission 01 · Admiral Bishop</p>
+  <h2 id="mission-title" tabindex="-1">Earn Your Rift-3</h2>
+  <p class="orders" id="mission-orders"></p>
+  <div class="mission-cargo-cards" id="mission-supply-cargo" aria-label="Cargo to collect" hidden>
+   <div><img class="resource-icon" src="./resource-metals-ore.webp" width="52" height="52" alt="" decoding="async"><span><strong id="brief-metals">40 Metals</strong><small>Repair material</small></span></div>
+   <div><img class="resource-icon" src="./resource-he3-gas.webp" width="52" height="52" alt="" decoding="async"><span><strong id="brief-he3">60 He-3</strong><small>Power fuel</small></span></div>
+  </div>
+  <audio id="captain-voice" preload="metadata"></audio>
   <audio id="wing-briefing-voice" preload="none"></audio>
   <div class="wing-briefing-controls" id="wing-briefing-controls" role="group" aria-label="Wing Rendezvous recording" hidden>
    <p id="wing-briefing-step" role="status"></p>
@@ -46,25 +56,40 @@
   <button class="button mission-lodge" id="mission-lodge" type="button" hidden>Lodge mission completion</button>
   <button class="button mission-lodge" id="mission-accept" type="button" hidden>Accept mission</button>
   <label class="next" id="mission-picker" hidden>Choose briefing <select class="button" id="mission-select"></select></label>
-  <nav aria-label="Mission destinations"><a class="button" id="mission-crew" href="./carrier-crew.html" hidden>Go to Crew Quarters</a><a class="button" id="mission-launch" href="./index.html?hangar=carrier&amp;order=intercept" hidden>Go to Hangar</a><a class="button" id="mission-shop" href="./carrier-shop.html">Go to Shop</a><a class="button" id="mission-hangar" href="./index.html?hangar=carrier">Go to Hangar</a></nav>
+  <nav aria-label="Mission destinations"><a class="button" id="supply-chart" href="./galaxy-map.html?vessel=rift-carrier&amp;mission=supply" hidden>Open Galaxy Map</a><a class="button" id="mission-crew" href="./carrier-crew.html" hidden>Go to Crew Quarters</a><a class="button" id="mission-launch" href="./index.html?hangar=carrier&amp;order=intercept" hidden>Go to Hangar</a><a class="button" id="mission-shop" href="./carrier-shop.html">Go to Shop</a><a class="button" id="mission-hangar" href="./index.html?hangar=carrier">Go to Hangar Pad</a></nav>
  </section>
  <section class="brief" id="bifrost-bridge-briefings" aria-labelledby="bifrost-briefing-title" hidden>
   <p class="eyebrow">Bifrost · Admiral Adaline</p>
-  <h2 id="bifrost-briefing-title" tabindex="-1">Flight Training</h2>
-  <p class="orders">Start with the flight drills or take a wing into the Vandul exercise. You can outfit and repair your fighter in the Hangar.</p>
-  <p class="next">Story orders and pilot qualifications are issued on Pegasus for now. Bifrost’s training drills don’t advance those orders.</p>
+  <h2 id="bifrost-briefing-title" tabindex="-1">Story Orders</h2>
+  <img src="./admiral-adaline.webp" alt="Admiral Adaline" width="120" style="float:right;max-width:28%;height:auto;margin:0 0 .5rem .75rem">
+  <label class="next">Choose briefing <select class="button" id="adaline-mission-select"></select></label>
+  <p class="orders" id="adaline-orders"></p>
+  <p class="mission-status" id="adaline-status" role="status"></p>
+  <nav aria-label="Story actions">
+   <button class="button" id="adaline-mission-action" type="button" hidden></button>
+   <a class="button" id="adaline-destination" hidden></a>
+  </nav>
+  <details style="margin-top:1rem;clear:both"><summary>Flight training and crew</summary>
   <nav aria-label="Bifrost training destinations">
    <a class="button" href="./index.html?launch=practice&amp;vessel=bifrost&amp;departure=carrier">Practice Alone</a>
-   <a class="button" href="./index.html?launch=solo-training&amp;vessel=bifrost&amp;departure=carrier">Vandul Training</a>
+   <a class="button" href="./index.html?launch=solo-training&amp;vessel=bifrost&amp;departure=carrier">Repillian Training</a>
    <a class="button" href="./index.html?launch=escort&amp;vessel=bifrost&amp;departure=carrier">Escort Training</a>
-   <a class="button" href="./index.html?launch=wingman-test&amp;vessel=bifrost&amp;departure=carrier">Wingman vs Vandul</a>
+   <a class="button" href="./index.html?launch=wingman-test&amp;vessel=bifrost&amp;departure=carrier">Wingman vs Repillian</a>
    <a class="button" href="./index.html?launch=capital-test&amp;vessel=bifrost&amp;departure=carrier">Capital (test)</a>
    <a class="button" href="./carrier-crew.html?vessel=bifrost">Crew Quarters</a>
+   <a class="button" href="./company-duty.html?vessel=bifrost">Bifrost Crew Duty</a>
    <a class="button" href="./carrier-shop.html?vessel=bifrost">Shop</a>
    <a class="button" href="./index.html?hangar=carrier&amp;vessel=bifrost">Hangar</a>
   </nav>
+  </details>
  </section>
+ <nav class="bridge-actions" aria-label="Crew duty" id="pegasus-crew-duty"><a class="button" href="./company-duty.html?vessel=rift-carrier">Pegasus Crew Duty</a></nav>
  <p class="next" id="bridge-notice" role="status"></p>
+ <nav aria-label="Admiral Bishop after the turn-in">
+  <audio id="bishop-completion-voice" preload="none" src="./mission-job-hand-in.mp3"></audio>
+  <button class="button" id="bishop-completion-replay" type="button" hidden>Hear Bishop again</button>
+  <button class="button" id="bishop-next-assignment" type="button" hidden></button>
+ </nav>
 </main>
 </body>
 </html>

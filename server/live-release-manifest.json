@@ -1,0 +1,2017 @@
+{
+  "version": "7999e795-678b-490e-ae00-f4d7686866ac",
+  "sourceSha256": "9fd2adc9eaeab94d61368a86c5eca2adfd9d19fed23207f4b327891231c7021a",
+  "workerBodySha256": "ec9b2f3f774b6599cc34c5a804db351962029705508c860210864d57e7e91653",
+  "files": {
+    "/admiral-adaline.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c73b6e66b2745a055224653cdbf8415307f4b39e4e362b8f87f901237616fc56"
+    },
+    "/admiral-bishop-intercom.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b7a770b55a4a38aec0fa946b4d0dd910bb1826d1c38eff149c05a543ce2f4ffd"
+    },
+    "/ak77-module.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "e226ceb8feaaa7fb063eb90d76075802cb52ece9291353b0a2c3effcf90aa6d5"
+    },
+    "/alkine-module.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0bfcf8bed1c22981a74209cf49cd07793db3289026819d97a81085f3a3a8ee54"
+    },
+    "/allies-formation-theme.m4a": {
+      "type": "audio/mp4",
+      "encoding": "raw",
+      "sha256": "1e76a7e2cb7350f6576a27aea8405c28796bdd588a6349d0fc9e762f92faccac"
+    },
+    "/arena-background-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "33e146eab6401f012b6fd4ad80c1d12b9e32b7b2c5e76183dae1bc63331345c0"
+    },
+    "/ballistic-burst-echo-sfx.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "68152b0f3cf43907f580e21b8fab3f108664cd16b1dbe8c9aa3a7c3797541d6c"
+    },
+    "/ballistic-sfx.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "590ce44906ebfc78410b0a6025bb45b93e6752612c56042c5311dfd753914cac"
+    },
+    "/ballistic-test.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "78f162a6082f16a87ba288140051974f4001498946feadacc277adf8044d395c"
+    },
+    "/bifrost-carrier.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "67203e458e971157f712df8b37c7f3c2220d844a19e36384da9f2b79ac9675ad"
+    },
+    "/bifrost-galaxy-chibi.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f742097b4948dcea6621373853552137004c9f61f0b3ccffe945718148e345b3"
+    },
+    "/bifrost-mechanic-room-v3.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "77e1e479a98e3e36abb17b9855be7d1c5b44b47ea549de3756e36b1ef11edb73"
+    },
+    "/bifrost-scale-concept.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "55daef1f42c5b159b1c92fbfc974e6b7f739ea1104159bbbb8cb5fd2ad665b82"
+    },
+    "/bifrost-scale-detail.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "81a80c1643212a244a5e71844be507b1e0376047a1277d17d5a7525d6b7ea96b"
+    },
+    "/bifrost-top.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2953d2f5d81e712645348a1a30ace8e15181a749a8cd502fe59b86bd13afb713"
+    },
+    "/bishop-deck-call.js": {
+      "type": "application/javascript; charset=UTF-8",
+      "encoding": "gzip",
+      "sha256": "485dca44387e4a37789ef8ddbe2481027f2ddc756728e8c7d524f3fb71792b96"
+    },
+    "/bishop-deck-intro.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "e1f75cb5d9b407d1a90f33af3283e0f4e74c69d1fd06b590cd5bc392e1ff75a3"
+    },
+    "/bishop-galaxy-cutout.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c811e7258c677135e81a25edc7e1a1b301e02164400eea99418752ede2685e2f"
+    },
+    "/bishop-supply-wait-call.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "32e6651f4785ac00ed44773d3ccfb6e64726b8ca247af34a4b97ff2d0b4988f8"
+    },
+    "/bishop-supply-wait-call.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "0b0edfe19250df241b991cda853199822614828be8e7f3304ff0b3ca70de34dd"
+    },
+    "/bison-2-mid-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "6198121fb691606894a715d60fc1ec3becc2cb24f5783d135c6ee2792654e7b1"
+    },
+    "/bison-2-semi-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c4abaa4ee550f9595472f9f783c16ab2c7c2d99cc33cc81de010170c4a4d24da"
+    },
+    "/bison-2-wreck.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "cfa00e93eb906befdb444ae83c3ce1ea3b64feb3d22364758234eb6dd54c29e1"
+    },
+    "/blackwake-gimbal-turret.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "6ddfc81c592a2579645e33d7ebeef237c0edb76ad3baeff4762b7ae69f2b96ed"
+    },
+    "/blackwake-multicrew-top.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1ef3d5a6e60c0d8e32ffeb44c993a6c122ea38cc094a4d06d961f7b1108a1552"
+    },
+    "/blackwater-frigate.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "059631836ff66ba824da2e5e7f33b175b253711ac05ae16973e21a2b7a043c03"
+    },
+    "/blaster-sfx.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "2c64c2822c95c072af8b2e492835690144a50f18dfd909f0cbd0384676e9d9af"
+    },
+    "/blaster-test.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "02b8b1db62fa749cfdf97b277c6d77cea8f73e26cfecb63b60d6cbf152e3ab90"
+    },
+    "/boss-battle-theme.m4a": {
+      "type": "audio/mp4",
+      "encoding": "raw",
+      "sha256": "abae2b394ab6b094e4b964c3843c0840282fb9b4cd200cb7a1181a956a074a5e"
+    },
+    "/breakwater-design-pass.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3ec57d374c1ec7c0d9cd7fa9391415a91a848c3a3955fce9ab404307d3b7aacb"
+    },
+    "/captain-imani-rook-relit.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "55b622bf7353ad30818442d451280232c0a0960278a0ce3a1c96de4830ed820d"
+    },
+    "/captain-imani-rook.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2e50a4ea6fba20cef389528d7f49e901fc207defb15d5c0ce27386d411f00c43"
+    },
+    "/captain-starter-ship-rift-four.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "b74b817f5505f9d5ded2d4715edeb0f5f16717f349615dcc0eddc4c1c15d21fb"
+    },
+    "/cargo-recovery.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "d0f73f95c9d344b2d101d83c173f242f5ba786f0cc154a325a28d95167a7434b"
+    },
+    "/carrier-audio.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "858ddd490b70547d72d7bf3afb593f22ce63b4e02d1c8e4e465c2580dc4e7686"
+    },
+    "/carrier-bridge-ambience.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "2386a7432907d357bd001e9f1fffa55c4c02a806e71ba00fd9d6cda3bd77958c"
+    },
+    "/carrier-bridge.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "884fd05fd4c0d5c8a8d3489fbbebdfd5b0323a30c0833da817d58e6f3f712645"
+    },
+    "/carrier-bridge.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "09da4ec4f4de5dd2a6269adf2f5514bb4161af0126b0150aa4b5c849d4574bfd"
+    },
+    "/carrier-bridge.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "e2f14041cf03484bc2bc62dd28e0788300955b472906463622217e936133b671"
+    },
+    "/carrier-capital.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0a2cc3bc1e881c48d7ecad310a36127fd9c975a1c359f3700199b6f26b16a4d2"
+    },
+    "/carrier-crew.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "e37261bee77fd7dfa623d3f1a8c323129d18bfe8b477a0e312d210f5bf2c20c5"
+    },
+    "/carrier-crew.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "dab4142b12b64d872e106f7143e3a4ac6afeb1a4eea77cbd001966f4185bc8b0"
+    },
+    "/carrier-crew.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "d1b34b8c8e2950adb9bcf8fb6eb46cda662b55a762689e7601f1d1454143286e"
+    },
+    "/carrier-engine-loop.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "3fc2c5721ec428f8b45ee75ae11236f36e8eba13c00f506797ec4a9db5e9b7c3"
+    },
+    "/carrier-extra-1.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c62a8b97924047e7ed44f3e9e38478f0523fe983783f57feb497843b7af8d5ee"
+    },
+    "/carrier-launch-test.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "ae28d9d3571628a5599c1fe8bbc5ea613990b3b7710ef73bb285ffe0839a0dc7"
+    },
+    "/carrier-launch-test.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "9c0c9519fb8a9d98e43d5725d2a830257accff9e7d7a3cffd3ee9a1a650b8697"
+    },
+    "/carrier-launch-test.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "10f8c1d477f57a19a9dc1c35f50351b2c811067d66c3023e2d53e829f8879dc2"
+    },
+    "/carrier-mid-1.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "986876975e2210af8b95f60419646d43e8ae795b13f87a303b780c39e1b43807"
+    },
+    "/carrier-mid-2.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a21dbbf23197884da23148fa170bea04b9e68072e88980aeeeef60698c357227"
+    },
+    "/carrier-multicrew.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "ecd79758897bbaa04ebf65a60cdc8013c3ad236c383fc84fdc63201b935b1f95"
+    },
+    "/carrier-particles.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "64633a43d964d7a45fdc045e216be3d1d8d2c017c1db4783818ba56f76c620d2"
+    },
+    "/carrier-scene.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3bc23cd364fa1f26fedb009ee358988e57fbbe28d49f45e82aa00aee3aec9c05"
+    },
+    "/carrier-shop-ambient.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "38171ce71dbd87a9ed04d18da36d696858af245f65c02105fed75e1d8e65d84f"
+    },
+    "/carrier-shop-empty.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "995701e4e02f6782611f6b918ecf7c2fb8a20cd30c7943d157685023172b530b"
+    },
+    "/carrier-shop-talk.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "abb52a8521b2d3a7c49cc6e92a4e854b8836a0a99d6816676a4f7d51b04367c9"
+    },
+    "/carrier-shop-wide-empty.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "32914d364b07f7bd114c70f7985a70d404e1ab02612228466bad20e8701190ec"
+    },
+    "/carrier-shop-wide.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "701d6eab391470441b136f3669489e6cd669f3806db22227f719611a757e0b6c"
+    },
+    "/carrier-shop.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "b2b7f371355a17b4e8f7d2eca3ea392e5e322cffd3c602b56569ef095c6d2b78"
+    },
+    "/carrier-shop.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "a7da123cd5f6585ea837579240778466f831a62a4cf56603f9401f5f82f5ee47"
+    },
+    "/carrier-shop.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "767af406e09c7b69c3e0b798a286739e58e1440ba7003f5e316c3ee9e840fd7c"
+    },
+    "/carrier-top.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "315c4a4b1cdd1ba9594a36599ce9faa5de1a84f62883c57b83e4bd63dbbdb4f7"
+    },
+    "/carrier-view.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "220b081293bc4722c32a9657a4602f45fd09199f561cdb2211cc5bfece992e78"
+    },
+    "/carrier.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "6a8c2e0434d347c2d0c7aac37b3f9342cff43df27303706d194ede42365af14e"
+    },
+    "/carrier.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "9c5fbc4a487807e7ae1c5b2bcb5b45e09add82254dfde295832ac2d85d2ee50b"
+    },
+    "/civilian-dockmaster-nera.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "e774dfc43b41370add2959d441fd459f29338e8856ae85d7182f91c9143e9747"
+    },
+    "/civilian-dockmaster-tessa.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "030432fbd1039f78ad5577e89f7d866447168735448d2bd56997540380e88be7"
+    },
+    "/civilian-freighter-mid-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ac465febbd4471bb848a38334ec29e4014aad500bfd2c30b59671f25688b4652"
+    },
+    "/civilian-freighter-pad.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "89f4bee5c708083ec3a3d3c3b2d9feb90b16c2413749f6211cd5a5030aca3f2b"
+    },
+    "/civilian-freighter-semi-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "73b4c08fcc3df61955da2e25ce31ea98f70e6d255d0fd2615933413c6de5ccd2"
+    },
+    "/civilian-freighter-top.svg": {
+      "type": "image/svg+xml",
+      "encoding": "gzip",
+      "sha256": "22319ed6d44499fa66851eff9e93799790f9e679607077641e496c8a5b1a58a5"
+    },
+    "/company-duty.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "4eec29a21ee0aaa41abd9b1c1f95e209b2f61327660cad68b3530c3fb3e23ccc"
+    },
+    "/company-duty.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "70fb287c1cfea7e2b186157bb28c3bae5eba42efcb27dc1cc922655990c38dcc"
+    },
+    "/corvette-loadout.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "3ffe152b444a387a33ed71cc70dd8d005bb75adb566f3329c14417c4bfb0a51d"
+    },
+    "/corvette-loadout.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "a083cad8abcc1279e66ae7a00764f5ebe91c57cb5462de7b012cc891331f35c4"
+    },
+    "/corvette-modules.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "85109cfaff1766ed86a1741fce6326be766392ed37b0cd1409936102e27c3a96"
+    },
+    "/corvette-rift4-scale-v6.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c98bcc1c89e30dbf362133ddf9298635e23a8adc826605237fb04aeb86677155"
+    },
+    "/corvette-twin-s4.svg": {
+      "type": "image/svg+xml",
+      "encoding": "gzip",
+      "sha256": "aa5f400345a4546d1e08ebb77d338ab3df2e15b4f92a968af33b500fae2c321e"
+    },
+    "/crew-pilot-aya-back.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "637d080049c1210ae8e0d86ee03baf6ade1fc168673e66f39e16a41a9d54fd16"
+    },
+    "/crew-pilot-aya-resting.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "eaeeb786f3c01672265a756d6eab715f4c353af069e77baf8eef7249b0388e55"
+    },
+    "/crew-refuelling-bay.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "bdf2da1218fdf8e96cb18fc56500b63afb168569bda2b9e3c231d00677ed5127"
+    },
+    "/cross-battle.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "dce99a2d01d147ae1df905e138db60e2191e1153502a927ccde8b9597db4b659"
+    },
+    "/crosswind-garage-hull.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "940c45806fe8c61af75c02c4d0f6062b3688694db07c8bca6f15ba6f02804cfb"
+    },
+    "/crosswind-red-grin.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "cb509a727fc1f801b91b8135267697f420da261e2dfa1326e12e9e071360d6da"
+    },
+    "/cruiser-class-catalogue.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3d082c262b3539498cd5365121a930e14ae2cf105c08fb6100e72f7c015de1c5"
+    },
+    "/deck-next-step.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "35c8ade014a778aaffb5e661ccdace28fab5ff7a5d3457533fe128143a4c85dd"
+    },
+    "/director-mode.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "db51656e49d6c88ce18a6f19a3348ba9928bd42f911bf1399f32d8cb4010c31b"
+    },
+    "/director-mode.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "3d7a9860fe4e91f4461ec7e5f58bfbd4060e20348b5985424f1d64ba13172976"
+    },
+    "/director-scenes.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "0decefb2f54af845a44590022a9d159c409ab5bb7416221075742d839efbeb2f"
+    },
+    "/director-studio.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "2a339adea46eb3151664aaaa504d493bd3d3abb28e8e36a01e440b1c28c89a60"
+    },
+    "/dockmaster-vale-surprised.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2b437668b88e5773053a33deba50ac99e2836600378ad41791bb0c582edfd7cc"
+    },
+    "/dockmaster-vale.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "d90bef82de9a79a66631d01d55c4b4c045cb1c5b0dc4b35eefb2e3a93e6f4290"
+    },
+    "/fighter-bank-left.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "bfff4dfa45fb23938183416bbe18bb867a2ef6807a6cc995727e84d45267afc1"
+    },
+    "/fighter-bank-right.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "adf6e7ae82f0d2a660a195746bba7f3b6e029858a7a35592239982d490b1d284"
+    },
+    "/fighter-parking.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "4cad8c1995e26c37bdc4fb906aabcf70bb9e325de74a319b84bc2f7b7576603f"
+    },
+    "/fighter-registry.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "2252c061821f818afad6c5b624ad08373b310b1a36017b23b4127ec2502299b6"
+    },
+    "/fighter-winged.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "57a9dbdf7b57d97382ae578c6d75508112147e81602f924e7404d24dba1cc275"
+    },
+    "/fleet-approach.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "465852a2dacfb48417f8df978bcab66b0865a8ec21d9f377338be51b4c0c553e"
+    },
+    "/fleet-backdrop-amber-dust.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "dbf1e1ade88efde1ff5faa03d049a54aac5ea96512a950e9c6b5dfc031d1b8ec"
+    },
+    "/fleet-backdrop-emerald-debris.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ec37346e430d4a545c0057a827463a86242ec1ac2c82978e1e083cdf68a338c0"
+    },
+    "/fleet-backdrop-ice-shelf.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "922f4b0cfa3dd04573537f6f11d913cfaafa53352f3423c26c57a494611917b6"
+    },
+    "/fleet-backdrop-violet-rift.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "606e9773438b0c0fbc4d2c8355c3ecffdb92af371a5adc609d64da4600be3fe7"
+    },
+    "/fleet-space-beta.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "117da56f825ef0837cf05b004d88f335d0ac65a4560fc8ebcea2ee44f8652ff4"
+    },
+    "/fleet-space-beta.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "0002b42b3c794703bde08e017143feba3d84a14d029927a44615cf6a41be9533"
+    },
+    "/fleet-world-ice.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "e53ccf74b7f67cc5659dac9eedf7ab9bdd20b7b92791e1298fee4531031b8ada"
+    },
+    "/fleet-world-lava.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b6ebb77b750c431d81f45c25147cf15645609f9a0aa9f976a297f003ca674944"
+    },
+    "/fleet-world-ocean.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f67d5abf6b801fb838e8191e9484118f4f097d6e279fcbc944ffb0b949370770"
+    },
+    "/fleet-world-rings.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5d8ce95b2008276518354248aefaf58d3e000a7f7ce12171a52cda66ce04e3cf"
+    },
+    "/fleet-world-rock.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "e3213f1178f43e89d8ffc82ee192d832d2b7dcd01730f42b4239b263d09114b9"
+    },
+    "/fleet-world-storm.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4d826e13e925e42388da30dc8d4654a9633a2e248dd802e1226fec36a1b888e3"
+    },
+    "/footstep05.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "cfbdf79803fa51defe0a81af9deac64e4376c1708eb120a13c424aef36b67ee4"
+    },
+    "/footstep05.ogg": {
+      "type": "audio/ogg",
+      "encoding": "raw",
+      "sha256": "817957e1f95d97fd36870064c41673895575cde17bccb245f50364c86ed10198"
+    },
+    "/freesound_community-spaceship-ambient-27988.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "4925c77c0aae1ed4c9e87d5b1ab759a9874967751809ccfc6f876fa5596f2b42"
+    },
+    "/frigate-hulls.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "a414e7b4b3c62249f3252b35c46b89b557fe709404a696de10b65a2363acefd2"
+    },
+    "/frigate-loadout.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "f8286a915c0f367ee40ae5d0bdde2c5e60229a048b7e385fc1040bb0ca4f366c"
+    },
+    "/frigate-loadout.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "2cf2e8d09f68368bafe499370cd85e29c18e1b333d488f15d96bbce0c56bbbf2"
+    },
+    "/galaxy-atlas-north.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2a51288e12132887da9cbdd2a4f664f1b22a134029b92ba76f78f341f295071f"
+    },
+    "/galaxy-atlas-south.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ca85f3e3edb638ce9e607b45d84dde575ccded68a8dbeb3f45789a96489c044e"
+    },
+    "/galaxy-map.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "e1d5fa29c867f2a234748461a51f50231b557bff97c16f214312c8c510d2c0f6"
+    },
+    "/galaxy-map.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "afffd8fc824094088f39d434edb2fcb4ddff7f3f1fe9c8f7d4310b7f0a75a839"
+    },
+    "/galaxy-map.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "d6132e8dd65094565851ff01390c5aaa055f8a9a6838c3a1eccb9d81af43a769"
+    },
+    "/galaxy-shared.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "35f1db88a343745eb78fb582076191e0e1650ee391f515ff37fdace541593708"
+    },
+    "/game.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "c6a997eec15533ba2655e48148c6127502e08776652614fb5e93d2da01e4ed4c"
+    },
+    "/guild-vessel-identity.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "6017a8d9084052ca88523fb998a4bddb5e6ba83160ab2d12fe007e024e5554a7"
+    },
+    "/hangar-floor-expanded.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5ff8cb26991f2403315a5f1c7166f5bdd3109307c5293edfa2d446e2b376a40a"
+    },
+    "/index.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "e716698a6e9756effeb64c91d62e3491a1df3426edb8f2a21c1fdadd6c592007"
+    },
+    "/kestrel-h20-cell.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f8a4ea58721c4900520b5ccfd2fb000c25dad2abdbfd14821ba8874e897bf1d2"
+    },
+    "/loadout-bay-console.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b0b7dc90dc7f029b45009a2e30573e4d56a128aa3ff784401d1f6511e5f4a2a8"
+    },
+    "/loadout-part-atlas.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "20292ed745095c7699d5b21747b5cee6d08d2ddb2b7ff6e1203a6ac82722b5a5"
+    },
+    "/manifest.webmanifest": {
+      "type": "application/manifest+json; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "6d421ec9c3db2332d179377207e5800d92bcd9f8d85c117185b90a565401caab"
+    },
+    "/mara-shop-greeting.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "5292964053a5c0a3ca6d78e5e9a658ee689706a00deafe71a52cf0fc69f483f9"
+    },
+    "/mechanic-training-approved.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "13aa6ffac72ae881cce7a0141365e0a3ce19e32e6a37fbeba131efc569d0eefb"
+    },
+    "/mechanic-training-chair.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0d641400239c9b6193dca9cd6123daabec1b1512749c5c4c3964552a370a6d86"
+    },
+    "/mechanic-training-crew.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3637af8c03c84169680782664eecbac3a74b1dda99bf68f7035aa948710f0147"
+    },
+    "/mechanic-training-deck.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c9d505b424d01f182bf8235b1484253c2171195e16724bd874e61613a5d754c3"
+    },
+    "/mechanic-training-floor.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9fd5c8780f353e102d3ed5ad1ee82c2c11034416d4566410e9fdd090bcfe6aa0"
+    },
+    "/mechanic-training-idle-fold-v1.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8feb07920fa3b1cb83b6ad1adf64407ad0f309dd03b2b1a77985492cbd511627"
+    },
+    "/mechanic-training-instructor.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "40b8a684443eda95758de1dcbafab0dbda96aa34e3286c445b341f309e0bf931"
+    },
+    "/mechanic-training-pilot-v2.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ce27f5416673a62ead4ba69abad141580aed220b985988a8a5c66a407df0925b"
+    },
+    "/mechanic-training-player.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "eaa0183b59e564d6a3df7e0d70defae2e478ae3857eb7f091633d84d960526c3"
+    },
+    "/mechanic-training-rpg.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "df0ffc6cee3b2fa47388c45898a401aa216390d357d95de68967715ef4bd8da8"
+    },
+    "/mechanic-training-underlay.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "291ff00b83c54d820e4b4d40da1ca88a7fb1b1bc01dd3b88b814af49cbe7d6ed"
+    },
+    "/mechanic-training-v2-heads.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5e27d74a08674b2100ee1057b44ee8b5c64ab81ea5019fc20748d3522b1eccc5"
+    },
+    "/mechanic-training-v2-helmet-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "6842e81585dd568f7f224164ccbf0f3400e6add2a50a19b8b55e41e8064cb8bc"
+    },
+    "/mechanic-training-v2-helmeted-pilot.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ba874af336e18b836e04813b2b50bf82ca204d15f8c9b053be467d119673120b"
+    },
+    "/mechanic-training-v2-idle-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1e2a5ea293b0ed3e2599cf05a7d609333a0129e11730f514d94d8064e3d01fc5"
+    },
+    "/mechanic-training-v2-ivo-brown.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "e1f16d1c39989c616bb9d2f305b04196f08d1f6b8ce5fac999e065b9e3e892a6"
+    },
+    "/mechanic-training-v2-ivo-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "269249c15c4a4c3ec461319a57da5c4d64c8dd35f0b030581e3f2f28f69ec586"
+    },
+    "/mechanic-training-v2-ivo.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "60af1f64e1d7dbcbd6e65da26ab830c29446684929c4724bf5b63e894f6b2436"
+    },
+    "/mechanic-training-v2-pilot-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "12956243a1704f9e5be784283afcc04e313a445ec34e9fbbeefea1558c91e85c"
+    },
+    "/mechanic-training-v2-seated-pilot-0-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4651a1f524863219d8904a34626a2d55986c6a15d3b2f0abdde4ca4937585ac5"
+    },
+    "/mechanic-training-v2-seated-pilot-11-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "18e786e0275676fc34217de191ac112f73ee4da4c8d718dcc9cce05dd93e611e"
+    },
+    "/mechanic-training-v2-seated-pilot-5-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8ebde6dfb24162a21b9d269c74dfd32bcd0b4832975b3f1ee60fa7c2ece1f458"
+    },
+    "/mechanic-training-v2-seated-pilot-6-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "72181cbf876c62e9f2370df9018f8275ee8fdbeaa59b242ec600dd853feeb9de"
+    },
+    "/mechanic-training-v2-standing-crew-0-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "311ed5e939d55df48a8817abf81fa57a923329da1b5808162db7eecfb550bbe8"
+    },
+    "/mechanic-training-v2-standing-crew-1-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "16c956b4439ba13fc78ea2dbe2b33de78691af1d045ecd130cd9989767156f85"
+    },
+    "/mechanic-training-v2-standing-crew-2-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "302bc8fed7285923b356e79ec1329ec230a2407a42c288b1cb9eae1d7fbf610f"
+    },
+    "/mechanic-training-v2-training-instructor-stocky.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "17aeab53350b7261370b40ab7a16df7422f9e949659bb1a8fcb0d6e08643c932"
+    },
+    "/mechanic-training-v2.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "7e3bc8e6d6ec3eb618eec3008b058725142256013989c0514536026620fd73cc"
+    },
+    "/mechanic-training-v2.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "10b4bb97dfba4dc427d4142d2918aae896dc489c7f9c4fa3739619f2ec3414d5"
+    },
+    "/mechanic-training-v3-approved-cast.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "17b0461b3c019748caa3325f6a68d65fed350f2a19a6d5aeb6c7f148a60b742c"
+    },
+    "/mechanic-training-v3-bald-detailed.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ca0356ffec0f4275d24887899c4cf28ec9ec80a5c9e8edafd8b8f7931ce0c2ae"
+    },
+    "/mechanic-training-v3-bald.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "01ddc63aee0058b3f8093c533db235a984b3f25ee8b2d040026612bdf3db559a"
+    },
+    "/mechanic-training-v3-ivo-diagonal.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a3ab62f43a412da9c094b09ba47aa4a843bed723c02689614b25dfa5314a2d9c"
+    },
+    "/mechanic-training-v3-ivo-orange.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "bf6cc416fce93d9d92bdc1d6804e2e0b6f0eeec5be090f7986ddf46ad7e1f938"
+    },
+    "/mechanic-training-v3-npc16-pass-unified.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4e6365061933c1fea438972623a78ff29ddd8515c8d7a7f590c4717595ba53c9"
+    },
+    "/mechanic-training-v3-npc16-pass.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3a7756784025d6156b76b25b039c4337cf67a4de83e53f85d573894dce00c142"
+    },
+    "/mechanic-training-v3-npc16-walk.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "45bfe98509ea219a9cd9a5a61a47f6c37d6e7127d5161272a107e8b4deb634d7"
+    },
+    "/mechanic-training-v3-npc17-19-walk.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1f00a259cf975943fd3dc0c1a39d4c642daed32e8eb3bb35567345ad8658bda0"
+    },
+    "/mechanic-training-v3-standing.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c7ad5224d545f45f4a35e4dc4fbb47a7a8e64d4363e6557353e7f7ea9f3986b6"
+    },
+    "/mechanic-training-v3.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "1dff27ff2bcdc8c97655722a09cb51e3b2d325eb83a44c44a49aa75a9ae7c2a1"
+    },
+    "/mechanic-training-v3.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "c48bf1a100d7b321bfe89a7554225b4b9025d2567e5bf68097e5d83731419424"
+    },
+    "/mechanic-training.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "90870c7d03e7c0c0c5475e62f572b4278eee4436cb1e49f63130c26e2ba3ae8f"
+    },
+    "/mechanic-training.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "82c8fb27db439c7964450dd6675b26829d01f2ad4c66650fc86cf28a501b9ee5"
+    },
+    "/Mission-Bishop-Explore-Ship.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "4817ae4226acf57b79944285c1e667b61aa1bfbe8d96a43e22cabc0da990c6c6"
+    },
+    "/Mission-Bishop-Galaxy-Map.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "1cbb751cda4cf2c3dbc30419aa6bffbbac16b347a003b4d632fd035f06a72cce"
+    },
+    "/Mission-Bishop-Supply-Run.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "8c55c00e768f07d50d5401dcafebd52e5bdcf26362bf66a0c9ab4cba12f04c9c"
+    },
+    "/mission-first-vandul.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "2e9f12803b94f0599abfc1aa3b951604739e1fc90d7cfb36b7bd58d1384601fe"
+    },
+    "/mission-job-hand-in.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "c7bd32b2c5d48bbe800635a79043f4619ba8a1619bdc2167c63b92eefc07bbcd"
+    },
+    "/navy-escort-intercom-expressions.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8e36deb92a4062e00ca8c8fed14bc546a130e196e837a1c5bdee11aac4314179"
+    },
+    "/normal-flight-theme.m4a": {
+      "type": "audio/mp4",
+      "encoding": "raw",
+      "sha256": "246ca54688d4b459bda754ae93b33d70c2f4dea8645d55c2e0ec391cb1578d5e"
+    },
+    "/npc-interaction-dialogue.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "28635e9f8eb2227cb0450a776142892a2620d29ccdd91071e3eae9a3b0316d1a"
+    },
+    "/npc-roster.json": {
+      "type": "application/json; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "13cce24e8c1d33aa32bbb0b8f633b631b54464af759c0254bb7cbc2e31e7c0f0"
+    },
+    "/npc-storage-astronaut.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5f16a646a91d112e4c2ffdaf2d82d962d276e4b396ae20891351fa785410d633"
+    },
+    "/npc-storage-chair.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0d641400239c9b6193dca9cd6123daabec1b1512749c5c4c3964552a370a6d86"
+    },
+    "/npc-storage-concepts.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "cd740495a020a5f55c8fcb669717e4585a2a5a722a3f12245a94e6e2eec7a8d4"
+    },
+    "/npc-storage-entry.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "ffe5339ca8c3ef6dc2cc5b4d13af563b8c7847bce373ef855a52fcea5ac0d69f"
+    },
+    "/npc-storage-pilot-crew-aligned.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "efc95599146fb725b460f852a747dd69c22d1b3d30a1353f55e4fcecf794f554"
+    },
+    "/npc-storage-pilot-crew.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "703a63c60d6886fa8602fba313e6a2155fecb2f6fbbd09900d190ec560ccfec3"
+    },
+    "/npc-storage-room.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "14a2033678aa61d24f58f4533cd17eb9de1be399c17c1ea25d74c41cbf458229"
+    },
+    "/npc-storage-room.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "9ca7e3efcf9386fc3257121c59c5d15ff48ae149019b7c6d8f0b638e616f2d39"
+    },
+    "/online-battle-client.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "094a64bfb5dfc29147c768b9ce2f0a53dda4018b9b0b6c81f2303d72e13a0a17"
+    },
+    "/palatian-v3-idle.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1291182004581bd53d1aa7981dd3651baf19dd895932160e3f79c5c8e0f08067"
+    },
+    "/pegasus-bridge-ambience.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "e085261a1faa9a576bd504b973ee563ec51b54fc3d671faae19585a9a1055937"
+    },
+    "/pegasus-bridge-console.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "cb9be4c7d910de764c75f948729e765b5a4e54767e22eb5bdbbc6c429181ef2d"
+    },
+    "/pegasus-galaxy-chibi.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "942c88c0bb75a0773ee09f2efc1875c0229b53395d1ee815e3b2527bd0f949be"
+    },
+    "/pegasus-pad-spool.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "5adbe9af22596ccfaa5b297155eb88e517602784815355274e8e5df395bc734d"
+    },
+    "/pilot-001-andy-standing.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0aeaef0b943d622eae02b663a9f2069012505cacd7af75278b1a143c894b415d"
+    },
+    "/pilot-career-progress.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "67e1e1454ef08b50cb58c7335734dede0c45b72349f30786eec59e3bed1ceb30"
+    },
+    "/pilot-credits.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "eb69b407b6be7661fdc91c4f601efdd289d45f735b80181f2c7ae337ac2eda78"
+    },
+    "/pilot-missions.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "04005973d1784c39555452b568b5fac5d49eba097f03e9d25e375c6afda8293f"
+    },
+    "/Pilot-Pegasus-Landing-Request-Female.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "fa1d049b2dda4199789581ce69a2793fff4139f4c017f05845a9e6291add27d4"
+    },
+    "/Pilot-Pegasus-Landing-Request-Male.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "edd5592fce3d173a66cec3f2ddcc76a0ebaa965730e67541735971034181fe60"
+    },
+    "/pilot-profile.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "a3a20ea347a362ee1738c65056bcbb9222e9e6acc8edd28bf3390ff11a254c96"
+    },
+    "/pilot-profile.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "173f0b468a49244da3c5ade0194c0e34d38d075ee108da2598392b26741ef66e"
+    },
+    "/pilot-profile.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "2009c1c0b2d1e4a3f57ddc3726fb5d15faf3ab1865d9aaac5c2166900ebe5ccb"
+    },
+    "/Pilot-Serein-Approach-Female.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "5e60ef5a5c57232e593901d378c0a40e37c61d38b6e7689036094c943b67bdd0"
+    },
+    "/Pilot-Serein-Approach-Male.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "f5d5f14ab5b1542d52f9918d96061cb5ca932106baaa78d2e2a1653bfff288ce"
+    },
+    "/Pilot-Serein-Dock-Request-Male.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "548333f38c93f06ba4f3ef27a3a7eefaa098fd4543c937e664abd23bee416c12"
+    },
+    "/pilot-status-orbit.webp": {
+      "type": "image/webp",
+      "encoding": "gzip",
+      "sha256": "d9a18dee27c3016e7a47bc19d339d75d1e2653c87e43897c8bd23c871dca5a32"
+    },
+    "/pilot-transfer.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "3f46e2e184a2706d75bc0db85651993bef5ca9a87ae33af5c7ce509f3e4dd893"
+    },
+    "/pilot-transfer.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "3c0d0a649911eccbc01d1cbbb6e6321cce3ceb37b85fe2e579a4240514091e78"
+    },
+    "/pirate-hideout-backdrop.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b16a1c3683a688d32efdabff5deaf374e5ec069d03a8a1fc30f53e546e44bd19"
+    },
+    "/player-character-roster.js": {
+      "type": "application/javascript",
+      "encoding": "gzip",
+      "sha256": "eed6b51d2ce27b2041f19ee0400c8ad670d9fccd930fee3144ff242e462fbedd"
+    },
+    "/radio-codec.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "5b1e4a2d708d2327f4527822d6f440277305d902f2c7eba1b7bb93991011ca49"
+    },
+    "/red-grin-broadside.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "86ed36bb6b7bc5a19b22d31d12f5643fda19f06783cbd5f09f886718e0b819ef"
+    },
+    "/red-grin-simulator.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a364a587bf62c3cac459f7137e4548e183d07531cf4b4a29ca914e8015e384e2"
+    },
+    "/red-grin-solo-start.js": {
+      "type": "application/javascript; charset=UTF-8",
+      "encoding": "gzip",
+      "sha256": "44772d6f4d911423fa594fc450539d912b8214b028102a0ea8a07cb762688d44"
+    },
+    "/red-grin-sortie-space.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b900f6a4994ad5978d085c844c58d1b02036713c7d14b0cc23d87315ef9d2a00"
+    },
+    "/red-grin-sortie.css": {
+      "type": "text/css; charset=UTF-8",
+      "encoding": "gzip",
+      "sha256": "88d7400ec9a0480d7ec39175cf65e53b6a5257c63bcfe6414fca0c1521887286"
+    },
+    "/red-grin-sortie.html": {
+      "type": "text/html; charset=UTF-8",
+      "encoding": "gzip",
+      "sha256": "22a31b2546518153983fcba66fcf3ef67294b3636a70653a002cc7a42a7801ec"
+    },
+    "/red-grin-sortie.js": {
+      "type": "application/javascript; charset=UTF-8",
+      "encoding": "gzip",
+      "sha256": "91622d9f425b97072375f81cb322b52baf32b9fd028315bff20ce8acffbf2055"
+    },
+    "/resolute-base-gold.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "70ce6ee7c4823ddee63e6158803cc1fe8a3256fdb6a2ff88e7a3e23545be58fe"
+    },
+    "/resolute-galaxy-chibi.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1a38d843f98fa9519ca56e2c8f49dd22a202cea94b431c5f521e676e3298e093"
+    },
+    "/resolute-navy-bird.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c63c8900d5869f172dcf80b9d484014bedeba7b209d59e78d5cc59bbe6c5a4a9"
+    },
+    "/resolute-navy-ivory.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "58e2a02da404e7daf59f498339883e4d62ce43d71d8184aadc01a4b4f33ca224"
+    },
+    "/resolute-navy-semi-plus.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "47be2cabdd96ad2c36212582cb804a93ff0cbe8af11b041988ee7e4e4657a7ed"
+    },
+    "/resolute-navy-semi.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a6e41ba3f88541d3bced9a34f568dce3b44b1b1456bd14c44354806cfa428d1c"
+    },
+    "/resolute-stock-hull.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "755ef3eab02109cd90f985bb1a6399e4806e3ea63893f3ba7610d56f2a12e6e6"
+    },
+    "/resource-credits.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9dd66bf79c4d63b093aa212d3105fab4c03b1509928db250280431be6a00080e"
+    },
+    "/resource-crew.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2f12b6a884455024dbc60b4ba40863bca57cd03859d449d30e130a78cb7145d4"
+    },
+    "/resource-he3-gas.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "7670df4718caba0225462fa0b9800d4b215460959d55db6e2625fedc76aa2d3c"
+    },
+    "/resource-he3.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b41768d5b5edecf7054926f73784fa3eaf8fe7f14c80c7ec4c138e134147cf6a"
+    },
+    "/resource-metals-ore.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "7c16f99b1eb4e4d65b34687977e8d0e4b0db2578c0b88e5952b8e1cd69fc2964"
+    },
+    "/resource-metals.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0de219c715e7fe0335759709010b407badf19ec2fed356138483f9a11ba22dd0"
+    },
+    "/resupply-station-map.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "33aec3afd99f16e462d58cdbbe3ec41175170df77afe57ec4f794e808e6e8c47"
+    },
+    "/resupply-station-suspense.m4a": {
+      "type": "audio/mp4",
+      "encoding": "raw",
+      "sha256": "c22187d29ba75ab4d6616fa5da6d51b1065b9ecdf69732c1fdeb46ada3ea384d"
+    },
+    "/rift-180.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "74166b99ac5aeb7de880877ba215a00875d6896cc48e0fd8a36394f7ca7a3eae"
+    },
+    "/rift-192.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "d4b6960da65babc8c481ad53b5a47b5e9dea61a3bccf3e2cad5f53c1ba301dae"
+    },
+    "/rift-3-hangar-medium.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "91f43d7085b4f38343e64f29adb5e7f156598a84341b336d78a42fac330ddc3c"
+    },
+    "/rift-3-hangar-wreck.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "72ccaaa1391f990735b861ff30ff1ba1dbad7f37d7f9a20c4dd09abfca6b778a"
+    },
+    "/rift-3-wreck-parts.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b81a24a75ac6bb334b963a5bc7e2a0f35003ffe37ee3f075bdaf32f575603482"
+    },
+    "/rift-512.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "efb5a86b65fa20c46bc25eb0f79db66ae5d09aa57b3b2d85a82f8ba753c6fc19"
+    },
+    "/rift-asteroid-atlas.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "784e2fbd24de2bdf0ba0cf8c9eb2ebf9ebd7bfd19d8838ee608e99c99414fe1e"
+    },
+    "/rift-multiplayer.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "d1a14ccf8b5a9a1421701731ebecf5a0da901077920c73e861b019e782082cdc"
+    },
+    "/rift4-flight-cockpit.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b9098ed9adc52543ec42ccc24fb18ee9a90a7519ee614440413036078ca9ff36"
+    },
+    "/rr-sfx-cannon-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "086035a142c0f711fa01f521137f56a26ec3b970b46b86ecc1b6af12b54e39c2"
+    },
+    "/rr-sfx-dock-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "4604f5b2c55713558cf5572db6c334399104c586d5aad7a0d5f4756570562373"
+    },
+    "/rr-sfx-enemy-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "1e8fa50cac4cc610172037ead85222fd4284706d3b2c9eaffd2256cc65972c83"
+    },
+    "/rr-sfx-enemy-hit3-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "2c385510609294f64eb76403eaee38ad71121f822534ff4be5af06e65165c37d"
+    },
+    "/rr-sfx-enemy-hit3-bass-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "0cd23f7ee0f67fbc5faf096059782f2431f22c398576832bf40ac1f2958e3729"
+    },
+    "/rr-sfx-enemy-hit3-dark-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "e5b95d46b5e619e8539848bfb72dcc4beac33d9f75d72e42079c0496d9861524"
+    },
+    "/rr-sfx-enemy-hull-ting-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "bbf6cdabc07b5031722babe49f04259e8a7bbd2bf59045895fce87e696c9fb8e"
+    },
+    "/rr-sfx-heavyHull-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "41de6c7c9770646ab2894f09a417cd01e5a4e686ea53249a0dbc37d4be71f4f8"
+    },
+    "/rr-sfx-hit-confirm-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "5aba58ac5436c29ad1b33712de52ed57c2c8a3065ea2f318b9bce9adee24cacb"
+    },
+    "/rr-sfx-hyper-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "c6d6a08500320d70993d2c8c14bd4c1a9e48c103d014044e9324549bc1c81205"
+    },
+    "/rr-sfx-laser-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "4a967cfed97a5629846b82df697f54406c2088608acdeb0f990c7fcc9a18a1d2"
+    },
+    "/rr-sfx-metal-hammer-bass-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "07f770a313ff9bcecb2264e59091d2f48607c088d6e82295f53b609b2f2507cd"
+    },
+    "/rr-sfx-metal-hammer-bass-2.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "44699e1b22d22d32c1a70d95318cdc8a920b7f1803e36309850ac58d94bd01da"
+    },
+    "/rr-sfx-metal-hammer-bass-3.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "332763f480cc6b912a1ecfa6489c28b4f02691751e2a1f04f182dd1374636b9f"
+    },
+    "/rr-sfx-player-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "2563d79ca62021ab8b7b5781eae3e30b7eca990c49186f9cfc12ec82064ecba7"
+    },
+    "/rr-sfx-quiet-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "a739b344e010dc1a6f8e48f3f671f8a342db2db1d75888132f208879cafd25eb"
+    },
+    "/rr-sfx-shield-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "a527e05cd6ebd5a21fb5cc08ea5fcea59cf153a20c277bd36fbacf9208a57815"
+    },
+    "/rr-sfx-shield-bypass-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "2c49b649309c74be9d9d99919a22623198a53ea73f14769acb376503e30aa521"
+    },
+    "/rr-sfx-story-1.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "dea9cb183f376890b5fcb54efbe7a20281d4cad6f879693904dcf386c3a92589"
+    },
+    "/seated-trainee-glance-atlas.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "90fb8466c1cb7078d527a8a8ddc5134638d8c7b6ee0626a11a5c14fe0a1abebd"
+    },
+    "/seated-trainee-glance-matched.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f870582b74305b8ebfb342cdbba40f8b5209b7918f9116aee4d272e846a80d16"
+    },
+    "/serein-alt-cargo-push.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "82528aa0df77ddf11b8bbde07007d52dfb2ce3fb2dcf078f987335fd28b48acc"
+    },
+    "/serein-asset-storage.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "4e009997d9ca6170dbb5466d6273019fc03ce73b11316b16232ece3e2fcf5cc7"
+    },
+    "/serein-asset-storage.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "7b32f0a96484a577921849406e717d2463df3eb5fbcf51afbb86f70505710079"
+    },
+    "/serein-assets.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "bb123a54f59eaa598f2f8d15ca602319648b79c6dd35564ba5a50c7749e41c9d"
+    },
+    "/serein-bay-worker-blink.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "494d446b25321a69e407b3696631117bc07d9505fad3ebe6de42f1c8503f1ff7"
+    },
+    "/serein-bay-worker-cigarette-out.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "a7f91449ce0e5d07898ba8298a21f43efc068bba5027f26c8aa711db7bac830e"
+    },
+    "/serein-bay-worker-intercom.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "50e2984deee3e3e57c91bbd687d5496b73e724813d6302328be6c8867a45eb1b"
+    },
+    "/serein-bay-worker-look-south.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "45620e2c810826ad6efe8cbeed8a86f2c70f2b266b2e642cca547603d2adc147"
+    },
+    "/serein-bay-worker-point.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4a29cdc234682a34a8fbc36f519509b8de2270162941f3ebd6100a6fee4bec8b"
+    },
+    "/serein-bay-worker-portrait-mirrored.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "fbbc45a86fecb68700d40d0b6d4f94a6f344947b516e59dec38a4f5d7bd24a5a"
+    },
+    "/serein-bay-worker-smoking-matched.png": {
+      "type": "image/png",
+      "encoding": "raw",
+      "sha256": "d282eedee4209887b0a0524a0bf0c460284253986c56c1781b48bf7e0ebb8d49"
+    },
+    "/serein-bay-worker-smoking.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ace1e8108c74c78ec1be5bf4323987c0a6da0915fc0f4b7a9ba3b55fa4c94c9f"
+    },
+    "/serein-bay-worker.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "42952eb52c470adf642a3cf7cbe01364989307853b2c7d735248ed1ffe887a72"
+    },
+    "/Serein-Cargo-Worker-Hand-Loading-Draft.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "7846a815b293c84c7aac6433a607f05f4bb484b688c90d1fae66aff02d25da0b"
+    },
+    "/serein-close-orbit.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "67bdc6f248172d4332aa72cad3960658711b616dcd3b2a2205cfad55c033e976"
+    },
+    "/serein-cockpit-exterior.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2974267c8259032df4acb1f00278593d94ee417683baea50ed4c8d79798e683c"
+    },
+    "/serein-cockpit-portrait.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "14617311ffeebaf30ceb017b52f100be79001c1f574f510da99c03445e9e70a9"
+    },
+    "/serein-cockpit-swell.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "6588344086abc8bfd06af2fe900f65457371e258d0d45768a3ab78bc4ec2b7e0"
+    },
+    "/serein-cockpit-wide.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5cd337a893a7137aab4dccf4c16c674a46438a2f0fc0d20727da2cbb63c31b63"
+    },
+    "/serein-deck-clean.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "925f7faecad229d87ab9433fd161054445522d0d9ccdf542799c2a3238da5673"
+    },
+    "/serein-deck-flush-bay.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "6e03f6c77937d8f316789e32d8df26438ca6ae4723f17d252ec89ad709226ed1"
+    },
+    "/serein-deck-lit-fixtures.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "222ae51a8e68f1dd0ee733e997290fec5b6937bbd2573fa664f38391b4bca6c3"
+    },
+    "/serein-deck-open-bay.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "653b15a2ddfd0251e9fc7c8f73bb89453f9650dcd9d565c538bbce68bc6323ea"
+    },
+    "/serein-deck-restored.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "7b99e2711988079034693af688519c52e06894f2e558d3097957f8cd1647214b"
+    },
+    "/serein-deck-side-bay.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "fb0a8d6bfa24684ddf4adfd1e5c1cf6e3ade981d9f49c63b3ad541ff6dbe6ffe"
+    },
+    "/serein-deck-two-passages.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "7752f017bee21c2fe68e3139b5eb1a49854d4d90d566a3804203707514bc3d27"
+    },
+    "/serein-deck-upper-bay-only.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "cefa3d1aa6b5480c29754ec412012d58bf880526bc6dbeea371c20c6f153ac1b"
+    },
+    "/serein-deep-horn-swell.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "d928436820b254efbca7ae65ecf95c706ce0e7aa2a45dfeb14ddd5222fe4f2c2"
+    },
+    "/serein-dock-concept.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "5c8a122411baf53bf43bad9f0fc26c2bbb3e752a3ba32568861d1425406246f7"
+    },
+    "/serein-dock-concept.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "464aa48f91661e744281a4a264946d1af493ab092eb50a80641713ba00582e60"
+    },
+    "/Serein-Dock-Night-Shift.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "42f3396895daa6469dd49e1249f8b6b1a290b27cab96f73025a659ea0c729742"
+    },
+    "/serein-dock-platform-layer.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8cda93d750be6132203641b8e863f85af6df954b218e50ca5ea24afa673789c1"
+    },
+    "/serein-escort-radio.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "f210dcd995a52284d184f37cf11b919d85b40f501895daa7325e549300665a76"
+    },
+    "/serein-escort-reveal.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "55104538a9ff2e4e8f26f94bd7c99dd81e409453d4b2117ea9123840133352ff"
+    },
+    "/Serein-Farewell.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "b402ea94823bc3f600a7bb9405d85a86d15e0a2eeb63810f85f39106f004a6d0"
+    },
+    "/serein-forklift-east.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8f7b0619fa561b361500d684cc89f71b4e02ef05d418590b658ba119ea8ce5f5"
+    },
+    "/serein-forklift-north.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9e26fadee6db27d03a112e25ad22446ea13fbbc0a64b29561f4209091c7b9467"
+    },
+    "/serein-forklift-south.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "065ea129364514214ed1a9a76d602cd4fbc34393e9ca76679d4f3795ddeadb47"
+    },
+    "/serein-forklift-west.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "cab224f6f63ac7315704b913357e38528400516658f3b65d6672f6a071cbb27f"
+    },
+    "/Serein-Hot-Mic-Angry-Man.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "059b674a68b423e248b8b0a94941afd0ef232f8a93a482c9cc1201a1a93b5855"
+    },
+    "/Serein-Loading-Bay-Worker-Cargo-Instructions.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "717f8f56e504c4885c50e006060ebb40be123bf2f41378e2629619e145678b44"
+    },
+    "/serein-mechanic-front-push.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a60469f68747809d216339ff92d2295f1b01aa31212a4d1ea12b453aad87b257"
+    },
+    "/serein-mechanic-grip.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8789b48ccbb80d99cd17b5acb8474e075e8602b895567825a8ac48e3de560794"
+    },
+    "/serein-prop-equipment-pallet-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "7b030df547367d4263396a01ba00f03034bb41ce50762c8a2b042d64bdd00444"
+    },
+    "/serein-prop-equipment-pallet.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "84a934bf165ce6a871a1a4664b968cf4dceaa3901c17fbb17990c0d7fbe0a8af"
+    },
+    "/serein-prop-forklift-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "78a25a418970fc3e1fb183001571eee74571403ff277b698c36e0ea75219fb05"
+    },
+    "/serein-prop-forklift.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "425ad4940c4d025423a0d44c4909dd3b52e265236a0da55b3c11b043ec5a0503"
+    },
+    "/serein-prop-freighter-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8425e0a0d457b3baab0b460d7cfaaf271d6369faaf7125ec20e96a9dc908c8f8"
+    },
+    "/serein-prop-freighter-near-engine.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c581976df971ce222879f9d3bd92aaf2f32ed9da1658edd36c7ca73f46c2bbd3"
+    },
+    "/serein-prop-freighter-soft-far.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a1132e24f7f7bc109851a2bfb3b3c49d987e690e0e5407b2f4ab1ee38ebd80cd"
+    },
+    "/serein-prop-freighter.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b065a53735d2ab835e414551983e587fd015025b6cacc9d6854d0b844c766012"
+    },
+    "/serein-prop-fuel-pallet-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a099e8d7c0ad58b104279610e9cdc0a4e49e9453c9580c1dbe8a9f9667108f1e"
+    },
+    "/serein-prop-fuel-pallet.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3983d260be708127c0dc1a4b70be433fa58c66a988f410f1d51eb9b414fd3482"
+    },
+    "/serein-prop-ore-bin-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c0b194e9d3c400a82ea10fa099c859f7388a8b644db8551bc42c4025dec85451"
+    },
+    "/serein-prop-ore-bin.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "7f8b441833aea8b39b819febacfa7e1e99066fba7d23a17b8161d05aebb5c88e"
+    },
+    "/serein-prop-plant-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4973decb2f548c94a7fdf2b41ff520d1decae5bffa8b251c992077e2569ef06d"
+    },
+    "/serein-prop-plant.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "58a2656be2afb931801714cf30f37285d49fec6662459abaabfa1e9ccf5cc774"
+    },
+    "/serein-prop-small-crate-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5c59a005abac1d753d77874bd3b68c408bd62e40e62fc73c173583e5dffd6eff"
+    },
+    "/serein-prop-small-crate.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "e2f0f4227848ee33174b14126ac3d608a3bb81ead0c7d5b68fe1ea689541bb31"
+    },
+    "/serein-prop-supply-crate-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "289aef76c15cd7d03dae721879d36d862ec7b08160b059c0151f3d7ed0ce330a"
+    },
+    "/serein-prop-supply-crate.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "153fdb44ec34d4519bd263288394c64a51a89ad95feaffa3308aa8f006edae95"
+    },
+    "/serein-prop-terminal-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8d0e92a6deb194633d1a122ab397d1be9f17bece8723479e6e727c1c2f046e9e"
+    },
+    "/serein-prop-terminal.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "516fdec25349f5b2d44b1642d9344d2d481697ff19daa51018404caefd1220ea"
+    },
+    "/serein-ring-opening-layer.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "427e98e33452af30585cfedcd211f95bb79651ed5c959a98e7ce87734e232398"
+    },
+    "/serein-ring-opening-selected.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "670c093288410a5ad47eac81bb4ef1832452c4c0d646cb6b1c5f59311f595340"
+    },
+    "/shield-tech.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "e3e83bb832557b7e779d3fc1760d951ad5b0d2a79ea2ae033946f06c49d31666"
+    },
+    "/ship-catalogue.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "695c34c5ee6468198a3cf4c4451239d7f69066190d7808ea27c5dcd12f7134fe"
+    },
+    "/ship-definitions.js": {
+      "type": "text/javascript;charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "9e9464a855f487a3ebcb515421c296b8cbea3ddbbe9c5e1f75d71d35553463e6"
+    },
+    "/ship-preview-civilian-fighters.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b907c353c0092755234eab224bcc854a36fc40bf858e2badb7c76ffa7ddcdb83"
+    },
+    "/ship-preview-civilian-snubs.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8223cd0a323f6e82856d5d6948865bbd5dcee89bbe4361a7cbb6a5e9f4bc96a3"
+    },
+    "/ship-preview-corvettes-a.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "45febdae51a9b5b342170a3a46f11c2b24133b7af49133e9f8ac02f6741afe43"
+    },
+    "/ship-preview-corvettes-b.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "60533abe6acf5a7d6db04c773348431bb0c03172593962c1d80c7cf3a6114dd6"
+    },
+    "/ship-preview-frigates.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "74f5ca8ca13b50942d9429935d88d259b6c1b43d7889fe954f639abce9643636"
+    },
+    "/ship-preview-live-in-corvette.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2ab253a72a75952c9800264bcf080e8e94b882c834d26721dc151e24c400df38"
+    },
+    "/ship-preview-multipurpose-vessel.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ddad77d7d4805b0afb3abda3bcb7d2121168e1099152c812835b16fd3429b9c9"
+    },
+    "/shop-aegis-s3.svg": {
+      "type": "image/svg+xml",
+      "encoding": "raw",
+      "sha256": "de84a8ac961369e9c04e05ab7317b35ba6e883fda1fb947f2af6bdbc34e6133d"
+    },
+    "/shop-aegis-s3.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9ed757fe60bf0ac5ed475ab6337e6ce242c149542926b41cee1d7111ca3d20e4"
+    },
+    "/shop-stock-thruster.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8e82ced7b2edd4d1b0c53e8145ba5402df7970d2876367938fefd2c9e1a75866"
+    },
+    "/shop-test-thruster.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "29b9e329b154ca322c141f4bd3d58f4613fe20f494c155e382e9809561a2bb28"
+    },
+    "/sol-republic-navy-emblem.svg": {
+      "type": "image/svg+xml",
+      "encoding": "raw",
+      "sha256": "2accacbbaf63015bd35247407f0c844c21c664322ad9b76fc9644e87dc544f5f"
+    },
+    "/solo-cross-map.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "5423a87f9d4d6477a5c73bdb0743b2a98cfcd831d0184f2e6009d9f4209fb23c"
+    },
+    "/sound-activation.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "b50a7d1df45fd235aa38733e34b181cf988d016a54a637036cfc9cf5a1bc8269"
+    },
+    "/station-airlock-v2.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "69623f887922913d5957367afa9c4f8bb7692c945b1320a4673d6451fbbff2bc"
+    },
+    "/station-hull-deck-v2.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a42bbdb5e20bf3b9784e5c7dfd6d01dcf3ad73049551e5c779b737ad62429bb6"
+    },
+    "/station-hull-panels-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b833d814f0b2ca3b2f3903fb8bdbabc0bb7a435983d4313bece5d9bfadb597b6"
+    },
+    "/station-pad-deck-hd.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "539c1ad5698f561b97380500a3cdccdba8ba017589832d05aaebe025691caf23"
+    },
+    "/station-section-0.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2169f3bb24f2fd5389280b04f32bc419d37768b679b1ef814a4465256323d666"
+    },
+    "/station-section-1.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f7f3285ba4be6f0238eb9d9e801bb5bc137402ae346011cb1a7c95e859a6fa4b"
+    },
+    "/station-section-2.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9cae0469483bb40559b493c05b1828b4da69eb9fe2a9c51bea3808bc3bae3d68"
+    },
+    "/station-section-3.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a2fa9e19989207e791a6a1ac4f6cc191a4ac4ae2143b9444af870ad9933ee263"
+    },
+    "/sterling-module.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "de71422016559cd7791f48db5a84edff01f7028c048aaf48b82fa78ae2a5917a"
+    },
+    "/stock-thruster-loop.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "9a060786bd9f874421a9fe08264f95f06705f1c5d00acd9f1168e0e95b8d8e60"
+    },
+    "/story-book.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "019e18b363fce5b32f6aefcbfdd46d55561b1189e83cd8a76665a85ccc24e754"
+    },
+    "/style.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "99a46a078d8265a0579b7c768c8e6f16c4ce2b6d4a26ca97307ea3587756c73f"
+    },
+    "/supply-resupply-ring.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3a7fe6be459a7a9019103bbf4e2badff98b1f5718e58618c55a1e87e7e861349"
+    },
+    "/swift-2-mid-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ce238f2a577dba240c4ea6160c886ffbf02138bdaf525fb91bf8d6dc41091bc3"
+    },
+    "/swift-2-semi-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "303c373d749db6486a2e52ab6da9a723843d9593169c380986fa176e7840b3e4"
+    },
+    "/swift-2-wreck.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "45240e286bde03808d3fd8e65b634cde5f110d702ba2f186460b1877a66ea544"
+    },
+    "/Tessa-Bifrost-Apology-Draft.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "38986c19fbf35a0078d83559df0d6618dcdb060aaed319d7798312e1931638a5"
+    },
+    "/Tessa-Bifrost-Docking-Draft.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "6b9184a66997541b586cc4f5b34e99a142b917bc4bb524c1f5cf5218632fb173"
+    },
+    "/Tessa-Bifrost-Farewell-Draft.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "ffbda24f754a282004c2d31e851e3425dd4d712e46002d97a36c066b2bcd7f39"
+    },
+    "/Tessa-Bifrost-Traffic-Draft.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "2d1cda21ce6e3093ad810782e415c2fa1ee15f80982e78610bc4960f4e214fdd"
+    },
+    "/tessa-calder-blonde.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "94e41672e1dbc0c8d1adc0574f7ec8a6cfddcf349ab37cfd8118c36db4dd8945"
+    },
+    "/tessa-calder-control-room.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ddda08a3aa3deba12b12ed3661f697dd4c50e87fa38796c9161bf23b80957a4e"
+    },
+    "/tessa-calder-first-contact.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "42b23e1c7ff2542666bbc8d60ee5bb18ed6c602ecb827da57616dfdacb6309e8"
+    },
+    "/tessa-calder-hot-mic-smile.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ba3b21ca2e8514601dcf53d8a69d883b19e6f4caeb742ffc41c8badfe839fb0a"
+    },
+    "/tessa-calder-off-mic.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f36555126c654d6bc6aeed9306e929ee2d821d832a1444371ee97007d3d1567f"
+    },
+    "/tessa-calder-radio.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ba3b21ca2e8514601dcf53d8a69d883b19e6f4caeb742ffc41c8badfe839fb0a"
+    },
+    "/tessa-intercom-expressions.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "05158f50394a014d435dc87c1935ab6d461731769fee6fced2caffed234c5ee8"
+    },
+    "/Tessa-Serein-Docking-Clearance.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "7d03884097365ceeb86e00f75b2c512253ced0ec74fcd4063ae4d9a169096593"
+    },
+    "/Tessa-Serein-Hot-Mic-Apology.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "c0fb8ea0824506bff44cd3e6c854d760d97354693b91dc6a662e5c1092f22b78"
+    },
+    "/Tessa-Serein-Traffic-Clearance.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "d0d3296200f6fdcae7eb3ceca3857ee78c4597c19d0781766ace38ebe2161336"
+    },
+    "/vandul-ship.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9ad4f5bc45d12059ec7af763d6d59f1dd2df84041589e96d54bfd8a80207b0fb"
+    },
+    "/vandul-twinbeam-module.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "b49c5f3ac72c0d9ba42dbcebab5f14aafc4958ea55298b0379b326046755ed5d"
+    },
+    "/vessel-exterior.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "c94916ef1c160378e688e9e3422aefbd797b1983290b31b5a067ce55c367863d"
+    },
+    "/wing-rendezvous.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "15ffe9d39fa795bf17be8ff3c5ba2569d2b58fb294aa5dc3c5c4160808ee77c2"
+    }
+  },
+  "redirects": {
+    "/bison-2-hangar-cockpit.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/59746b6720aff8365d395ce5d1691a7847b356e5/bison-2-hangar-cockpit.webp",
+    "/bison-2-flight-dash.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/59746b6720aff8365d395ce5d1691a7847b356e5/bison-2-flight-dash.webp",
+    "/swift-2-flight-dash-rounded.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/135c8208b276753cc824b852f4241f795a432d93/swift-2-flight-dash-rounded.webp",
+    "/swift-2-flight-dash-v2.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/45ee61ac27719e0af54e4665d305893c0d0ce2b2/swift-2-flight-dash-v2.webp",
+    "/swift-2-hangar-cockpit.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/b7c756137ff8119babbed9bb5945a027ccd5803c/swift-2-hangar-cockpit.webp",
+    "/swift-2-flight-dash.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/b7c756137ff8119babbed9bb5945a027ccd5803c/swift-2-flight-dash.webp",
+    "/rift-3-hangar-cockpit-wide.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/3b6ba985a47d9634b7e0824a2274d734fec593c5/rift-3-hangar-cockpit-wide.webp",
+    "/rift-3-flight-dash.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/44a7360a499a51f6b15579ca46f3e4d9dd9a324d/rift-3-flight-dash.webp",
+    "/civ-freighter-flight-dash.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/36b72dcac98228757e3a241f3ba9f89a689e690a/civ-freighter-flight-dash.webp",
+    "/rift-3-space-cockpit.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/fbbef498f6e1e7ee42eb9e39bc1eff85c63f1b78/rift-3-space-cockpit.webp",
+    "/civilian-freighter-pegasus-cockpit.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/9eb0d043a6183a1d0ef689c8132ada961d3c1201/civilian-freighter-pegasus-cockpit.webp",
+    "/civilian-freighter-cockpit.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/1079d0bef75b365338df5725ce7a4ff6a06b1c10/civilian-freighter-cockpit.webp",
+    "/civilian-freighter-pad.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/00128a52d2da5b4d9687336000450c05989142c1/civilian-freighter-pad.webp",
+    "/carrier-bridge.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/carrier-bridge.webp",
+    "/crew-berths.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-berths.webp",
+    "/crew-common.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-common.webp",
+    "/crew-galley.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-galley.webp",
+    "/crew-observation.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-observation.webp",
+    "/crew-berths-lower.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-berths-lower.webp",
+    "/crew-common-lower.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-common-lower.webp",
+    "/crew-galley-lower.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-galley-lower.webp",
+    "/crew-observation-portrait.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/crew-observation-portrait.webp",
+    "/carrier-bridge-clean.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/carrier-bridge-clean.webp",
+    "/captain-bridge-front.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/captain-bridge-front.webp",
+    "/captain-bridge-back.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/captain-bridge-back.webp",
+    "/carrier-front.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/carrier-front.webp",
+    "/carrier-top.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/carrier-top.webp",
+    "/cockpit-interior.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/7d82bb801b6cb1b27a3630a8244c882b68a9fbba/cockpit-interior.webp",
+    "/fighter-salvage-damaged.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/fighter-salvage-damaged.webp",
+    "/mara-portrait.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/d97fe210db0c438148ee01272b3d72379b0731bf/mara-portrait.webp",
+    "/mara-wide.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/d97fe210db0c438148ee01272b3d72379b0731bf/mara-wide.webp",
+    "/pilot-001-andy.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/pilot-001-andy.webp",
+    "/pilot-002-aya.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/pilot-002-aya.webp",
+    "/pilot-003-ellis.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/pilot-003-ellis.webp",
+    "/pilot-004-nia.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/pilot-004-nia.webp",
+    "/vandul-wreck.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/vandul-wreck.webp",
+    "/weifer-he3-core.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/38f295729de90995630b1cd2f814afba48f30394/weifer-he3-core.webp",
+    "/carrier-extra-2.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/ad5699141fe2f09ea97b352a671c2e025b3c6b11/carrier-extra-2.webp",
+    "/galaxy-atlas.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/8f07ab2fe1d48cf11f4c2a0713d3368516112a0e/galaxy-atlas.webp",
+    "/galaxy-planets.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/8f07ab2fe1d48cf11f4c2a0713d3368516112a0e/galaxy-planets.webp",
+    "/docking-control.mp3": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/05ed50acaf609a8f64862bac8602c8fc5305cb16/docking-control.mp3",
+    "/dock-clearance-radio.mp3": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/ac11f397e44f2accc8b62a27e3cec0a39d259a91/dock-clearance-radio.mp3",
+    "/dock-return-radio.mp3": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/ac11f397e44f2accc8b62a27e3cec0a39d259a91/dock-return-radio.mp3",
+    "/crew-wing-ready.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/942afe1716108155a8ca9e87f252143982707bc5/crew-wing-ready.webp",
+    "/Order6wingman2.mp3": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/d3022e302a1f144d243dd8a4231514f2bdc152c5/Order6wingman2.mp3",
+    "/Order6wingman3.mp3": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/d3022e302a1f144d243dd8a4231514f2bdc152c5/Order6wingman3.mp3",
+    "/Order6wingman1.mp3": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/893c39a6714ad15abd6acf2aba481b3fdddc63a8/Order6wingman1.mp3",
+    "/wing-comms-leena.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/c938becec923b83ea1d5d4cd662ecf90981ca5b2/wing-comms-leena.webp",
+    "/wing-comms-tomas.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/c938becec923b83ea1d5d4cd662ecf90981ca5b2/wing-comms-tomas.webp",
+    "/carrier-extra-3.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/c938becec923b83ea1d5d4cd662ecf90981ca5b2/carrier-extra-3.webp",
+    "/hangar-cockpit-pov.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/ee5c87f32c08e1ac7b16521db2e4dc8d519e5971/hangar-cockpit-pov.webp",
+    "/hangar-service-deck.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/ee5c87f32c08e1ac7b16521db2e4dc8d519e5971/hangar-service-deck.webp",
+    "/hangar-cockpit-pov-v2.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/8407f9d529a3c62a846d3f57f54dbf189c1ddced/hangar-cockpit-pov-v2.webp",
+    "/rift4-ship-card.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/f34d9e5c380ec4b4f62227d10578db7ceeae3d34/rift4-ship-card.webp",
+    "/rift4-ship-card-v2.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/9aef422373f9597a643f2a96b42aacfcdaa85073/rift4-ship-card-v2.webp",
+    "/stocky-light-fighter-concept.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/b94ff9ac554e822710e3dd4189f9b4e778b656be/stocky-light-fighter-concept.webp",
+    "/bastion-9-fleet-fighter-concept.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/5bdacd60dd2f7d216348b81c71800ae1039b6117/bastion-9-fleet-fighter-concept.webp",
+    "/corvette-class-concept.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/f27d4eacb69ad420e04aaf655ad870fa975babd0/corvette-class-concept.webp",
+    "/corvette-rift4-scale.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/6625433396995d02c6c293e380f8e3a3843b08ae/corvette-rift4-scale.webp",
+    "/corvette-rift4-scale-v2.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/d60982dda243a26619e3c7e65fb2196388388d50/corvette-rift4-scale-v2.webp",
+    "/corvette-rift4-scale-v3.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/30585aff14ffc7f4a83a18e28698c2bcb2e465ec/corvette-rift4-scale-v3.webp",
+    "/corvette-rift4-scale-v4.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/16776800d3e329533b4780d7b3f1e10f285dfde3/corvette-rift4-scale-v4.webp",
+    "/corvette-rift4-scale-v5.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/edb3bba50efd445e476100fbe7fe1df227705dfd/corvette-rift4-scale-v5.webp",
+    "/corvette-rift4-scale-v6.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/5681bd659ff63750f222c3fdec983e98409443a9/corvette-rift4-scale-v6.webp",
+    "/galaxy-planet-lyren.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/2a060fbac217e8a6cdd15cea366bee5189dc5529/galaxy-planet-lyren.webp",
+    "/galaxy-planet-verdan.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/2a060fbac217e8a6cdd15cea366bee5189dc5529/galaxy-planet-verdan.webp",
+    "/galaxy-planet-siroc.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/2a060fbac217e8a6cdd15cea366bee5189dc5529/galaxy-planet-siroc.webp",
+    "/bastion-9-fighter.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/5245efe14d47194518deebcd3fc07bbb833d0577/bastion-9-fighter.webp",
+    "/stocky-light-fighter.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/5245efe14d47194518deebcd3fc07bbb833d0577/stocky-light-fighter.webp",
+    "/crew-npc-range-marshal.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/c3a70ed5a49b653982d03a3f1f894dc09775ac8b/crew-npc-range-marshal.webp",
+    "/crew-npc-trainee.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/c3a70ed5a49b653982d03a3f1f894dc09775ac8b/crew-npc-trainee.webp",
+    "/shop-surge-7-thruster.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/fe44f5b861064b4732d411eeaa486f58b09a4b5a/shop-surge-7-thruster.webp",
+    "/shop-kestrel-h30.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/abe46d1a7f761dd809cff3b957bcdca2c20501c9/shop-kestrel-h30.webp",
+    "/shop-weifer-mk2.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/abe46d1a7f761dd809cff3b957bcdca2c20501c9/shop-weifer-mk2.webp",
+    "/shop-weifer-mk3.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/413cb375b3683db2d7984619ba74f3b7fe0b6cf5/shop-weifer-mk3.webp",
+    "/bifrost-bridge-interior.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/a80cf1f47b186e6b30b867dda981b09988fc55ac/bifrost-bridge-interior.webp",
+    "/bifrost-bridge-crew.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/3a93e953cc9a73392b2fd89b7d09bcef9b43b85d/bifrost-bridge-crew.webp",
+    "/sparrow-s2-gimbal-laser.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/56c7b5eb0f4d4c4f2329c52c3a6fe53b69df29ca/sparrow-s2-gimbal-laser.webp",
+    "/hangar-formation-hall.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/dda934f8d706abd7a7d9ebe9afa3cfe744c5e9b9/hangar-formation-hall.webp",
+    "/hangar-ten-bay-deck.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/c6a0f596481c1a3b98fa1c62067d36a69f994614/hangar-ten-bay-deck.webp",
+    "/wing-formation-banner.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/ce0ae4cde80781c8427d0e11a8473f71ccf97496/wing-formation-banner.webp",
+    "/crew-deck-crew.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/6869f6378d4c9934d7ff65a1aff0276f27c5863b/crew-deck-crew.webp",
+    "/crew-deck-crew-alt.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/60e1700d3651846ed43abb789c55694f8aa0e4f9/crew-deck-crew-alt.webp",
+    "/crew-seat-common.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/bcccb5b64f4fd2a91cfc765c711f803156a130df/crew-seat-common.webp",
+    "/crew-seat-galley.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/bcccb5b64f4fd2a91cfc765c711f803156a130df/crew-seat-galley.webp",
+    "/crew-pilot-ellis-resting.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/b1f5b872f8bc2dcc23cb6c9935e57e8793dacecb/crew-pilot-ellis-resting.webp",
+    "/civilian-freighter-shop-banner.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/7589316489b6db5fc07d3b7bbe552089533c087f/civilian-freighter-shop-banner.webp",
+    "/blackwake-multicrew-top.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/a22772802458572471c6cc05e26eab20d7f7278d/blackwake-multicrew-top.webp",
+    "/blackwake-gimbal-turret.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/a22772802458572471c6cc05e26eab20d7f7278d/blackwake-gimbal-turret.webp",
+    "/civilian-freighter-terminal-preview.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/8cf99913bdcf6e47b35bdbe5dec4aee950e6f8b5/civilian-freighter-terminal-preview.webp",
+    "/blackwake-shop-preview.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/8cf99913bdcf6e47b35bdbe5dec4aee950e6f8b5/blackwake-shop-preview.webp",
+    "/blackwake-aft-turret-shop-preview.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/a1d783e126588b852d46e9d66b051db5f7b7ceeb/blackwake-aft-turret-shop-preview.webp",
+    "/hangar-floor.webp": "https://raw.githubusercontent.com/gambizt3-dev/rift-runner/7ae24a30da5064ca687b92848b50722d4d6b674a/hangar-floor.webp"
+  }
+}

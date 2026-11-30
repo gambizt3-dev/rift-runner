@@ -1,0 +1,16 @@
+.grin-sortie{box-sizing:border-box;position:fixed;inset:0;z-index:2147482990;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:7px;padding:max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));background:radial-gradient(ellipse at top,#1b2e49,#080c1a 72%);color:#e8f7ff;font:650 14px/1.25 system-ui,sans-serif}
+.grin-sortie [hidden]{display:none!important}
+.grin-sortie header,.grin-sortie footer{display:flex;align-items:center;justify-content:space-between;gap:7px;width:min(100%,570px);box-sizing:border-box;padding:7px;border:1px solid #415970;border-radius:8px;background:#121e32}
+.grin-sortie header div{display:grid;gap:2px;min-width:0}
+.grin-sortie header small{font:750 9px system-ui;letter-spacing:.12em;color:#7eddef}
+.grin-sortie header strong{font-size:clamp(15px,4vw,20px);color:#f5faff}
+.grin-sortie header span{font-size:11px;color:#cbddf1}
+.grin-sortie button{box-sizing:border-box;cursor:pointer;min-height:44px;border-radius:7px;border:1px solid #6897a7;padding:4px 9px;color:#d7f5f6;background:#203850;font:750 12px system-ui;touch-action:none;white-space:normal}
+.grin-sortie button:focus-visible{outline:2px solid #ffda99;outline-offset:2px}
+#grin-fire{flex:0 1 24%;min-width:64px;background:#225568;border-color:#80d8e6;color:#efffff;font-weight:900;letter-spacing:.1em}
+#grin-fire[data-on]{background:#43828e;color:#fff}
+#grin-controls{flex:1;color:#b4cadc;font-size:11px}
+.grin-flight{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;width:min(100%,570px);container-type:size}
+.grin-flight canvas{display:block;width:min(100cqw,60cqh);height:auto;max-width:100%;aspect-ratio:3/5;touch-action:none;border:1px solid #4c6e8f;border-radius:7px;box-sizing:border-box;background:#080b17}
+.grin-banner{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:85%;padding:8px 13px;border:1px solid #8dd4e8;border-radius:7px;background:#142a41ed;color:#ebffff;font-weight:850;pointer-events:none;text-align:center}
+@media (orientation:landscape) and (max-height:510px){.grin-sortie{grid-template-rows:auto minmax(0,1fr) auto;gap:3px}.grin-sortie header,.grin-sortie footer{padding:3px 7px}.grin-sortie header small{display:none}}

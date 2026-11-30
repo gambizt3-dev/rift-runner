@@ -4,6 +4,14 @@
  const topics=document.getElementById('shop-talk-topics'),voice=document.getElementById('shop-mara-voice');
  const scene=document.getElementById('shop-scene'),plate=document.getElementById('shop-clean-plate'),sprite=document.getElementById('shop-mara-sprite'),back=document.getElementById('shop-camera-back');
  if(!conversation||!trigger||!topics||!scene||!back)return;
+ const bypassRates=window.RiftShipDefinitions?.ballisticShieldBypass;
+ const percent=new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1});
+ for(const label of document.querySelectorAll('[data-shield-bypass-weapon]')){
+  const rate=bypassRates?.[label.dataset.shieldBypassWeapon];
+  if(!Number.isFinite(rate))continue;
+  label.textContent='Shield bypass: '+percent.format(rate)+' per round · half damage on bypass (Ship Scale Free Fly)';
+  label.hidden=false;
+ }
  const wideView=window.matchMedia?.('(min-aspect-ratio: 5/4)');
  // All boxes and face anchors use clean-plate source pixels.
  // A tighter sprite uses its real aspect ratio, contained and bottom-aligned

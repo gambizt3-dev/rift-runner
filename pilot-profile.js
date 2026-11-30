@@ -14,15 +14,11 @@
  const nameField=byId('pilot-name-field'), pinField=byId('pilot-pin-field'),button=byId('pilot-profile-submit'),lock=byId('pilot-profile-lock');
  const portrait=byId('pilot-portrait'),portraitImage=byId('pilot-portrait-image'),portraitCaption=byId('pilot-portrait-caption');
  const picker=byId('pilot-avatar-picker');
- const avatars=new Map([
-  ['andy',{label:'Andy',title:'Pilot 001 / Andy',src:'./pilot-001-andy.webp?v=75'}],
-  ['aya',{label:'Aya',title:'Pilot 002 / Aya',src:'./pilot-002-aya.webp?v=76'}],
-  ['ellis',{label:'Ellis',title:'Pilot 003 / Ellis',src:'./pilot-003-ellis.webp?v=76'}],
-  ['nia',{label:'Nia',title:'Pilot 004 / Nia',src:'./pilot-004-nia.webp?v=76'}]
- ]);
+ const roster=window.RiftPlayerRoster;
+ const avatars=new Map(Object.entries(roster.entries));
+ const avatarNpcIds=Object.freeze(Object.fromEntries([...avatars].map(([id,art])=>[id,art.npc])));
  const avatarOptions=[...avatars].map(([id,art])=>({id,art,radio:byId('pilot-avatar-'+id),image:byId('pilot-avatar-art-'+id)}));
- const savedAvatar=profile=>Object.hasOwn(profile,'avatar')?(avatars.has(profile.avatar)?profile.avatar:null):
-  profile.callsign.toLowerCase()==='andy'?'andy':null;
+ const savedAvatar=roster.savedAvatar;
 
  const sections=['pilot-wallet-panel','pilot-ship-panel','pilot-parts-panel','pilot-credentials-panel'].map(byId);
  const deletePanel=byId('pilot-delete-panel'),deleteOpen=byId('pilot-delete-open'),deleteForm=byId('pilot-delete-form');
@@ -34,8 +30,8 @@
  const resetKeys=[
   'rift-runner.pilot-credits.v1',hullKey,shipKey,'rift-runner.ship-active-gun.v1',
   'rift-runner.fighter-fit.v1','rift-runner.engine-fit.v1','rift-runner.shield-fit.v1',
-  'rift-runner.shot-sound.v1','rift-runner.mission-log.v1',
-  'rift-runner.fighter-parking-access.v1',...parkingIds.map(id=>'rift-runner.fighter-parking.v1.'+id),key,
+  'rift-runner.shot-sound.v1','rift-runner.mission-log.v1','rift-runner.starter-briefing.v1',
+  'rift-runner.fighter-parking-access.v1','rift-runner.cloud-pilot-link.v1',...parkingIds.map(id=>'rift-runner.fighter-parking.v1.'+id),key,
   ...(fighters?[fighters.selectionKey,...fighters.ids.filter(id=>id!==fighters.starter).flatMap(id=>[fighters.hullKey(id),fighters.buildKey(id),fighters.gunKey(id)])]:[])
  ];
  let deleteTarget=null,resetIncomplete=false,repairTimer;
@@ -74,7 +70,7 @@
  const empty=byId('pilot-parts-empty'), list=byId('pilot-parts-list');
  const number=value=>Number.isSafeInteger(value)&&value>=0;
  const walletBalance=value=>typeof value==='number'&&Number.isSafeInteger(value*2)&&value>=0&&value<=999999999;
- const rankLadder=[['cadet','Cadet',0],...(window.RiftMissions?.qualifications??[]).map(q=>[q.id,q.rank,q.kills])];
+ const rankLadder=(window.RiftMissions?.careerRankLadder??[]).slice(1);
  const format=value=>value.toLocaleString('en-US');
  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
  const unhex=value=>Uint8Array.from(value.match(/../g),b=>parseInt(b,16));
@@ -119,6 +115,7 @@
   nameField.hidden=mode==='unlock';pinField.hidden=mode==='edit';lock.hidden=mode!=='edit';
   const named=mode==='edit'||statusView&&mode==='unlock';
   byId('pilot-page').dataset.identity=mode;
+  syncStoryboardAccess();
   name.hidden=!named;name.textContent=named?profile.saved.callsign:'';
   byId('pilot-pin-help').textContent=mode==='unlock'?'Enter your existing game PIN.':'Choose a new game PIN, not one you use elsewhere.';
   const avatarId=mode==='edit'?savedAvatar(profile.saved):null;
@@ -214,7 +211,7 @@
    if(action==='create'){
     const salt=window.crypto.getRandomValues(new Uint8Array(16)),verifier=await derive(code,salt);
     if(epoch!==stamp)return;
-    const created={version:2,callsign,salt:hex(salt),verifier,iterations,avatar};
+    const created={version:2,callsign,salt:hex(salt),verifier,iterations,avatar,npcId:avatarNpcIds[avatar]};
     if(company)created.companyVesselId=company;
     saveIfCurrent(null,created);markSession(created.salt);
    }else if(action==='unlock'){
@@ -227,6 +224,8 @@
     const changed={...profile.saved,callsign};
     if(avatar)changed.avatar=avatar;
     else if(!Object.hasOwn(changed,'avatar'))changed.avatar=savedAvatar(profile.saved);
+    const npcId=avatarNpcIds[changed.avatar];
+    if(npcId)changed.npcId=npcId;
     saveIfCurrent(profile.raw,changed);
    }
    announce(action==='create'?'Character saved in this browser.':action==='unlock'?'Profile unlocked.':'Profile saved in this browser.');
@@ -448,7 +447,7 @@
  function announceRetest(message,state='ok'){
   retestFeedback.textContent=message;retestFeedback.dataset.state=state;retestFeedback.hidden=!message;
  }
- function focusRetestRoute(){if(enteredForRetest&&mode==='edit')(!retest.hidden?retestOpen:retestBack).focus();}
+ function focusRetestRoute(){if(enteredForRetest&&mode==='edit'){byId('pilot-ship-disclosure').open=true;(!retest.hidden?retestOpen:retestBack).focus();}}
  function closeRetest(restoreFocus,clear=false){
   retestTarget=null;retestForm.hidden=true;retestOpen.setAttribute('aria-expanded','false');
   if(clear)announceRetest('');
@@ -481,56 +480,68 @@
   finally{renderIdentity(false);if(!retestFeedback.hidden)retestFeedback.focus?.();}
  });
  function renderWallet(){
+  if(storyboardOpen)paintStoryboard();
   const starter=window.RiftMissions?.getStarter(),intercept=window.RiftMissions?.getIntercept()?.lodgedAt;
   const rendezvous=window.RiftRendezvous?.get()?.completedAt;
   const questList=byId('pilot-quest-list'),questEmpty=byId('pilot-quest-empty');
-  const hasRecord=!!(starter||intercept||rendezvous);
+  const objective=window.RiftMissions?.starterObjective?.(),starterLink=byId('pilot-starter-next');
+  const hasRecord=!!(starter||objective||intercept||rendezvous);
   if(questList)questList.hidden=!hasRecord;
   if(questEmpty)questEmpty.hidden=hasRecord;
   for(const [id,when,verb] of [['starter',starter?.completedAt,'Lodged'],['intercept',intercept,'Lodged'],['rendezvous',rendezvous,'Completed']]){
    const entry=byId('pilot-'+id+'-quest'),date=byId('pilot-'+id+'-completed');
-   if(entry)entry.hidden=!when;
-   if(date)date.textContent=when?verb+' '+new Date(when).toLocaleDateString():'';
+   if(entry)entry.hidden=id==='starter'?!when&&!objective:!when;
+   if(date)date.textContent=when?verb+' '+new Date(when).toLocaleDateString():id==='starter'?(objective?.label??''):'';
   }
+  if(starterLink){starterLink.hidden=!objective?.href||!!starter;if(objective?.href)starterLink.href=objective.href;}
   const {state,available,byPart,ids,ship,hull,sparrows}=readHangar();
   balance.textContent=available?format(state.balance):'—';
   const confirmedKills=available&&number(state.kills)?state.kills:0;
   kills.textContent=available?format(confirmedKills):'—';
+  const assists=window.RiftMissions?.getCombatAssists?.(),assistStat=byId('pilot-combat-assists');
+  if(assistStat)assistStat.textContent=Number.isSafeInteger(assists)?format(assists):'—';
   const qualifications=byId('pilot-rank-quests');
   qualifications?.replaceChildren();
-  let tier=available?0:-1;
-  if(available){
-   for(let i=1;i<rankLadder.length;i++){
-    const [id,label]=rankLadder[i],lodgedAt=window.RiftMissions?.getQualification?.(id)?.lodgedAt;
-    if(!lodgedAt)break;
-    tier=i;
-    if(qualifications){
-     const row=document.createElement('li'),title=document.createElement('strong'),date=document.createElement('small');
-     title.textContent=label+' Qualification';date.textContent='Lodged '+new Date(lodgedAt).toLocaleDateString();
-     row.append(title,date);qualifications.append(row);
-    }
+  const api=window.RiftMissions,career=available?api?.getCareerRank():null;
+  const tier=(career?.index??0)-1,hasCareerRank=tier>=0;
+  let badgeCount=0,nextBadge=null;
+  for(const {id,rank:label} of api?.qualifications??[]){
+   const lodgedAt=api.getQualification(id)?.lodgedAt;
+   if(!lodgedAt){nextBadge=id;break;}
+   badgeCount++;
+   if(qualifications){
+    const row=document.createElement('li'),title=document.createElement('strong'),date=document.createElement('small');
+    title.textContent=label+' Qualification';date.textContent='Lodged '+new Date(lodgedAt).toLocaleDateString();
+    row.append(title,date);qualifications.append(row);
    }
   }
-  if(qualifications)qualifications.hidden=tier<1;
-  const nextRank=available?rankLadder[tier+1]:null,hint=byId('pilot-rank-hint'),hintText=byId('pilot-rank-hint-text');
-  if(hint)hint.hidden=!nextRank||confirmedKills<nextRank[2];
-  if(hintText)hintText.textContent=!nextRank||confirmedKills<nextRank[2]?'':nextRank[2]+(statusView?' kills: '+nextRank[1]+' qualification available.':' kills reached. Qualify for '+nextRank[1]+' with Admiral Bishop.');
-  rank.textContent=rankLadder[tier]?.[1]??'—';
+  if(qualifications)qualifications.hidden=badgeCount===0;
+  const hint=byId('pilot-rank-hint'),hintText=byId('pilot-rank-hint-text'),bridgeHint=hint?.querySelector('a');
+  const ready=!!(available&&nextBadge&&api.qualificationEligible(nextBadge)&&!api.getQualification(nextBadge)?.lodgedAt);
+  if(hint)hint.hidden=!ready;
+  if(hintText)hintText.textContent=ready?'Your next qualification badge is available.':'';
+  if(ready&&bridgeHint)bridgeHint.href='./carrier-bridge.html?qualification='+encodeURIComponent(nextBadge);
+  rank.textContent=career?.rank??'—';
+  const careerNext=byId('pilot-career-next'),careerCopy=window.RiftCareerProgress?.progressCopy(career,format);
+  if(careerNext){careerNext.textContent=careerCopy??'';careerNext.hidden=!careerCopy;}
+  const boardRank=byId('storyboard-rank'),boardRole=byId('storyboard-role');
+  if(boardRole)boardRole.textContent=hasCareerRank?'Pilot':available?'Mechanic':'—';
+  if(boardRank)boardRank.textContent=hasCareerRank?rank.textContent:available?'Not yet earned':'—';
   const badge=byId('pilot-current-badge');
   if(badge){
-   badge.hidden=tier<0;
+   badge.hidden=!hasCareerRank;
    const insignia=byId('pilot-current-insignia');
-   if(tier>=0){badge.dataset.tier=String(tier);insignia?.setAttribute('href','#pin-'+tier);}
+   if(hasCareerRank){badge.dataset.tier=String(tier);insignia?.setAttribute('href','#pin-'+tier);}
    else{delete badge.dataset.tier;insignia?.removeAttribute('href');}
   }
   for(const id of ['pilot-badges-title','pilot-badges']){
-   const group=byId(id);if(group)group.hidden=tier<0;
+   const group=byId(id);if(group)group.hidden=!hasCareerRank;
   }
   rankLadder.forEach((_,i)=>{
    const card=byId('pilot-badge-'+i);
    if(card){
-    card.hidden=i>tier;
-    if(i===tier)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');
+    card.hidden=!hasCareerRank||i>tier;
+    if(hasCareerRank&&i===tier)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');
    }
   });
   detail.textContent='';
@@ -566,8 +577,72 @@
   }
   list.hidden=parts.length===0;
   empty.hidden=parts.length!==0;
-  empty.textContent=available&&Array.isArray(state.owned)?'No unfitted owned parts.':'Inventory unavailable.';
+  empty.textContent=available&&Array.isArray(state.owned)?'No spare parts yet.':'Spare parts unavailable.';
  }
+ const storyNav=byId('storyboard-tabs'),board=byId('storyboard-panel'),overview=byId('pilot-overview-tab'),storyTab=byId('pilot-storyboard-tab'),grid=byId('pilot-profile-grid');
+ const storyRows=byId('storyboard-list'),boardCount=byId('storyboard-count');
+ let storyboardOpen=false,storySignature='';
+ const bridgeLink='./carrier-bridge.html?vessel=rift-carrier';
+ const hangarLink='./index.html?hangar=carrier&vessel=rift-carrier';
+ const boardText=Object.freeze({'finished':'Finished','ongoing':'Ongoing','failed':'Failed','not-yet':'Not yet'});
+ const names={
+  starter:['ST-01','Earn Your Rift-3',{'summoned':'Receive Bishop’s call','briefed':'Meet Bishop on the Bridge','commissioned':'Repair, fit, and claim your Rift-3'}],
+  rendezvous:['WR','Wing Rendezvous',{'accepted':'Accept the rendezvous','met-leena':'Meet Leena','met-tomas':'Meet Tomas'}],
+  intercept:['CB-04','Repillian Intercept',{'accepted':'Accept the combat order','scouts-cleared':'Clear the two scouts','reported':'Report to Bishop'}],
+  supply:['ST-05','Supply Run',{'accepted':'Accept the supply order','course-plotted':'Plot a course on the Galaxy Map','pegasus-arrived':'Pegasus reaches the resupply station','equipped':'Equip Supply Run in the Cockpit','cargo-loaded':'Collect the supplies at the ring','delivered':'Deliver supplies to Pegasus','reported':'Report to Bishop'}]
+ };
+ function storyNext(id,data,log){
+  if(data.status==='finished')return null;
+  if(!data.available)return ['Finish Earn Your Rift-3 first',null];
+  const todo=data.conditions.find(x=>x.status!=='finished')?.id;
+  if(id==='starter'){const objective=log.starterObjective?.();return [objective?.label??'Check in with Bishop',objective?.href??bridgeLink];}
+  if(todo==='accepted'||todo==='reported')return [todo==='reported'?'Report to Bishop':'Talk to Bishop',bridgeLink];
+  if(id==='rendezvous')return ['Find the crew','./carrier-crew.html?vessel=rift-carrier'];
+  if(id==='intercept')return [data.status==='failed'?'Repair and retry from the Hangar':'Go to Hangar','./index.html?hangar=carrier&vessel=rift-carrier&order=intercept'];
+  if(todo==='course-plotted')return ['Open Galaxy Map','./galaxy-map.html?vessel=rift-carrier&mission=supply'];
+  return [todo==='pegasus-arrived'?'Check Pegasus arrival':data.status==='failed'?'Retry from the Hangar':'Go to Hangar',hangarLink];
+ }
+ function paintStoryboard(){
+  const log=window.RiftMissions;if(!storyRows||mode!=='edit'||!log?.storyMission)return;
+  const cards=log.storyIds.map(id=>[id,log.storyMission(id)]).filter(([,data])=>data);
+  const nodes=cards.map(([id,data])=>[id,data,storyNext(id,data,log)]);
+  const signature=JSON.stringify(nodes);if(signature===storySignature)return;storySignature=signature;
+  const opened=new Set([...storyRows.querySelectorAll('details[open]')].map(el=>el.dataset.mission));
+  const first=!storyRows.children.length;
+  boardCount.textContent=cards.filter(([,data])=>data.status==='finished').length+' of '+cards.length+' finished';
+  storyRows.replaceChildren(...nodes.map(([id,data,next])=>{
+   const [key,title,labels]=names[id],row=document.createElement('li'),details=document.createElement('details'),summary=document.createElement('summary');
+   details.dataset.mission=id;details.open=opened.has(id)||first&&(data.status==='ongoing'||data.status==='failed');
+   const identity=document.createElement('span'),label=document.createElement('strong'),code=document.createElement('small'),state=document.createElement('span');
+   code.textContent=key;label.textContent=title;identity.append(code,label);
+   state.className='storyboard-state';state.dataset.state=data.status;state.textContent=boardText[data.status];
+   summary.append(identity,state);details.append(summary);
+   const list=document.createElement('ol');
+   for(const item of data.conditions){
+    const step=document.createElement('li');const result=document.createElement('small');
+    step.append(labels[item.id]??item.id);result.dataset.state=item.status;result.textContent=boardText[item.status];step.append(result);list.append(step);
+   }
+   details.append(list);
+   if(next){const action=document.createElement(next[1]?'a':'p');action.className=next[1]?'action':'hint';if(next[1])action.href=next[1];action.textContent=next[0];details.append(action);}
+   row.append(details);return row;
+  }));
+ }
+ function selectStoryboard(open,focus=false){
+  storyboardOpen=!!open&&statusView&&mode==='edit';if(!storyNav)return;
+  storyTab.setAttribute('aria-selected',String(storyboardOpen));overview.setAttribute('aria-selected',String(!storyboardOpen));
+  storyTab.tabIndex=storyboardOpen?0:-1;overview.tabIndex=storyboardOpen?-1:0;
+  board.hidden=!storyboardOpen;grid.hidden=storyboardOpen;
+  if(storyboardOpen)paintStoryboard();
+  if(focus)(storyboardOpen?storyTab:overview).focus();
+ }
+ function syncStoryboardAccess(){
+  if(!storyNav)return;storyNav.hidden=!statusView||mode!=='edit';
+  if(storyNav.hidden){selectStoryboard(false);storyRows.replaceChildren();storySignature='';}
+  else if(storyboardOpen)paintStoryboard();
+ }
+ storyTab?.addEventListener('click',()=>selectStoryboard(true));overview?.addEventListener('click',()=>selectStoryboard(false));
+ storyNav?.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();selectStoryboard(e.key==='Home'?false:e.key==='End'?true:!storyboardOpen,true);}});
+ window.addEventListener('rift:supply-clock',()=>{if(storyboardOpen)paintStoryboard();});
  window.addEventListener('storage',event=>{
   if(event.key===key||event.key===null){epoch++;if(deleteTarget)closeDelete(false);if(retestTarget)closeRetest(false,true);renderIdentity(true);}
   else if(mode==='edit')renderWallet();

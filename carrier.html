@@ -13,15 +13,69 @@
 <link rel="icon" type="image/png" href="./rift-192.png">
 <link rel="apple-touch-icon" href="./rift-180.png">
 <link rel="stylesheet" href="./carrier.css?v=252">
-<script src="./pilot-credits.js?v=267" defer></script>
-<script src="./carrier-view.js?v=6" defer></script>
-<script src="./guild-vessel-identity.js?v=254" defer></script>
-<script src="./fighter-registry.js?v=267" defer></script>
+<script src="./pilot-credits.js?v=bishop-turn-in-1" defer></script>
+<script src="./carrier-view.js?v=pegasus-exterior-default-1" defer></script>
+<script src="./guild-vessel-identity.js?v=republic-navy-1" defer></script>
+<script src="./fighter-registry.js?v=mid-damage-1" defer></script>
 <script src="./fighter-parking.js?v=2" defer></script>
-<script src="./vessel-exterior.js?v=268" defer></script>
+<script src="./vessel-exterior.js?v=adaline-story-1" defer></script>
 <script src="./sound-activation.js?v=1" defer></script>
 <script src="./carrier-audio.js?v=158" defer></script>
 <script src="./carrier-particles.js?v=1" defer></script>
+<script src="./story-book.js?v=repillian-1" defer></script>
+<script src="./pilot-missions.js?v=repillian-1" defer></script>
+<script src="./radio-codec.js?v=1" defer></script>
+<script src="./bishop-deck-call.js?v=vale-codec-1" defer></script>
+<script src="./deck-next-step.js?v=repillian-1" defer></script>
+<style>
+#deck-next-step{display:grid;gap:2px;padding:7px 10px;color:#fff0c1;background:#142131eF;border:1px solid #c4a564;border-radius:6px;text-decoration:none;line-height:1.14;max-width:min(100%,250px);box-sizing:border-box;overflow-wrap:anywhere}
+#deck-next-step[hidden]{display:none!important}#deck-next-step small{color:#f0cc80;font-size:9px;font-weight:800;letter-spacing:.12em}#deck-next-step strong{font-size:13px}#deck-next-step:focus-visible{outline:2px solid white;outline-offset:2px}
+</style>
+<style> 
+.carrier-manifest .carrier-manifest-counts>.resource-stock{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'value art' 'label art';align-items:center;column-gap:5px;row-gap:2px}.resource-stock .resource-icon{grid-area:art;width:clamp(29px,9vw,44px);height:auto;object-fit:contain}.resource-stock dt{grid-area:label}.carrier-manifest .resource-stock dd{grid-area:value;text-align:start;white-space:normal}
+#carrier-interior[data-mission-guide]>summary,#carrier-interior[data-mission-guide] #carrier-bridge{position:relative}
+#carrier-interior[data-mission-guide]:not([open])>summary::after,#carrier-interior[data-mission-guide][open] #carrier-bridge::after{
+ content:"";position:absolute;z-index:4;pointer-events:none;
+ inset-inline-start:calc(100% + 4px);inset-block-start:50%;
+ width:31px;height:24px;transform:translateY(-50%);
+ background:#ffdd7f;clip-path:polygon(0 50%,45% 0,45% 28%,100% 28%,100% 72%,45% 72%,45% 100%);
+ animation:mission-intercom-arrow 1s ease-in-out infinite alternate;
+}
+#carrier-interior[data-mission-guide]:not([open])>summary,#carrier-interior[data-mission-guide][open] #carrier-bridge{outline:2px solid #ffdd7f;outline-offset:1px}
+#carrier-interior[data-mission-guide][open] #carrier-bridge{padding-inline-end:37px}
+#carrier-interior[data-mission-guide][open] #carrier-bridge::after{inset-inline-start:auto;inset-inline-end:5px;width:25px;height:18px}
+@keyframes mission-intercom-arrow{from{opacity:.6;transform:translate(5px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+@media(prefers-reduced-motion:reduce){#carrier-interior[data-mission-guide]>summary::after,#carrier-interior[data-mission-guide] #carrier-bridge::after{animation:none}}
+
+.mission-intercom{
+ position:fixed;z-index:80;inset-block-start:50%;translate:0 -50%;inset-inline-start:calc(env(safe-area-inset-left,0px) + clamp(12px,4vw,52px));
+ display:block;padding:3px;
+ border:1px solid #66ebdbc2;border-radius:6px;
+ background:linear-gradient(110deg,#10363aeb,#081c2aeb);box-shadow:0 0 16px #32e0cf26;
+ pointer-events:none;animation:dock-comms-arrive .68s ease-out both
+}
+.mission-intercom:not([hidden]){top:50%;bottom:auto;left:max(12px,env(safe-area-inset-left));translate:0 -50%}
+.mission-intercom[hidden]{display:none!important}
+.mission-intercom-name{display:block;padding:5px 3px 3px;text-align:center;color:#d6f8f3;font:750 clamp(11px,2vw,13px)/1.15 system-ui,sans-serif;letter-spacing:.015em;white-space:nowrap;text-shadow:0 1px 2px #051d22}
+#bishop-call-message{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mission-intercom[data-phase=fade]{animation:dock-comms-signoff .32s ease-in both}
+.mission-intercom-portrait{display:block;width:clamp(112px,28vw,152px);aspect-ratio:1;position:relative;overflow:hidden;border:1px solid #4d9a9c;border-radius:3px;background:radial-gradient(ellipse at top,#29717c,#142c3c)}
+.mission-intercom-portrait img{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 43%;filter:saturate(.82);animation:dock-signal-lock .68s ease-out both}
+.mission-intercom-portrait img[hidden]{display:none}
+.mission-intercom-portrait::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#50c6cb26 3px 4px);pointer-events:none}
+.mission-intercom-portrait::before{
+ content:"";position:absolute;z-index:1;inset:-32% 0 auto;height:30%;pointer-events:none;
+ background:linear-gradient(transparent,#5edacf54 66%,#a6f8f2a6 70%,transparent 78%);
+ animation:dock-scan-acquire .68s linear both
+}
+@keyframes dock-comms-arrive{from{opacity:0;transform:translateX(-8px)}35%{opacity:.8}to{opacity:1;transform:none}}
+@keyframes dock-comms-signoff{from{opacity:1;clip-path:inset(0)}to{opacity:0;clip-path:inset(49% 0);transform:translateX(-5px)}}
+@keyframes dock-signal-lock{0%,18%{opacity:0;clip-path:inset(46% 0);transform:translateX(-2px)}45%{opacity:.6;clip-path:inset(24% 0 17%);transform:translateX(1px)}100%{opacity:1;clip-path:inset(0);transform:none}}
+@keyframes dock-scan-acquire{0%{opacity:0;transform:translateY(0)}25%,66%{opacity:.82}100%{opacity:0;transform:translateY(450%)}}
+@media(prefers-reduced-motion:reduce){.mission-intercom,.mission-intercom[data-phase=fade],.mission-intercom-portrait img{animation:none}.mission-intercom-portrait::before{display:none}}
+</style>
+<link rel="stylesheet" href="./bishop-supply-wait-call.css?v=vale-1">
+<script src="./bishop-supply-wait-call.js?v=vale-1" defer></script>
 </head>
 <body>
 <main id="carrier-deck-map" class="carrier-view" tabindex="-1" aria-labelledby="carrier-title">
@@ -53,8 +107,8 @@
      <div class="carrier-settings-panel">
       <fieldset class="carrier-views" id="carrier-views" hidden>
        <legend class="carrier-visually-hidden">Carrier view</legend>
-       <label><input type="radio" name="carrier-angle" value="exterior"><span>Exterior</span></label>
-       <label><input type="radio" name="carrier-angle" value="top" checked><span>Top View</span></label>
+       <label><input type="radio" name="carrier-angle" value="exterior" checked><span>Exterior</span></label>
+       <label><input type="radio" name="carrier-angle" value="top"><span>Top View</span></label>
        <label><input type="radio" name="carrier-angle" value="front"><span>Front View</span></label>
       </fieldset>
       <button class="carrier-berth carrier-status carrier-engine" id="carrier-engine-sound" type="button" data-state="off" aria-pressed="false" hidden>
@@ -72,6 +126,7 @@
  <footer class="carrier-footer">
   <div class="carrier-left-rail">
    <nav class="carrier-deck-facilities" aria-label="Deck facilities">
+    <a id="deck-next-step" href="./carrier-bridge.html" hidden><small>NEXT STORY STEP</small><strong></strong></a>
     <a class="carrier-berth carrier-status" id="carrier-hangar" href="./index.html?hangar=carrier" aria-label="Hangar: prepare your fighter and select a flight">
      <span class="carrier-signal" aria-hidden="true"></span>Hangar <span aria-hidden="true" class="carrier-berth-arrow">→</span>
     </a>
@@ -81,6 +136,7 @@
      <a class="carrier-berth carrier-status carrier-shop-entry" id="carrier-shop" href="./carrier-shop.html">Shop</a>
      <a class="carrier-berth carrier-status" id="carrier-bridge" href="./carrier-bridge.html">Bridge</a>
      <a class="carrier-berth carrier-status" id="carrier-crew" href="./carrier-crew.html">Crew Quarters</a>
+     <a class="carrier-berth carrier-status" id="carrier-mechanic-training-v3" href="./mechanic-training-v3.html">Mechanic Training · V3 concept</a>
     </div>
    </details>
    </nav>
@@ -141,14 +197,16 @@
  </section>
 </details>
 <details id="carrier-inventory" class="carrier-manifest-box" name="carrier-deck-details">
- <summary>Capital Inventory</summary>
+ <summary>Capital Ship Inventory</summary>
  <div class="carrier-manifest-panel">
-  <dl class="carrier-manifest-counts" aria-label="Capital resources">
-   <div><dt>He-3</dt><dd id="carrier-stock-he3">Not tracked</dd></div>
-   <div><dt>Credits</dt><dd id="carrier-stock-credits">Not tracked</dd></div>
-   <div><dt>Metals</dt><dd id="carrier-stock-metals">Not tracked</dd></div>
-   <div><dt>Pilots ready</dt><dd id="carrier-inventory-pilots">Unavailable</dd></div>
+  <dl class="carrier-manifest-counts" aria-label="Capital ship resources">
+   <div class="resource-stock"><img class="resource-icon" src="./resource-credits.webp" width="44" height="44" alt="" decoding="async"><dt title="Ship treasury">Credits</dt><dd id="carrier-stock-credits">…</dd></div>
+   <div class="resource-stock"><img class="resource-icon" src="./resource-metals-ore.webp" width="44" height="44" alt="" decoding="async"><dt title="Hull repair stock">Metals · Hull repair</dt><dd id="carrier-stock-metals">…</dd></div>
+   <div class="resource-stock"><img class="resource-icon" src="./resource-he3-gas.webp" width="44" height="44" alt="" decoding="async"><dt title="Fuel for ship power">He-3 · Power fuel</dt><dd id="carrier-stock-he3">…</dd></div>
+   <div class="resource-stock"><img class="resource-icon" src="./resource-crew.webp" width="44" height="44" alt="" decoding="async"><dt title="Pilots ready / total">Crew · Pilots</dt><dd id="carrier-resource-crew">…</dd></div>
   </dl>
+
+  <p id="carrier-story-cargo" hidden></p>
   <details class="carrier-manifest-section">
    <summary>Other stock</summary>
    <dl class="carrier-manifest-readout" aria-label="Other carrier stock">
@@ -190,5 +248,11 @@
 </details>
 </div>
 </div>
+<script>if(location.hash==="#carrier-interior"){const m=document.getElementById("carrier-interior");if(m)m.open=true;}</script>
+<aside class="mission-intercom" id="bishop-incoming-call" aria-label="Mission intercom: Admiral Bishop" hidden>
+ <span class="mission-intercom-portrait" aria-hidden="true"><img src="./admiral-bishop-intercom.webp?v=1" width="320" height="320" alt="" decoding="async"></span>
+ <span class="mission-intercom-name" aria-hidden="true">Admiral Bishop</span>
+ <span class="carrier-visually-hidden" id="bishop-call-message" role="status" aria-atomic="true"></span>
+</aside>
 </body>
 </html>

@@ -928,7 +928,7 @@ a.menu-choice{text-decoration:none}
 /* One collapsed control keeps the parts off the Hangar until requested. */
 .hangar-loadout>summary{min-height:44px;align-content:center;padding:7px 12px;cursor:pointer;border:1px solid #42615f;border-radius:7px;background:#13242b;color:#d7f2e9;font-size:14px;font-weight:750}
 .hangar-loadout>summary:focus-visible{outline:2px solid #f6ff9c;outline-offset:2px}
-.hangar-loadout:not([open])>:not(summary){display:none!important}
+details.hangar-loadout:not([open])>:not(summary){display:none!important}
 .hangar-loadout[open]>summary{margin-block-end:8px}
 /* Optional Custom Mode range: readable without consuming another HUD row. */
 #custom-range{position:absolute;z-index:1;inset-block-start:8px;inset-inline-end:8px;display:grid;justify-items:end;gap:2px}

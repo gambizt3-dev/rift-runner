@@ -12,26 +12,45 @@
 <link rel="icon" type="image/png" href="rift-192.png">
 <title>Rift Runner</title>
 <meta name="description" content="Pilot a low hovercraft through a single test arena. Push cones and try the manual blaster.">
-<link rel="stylesheet" href="style.css?v=278">
+<link rel="stylesheet" href="style.css?v=279-bison-loadout">
 <script src="./sound-activation.js?v=1" defer></script>
 <script src="blaster-sfx.js" defer></script>
 <script src="ballistic-sfx.js?v=13" defer></script>
 <script src="ballistic-burst-echo-sfx.js?v=2" defer></script>
-<script src="pilot-missions.js?v=160" defer></script>
-<script src="wing-rendezvous.js?v=185" defer></script>
-<script src="./galaxy-shared.js?v=222" defer></script>
-<script src="pilot-credits.js?v=267" defer></script>
-<script src="./fighter-registry.js?v=267" defer></script>
+<script src="./story-book.js?v=repillian-1" defer></script>
+<script src="./pilot-missions.js?v=repillian-1" defer></script>
+<script src="wing-rendezvous.js?v=story-book-1" defer></script>
+<script src="./galaxy-shared.js?v=adaline-story-1" defer></script>
+<script src="pilot-credits.js?v=bishop-turn-in-1" defer></script>
+<script src="./fighter-registry.js?v=mid-damage-1" defer></script>
 <script src="./fighter-parking.js?v=2" defer></script>
 <script src="./fleet-approach.js?v=1" defer></script>
 <script src="./cross-battle.js?v=1" defer></script>
 <script src="rift-multiplayer.js?v=4" defer></script>
 <script src="online-battle-client.js?v=3" defer></script>
-<script src="./ship-definitions.js?v=3" defer></script>
-<script src="./frigate-hulls.js?v=3" defer></script>
-<script src="./red-grin-broadside.js?v=3" defer></script>
-<script src="game.js?v=allies-formation-1" defer></script>
+<script src="./ship-definitions.js?v=crosswind-garage-1" defer></script>
+<script src="./shield-tech.js?v=astral-manifest-1" defer></script>
+<script src="./frigate-hulls.js?v=crosswind-garage-1" defer></script>
+<script src="./cargo-recovery.js?v=1" defer></script>
+<script src="./red-grin-broadside.js?v=4" defer></script>
+<script src="pilot-career-progress.js?v=1" defer></script>
+<script src="solo-cross-map.js?v=1" defer></script>
+<script src="./player-character-roster.js?v=3" defer></script>
+<script src="./radio-codec.js?v=1" defer></script>
+<script src="game.js?v=serein-draft-voice-1" defer></script>
 <style>
+ #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
+  border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
+  animation:hangar-mission-action 1.65s ease-in-out infinite;
+ }
+ @keyframes hangar-mission-action{
+  0%,100%{box-shadow:0 0 0 1px #f9d58924,0 0 3px #f9d58830}
+  50%{box-shadow:0 0 0 2px #f9d58996,0 0 13px #f9d58866}
+ }
+ @media(prefers-reduced-motion:reduce){
+  #fit-claim-hull:not([hidden]),#fit-repair-hull:not([hidden]){animation:none;box-shadow:0 0 0 2px #f9d58955}
+ }
+ #hangar-ship-banner-art[data-salvage]{object-fit:contain;object-position:center;background:radial-gradient(ellipse at 51% 58%,#394747,#12252b 75%)}
  #fighter-battle-readout:not([hidden]),#scale-fly-readout:not([hidden]),#red-grin-stage-readout:not([hidden]){position:absolute;z-index:2;inset:8px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:5px 9px;border:1px solid #966257;border-radius:7px;background:#1b121dec;color:#ffe1c6;font:700 11px/1.3 system-ui;text-align:center;pointer-events:none}
  #scale-fly-overview:not([hidden]),#scale-fly-land:not([hidden]){position:absolute;z-index:3;top:39px;left:50%;transform:translateX(-50%);min-height:38px;padding:4px 12px;border:1px solid #73cdbd;border-radius:7px;background:#132b31;color:#e6fff8;font:700 12px system-ui}
  #scale-fly-overview:not([hidden]){left:8px;top:39px;transform:none}
@@ -39,6 +58,7 @@
  #scale-fly-drill:not([hidden]){position:absolute;z-index:3;right:8px;top:129px;min-height:44px;padding:4px 7px;border:1px solid #73cdbd;border-radius:7px;background:#132b31;color:#e6fff8;font:700 11px system-ui;touch-action:manipulation}
  #scale-helm-dock:not([hidden]){display:flex;position:relative;flex-wrap:wrap;justify-content:center;gap:4px 8px;padding:4px;background:#10232e;border-top:1px solid #3b716f}
  #scale-helm-dock :is(#scale-fly-helm,#scale-fly-turn):not([hidden]){display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+ .scale-fly-power-status{flex:1 0 100%;color:#c6e9ef;text-align:center;font:650 11px/1.25 system-ui}
  #scale-fly-helm{flex:1 0 100%;flex-wrap:wrap}
  #arena-screen[data-capital-helm] :is(#arena-toolbar,#flight-canopy,#flight-action-strip){display:none}
  #arena-screen:has(#scale-helm-dock:not([hidden])) :is(#arena-toolbar,#flight-action-strip){pointer-events:none}
@@ -69,6 +89,7 @@
  #arena-screen[data-capital-helm] #fire-button{display:none}
  #scale-fly-pause[hidden]{display:none}
  #scale-fly-pause:not([hidden]){position:absolute;z-index:3;top:39px;right:8px;background:#132b31;border-color:#73cdbd}
+ #cargo-recovery-hud:not([hidden]){position:absolute;z-index:2;inset:8px auto auto 50%;transform:translateX(-50%);display:grid;gap:2px;padding:6px 9px;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;background:#101e28ee;border:1px solid #bda16d;border-radius:8px;color:#fff0cf;text-align:center;font:600 11px/1.32 system-ui;pointer-events:none} #cargo-recovery-hud strong{font-size:12px} #cargo-recovery-hud .cargo-debrief-actions:not([hidden]){display:flex;justify-content:center;gap:6px;pointer-events:auto} #cargo-recovery-hud button{min-height:44px;padding:0 9px;border:1px solid #bda16d;border-radius:6px;background:#203444;color:#fff0cf;font:inherit}
  #red-grin-stage-readout[data-phase="charging"]{color:#ffe6aa;border-color:#ffc47a}
  #red-grin-stage-readout[data-phase="reload"]{color:#bcf8e4;border-color:#70b69a}
  [data-online] :is(.weapon-rack,.flight-power,.flight-heat,#pause-flight,#reset-field,#flight-shield,.flight-cockpit-id){display:none}
@@ -133,16 +154,59 @@
   }
   #arena-screen:has(#flight-canopy[data-hull="civilian-freighter"]) :is(#fire-button,#flight-action-strip>.weapon-rack){visibility:hidden}
  }
+ #supply-flight-cargo-icons:not([hidden]){display:inline-flex}#supply-flight-cargo-icons img{width:30px;height:30px;object-fit:contain}
+ #arena-screen .stage #supply-flight-hud:not([hidden]){position:absolute;z-index:6;inset-inline:7px;inset-block-start:7px;inset-block-end:auto;max-width:min(365px,calc(100% - 14px));display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#102634ec;color:#e8fff6}
+ #supply-unload-tally:not([hidden]){display:grid;flex:1 0 100%;box-sizing:border-box;gap:4px;padding:8px;margin-top:1px;border:1px solid #447584;border-radius:7px;background:#081d2a;color:#eefeff}
+ #hangar-unload-slot:empty,#hangar-unload-slot:has(> [hidden]){display:none}
+ #hangar-unload-slot{padding:6px 10px 0}
+ #supply-unload-progress:not([hidden]){width:100%;height:8px;accent-color:#76dbc4}
+ #supply-unload-tally header{display:flex;justify-content:space-between;align-items:center;gap:5px;font:700 11px system-ui;color:#b9d8e1}
+ #supply-unload-tally [data-resource]{display:grid;grid-template-columns:27px minmax(44px,1fr) auto minmax(56px,auto);align-items:center;gap:5px;font:700 12px system-ui}
+ #supply-unload-tally img{width:25px;height:25px;object-fit:contain}
+ #supply-unload-tally strong{padding:2px 5px;min-width:3ch;text-align:right;border-radius:3px;background:#030d16;border:1px solid #284752;color:#edfffe;font:750 20px/1.1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+ #supply-unload-tally small{text-align:right;color:#93ebbf;font:700 10px system-ui}
+ #supply-unload-tally[data-phase="rolling"] strong,#supply-unload-tally[data-phase="done"] strong{border-color:#5da7a4;text-shadow:0 0 8px #50e7c9;color:#c7fff3}
+ #supply-flight-action:not([hidden]){pointer-events:auto;min-height:44px}
+ #mission-prep-strip[hidden],#corsair-wing-panel button[hidden]{display:none!important}
+ #battle-pilot-tally:not([hidden]){position:absolute;z-index:8;right:8px;top:8px;padding:6px 10px;border:1px solid #669c9e;border-radius:7px;background:#102634;color:#dffff5;font:700 12px/1.25 system-ui;pointer-events:none;display:grid;gap:3px;max-width:min(180px,48%)}
+#battle-retreat-action:not([hidden]){position:absolute;right:8px;top:8px;z-index:10;min-height:44px;padding:6px 13px;border:1px solid #ff8580;border-radius:8px;background:#481c25;color:#ffe8e2;font:750 13px system-ui}
+ #solo-cross-map-hud:not([hidden]){position:absolute;z-index:14;inset:28px 7px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;color:#dffff5;font:700 12px/1.25 system-ui;pointer-events:none}
+ #solo-cross-map-status{grid-column:1;grid-row:1;min-width:0;max-width:320px;padding:3px 1px;text-shadow:0 1px 2px #000,0 0 5px #000}
+ #solo-cross-map-region,#solo-cross-map-score{display:block;overflow-wrap:anywhere}
+ #solo-cross-map-score{color:#c0dcd9;font-size:11px}
+ #solo-cross-map-hud button{min-height:44px;border:0;background:transparent;color:#fff;font:700 12px system-ui;padding:0;text-shadow:0 1px 3px #000;pointer-events:auto}
+ #solo-cross-map-hud button span{display:block;padding:4px 7px;border:1px solid #8faeb9;border-radius:5px;background:#173848e6}
+ #solo-cross-map-end{grid-column:2;grid-row:1;max-width:100px}
+ #solo-cross-map-gate{grid-column:2;grid-row:2;justify-self:end;max-width:180px}
+ #battle-pilot-tally[data-presentation="victory"]:not([hidden]){inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max-content;max-width:min(310px,calc(100% - 34px));padding:14px 17px;text-align:center;gap:5px;background:#102634f2;box-shadow:0 8px 30px #050e2099;font-size:14px}
+ #battle-pilot-tally[data-presentation="victory"] strong{font-size:17px}
+ #battle-tally-title{font-size:13px}#battle-tally-hint{color:#ffd2c5;font-size:10px}
  /* Fleet actions sit on the stage for every hull. Keep the backdrop and dashboard in separate layers. */
  #arena-screen .stage>.capital-dock-controls{
   position:absolute;z-index:1;inset-inline:7px;inset-block-end:clamp(32px,10vw,62px);max-width:max-content;
   display:grid;gap:3px;pointer-events:none
  }
  #arena-screen .stage>.capital-dock-controls:has(#capital-dock-hud[hidden]):has(#blackwater-landing[hidden]){display:none}
+ #hangar-mission-call[open]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;width:min(350px,calc(100% - 32px));max-width:none;padding:12px;border:1px solid #70c4bd;border-radius:9px;background:#102634;color:#e3fcf8;box-shadow:0 0 22px #163c47;font:600 13px/1.35 system-ui}
+ #hangar-mission-call::backdrop{background:#05101c77}
+ #hangar-mission-call img{width:58px;height:58px;border:1px solid #72c6bf;border-radius:5px;object-fit:cover}
+ #hangar-mission-call p{margin:4px 0 9px}
+ #hangar-mission-voice{font-size:11px;color:#8cebdc}
+ .hangar-mission-answers{display:flex;gap:5px;flex-wrap:wrap}
+ .hangar-mission-answers button{min-height:44px;padding:5px 9px}
+ #fleet-repair-progress-wrap:not([hidden]){position:absolute;z-index:7;inset: auto 7px clamp(42px,11vw,70px) auto;pointer-events:none;display:grid;gap:3px;width:min(122px,38%);padding:4px 7px;border-radius:4px;background:#102634ed;color:#d0f4f8;font:750 11px/1.15 system-ui}
+ #fleet-repair-progress-wrap label{display:flex;justify-content:space-between;gap:14px}
+ #fleet-repair-progress{width:100%;height:5px;accent-color:#80dfc2}
  #arena-screen .stage #capital-dock-hud{justify-content:flex-start;flex-wrap:wrap;gap:4px;background:none;border:0;padding:0}
  #arena-screen .stage #capital-dock-hud button{pointer-events:auto;min-width:44px}
  #arena-screen .stage #capital-dock-hud button[hidden]{display:none}
  #arena-screen .stage #capital-dock-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #capital-dock-action,#battle-fleet-view-toggle{touch-action:manipulation}
+ #battle-fleet-view-toggle[aria-pressed=true]{border-color:#83dcda;background:#27525d}
+ #arena-screen .stage #capital-dock-action[data-named-dock]{max-width:min(148px,48vw);white-space:normal;overflow-wrap:normal;text-align:center;line-height:1.15}
+ #arena-screen .stage #capital-dock-action[data-named-dock]::after{white-space:normal;line-height:1.18}
+ #resolute-dock-action[hidden],#blackwater-landing-action[hidden],#resolute-passage[hidden]{display:none!important}
+ #fighter-transit[data-chart=corvette] iframe,#fighter-transit[data-chart=resolute-call] iframe{pointer-events:auto}
  #arena-screen .stage #capital-dock-stage-note:not([hidden]){
   position:static;display:block;max-width:min(60ch,100%);white-space:normal;padding:3px 5px;
   border-radius:4px;background:#102634ed;color:#d0f4f8;font:750 11px/1.25 system-ui,sans-serif
@@ -169,6 +233,12 @@
   #arena-screen #flight-heat-eye{width:11px}
  }
  #online-hud{align-items:center;flex-wrap:wrap}
+ .hangar-pad-service{grid-column:1/-1;margin-top:-6px;padding:10px 2px 12px;border-bottom:1px solid #385052}
+ .hangar-pad-service h3{margin:0 0 5px;font-size:16px}
+ .hangar-pad-service p{margin:5px 0 8px;font-size:13px;color:#c6e1da}
+ .hangar-pad-service :is(button,a){margin:4px 8px 0 0;min-height:44px}
+ .hangar-pad-service [hidden]{display:none}
+ #hangar-damage-fighter[hidden],#hangar-damaged-bay .hangar-damage-tag[hidden]{display:none!important}
  #hangar-loaner-loadout h3{margin:0 0 5px;font-size:1rem}
  #hangar-loaner-loadout .fit-build-status{margin:3px 0}
  #hangar-loaner-loadout .fit-slot strong{overflow-wrap:anywhere}
@@ -200,6 +270,278 @@
  .main-menu-character>.menu-choice{grid-column:1/-1;min-height:44px;background:#1a2941;border-color:#536789}
  .main-menu-character:not([open])>.menu-choice{display:none}
  @media(max-width:340px){.main-menu-destinations .menu-choice span{font-size:14px}}
+#hangar-bay-actions>.hangar-engine-tools{margin-inline-end:auto}
+ #hangar-wing-mount #corsair-wing-panel:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ #hangar-wing-mount #corsair-wing-panel>button:not([hidden]){max-width:100%;overflow-wrap:anywhere}
+ #hangar-wing-mount #corsair-wing-status{flex-basis:100%}
+ #hangar-wing-mount .formation-views{flex:0 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #hangar-wing-mount .formation-views button{min-height:44px;min-width:0;padding:6px;font-size:.76rem;white-space:normal}
+ #hangar-wing-mount .formation-views button[aria-pressed=true]{background:#285357;border-color:#a0ded3}
+ #hangar-wing-mount .formation-views button:disabled{opacity:.45}
+ #hangar-wing-mount #formation-add-wing:disabled{color:#85959b;opacity:.7;cursor:not-allowed;text-decoration:none}
+#hangar-bay-actions>#hangar-formation-button{width:auto;max-width:38%;min-height:44px;padding:5px 8px;justify-content:center;text-align:center;font:750 12px/1.15 ui-monospace,monospace;background:#172e3b;border:1px solid #6193a2;text-shadow:none}
+#hangar-bay-actions>#hangar-formation-button[hidden]{display:none!important}
+#hangar-bay-actions>#hangar-formation-button:not(:disabled):is(:hover,:focus-visible){background:#245063;border-color:#acdae2}
+#hangar-bay-actions #corsair-wing-summary{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:480px){#hangar-bay-actions{flex-wrap:nowrap;gap:5px}#hangar-bay-actions>:is(.hangar-engine-tools,#hangar-formation-button,#hangar-board){min-width:0}#hangar-bay-actions :is(.hangar-engine-button,.cockpit-board),#hangar-bay-actions>#hangar-formation-button{padding-inline:5px;font-size:11px;white-space:normal;text-align:center}}
+
+#hangar-ship-fitting{display:grid;gap:9px;align-content:start;min-width:0;grid-column:1/-1}
+#hangar-ship-fitting>[hidden]{display:none!important}
+#hangar-ship-fitting>.hangar-loadout{margin:0}
+#main-menu .main-menu-simulator{margin:8px 0 0}
+ #hangar:has(#hangar-cockpit:not([hidden])){overflow:hidden}
+ #cockpit-intercept-pick[hidden],#hangar-cockpit select[hidden],.cockpit-choice-list[hidden]{display:none!important}
+ .cockpit-choice-list{display:grid;gap:6px}
+ .cockpit-choice-list button{min-height:44px;text-align:left;white-space:normal}
+ .cockpit-choice-list button[data-formation-required]{color:#a2b1b5;background:#202e34;border-color:#526469}
+ #hangar #hangar-cockpit:not([hidden]){display:flex;flex-direction:column;gap:9px}
+ #hangar #hangar-cockpit:not([hidden])>*{flex:0 0 auto;min-width:0}
+ #hangar #hangar-cockpit:not([hidden]){position:fixed;z-index:30;top:max(env(safe-area-inset-top),12px);left:50%;transform:translateX(-50%);width:min(44rem,calc(100% - 24px));max-height:calc(100dvh - max(env(safe-area-inset-top),12px) - max(env(safe-area-inset-bottom),12px));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;padding:12px;background:#0a1721;border:1px solid #416c72;border-radius:14px;box-shadow:0 0 0 100vmax #02070cb8}
+@media(min-width:850px){
+ #player-hangar-view[data-fighter=repaired]{grid-template-rows:none;grid-auto-rows:min-content}
+ #player-hangar-view[data-fighter=repaired]>:is(.hangar-hero,.hangar-bay-actions,.hangar-board-status,#hangar-ship-fitting,#hangar-hotspot-event,#hangar-wing-mount){grid-column:1/-1;grid-row:auto}
+ #hangar-ship-fitting:has(>.hangar-loadout:not([hidden])):has(>#hangar-ship-choice:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ #hangar-ship-fitting:has(>#hangar-ship-choice:not([hidden]))>.hangar-loadout{grid-column:2;grid-row:1/span 2}
+ #hangar-ship-fitting>#hangar-preview-actions{grid-column:1;grid-row:2}
+}
+
+
+ #main-menu [hidden]{display:none!important}
+ #main-menu .main-menu-share{display:flex;align-items:center;gap:12px;margin:6px 0 0;padding:8px;border:1px solid #465983;border-radius:10px;background:#142137;color:#edf8ff;text-decoration:none}
+ #main-menu .main-menu-share svg{display:block;flex:none;width:148px;max-width:46%;height:auto;aspect-ratio:1;border-radius:5px}
+ #main-menu .main-menu-share-copy{display:grid;gap:4px;min-width:0}
+ #main-menu .main-menu-share-copy strong{font:800 15px/1.15 system-ui,sans-serif}
+ #main-menu .main-menu-share-copy small{color:#bfd4eb;font:500 12px/1.4 system-ui,sans-serif}
+ #main-menu .main-menu-share:focus-visible{outline:2px solid #f7dda2;outline-offset:2px}
+
+/* The Hangar keeps the ship chooser; fitting gets its own screen. */
+#hangar-open-loadout{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:12px;padding:8px 13px;border:1px solid #779e99;border-radius:9px;background:#19343c;color:#e4fff5;text-align:left;cursor:pointer}
+#hangar-open-loadout[hidden]{display:none}
+#hangar-open-loadout span{display:grid;gap:2px}
+#hangar-open-loadout strong{font-size:15px}
+#hangar-open-loadout small{color:#b8d8d2;font-size:12px}
+#hangar-open-loadout b{font-size:24px;font-weight:400;color:#b4f6df}
+#hangar-loadout-screen{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;color:#e4f3ef;background:#0a171f;color-scheme:dark;overscroll-behavior:contain}
+#hangar-loadout-screen[open]{display:block}
+#hangar-loadout-screen:not([open]){display:none}
+#hangar-loadout-screen::backdrop{background:#0a171f}
+#hangar-loadout-screen .loadout-shell{max-width:960px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#hangar-loadout-screen .loadout-nav{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 0 10px;background:#0a171f;border-bottom:1px solid #345257}
+#hangar-loadout-screen .loadout-nav .hangar-back{min-height:44px;flex:none}
+#hangar-loadout-screen .loadout-nav span{color:#adc9c7;font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:right}
+#hangar-loadout-screen .loadout-title-row{padding:16px 0 9px}
+#loadout-screen-ship{margin:0 0 2px;color:#a9d5d1;font-size:14px;overflow-wrap:anywhere}
+#loadout-screen-title{font-size:clamp(26px,6vw,38px);line-height:1.1;margin:0;color:#edfffb}
+#hangar-loadout-screen .hangar-loadout{padding:0;border:0;gap:14px}
+#hangar-loadout-screen [hidden]{display:none!important}
+#hangar-loadout-screen .loadout-head{padding:12px;background:#12262f;border:1px solid #345257;border-radius:10px;gap:8px}
+#hangar-loadout-screen .fit-build-status{margin:0;color:#cea;font-size:13px;line-height:1.45}
+#hangar-loadout-screen .loadout-head h3{color:#e2faf1}
+#hangar-loadout-screen .loadout-head h3 small{font-size:12px;white-space:normal}
+#hangar-loadout-screen .fit-service-links{margin:0}
+#hangar-loadout-screen .fit-service-links a{min-height:42px;align-content:center}
+#hangar-loadout-screen .loadout-group{margin:0;min-width:0}
+#hangar-loadout-screen .loadout-group h3{font-size:15px;color:#b2e6db;margin:0 0 7px}
+#hangar-loadout-screen .loadout-group+.loadout-group{margin-top:14px}
+#hangar-loadout-screen .hangar-slots{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#hangar-loadout-screen .fit-slot{min-width:0;min-height:76px;padding:10px;gap:6px;border-radius:8px;border:1px solid #3c5962;background:#142933}
+#hangar-loadout-screen .fit-slot .fit-name{color:#c2ddd7;font-size:13px;font-weight:750}
+#hangar-loadout-screen .fit-slot :is(select,button){min-height:44px;max-width:100%;min-width:0}
+#hangar-loadout-screen .fit-slot strong{overflow-wrap:anywhere}
+#hangar-loadout-screen .fit-weapon-trigger>span:not(.fit-weapon-chevron){white-space:normal;overflow-wrap:anywhere}
+#hangar-loadout-screen .fit-power-module{margin:0}
+#hangar-loadout-screen .fit-status{margin-bottom:0}
+#hangar-loadout-screen .fit-weapon-picker{margin-top:0}
+#hangar-loadout-screen :focus-visible,#hangar-open-loadout:focus-visible{outline:2px solid #d5ffd5;outline-offset:2px}
+@media(max-width:520px){
+ #hangar-loadout-screen #hangar-player-loadout .hangar-slots{grid-template-columns:minmax(0,1fr)}
+ #hangar-loadout-screen .fit-slot{padding:8px 10px}
+ #hangar-loadout-screen .fit-power-module img{max-height:40px}
+}
+@media(min-width:720px){
+ #hangar-loadout-screen .loadout-group[data-group=systems] .hangar-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(min-width:720px) and (min-height:520px){
+ #hangar-loadout-screen{inset:0;margin:auto;width:min(92vw,960px);height:auto;max-height:90dvh;border:1px solid #54737a;border-radius:16px;box-shadow:0 22px 78px #02090ccc}
+ #hangar-loadout-screen::backdrop{background:#030a12bd}
+ #hangar-loadout-screen .loadout-shell{padding-inline:24px}
+}
+
+#hangar-loadout-screen .loadout-title-row{min-height:104px;margin:12px 0;padding:17px 14px;display:grid;align-content:end;border:1px solid #35545e;border-radius:12px;background:#12242f linear-gradient(90deg,#06131bf0,#09232b22);background-image:linear-gradient(90deg,#07151fe8,#07151f40),url("./loadout-bay-console.webp?v=1");background-size:cover;background-position:center}
+#hangar-loadout-screen #loadout-screen-ship{color:#c0e5df}
+#hangar-loadout-screen .loadout-telemetry{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#hangar-loadout-screen .loadout-telemetry div{margin:0;padding:7px 8px;border:1px solid #3c5960;border-radius:7px;background:#0b1e28;min-width:0}
+#hangar-loadout-screen .loadout-telemetry dt{font-size:11px;color:#aac6c2}
+#hangar-loadout-screen .loadout-telemetry dd{margin:3px 0 0;font:700 14px/1.25 ui-monospace,monospace;color:#ecfff8;overflow-wrap:anywhere}
+#hangar-loadout-screen .fit-slot:has([data-equipped=true]){border-color:#638f8a}
+#hangar-loadout-screen .fit-slot:has(.fit-part-visual:not([hidden])){grid-template-columns:72px minmax(0,1fr);align-items:center}
+#hangar-loadout-screen .fit-part-visual{width:64px;aspect-ratio:1;grid-column:1;grid-row:1/span 3;border:1px solid #3e616d;border-radius:6px;background:#071525 url("./loadout-part-atlas.webp?v=1") 0 0/200% 200% no-repeat}
+#hangar-loadout-screen .fit-slot:has(.fit-part-visual:not([hidden]))>*:not(.fit-part-visual){grid-column:2}
+#hangar-loadout-screen .fit-part-visual[data-part=test-thruster]{background-position:100% 0}
+#hangar-loadout-screen .fit-part-visual[data-part=surge-7-thruster]{background-position:0 100%}
+#hangar-loadout-screen .fit-part-visual[data-part=aegis-s3]{background-position:100% 100%}
+#hangar-loadout-screen .fit-slot select{width:100%;background:#0c1d28;border-color:#527782}
+#hangar-loadout-screen .fit-slot .fit-weapon-trigger{width:100%;min-height:57px;background:#0c1d28}
+#hangar-loadout-screen .fit-power-module img{border-radius:5px}
+@media(max-width:520px){
+ #hangar-loadout-screen .loadout-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hangar-loadout-screen .loadout-title-row{min-height:86px;background-position:60% center}
+}
+
+
+/* Fitting-console palette: warm ordnance, cool systems, teal defense. */
+#hangar-loadout-screen .loadout-head{background:#192636;border-color:#40556a}
+#hangar-loadout-screen .loadout-telemetry div{background:#102033;border-color:#405974}
+#hangar-loadout-screen .loadout-telemetry dt{color:#afc6de}
+#hangar-loadout-screen .loadout-telemetry dd{color:#f0f7ff}
+#hangar-loadout-screen .loadout-group[data-group=weapons],#hangar-loadout-screen .fit-weapon-picker{
+ --section-accent:#ffd294;--section-muted:#efcc9f;--section-card:#31251f;--section-edge:#866346;--section-control:#221b19
+}
+#hangar-loadout-screen .loadout-group[data-group=systems]{
+ --section-accent:#b9daff;--section-muted:#c3d9f0;--section-card:#1b2c44;--section-edge:#5076a1;--section-control:#101e32
+}
+#hangar-loadout-screen .loadout-group[data-group=defense]{
+ --section-accent:#a3eedb;--section-muted:#b7e5d9;--section-card:#153634;--section-edge:#4d857a;--section-control:#102624
+}
+#hangar-loadout-screen .loadout-group h3{color:var(--section-accent);padding-inline-start:9px;border-inline-start:3px solid var(--section-accent)}
+#hangar-loadout-screen .loadout-group .fit-slot,#hangar-loadout-screen .fit-weapon-picker .fit-weapon-card{
+ background:var(--section-card);border-color:var(--section-edge)
+}
+#hangar-loadout-screen .loadout-group .fit-slot .fit-name,#hangar-loadout-screen .fit-weapon-picker .fit-picker-head h4{color:var(--section-muted)}
+#hangar-loadout-screen .loadout-group .fit-slot :is(select,.fit-weapon-trigger){
+ background:var(--section-control);border-color:var(--section-edge);color:#f4faf7
+}
+#hangar-loadout-screen .loadout-group .fit-slot :is(select,.fit-weapon-trigger):focus-visible,
+#hangar-loadout-screen .fit-weapon-picker .fit-weapon-card:focus-visible{outline-color:var(--section-accent)}
+
+/* Equal icon frames across fitted equipment and the weapon picker. */
+#hangar-loadout-screen{--loadout-art-size:72px}
+#hangar-loadout-screen .loadout-group .fit-slot .fit-power-module img,
+#hangar-loadout-screen :is(.fit-weapon-trigger,.fit-weapon-card) :is(img,.fit-weapon-empty),
+#hangar-loadout-screen .loadout-group .fit-part-visual{
+ box-sizing:border-box;inline-size:var(--loadout-art-size);width:var(--loadout-art-size);
+ block-size:var(--loadout-art-size);height:var(--loadout-art-size);
+ min-height:0;max-height:none;max-width:none;aspect-ratio:1;
+ object-fit:contain;object-position:center;border:1px solid #516478;border-radius:7px;background-color:#0b1622
+}
+#hangar-loadout-screen .loadout-group .fit-slot:has(.fit-part-visual:not([hidden])){
+ grid-template-columns:var(--loadout-art-size) minmax(0,1fr);
+}
+#hangar-loadout-screen .fit-weapon-card :is(img,.fit-weapon-empty){justify-self:center}
+#hangar-loadout-screen .fit-weapon-trigger img,
+#hangar-loadout-screen .fit-weapon-card img,
+#hangar-loadout-screen .loadout-group .fit-slot .fit-power-module img{padding:4px}
+
+/* Compact equipment board, based on the ship-inspection grid. */
+#hangar-loadout-screen{--loadout-art-size:38px}
+#hangar-loadout-screen .loadout-shell{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#hangar-loadout-screen .loadout-nav{padding-block: max(4px,env(safe-area-inset-top)) 4px}
+#hangar-loadout-screen .loadout-title-row{min-height:58px;margin:7px 0;padding:7px 12px}
+#loadout-screen-title{font-size:24px}
+#hangar-loadout-screen .hangar-loadout{gap:7px}
+#hangar-loadout-screen .loadout-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:7px;row-gap:5px;padding:7px}
+#hangar-loadout-screen .loadout-head .loadout-telemetry,#hangar-loadout-screen #fit-build-status{grid-column:1/-1}
+#hangar-loadout-screen .loadout-telemetry{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#hangar-loadout-screen .loadout-telemetry div{padding:5px 4px}
+#hangar-loadout-screen .loadout-telemetry dt{font-size:10px;line-height:1.1}
+#hangar-loadout-screen .loadout-telemetry dd{font-size:12px;line-height:1.16}
+#hangar-loadout-screen .loadout-head .fit-service-links a{min-height:34px;padding:5px 8px}
+#hangar-loadout-screen #fit-details{align-self:center;margin:0}
+#hangar-loadout-screen #fit-details[open]{grid-column:1/-1}
+#hangar-loadout-screen #fighter-fit-grid:not([hidden]){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch
+}
+#hangar-loadout-screen #fighter-fit-grid .loadout-group,#hangar-loadout-screen #fighter-fit-grid .loadout-group .hangar-slots{display:contents}
+#hangar-loadout-screen #fighter-fit-grid .loadout-group h3{display:none}
+#hangar-loadout-screen #fighter-fit-grid .fit-slot{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:stretch;
+ min-height:0;padding:6px;gap:3px;font-size:12px
+}
+#hangar-loadout-screen #fighter-fit-grid .fit-name{display:block;min-width:0;font-size:11px;line-height:1.2;padding-inline-end:41px;align-content:center;min-height:38px}
+#hangar-loadout-screen #fighter-fit-grid .fit-slot:has(.fit-weapon-trigger) .fit-name{min-height:0;padding-inline-end:0}
+#hangar-loadout-screen #fighter-fit-grid .fit-slot select{min-height:37px;font-size:12px;padding:4px}
+#hangar-loadout-screen #fighter-fit-grid .fit-weapon-trigger{display:grid;grid-template-columns:38px minmax(0,1fr);gap:5px;justify-items:start;text-align:start;min-height:44px;padding:3px 10px 3px 3px}
+#hangar-loadout-screen #fighter-fit-grid :is(.fit-part-visual,.fit-power-module){
+ position:absolute;inset:5px 5px auto auto;margin:0;grid-column:auto;grid-row:auto
+}
+#hangar-loadout-screen #fighter-fit-grid .fit-power-module img{width:38px;height:38px;padding:2px}
+#hangar-loadout-screen #fighter-fit-grid .fit-power-module :is(strong,small){display:none}
+#hangar-loadout-screen #fighter-fit-grid .fit-slot>*:not(.fit-part-visual){grid-column:auto}
+#hangar-loadout-screen .loadout-quick-stat{align-self:end;min-width:0;color:#c9dedf;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+#hangar-loadout-screen #fighter-fit-grid .fit-slot>small{font-size:11px}
+#hangar-loadout-screen #fit-status{margin:0;font-size:11px;line-height:1.15}
+#hangar-loadout-screen #hangar-loaner-loadout .hangar-slots{gap:6px}
+#hangar-loadout-screen #hangar-loaner-loadout .fit-slot{min-height:0;gap:3px;padding:7px;font-size:12px}
+#hangar-loadout-screen #hangar-loaner-loadout .fit-name{font-size:11px}
+#hangar-loadout-screen #loaner-fit-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:800px){
+ #hangar-loadout-screen #fighter-fit-grid:not([hidden]),#hangar-loadout-screen #hangar-loaner-loadout .hangar-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hangar-loadout-screen #fighter-fit-grid .fit-slot select{font-size:14px}
+}
+
+@media(max-width:520px) and (max-height:690px){
+ #hangar-loadout-screen{--loadout-art-size:30px}
+ #hangar-loadout-screen .loadout-shell{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ #hangar-loadout-screen .loadout-title-row{min-height:45px;margin-block:4px;padding:4px 8px}
+ #loadout-screen-ship{font-size:11px}
+ #loadout-screen-title{font-size:20px}
+ #hangar-loadout-screen .loadout-head{padding:5px;row-gap:3px}
+ #hangar-loadout-screen #fit-build-status{font-size:11px;line-height:1.2}
+ #hangar-loadout-screen .fit-service-links a{min-height:30px;font-size:11px;padding:3px 6px}
+ #hangar-loadout-screen #fit-details summary{font-size:11px;padding:2px}
+ #hangar-loadout-screen .loadout-telemetry div{padding:3px 4px}
+ #hangar-loadout-screen .loadout-telemetry dd{font-size:11px;margin-top:2px}
+ #hangar-loadout-screen #fighter-fit-grid:not([hidden]){gap:4px}
+ #hangar-loadout-screen #fighter-fit-grid .fit-slot{padding:4px;gap:2px}
+ #hangar-loadout-screen #fighter-fit-grid .fit-name{padding-inline-end:33px;min-height:30px}
+ #hangar-loadout-screen #fighter-fit-grid .fit-slot:has(.fit-weapon-trigger) .fit-name{padding-inline-end:0;min-height:0}
+ #hangar-loadout-screen #fighter-fit-grid .fit-slot select{min-height:34px}
+ #hangar-loadout-screen #fighter-fit-grid .fit-weapon-trigger{grid-template-columns:30px minmax(0,1fr);min-height:38px}
+ #hangar-loadout-screen #fighter-fit-grid .fit-power-module img{width:30px;height:30px}
+}
+</style>
+<style>#career-promotion:not([hidden]){position:fixed;z-index:45;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);padding:8px 15px;border:1px solid #e9ca79;border-radius:9px;background:#102634f5;color:#fce8ad;text-align:center;pointer-events:none;box-shadow:0 3px 16px #000a;font:700 15px/1.25 system-ui}#career-promotion small{display:block;margin-top:4px;color:#e0eee9;font:500 12px/1.3 system-ui}</style>
+<link rel="stylesheet" href="./bishop-supply-wait-call.css?v=vale-1">
+<script src="./bishop-supply-wait-call.js?v=vale-1" defer></script>
+<style>
+#supply-hangar-start:not([hidden]){display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;box-sizing:border-box;padding:9px 12px;margin:9px 12px 5px;border-radius:8px;background:#14353d;border:1px solid #67aeb3;color:#e4ffff}
+#supply-hangar-start small{display:block;margin-top:4px;color:#bde1e4}
+#supply-hangar-start :is(button,a){margin:0;min-height:44px}
+#supply-hangar-start [hidden],#hangar-preview-actions [hidden]{display:none!important}
+@media(max-width:480px){
+ #hangar .hangar-head #supply-eta-chip{top:63%!important}
+}
+@media(max-width:360px){
+ #hangar .hangar-head #supply-eta-chip{inset:calc(100% + 4px) 8px auto auto!important;transform:none!important;padding-inline:5px!important}
+ #hangar .hangar-head #supply-eta-chip>span{display:none}
+}
+#pegasus-freighter-stock{display:inline-flex;align-items:center;padding:7px 8px;color:#c4eced}
+@media (min-width:760px) and (pointer:fine){
+ #game-cabinet[data-view=arena]:has(#arena-screen[data-supply-zone]){width:min(96vw,1120px);max-width:1120px}
+}
+</style>
+<style>
+#supply-expanded-view:not([hidden]){display:inline-flex;align-items:center;min-height:37px;white-space:nowrap}
+#supply-expanded-view[hidden]{display:none}
+</style>
+<style>
+#unused-legacy-serein-radio:not([hidden]){position:absolute;z-index:7;top:10px;left:10px;max-width:min(340px,calc(100% - 20px));display:flex;align-items:center;gap:9px;padding:6px 9px 6px 6px;background:#0b2333f0;border:1px solid #57999e;border-radius:8px;color:#e4fff6;pointer-events:none;font:13px/1.24 system-ui,sans-serif;box-shadow:0 4px 12px #01091090}
+#unused-legacy-serein-radio img{width:clamp(48px,9vw,62px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}
+#unused-legacy-serein-radio small{display:block;margin-top:4px;color:#c7e8ed}
+@media(pointer:coarse){#unused-legacy-serein-radio:not([hidden]){top:66px}}
+.docking-comms.pilot-codec{z-index:7;inset-block-start:8px;inset-inline-start:8px}
+.docking-comms.pilot-codec strong{display:block;color:#cefff3;font:700 11px/1.25 system-ui,sans-serif;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding:3px 1px 0}
+.docking-comms,.docking-comms.pilot-codec{inset-block-start:50%;inset-inline-start:max(8px,env(safe-area-inset-left));translate:0 -50%}
+#supply-dockmaster-call:not([hidden]){animation:dock-comms-arrive .68s ease-out both}
+#supply-dockmaster-call[data-phase=fade]:not([hidden]){animation:dock-comms-signoff .32s ease-in both}
+#supply-dockmaster-call[data-phase=dropout]:not([hidden]){animation:serein-signal-drop .28s ease-out both}
+#supply-dockmaster-call[data-phase=dropout] .docking-comms-portrait img{animation:none;filter:saturate(.38) brightness(.82)}
+@keyframes serein-signal-drop{0%{opacity:0;clip-path:inset(32% 0)}30%,62%{opacity:.78;clip-path:inset(0)}100%{opacity:0;clip-path:inset(44% 0)}}
+@media(prefers-reduced-motion:reduce){#supply-dockmaster-call[data-phase=dropout]:not([hidden]){display:none}}
+@media(prefers-reduced-motion:reduce){#supply-dockmaster-call:not([hidden]),#supply-dockmaster-call[data-phase=fade]:not([hidden]){animation:none}}
+
+
 </style>
 </head>
 <body>
@@ -216,17 +558,49 @@
  </div>
  <div class="main-menu-actions">
   <nav class="main-menu-destinations" aria-label="Main destinations">
-  <a class="menu-choice menu-choice-primary" id="main-menu-carrier" href="./carrier.html"><span>Deck Map</span><small>Board your ship and launch</small></a>
+  <a class="menu-choice menu-choice-primary" id="main-menu-carrier" href="./carrier.html" hidden><span>Continue</span><small>Board your ship from the Deck Map</small></a>
+  <a class="menu-choice menu-choice-primary" id="main-menu-create" href="./pilot-profile.html"><span>Create New Account</span><small>Set up your pilot</small></a>
   <a class="menu-choice" id="main-menu-company-directory" href="./carrier-multicrew.html"><span>Guild Directory</span><small>Find guilds and ships</small></a>
   <a class="menu-choice" id="main-menu-player-status" href="./pilot-profile.html?view=status"><span>Player Status</span><small>Rank, credits and ship</small></a>
   </nav>
   <div class="main-menu-footer">
    <p id="menu-build-status" class="menu-build-status" role="status">Checking flight readiness…</p>
-   <details class="main-menu-character">
+   <details class="main-menu-character" hidden>
     <summary>Character</summary>
-    <a class="menu-choice" id="main-menu-pilot" href="./pilot-profile.html"><span>Create Character</span><small>Or manage your saved pilot</small></a>
+    <a class="menu-choice" id="main-menu-pilot" href="./pilot-profile.html"><span>Manage Character</span><small>View or edit your saved pilot</small></a>
    </details>
   </div>
+  <a id="main-menu-share" class="main-menu-share" href="https://rift-runner.gambizt3.workers.dev/">
+   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h37v37H0z"/><path fill="#000" d="M4 4h7v1h-7zM12 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h3v1h-3zM20 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h3v1h-3zM16 6h2v1h-2zM20 6h1v1h-1zM23 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h3v1h-3zM17 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM18 8h1v1h-1zM20 8h4v1h-4zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM15 11h1v1h-1zM17 11h3v1h-3zM22 11h1v1h-1zM4 12h1v1h-1zM7 12h7v1h-7zM15 12h1v1h-1zM18 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM30 12h3v1h-3zM4 13h3v1h-3zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h2v1h-2zM21 13h3v1h-3zM28 13h1v1h-1zM30 13h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h4v1h-4zM14 14h3v1h-3zM19 14h4v1h-4zM24 14h1v1h-1zM26 14h3v1h-3zM30 14h1v1h-1zM4 15h6v1h-6zM12 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h4v1h-4zM28 15h2v1h-2zM32 15h1v1h-1zM5 16h3v1h-3zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h2v1h-2zM19 16h2v1h-2zM24 16h1v1h-1zM26 16h1v1h-1zM32 16h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM16 17h2v1h-2zM19 17h3v1h-3zM24 17h9v1h-9zM6 18h1v1h-1zM8 18h4v1h-4zM13 18h4v1h-4zM18 18h2v1h-2zM21 18h3v1h-3zM25 18h2v1h-2zM30 18h1v1h-1zM32 18h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h2v1h-2zM16 19h1v1h-1zM18 19h3v1h-3zM22 19h3v1h-3zM27 19h2v1h-2zM30 19h1v1h-1zM32 19h1v1h-1zM4 20h1v1h-1zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM27 20h1v1h-1zM29 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM11 21h2v1h-2zM14 21h2v1h-2zM17 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM23 21h3v1h-3zM28 21h1v1h-1zM30 21h2v1h-2zM4 22h3v1h-3zM9 22h2v1h-2zM12 22h5v1h-5zM19 22h3v1h-3zM23 22h1v1h-1zM26 22h1v1h-1zM28 22h2v1h-2zM32 22h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM16 23h2v1h-2zM19 23h1v1h-1zM22 23h2v1h-2zM25 23h1v1h-1zM29 23h2v1h-2zM4 24h2v1h-2zM10 24h2v1h-2zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM21 24h11v1h-11zM12 25h2v1h-2zM15 25h1v1h-1zM17 25h3v1h-3zM24 25h1v1h-1zM28 25h2v1h-2zM4 26h7v1h-7zM12 26h6v1h-6zM19 26h2v1h-2zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h2v1h-2zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h2v1h-2zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM16 28h2v1h-2zM20 28h1v1h-1zM22 28h8v1h-8zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM17 29h7v1h-7zM25 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h2v1h-2zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h2v1h-2zM27 30h2v1h-2zM30 30h3v1h-3zM4 31h1v1h-1zM10 31h1v1h-1zM17 31h3v1h-3zM22 31h1v1h-1zM25 31h1v1h-1zM29 31h2v1h-2zM32 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM16 32h1v1h-1zM19 32h2v1h-2zM23 32h7v1h-7z"/></svg>
+   <span class="main-menu-share-copy"><strong>Share Rift Runner</strong><small>Scan with another phone’s camera to open the game.</small></span>
+  </a>
+<details id="hangar-simulator" class="hangar-simulator main-menu-simulator">
+ <summary>Concept and Test</summary>
+ <p><a class="fit-shop-link" href="./director-mode.html">Director Mode</a></p>
+ <details id="asset-repository"><summary>Repository</summary><div class="hangar-simulator-fly" role="group" aria-label="Asset repository"><a class="fit-shop-link" href="./npc-storage-room.html">NPC Storage</a><a class="fit-shop-link" href="./serein-asset-storage.html">Asset Storage</a></div></details>
+ <div class="hangar-simulator-fly" role="group" aria-label="Walkable concepts">
+  <a class="fit-shop-link" href="./mechanic-training-v3.html">Mechanic Training V3</a>
+  <a class="fit-shop-link" href="./serein-dock-concept.html">Serein Dock · Sprite Test</a>
+ </div>
+ <script>if(new URLSearchParams(location.search).get("concept")==="1")document.currentScript.closest("details").open=true;</script>
+ <p>Fly or watch without using your own ship. Nothing carries over.</p>
+ <div class="hangar-simulator-fly" role="group" aria-label="Fly a simulator">
+  <button id="hangar-scale-free-fly" class="fit-shop-link" type="button">SANDBOX</button>
+  <button id="hangar-large-scale-battle" class="fit-shop-link" type="button">Large-Scale Battle (25 vs 25)</button>
+  <button id="hangar-red-grin-simulator" class="fit-shop-link" type="button" aria-label="Start Red Grin simulator in a supplied fighter">Red Grin</button>
+  <button id="hangar-play-practice" class="fit-shop-link" type="button">Practice</button>
+ </div>
+ <details id="hangar-watch-options">
+  <summary>Watch simulators</summary>
+  <p>Let AI fly. No progress is saved.</p>
+  <div class="watch-options">
+   <button id="hangar-watch-scale-free-fly" class="fit-shop-link" type="button">Watch SANDBOX</button>
+   <button id="hangar-watch-large-scale-battle" class="fit-shop-link" type="button">Watch Large-Scale Battle (25 vs 25)</button>
+   <button id="hangar-watch-red-grin-simulator" class="fit-shop-link" type="button">Watch Red Grin</button>
+   <button id="hangar-watch-practice" class="fit-shop-link" type="button">Watch Practice</button>
+  </div>
+ </details>
+</details>
   <section id="online-entry" hidden>
    <strong id="online-title">Online Battle Test</strong><p id="online-brief" role="status">No career changes.</p>
    <div id="online-deployment" hidden>
@@ -244,26 +618,76 @@
   <a class="menu-choice" id="cross-watch-unavailable" href="./galaxy-map.html" hidden>Back to Galaxy Map</a>
  </div>
 </section>
+<script>
+(() => {
+ const key='rift-runner.pilot-profile.v1';
+ const update=()=>{
+  let saved=false;
+  try{
+   const p=JSON.parse(localStorage.getItem(key));
+   const name=typeof p?.callsign==='string'?p.callsign:'';
+   saved=p?.version===2&&name===name.trim().replace(/ +/g,' ')&&/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,23}$/u.test(name)&&name.length<=24&&
+    p.iterations===310000&&typeof p.salt==='string'&&/^[a-f0-9]{32}$/.test(p.salt)&&
+    typeof p.verifier==='string'&&/^[a-f0-9]{64}$/.test(p.verifier);
+  }catch{}
+  document.getElementById('main-menu-carrier').hidden=!saved;
+  document.getElementById('main-menu-create').hidden=saved;
+  const character=document.querySelector('#main-menu .main-menu-character');
+  if(!saved)character.open=false;
+  character.hidden=!saved;
+ };
+ update();
+ window.addEventListener('pageshow',update);
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null)update()});
+})();
+</script>
 <div id="arena-screen" hidden>
+<aside id="career-promotion" hidden aria-live="polite" aria-atomic="true"><strong id="career-promotion-title"></strong><small id="career-promotion-detail"></small></aside>
 <section class="machine" aria-label="Flight controls and battlefield">
 <div class="arena-stage-stack">
 <output id="flight-population" aria-label="Flight instance population" aria-live="off">Solo · 0 bots</output>
 <div class="stage">
 <canvas id="game" aria-label="Rift Runner battlefield" tabindex="0">A browser with Canvas support is required.</canvas>
+<aside class="docking-comms pilot-codec" id="landing-request-radio" aria-label="Outgoing landing request" hidden><span class="docking-comms-portrait" aria-hidden="true"><img id="landing-request-face" width="62" height="62" alt="" hidden></span><strong id="landing-request-name"></strong><span class="sr-only" id="landing-request-copy" role="status"></span><audio id="landing-request-audio" preload="none"></audio></aside>
+<aside class="docking-comms pilot-codec" id="supply-pilot-call" aria-label="Outgoing pilot radio" hidden>
+ <span class="docking-comms-portrait" aria-hidden="true"><img id="supply-pilot-call-image" width="62" height="62" alt="" hidden></span>
+ <strong id="supply-pilot-call-title">Pegasus freighter</strong><span class="sr-only" id="supply-pilot-call-text" role="status"></span>
+</aside>
+<aside class="docking-comms pilot-codec" id="supply-dockmaster-call" aria-label="Civilian dock control" hidden>
+ <span class="docking-comms-portrait" aria-hidden="true"><img src="./tessa-calder-first-contact.webp" width="62" height="62" alt=""><span class="story-voice-face" id="serein-tessa-expression" aria-hidden="true" hidden></span></span>
+ <strong>Tessa Calder</strong><span class="sr-only" id="supply-dockmaster-text" role="status"></span>
+</aside>
 <output id="fighter-battle-readout" aria-label="Fighters remaining" hidden></output>
 <button id="fighter-cross-action" type="button" hidden></button>
 <button id="fighter-scale-view" type="button" aria-pressed="false" hidden>Fleet overview</button>
-<output id="scale-fly-readout" hidden>Ship Scale Free Fly · Fixed scale</output>
+<output id="scale-fly-readout" hidden>SANDBOX · Fixed scale</output>
 <button id="scale-fly-overview" type="button" aria-pressed="false" hidden>Fleet overview</button>
 <button id="scale-fly-pause" class="flight-pause" type="button" aria-label="Pause flight" aria-keyshortcuts="P Escape" title="Pause flight" hidden disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
 <button id="scale-fly-drill" type="button" hidden>Scale drill</button>
 <button id="scale-fly-land" type="button" hidden>Land</button>
+<div id="cargo-recovery-hud" hidden><strong></strong><span></span><div class="cargo-debrief-actions" hidden><button type="button" data-cargo-action="retry">Fly again</button><button type="button" data-cargo-action="leave">Return to Hangar</button></div></div>
 <output id="red-grin-stage-readout" role="status" aria-atomic="true" hidden></output>
+<dialog id="hangar-mission-call" aria-labelledby="hangar-mission-voice" aria-describedby="hangar-mission-warning">
+ <div class="hangar-mission-portrait"><img src="./dockmaster-vale.webp?v=152" width="66" height="66" alt=""></div>
+ <div><strong id="hangar-mission-voice">ELIAS VALE · DOCK CONTROL</strong>
+ <p id="hangar-mission-warning">Pilot, entering the Hangar will end your current sortie. Stay aboard if you want to repair and return to the fight.</p>
+ <div class="hangar-mission-answers"><button type="button" id="hangar-mission-no">No, stay here</button><button type="button" id="hangar-mission-yes">Yes, enter Hangar</button></div></div>
+</dialog>
 <aside class="docking-comms" id="docking-comms" aria-label="Dockmaster Elias Vale, carrier bridge communications" hidden>
- <span class="docking-comms-portrait" aria-hidden="true"><img id="dockmaster-portrait" src="./dockmaster-vale.webp?v=152" alt="" width="256" height="256" decoding="async"><img id="dockmaster-portrait-surprised" src="./dockmaster-vale-surprised.webp?v=153" alt="" width="256" height="256" decoding="async" hidden></span>
+ <span class="docking-comms-portrait" aria-hidden="true"><img id="dockmaster-portrait" src="./dockmaster-vale.webp?v=152" alt="" width="256" height="256" decoding="async"><img id="dockmaster-portrait-surprised" src="./dockmaster-vale-surprised.webp?v=153" alt="" width="256" height="256" decoding="async" hidden><img id="resolute-rook-portrait" src="./captain-imani-rook-relit.webp" alt="" width="256" height="256" decoding="async" hidden></span>
  <span class="sr-only" id="docking-comms-text" role="status"></span>
  <audio id="docking-control-voice" preload="none"></audio><audio id="docking-return-voice" preload="none" data-voice-src="./dock-return-radio.mp3?v=154"></audio>
 </aside>
+<style>
+#serein-escort-radio{position:absolute;z-index:45;left:50%;transform:translateX(-50%);bottom:20%;width:min(84%,390px);box-sizing:border-box;padding:10px 13px;border:1px solid #65aabd;border-left:3px solid #9be2ed;border-radius:7px;background:#07151eed;color:#e4f6f9;font:600 13px/1.45 system-ui;pointer-events:none}
+.story-voice-face{display:block;background-size:200% 200%;background-repeat:no-repeat;background-color:#10202b}
+.story-voice-face[hidden]{display:none!important}
+#serein-tessa-expression{position:absolute;inset:0;border-radius:inherit}
+#supply-dockmaster-call .docking-comms-portrait{position:relative}
+#serein-escort-portrait{float:left;width:52px;height:52px;margin:0 10px 0 0;border:1px solid #527e93;border-radius:4px}
+#serein-escort-radio strong{display:block;color:#9be2ed;font-size:10px;letter-spacing:.14em;margin-bottom:4px}
+</style>
+<aside id="serein-escort-radio" role="status" aria-label="Escort communications" hidden><span class="story-voice-face" id="serein-escort-portrait" aria-hidden="true" hidden></span><strong>COMMS · NAVY ESCORT</strong>Freighter, escort here. Stay with me. Look ahead. That is Serein.</aside>
 <aside class="docking-comms wing-radio" id="wing-radio" aria-label="Wing radio" hidden>
  <span class="docking-comms-portrait" aria-hidden="true"><img id="wing-radio-leena" data-src="./wing-comms-leena.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-tomas" data-src="./wing-comms-tomas.webp?v=193" alt="" width="256" height="256" decoding="async" hidden></span>
  <span id="wing-radio-caption" role="status" aria-atomic="true"></span>
@@ -275,6 +699,7 @@
  <button id="custom-range-button" type="button" aria-describedby="custom-range-readout">Target range</button>
  <output id="custom-range-readout" role="status">Optional · no saves</output>
 </div>
+<div id="fleet-repair-progress-wrap" hidden><label for="fleet-repair-progress">Repairing <span id="fleet-repair-time"></span></label><progress id="fleet-repair-progress" aria-label="Hull repair progress" max="100" value="0"></progress></div>
 <div class="capital-dock-controls">
 <output id="capital-dock-stage-note" aria-hidden="true" hidden></output>
 <div id="capital-dock-hud" class="capital-dock-hud" role="group" aria-label="Carrier docking" hidden>
@@ -285,7 +710,9 @@
  <button id="fleet-repair-action" data-compact="Repair" type="button" aria-describedby="capital-dock-status" hidden disabled>Repair hull</button>
  <button id="capital-store-action" data-compact="Store" type="button" aria-describedby="capital-dock-status" hidden>Store Inside</button>
  <button id="capital-flight-map" data-compact="Map" type="button" aria-controls="fighter-transit" hidden>Galaxy Map</button>
- <button id="resolute-drill" data-compact="Drill" type="button" hidden>Test Resolute turret</button>
+ <button id="battle-fleet-view-toggle" data-compact="View: Close" type="button" aria-label="Fleet Scale camera" aria-pressed="false" title="Switch between Close and Fleet Scale without leaving flight" hidden>View: Close</button>
+ <button id="resolute-call" data-compact="Call Resolute" type="button" aria-controls="fighter-transit" hidden>Call Resolute</button>
+ <button id="resolute-drill" data-compact="Drill" type="button" hidden>Test 002 Resolute Corvette turret</button>
  <button id="capital-hangar" data-compact="Hangar" type="button" aria-describedby="capital-dock-status" hidden>Enter Hangar</button>
 </div>
 <div id="blackwater-landing" role="group" aria-label="Crosswind landing" hidden>
@@ -294,10 +721,11 @@
  <output id="blackwater-landing-note" role="status" aria-atomic="true"></output>
 </div>
 </div>
-<div id="resolute-dock" role="group" aria-label="Resolute docking" hidden>
- <button id="resolute-dock-action" type="button" aria-describedby="resolute-dock-note">Request Resolute Docking</button>
+<div id="resolute-dock" role="group" aria-label="002 Resolute Corvette docking" hidden>
+ <button id="resolute-dock-action" type="button" aria-describedby="resolute-dock-note">Request 002 Resolute Corvette Docking</button>
  <button id="resolute-dock-store" type="button" hidden>Store Inside</button>
- <button id="resolute-dock-cancel" type="button" aria-label="Cancel Resolute clearance" hidden>Cancel</button>
+ <button id="resolute-passage" type="button" hidden>Ship Transfer to Bifrost</button>
+ <button id="resolute-dock-cancel" type="button" aria-label="Cancel 002 Resolute Corvette clearance" hidden>Cancel</button>
  <output id="resolute-dock-note"></output>
 </div>
 <div id="overlay"></div>
@@ -314,6 +742,9 @@
  <button type="button" class="cross-watch-link" id="sim-watch-pause">Pause</button>
  <button type="button" class="cross-watch-link" id="sim-watch-exit">Back to Hangar</button>
 </section>
+<div id="solo-cross-map-hud" role="group" aria-label="Cross-map Battle" hidden>
+ <output id="solo-cross-map-status" aria-live="polite"><span id="solo-cross-map-region"></span><span id="solo-cross-map-score"></span></output><button id="solo-cross-map-gate" type="button" hidden><span></span></button><button id="solo-cross-map-end" type="button"><span>End Match</span></button>
+</div>
 <div id="flight-canopy" aria-hidden="true" hidden></div>
 <div class="flight-action-strip" id="flight-action-strip">
 <div class="weapon-rack" role="group" aria-label="Current gun">
@@ -321,24 +752,31 @@
 <button id="gun-sparrow-s2" class="weapon-button" aria-label="Sparrow S2 Gimbal Laser" type="button" aria-pressed="false" aria-describedby="burst-guide" hidden><img src="./sparrow-s2-gimbal-laser.webp" width="256" height="92" alt="" draggable="false"></button>
 <button id="gun-ballistic" class="weapon-button" aria-label="A-Alkine Ballistic Repeater" type="button" aria-pressed="false" aria-describedby="burst-guide"><img src="./alkine-module.webp?v=58" width="256" height="92" alt="" draggable="false"></button>
 <button id="gun-ak77" class="weapon-button" aria-label="AK77 Gatling Ballistic · Burst" data-burst="true" type="button" aria-pressed="false" aria-describedby="burst-guide" hidden><img src="./ak77-module.webp?v=58" width="256" height="92" alt="" draggable="false"></button>
-<span id="burst-guide" class="sr-only">Tap once to select. Double-tap Sparrow, Sterling or A-Alkine to toggle Burst without firing. Keyboard: Shift and 1 or 2. AK77 is always in Burst.</span>
+<span id="burst-guide" class="sr-only">Tap once to select. Double-tap Sparrow, Sterling or A-Alkine to toggle Burst without firing. Keyboard: Q or E selects a weapon. Double-tap Q or E to toggle Burst. AK77 is always in Burst.</span>
 </div>
 <div id="online-hud" class="capital-dock-hud" role="group" aria-label="Shared Battle" hidden>
  <output id="online-status" role="status"></output>
  <small id="online-dispatch" hidden></small>
  <a class="cross-watch-link" href="./galaxy-map.html">Leave battle</a>
 </div>
+<button id="battle-retreat-action" type="button" hidden>Retreat</button>
+<section id="battle-pilot-tally" role="status" aria-label="Battle scorecard" hidden><strong id="battle-tally-title"></strong><span id="battle-tally-counts"></span><small id="battle-tally-hint"></small></section>
 <div id="fleet-return-hud" class="capital-dock-hud" role="group" aria-label="Fleet return" hidden>
  <output id="fleet-return-status" role="status"></output>
  <button id="fleet-return-action" type="button" aria-describedby="fleet-return-status" disabled>Return to Battle Fleet Map</button>
 </div>
+<div id="supply-flight-hud" class="capital-dock-hud" role="group" aria-label="Supply Run" hidden><span id="supply-flight-cargo-icons" aria-hidden="true" hidden style="gap:3px;align-items:center"><img class="resource-icon" src="./resource-metals-ore.webp" width="32" height="32" alt="" decoding="async"><img class="resource-icon" src="./resource-he3-gas.webp" width="32" height="32" alt="" decoding="async"></span><output id="supply-flight-status" role="status"></output><button id="supply-flight-action" type="button" hidden></button><button id="supply-expanded-view" type="button" title="Tab while flying" aria-pressed="false" hidden>Expanded view</button><section id="supply-unload-tally" aria-label="Pegasus cargo tally" hidden>
+<header><span>Pegasus stock</span><span id="supply-unload-state" role="timer" aria-label="Pegasus unload countdown"></span></header><progress id="supply-unload-progress" max="240" value="0" aria-label="Unloading progress" hidden></progress><button id="supply-unload-retry" type="button" hidden>Retry unloading</button>
+<div data-resource="metals"><img src="./resource-metals-ore.webp" alt=""><span>Metals</span><strong>0</strong><small>+0</small></div>
+<div data-resource="he3"><img src="./resource-he3-gas.webp" alt=""><span>He‑3</span><strong>0</strong><small>+0</small></div>
+</section></div>
 <div class="flight-cockpit-id" aria-hidden="true"><strong id="flight-fighter-id">RIFT-3</strong> <span>FLIGHT DECK</span></div>
 </div>
 <div class="arena-toolbar" id="arena-toolbar">
 <div class="flight-vitals" id="flight-vitals">
 <div class="compact-hull" id="compact-hull"><span>Hull</span><b id="compact-hull-value">20/20</b></div>
 <div class="flight-power">
- <span aria-hidden="true">He3</span><meter id="flight-he3-meter" min="0" max="20" value="0" aria-label="Kestrel H20 He3 Power Storage Cell · He3 battery charge">0 out of 20</meter><span id="flight-he3-amount" aria-hidden="true">0 / 20</span>
+ <span aria-hidden="true">He3</span><meter id="flight-he3-meter" min="0" max="200" value="0" aria-label="Kestrel H20 He3 Power Storage Cell · He3 battery charge">0 out of 200</meter><span id="flight-he3-amount" aria-hidden="true">0 / 200</span>
 </div>
 <div class="flight-heat" id="flight-heat">
  <span aria-hidden="true">Heat</span><span id="flight-heat-eye" class="flight-heat-eye" title="Heat signature exposed. Nearby enemies can track you behind cover." aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 10s3-5.4 8.5-5.4 8.5 5.4 8.5 5.4-3 5.4-8.5 5.4S1.5 10 1.5 10Z"/><circle cx="10" cy="10" r="2.5"/></svg></span><span class="sr-only" role="status" id="flight-heat-alert"></span><meter id="flight-heat-meter" min="0" max="100" value="0" aria-label="Ship heat">0 out of 100</meter><span id="flight-heat-amount" aria-hidden="true">0 / 100</span>
@@ -378,28 +816,32 @@
 <button class="sound-test" id="test-phone-audio" type="button" aria-describedby="sound-status">Test phone audio</button>
 </div>
 <div class="sound-feedback" id="sound-status" role="status" aria-live="polite" aria-atomic="true"></div>
-<div id="controls"><p id="touch-help">Hold the center thruster to push where the fighter points. The outer arrows trim movement, with more effect when you slow down. Drag the right pad to aim. Tap the pause icon to pause flight.</p><p><b>Keyboard</b> E main thruster · WASD to trim · arrows to aim · Space or click to fire · hold Space for A-Alkine · 1 or 2 to select primary or secondary gun · Q for the fitted shield · P or Esc to pause</p></div>
+<div id="controls"><p id="touch-help">Hold the center thruster to push where the fighter points. The outer arrows trim movement, with more effect when you slow down. Drag the right pad to aim. Tap the pause icon to pause flight.</p><p><b>Keyboard</b> Hold Shift to thrust · WASD to trim · arrows to aim · Space or click to fire · Q/E select weapons · double-tap Q or E to toggle burst · R for the fitted shield · P or Esc to pause</p></div>
 </div>
 </details>
 </div>
-<span id="wingman-commands-guide" class="sr-only">Tap to turn formation off or on. In Wingman vs Vandul, Formation holds your slot while the lead scouts north. Holding main thrust switches formation off.</span>
+<span id="wingman-commands-guide" class="sr-only">Tap to turn formation off or on. In Wingman vs Repillian, Formation holds your slot while the lead scouts north. Holding main thrust switches formation off.</span>
 <div id="escort-hud" class="capital-dock-hud" role="group" aria-label="Orion escort controls" hidden>
  <output id="escort-status" aria-live="off"></output>
  <button id="escort-action" type="button" aria-describedby="escort-status">Break away</button>
 </div>
 </div>
 <div id="scale-helm-dock" aria-label="Capital ship controls" hidden>
+<div id="scale-fly-power-status" class="scale-fly-power-status" hidden></div>
 <div id="scale-fly-helm" role="group" aria-label="Take the helm" hidden>
  <button id="scale-helm-rift" type="button" aria-pressed="true">Rift-3</button>
  <button id="scale-helm-pegasus" type="button" aria-pressed="false">Pegasus</button>
+ <button id="scale-helm-bifrost" type="button" aria-pressed="false">Bifrost</button>
  <button id="scale-helm-crosswind" type="button" aria-pressed="false">Crosswind</button>
  <button id="scale-helm-resolute" type="button" aria-pressed="false">Resolute</button>
+ <button id="scale-stock-resolute" type="button" aria-label="Paint: Navy. Change Resolute paint">Paint: Navy</button>
 </div>
 <div id="scale-fly-turn" role="group" aria-label="Slow arc turn" hidden>
  <button id="scale-turn-left" type="button" aria-pressed="false">↶ Arc left</button>
  <button id="scale-turn-right" type="button" aria-pressed="false">Arc right ↷</button>
  <button id="scale-auto-move" type="button" aria-pressed="false" hidden>Auto move</button>
  <button id="scale-hyperdrive" type="button" aria-pressed="false" hidden>Hyperdrive</button>
+ <button id="scale-astral-shield" type="button" hidden>Astral Shield</button>
 </div>
 </div>
 <div id="scale-fly-guns" role="group" aria-label="Active ship weapons" aria-describedby="scale-fly-gun-label" hidden>
@@ -416,8 +858,8 @@
 </section>
 <div class="flight-deck" id="flight-deck" aria-label="Touch flight controls">
 <div class="pad-side move-side">
-<button id="fire-button" type="button" aria-describedby="tap-guide">FIRE</button><span id="tap-guide" class="sr-only">Tap to fire. In normal A-Alkine mode, hold to repeat. In Burst mode, tap for six shots with Sterling or A-Alkine, or eighteen with AK77. Wait for cooldown. Sterling costs 1 He3 per shot.</span>
-<div class="dpad" id="move-pad" role="group" aria-label="Main thruster and eight-way trim" aria-describedby="move-guide"><button type="button" data-move="nw" aria-label="Trim Northwest">↖</button><button type="button" data-move="n" aria-label="Trim North">↑</button><button type="button" data-move="ne" aria-label="Trim Northeast">↗</button><button type="button" data-move="w" aria-label="Trim West">←</button><button class="dpad-centre" id="main-thruster" type="button" aria-label="Hold main thruster" aria-keyshortcuts="E" aria-describedby="surge-status"><span aria-hidden="true">◆</span><small id="surge-thruster-label" aria-hidden="true">THR</small></button><button type="button" data-move="e" aria-label="Trim East">→</button><button type="button" data-move="sw" aria-label="Trim Southwest">↙</button><button type="button" data-move="s" aria-label="Trim South">↓</button><button type="button" data-move="se" aria-label="Trim Southeast">↘</button></div><span id="surge-status" class="sr-only" role="status"></span><span id="move-guide" class="sr-only">Hold the center thruster to accelerate in the direction the fighter points. Release to keep gliding. Use the outer arrows or ring to trim movement. Powered maneuvering uses He3.</span>
+<button id="fire-button" type="button" aria-describedby="tap-guide">FIRE</button><span id="tap-guide" class="sr-only">Tap to fire. In normal A-Alkine mode, hold to repeat. In Burst mode, tap for six shots with Sterling or A-Alkine, or twenty-eight with AK77. Wait for cooldown. Sterling costs 1 He3 per shot.</span>
+<div class="dpad" id="move-pad" role="group" aria-label="Main thruster and eight-way trim" aria-describedby="move-guide"><button type="button" data-move="nw" aria-label="Trim Northwest">↖</button><button type="button" data-move="n" aria-label="Trim North">↑</button><button type="button" data-move="ne" aria-label="Trim Northeast">↗</button><button type="button" data-move="w" aria-label="Trim West">←</button><button class="dpad-centre" id="main-thruster" type="button" aria-label="Hold main thruster" aria-keyshortcuts="E" aria-describedby="surge-status"><span aria-hidden="true">◆</span><small id="surge-thruster-label" aria-hidden="true">THR</small></button><button type="button" data-move="e" aria-label="Trim East">→</button><button type="button" data-move="sw" aria-label="Trim Southwest">↙</button><button type="button" data-move="s" aria-label="Trim South">↓</button><button type="button" data-move="se" aria-label="Trim Southeast">↘</button></div><span id="surge-status" class="sr-only" role="status"></span><span id="move-guide" class="sr-only">Hold the center thruster to accelerate in the direction the fighter points. Keyboard: hold Shift for thrust. Q and E select weapons; double-tap either for burst. R activates a fitted shield. Release to keep gliding. Use the outer arrows or ring to trim movement. Powered maneuvering uses He3.</span>
 </div>
 <div class="pad-side aim-side">
 <div class="pad" id="aim-pad" role="group" aria-label="Aim direction" aria-describedby="aim-guide"><span class="thumb" aria-hidden="true"></span></div>
@@ -430,12 +872,22 @@
  <header><div><strong id="fighter-transit-title">Galaxy Map</strong><p id="fighter-transit-status" role="status"></p></div><button id="fighter-transit-abort" class="hangar-back" type="button">Abort transfer</button></header>
  <iframe id="fighter-transit-chart" title="Galaxy Map" tabindex="-1"></iframe>
 </section>
-<dialog id="hangar" class="hangar" aria-labelledby="hangar-title" aria-describedby="hangar-note">
+<dialog id="hangar" class="hangar" aria-labelledby="hangar-title">
+<div id="hangar-unload-slot"></div>
 <div class="hangar-interior">
 <header class="hangar-head">
 <div><p id="hangar-bay-heading" class="hangar-kicker">PERSONAL FIGHTER BAY · 01</p><h2 id="hangar-title" tabindex="-1">Hangar</h2></div>
 <button id="close-hangar" class="hangar-back" type="button" aria-label="Back to menu">Back to menu</button>
 </header>
+<section id="serein-visit-banner" aria-label="Visit Serein" hidden style="padding:10px 14px;background:#112737;color:#ddf9f4">
+ <strong>Visit Serein Port</strong> <span id="serein-visit-note">Take a Pegasus freighter to the public dock. No mission required.</span>
+ <button id="serein-visit-launch" class="fit-shop-link cockpit-board" type="button">Prepare freighter</button>
+</section>
+<section id="supply-hangar-start" aria-label="Supply Run" hidden>
+ <div><strong>Supply Run</strong><small id="supply-hangar-step"></small></div>
+ <a class="fit-shop-link" id="supply-hangar-plot" href="./galaxy-map.html?vessel=rift-carrier&amp;mission=supply" hidden>Plot course</a>
+ <button id="supply-board" class="fit-shop-link cockpit-board" type="button" hidden>USE CARRIER ASSET</button>
+</section>
 <section id="guest-hangar-view" class="guest-hangar" aria-labelledby="guest-hangar-title" hidden>
  <h3 id="guest-hangar-title">Guest Hangar</h3>
  <p id="guest-hangar-note">Your fighter is parked at your home carrier.</p>
@@ -460,18 +912,19 @@
 </div>
 <figcaption><span id="hangar-damaged-bay-label">HANGAR DECK · BAY 01</span><span class="hangar-damage-tag">HULL DAMAGED</span></figcaption>
 </figure>
-<section class="hangar-hull-recovery" aria-labelledby="fit-hull-recovery-title">
- <img id="fit-salvage-preview" src="./fighter-salvage-damaged.webp?v=76" width="450" height="300" alt="Unclaimed Rift-3 Fighter salvage" loading="lazy" decoding="async">
+<section class="hangar-pad-service" id="hangar-pad-service" aria-labelledby="fit-hull-recovery-title" hidden>
  <div>
   <h3 id="fit-hull-recovery-title">Recover the Rift-3 Fighter</h3>
-  <p id="fit-hull-recovery-story">The previous pilot died without a successor. As the carrier’s mechanic, you can claim the damaged fighter and repair it for free. New repairs take four minutes, even if you leave. No modules are included.</p>
+  <p id="fit-hull-recovery-story">Mission 1 · Earn Your Rift-3. Claim the damaged fighter on this pad and start the free four-minute repair. Fit it for flight, then report back to Admiral Bishop.</p>
   <p id="fit-hull-recovery-status" role="status">Checking the Hangar…</p>
   <div id="fit-repair-progress-wrap" class="hangar-repair-progress" hidden>
-   <label for="fit-repair-progress">Repair progress</label>
+   <label for="fit-repair-progress">Repair progress · <span id="fit-repair-time"></span></label>
    <progress id="fit-repair-progress" max="100" value="0">0%</progress>
   </div>
-  <button type="button" id="fit-claim-hull" class="hangar-back" hidden>Claim</button>
+  <button type="button" id="fit-claim-hull" class="hangar-back" hidden>Claim Rift-3</button>
   <button type="button" id="fit-repair-hull" class="hangar-back" hidden>Repair hull · Free</button>
+  <button class="fit-repair-link" id="fit-repair-direct" type="button" hidden>Repair hull · Free</button>
+  <a id="hangar-starter-orders" class="fit-shop-link" href="./carrier-bridge.html?vessel=rift-carrier" hidden>Admiral’s orders</a>
  </div>
 </section>
 <figure class="hangar-hero" tabindex="-1" id="hangar-repaired-bay" aria-label="Repaired Rift-3 Fighter in bay 1 of the Hangar" hidden>
@@ -483,7 +936,7 @@
   <div class="hangar-berth bay-06"><span>04</span><img id="hangar-ambient-ready-06" class="parked-rift" alt="" width="480" height="320" decoding="async" draggable="false" hidden></div>
  </div>
 <section id="hangar-formation-room" class="hangar-formation-room" aria-label="Wingman formation bay" inert>
-  <div class="formation-room-header"><span id="formation-room-title">FORMATION BAY</span><span aria-hidden="true">↑</span></div>
+  <p id="formation-mission-order" hidden style="position:absolute;z-index:6;top:8%;left:12px;right:12px;margin:0;padding:6px 9px;color:#e5fff6;background:#122b36;border-radius:6px"></p><div class="formation-room-header"><span id="formation-room-title">FORMATION BAY</span><span aria-hidden="true">↑</span></div>
   <fieldset id="corsair-wing-slot" class="corsair-wing-grid" aria-describedby="corsair-wing-status">
    <legend>Pick a wingman slot</legend>
    <button type="button" class="corsair-wing-tile" id="wing-pad-front-left" aria-label="Front left" aria-pressed="false"><img width="480" height="320" alt="" draggable="false" hidden><span>Front left</span></button>
@@ -581,35 +1034,21 @@
 </figure>
 <div class="hangar-bay-actions" id="hangar-bay-actions" role="group" aria-label="Fighter bay actions" hidden><div class="hangar-engine-tools"><button id="hangar-test-engine" class="hangar-engine-button" type="button" aria-describedby="hangar-engine-help hangar-engine-status">Test engine</button>
 <span id="hangar-engine-help" class="sr-only">Hold to build thrust. Release to fade.</span>
-<span id="hangar-engine-status" class="sr-only" role="status"></span></div><button id="hangar-board" class="fit-shop-link cockpit-board" type="button" aria-controls="hangar-cockpit" hidden>Get in cockpit</button></div>
+<span id="hangar-engine-status" class="sr-only" role="status"></span></div><button type="button" id="hangar-formation-button" class="wing-formation-banner" aria-controls="hangar-formation-room" aria-expanded="false" hidden><strong>Formation</strong><span id="corsair-wing-summary">Solo</span></button><button id="hangar-board" class="fit-shop-link cockpit-board" type="button" aria-controls="hangar-cockpit" hidden>Get in cockpit</button></div>
+<section id="mission-prep-strip" hidden aria-label="Mission preflight" style="grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:8px;border:1px solid #496c70;border-radius:8px;margin:5px 7px"><small id="mission-prep-note"></small><button id="mission-prep-fit" type="button" class="hangar-back">Loadout</button></section>
 <p id="hangar-board-status" class="hangar-board-status" role="status" hidden></p>
-<details id="hangar-simulator" class="hangar-simulator">
- <summary>Simulator</summary>
- <p>Fly or watch without using your own ship. Nothing carries over.</p>
- <div class="hangar-simulator-fly" role="group" aria-label="Fly a simulator">
-  <button id="hangar-scale-free-fly" class="fit-shop-link" type="button">Ship Scale Free Fly</button>
-  <button id="hangar-large-scale-battle" class="fit-shop-link" type="button">Large-Scale Battle (50 vs 50)</button>
-  <button id="hangar-red-grin-simulator" class="fit-shop-link" type="button" aria-label="Start Red Grin simulator in a supplied fighter">Red Grin</button>
-  <button id="hangar-play-practice" class="fit-shop-link" type="button">Practice</button>
- </div>
- <details id="hangar-watch-options">
-  <summary>Watch simulators</summary>
-  <p>Let AI fly. No progress is saved.</p>
-  <div class="watch-options">
-   <button id="hangar-watch-scale-free-fly" class="fit-shop-link" type="button">Watch Ship Scale Free Fly</button>
-   <button id="hangar-watch-large-scale-battle" class="fit-shop-link" type="button">Watch Large-Scale Battle (50 vs 50)</button>
-   <button id="hangar-watch-red-grin-simulator" class="fit-shop-link" type="button">Watch Red Grin</button>
-   <button id="hangar-watch-practice" class="fit-shop-link" type="button">Watch Practice</button>
-  </div>
- </details>
-</details>
 <div id="hangar-wing-mount">
- <button type="button" id="hangar-formation-button" class="wing-formation-banner" aria-controls="hangar-formation-room" aria-expanded="false" hidden><strong>Wingman Formation</strong><span id="corsair-wing-summary">Solo</span></button>
  <div id="corsair-wing-panel" class="corsair-wing-panel" hidden>
+  <div class="formation-views" role="group" aria-label="Formation to display">
+   <button type="button" id="formation-roster-view" class="hangar-back" aria-controls="corsair-wing-slot" aria-pressed="true">Saved Formation 1</button>
+   <button type="button" id="formation-mission-view" class="hangar-back" aria-controls="corsair-wing-slot" aria-pressed="false" disabled>Current Mission Formation</button>
+  </div>
+  <button type="button" id="formation-intercept-pick" class="hangar-back" aria-pressed="false" hidden>Select Repillian Intercept</button>
   <button type="button" id="formation-add-wing" aria-controls="corsair-wing-slot" aria-pressed="false">Add wingman</button>
   <p id="corsair-wing-status" role="status" hidden></p>
  </div>
 </div>
+<section id="hangar-ship-fitting" aria-label="Ship selection and loadout">
 <section id="hangar-ship-choice" class="hangar-ship-choice" aria-label="Fighter selector" hidden>
  <input type="hidden" id="hangar-ship" value="rift-fighter">
  <button class="hangar-ship-arrow hangar-ship-prev" id="hangar-ship-prev" type="button" aria-label="Previous fighter preview" disabled><span aria-hidden="true">‹</span></button>
@@ -620,52 +1059,23 @@
  </figure>
  <button class="hangar-ship-arrow hangar-ship-next" id="hangar-ship-next" type="button" aria-label="Next fighter preview" disabled><span aria-hidden="true">›</span></button>
 </section>
+<button type="button" id="hangar-open-loadout" aria-haspopup="dialog" aria-controls="hangar-loadout-screen" hidden><span><strong>Loadout</strong><small id="hangar-loadout-caption">View ship equipment</small></span><b aria-hidden="true">›</b></button>
 <div id="hangar-preview-actions" class="fit-service-links" hidden>
  <button type="button" id="hangar-preview-rent" class="fit-shop-link" hidden>Try on pad · Solo Free Flight</button>
- <button type="button" id="hangar-return-loaner" class="fit-shop-link" hidden>Return loaner</button>
-</div>
-<section class="hangar-loadout" id="hangar-loaner-loadout" aria-labelledby="loaner-fit-title" hidden>
- <div aria-live="polite" aria-atomic="true">
-  <h3 id="loaner-fit-title">Loaner loadout</h3>
-  <p class="fit-build-status" id="loaner-fit-stats"></p>
-  <p class="fit-build-status" id="loaner-fit-status"></p>
- </div>
- <div class="hangar-slots">
-  <div class="fit-slot"><span class="fit-name" id="loaner-fit-primary-label">Primary weapon</span><strong id="loaner-fit-primary"></strong></div>
-  <div class="fit-slot"><span class="fit-name" id="loaner-fit-secondary-label">Secondary weapon</span><strong id="loaner-fit-secondary"></strong></div>
-  <div class="fit-slot"><span class="fit-name">Engine</span><strong id="loaner-fit-engine"></strong></div>
-  <div class="fit-slot"><span class="fit-name">Shield</span><strong id="loaner-fit-shield"></strong></div>
-  <div class="fit-slot"><span class="fit-name">Power</span><strong id="loaner-fit-power"></strong></div>
-  <div class="fit-slot"><span class="fit-name">Energy storage</span><strong id="loaner-fit-battery"></strong></div>
- </div>
-</section>
-<details class="hangar-loadout" id="hangar-player-loadout" hidden>
-<summary id="loadout-title">Loadout</summary>
-<div class="loadout-head"><h3><small id="fit-hull-stat"></small><small id="fit-weight-stat"></small></h3><p id="fit-build-status" class="fit-build-status" role="status">Checking flight readiness…</p><div class="fit-service-links"><a class="fit-shop-link" href="./carrier-shop.html" id="fit-shop-link">Carrier Shop</a><button class="fit-repair-link" id="fit-repair-direct" type="button" hidden>Repair hull · Free</button></div><details id="fit-details" class="fit-guide"><summary>Part details</summary><p id="hangar-note" class="hangar-note">Fit an engine, generator, reserve cell and primary weapon to launch. Secondary weapon and shield are optional. Heavier fits turn and brake more slowly.</p><p id="fit-gimbal-note" class="hangar-note" hidden>Two Sparrow S2s come fitted from the factory. The Size 2 wing mounts can swivel toward your aim.</p></details></div>
-<div class="hangar-slots" id="fighter-fit-grid">
-<div class="fit-slot"><label class="fit-name" for="fit-shield"><span aria-hidden="true">01</span> Shield</label><select id="fit-shield" aria-describedby="fit-shield-stat"><option value="" selected>None</option><option id="fit-aegis-option" value="aegis-s3" disabled>Aegis S-3 Shield Generator</option></select><small id="fit-shield-stat">Buy Aegis at the Carrier Shop · 200 credits</small></div>
-<div class="fit-slot"><label class="fit-name" for="fit-primary"><span aria-hidden="true">04</span> <span id="fit-primary-label">Primary Size 3 weapon</span></label><select id="fit-primary" aria-describedby="fit-primary-stat"><option value="">None</option><option value="sparrow-s2" hidden>Sparrow S2 Gimbal Laser</option><option value="blaster">Sterling C.32 Laser</option><option value="ballistic">A-Alkine Ballistic Repeater</option><option value="ak77">AK77 Gatling Ballistic</option></select><button id="fit-primary-picture" class="fit-weapon-trigger" type="button" aria-expanded="false" aria-controls="fit-weapon-picker" aria-describedby="fit-primary-stat" hidden><img id="fit-primary-image" alt="" width="96" height="52" decoding="async" hidden><span id="fit-primary-empty" class="fit-weapon-empty" aria-hidden="true" hidden>—</span><span id="fit-primary-title"></span><span class="fit-weapon-chevron" aria-hidden="true">⌄</span></button><small id="fit-primary-stat"></small></div>
-<div class="fit-slot fit-power"><label class="fit-name" for="fit-core"><span aria-hidden="true">02</span> Power</label><strong id="fit-core-empty">Empty</strong><div class="fit-power-module" id="fit-core-module" hidden><img id="fit-core-art" src="./weifer-he3-core.webp?v=74" alt="" width="320" height="180" loading="lazy" decoding="async"><strong id="fit-core-title">Weifer He3 Power Generator</strong><small id="fit-core-badge" class="fit-power-badge">Not fitted</small><small id="fit-core-spec">2 He3 per second · Weight 8</small></div><select id="fit-core" aria-describedby="fit-core-empty"><option value="">None</option><option value="weifer-he3-core">Weifer He3 Power Generator</option><option value="weifer-he3-core-mk2">Weifer He3 Power Generator Mk II</option><option value="weifer-he3-core-mk3">Weifer He3 Power Generator Mk III</option></select></div>
-<div class="fit-slot" id="fit-secondary-slot"><label class="fit-name" for="fit-secondary"><span aria-hidden="true">05</span> <span id="fit-secondary-label">Secondary Size 3 weapon</span></label><select id="fit-secondary" aria-describedby="fit-secondary-stat"><option value="">None</option><option value="sparrow-s2" hidden>Sparrow S2 Gimbal Laser</option><option value="blaster">Sterling C.32 Laser</option><option value="ballistic">A-Alkine Ballistic Repeater</option><option value="ak77">AK77 Gatling Ballistic</option></select><button id="fit-secondary-picture" class="fit-weapon-trigger" type="button" aria-expanded="false" aria-controls="fit-weapon-picker" aria-describedby="fit-secondary-stat" hidden><img id="fit-secondary-image" alt="" width="96" height="52" decoding="async" hidden><span id="fit-secondary-empty" class="fit-weapon-empty" aria-hidden="true" hidden>—</span><span id="fit-secondary-title"></span><span class="fit-weapon-chevron" aria-hidden="true">⌄</span></button><small id="fit-secondary-stat"></small></div>
-<div class="fit-slot"><label class="fit-name" for="fit-engine"><span aria-hidden="true">03</span> Engine</label><select id="fit-engine" aria-describedby="fit-engine-stat"><option value="">None</option><option value="stock-thruster">Stock thruster</option><option value="test-thruster">Test thruster</option><option value="surge-7-thruster">Surge-7 thruster</option></select><small id="fit-engine-stat"></small></div>
-<div class="fit-slot fit-reserved"><span class="fit-name"><span aria-hidden="true">06</span> Countermeasure</span><strong>Empty</strong><small>Reserved slot</small></div>
-<div class="fit-slot fit-power"><label class="fit-name" for="fit-battery"><span aria-hidden="true">07</span> Energy storage</label><strong id="fit-battery-empty">Empty</strong><div class="fit-power-module" id="fit-battery-module" hidden><img id="fit-battery-art" src="./kestrel-h20-cell.webp?v=74" alt="" width="320" height="180" loading="lazy" decoding="async"><strong id="fit-battery-title">Kestrel H20 He3 Power Storage Cell</strong><small id="fit-battery-badge" class="fit-power-badge">Not fitted</small><small id="fit-battery-spec">20 He3 capacity · Weight 6 · Superconducting ceramic lattice</small></div><select id="fit-battery" aria-describedby="fit-battery-empty"><option value="">None</option><option value="kestrel-h20-reserve-cell">Kestrel H20 He3 Power Storage Cell</option><option value="kestrel-h30-reserve-cell">Kestrel H30 He3 Power Storage Cell</option></select></div>
-</div>
-<section id="fit-weapon-picker" class="fit-weapon-picker" aria-labelledby="fit-weapon-picker-title" hidden>
-<div class="fit-picker-head"><div><h4 id="fit-weapon-picker-title">Weapon Selection</h4><p id="fit-picker-slot"></p></div><button id="fit-picker-done" class="fit-picker-done" type="button" aria-label="Back to loadout">Back</button></div>
-<div class="fit-weapon-grid">
-<button type="button" id="fit-pick-sparrow-s2" class="fit-weapon-card" aria-pressed="false" hidden><img src="./sparrow-s2-gimbal-laser.webp" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>Sparrow S2 Gimbal Laser</strong><small id="fit-pick-sparrow-s2-summary"></small><span class="fit-pick-badge" id="fit-pick-sparrow-s2-status" hidden></span></button>
-<button type="button" id="fit-pick-blaster" class="fit-weapon-card" aria-pressed="false"><img src="./sterling-module.webp?v=58" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>Sterling C.32 Laser</strong><small id="fit-pick-blaster-summary"></small><span class="fit-pick-badge" id="fit-pick-blaster-status" hidden></span></button>
-<button type="button" id="fit-pick-ballistic" class="fit-weapon-card" aria-pressed="false"><img src="./alkine-module.webp?v=58" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>A-Alkine Ballistic Repeater</strong><small id="fit-pick-ballistic-summary"></small><span class="fit-pick-badge" id="fit-pick-ballistic-status" hidden></span></button>
-<button type="button" id="fit-pick-ak77" class="fit-weapon-card" aria-pressed="false"><img src="./ak77-module.webp?v=58" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>AK77 Gatling Ballistic</strong><small id="fit-pick-ak77-summary"></small><span class="fit-pick-badge" id="fit-pick-ak77-status" hidden></span></button>
-<button type="button" id="fit-pick-empty" class="fit-weapon-card" aria-pressed="false"><span class="fit-weapon-empty" aria-hidden="true">—</span><strong>Empty slot</strong><span class="fit-pick-badge" id="fit-pick-empty-status" hidden></span></button>
+ <button type="button" id="supply-preview-board" class="fit-shop-link" hidden>USE CARRIER ASSET</button>
+ <a id="supply-preview-plot" class="fit-shop-link" href="./galaxy-map.html?vessel=rift-carrier&amp;mission=supply" hidden>Plot Supply Run course</a>
+ <small id="pegasus-freighter-stock" hidden></small>
+ <button type="button" id="hangar-return-loaner" class="fit-shop-link" hidden>Remove test ship</button>
 </div>
 </section>
-<p id="fit-status" class="fit-status" role="status" aria-live="polite">Optional mounts can be left empty.</p>
+<details id="hangar-hotspot-event" class="hangar-simulator">
+ <summary>Create / Join Event</summary>
+ <p>Pegasus Takeoff · Two phones on the same Wi‑Fi or hotspot. No login required; both pilots get a fitted test fighter.</p>
+ <a class="fit-shop-link" href="https://rift-runner-hotspot-test.gambizt3.workers.dev/p-YJrzfL1VdyPU5speoOLzM2YW/" target="_blank" rel="noopener noreferrer">Open Pegasus Hotspot Test</a>
 </details>
  <button id="hangar-loaner" class="hangar-back" type="button" aria-controls="hangar-cockpit" hidden>Test a loaner fighter</button>
 </div>
-<section id="hangar-cockpit" class="hangar-cockpit" aria-labelledby="cockpit-title" hidden>
+<section id="hangar-cockpit" class="hangar-cockpit" role="dialog" aria-modal="true" aria-labelledby="cockpit-title" hidden>
  <div id="cockpit-scene-frame" class="cockpit-scene">
   <img id="cockpit-scene-art" src="./hangar-cockpit-pov-v2.webp" width="960" height="640" alt="View through the fighter’s canopy looking across the Hangar" decoding="async">
  </div>
@@ -681,7 +1091,7 @@
   </div>
   <div class="cockpit-itinerary-tools" role="group" aria-label="Add to your itinerary">
    <button id="cockpit-add-mission" class="hangar-back" type="button" aria-controls="cockpit-mission-picker" aria-expanded="false">Add mission</button>
-   <button id="cockpit-add-mode" class="hangar-back" type="button" aria-controls="cockpit-mode-picker" aria-expanded="false">Add flight mode</button>
+   <button id="cockpit-add-mode" class="hangar-back" type="button" aria-controls="cockpit-mode-picker" aria-expanded="false">Flight modes</button>
   </div>
   <div class="cockpit-picker" id="cockpit-mode-picker" hidden>
    <div id="cockpit-mode-tabs" role="group" aria-label="Flight mode category">
@@ -689,12 +1099,15 @@
     <button id="cockpit-mode-simulator" type="button" class="hangar-back" aria-pressed="false">Simulator</button>
     <button id="cockpit-mode-online" type="button" class="hangar-back" aria-pressed="false" hidden>Online</button>
    </div>
+   <a id="cockpit-hotspot-event" style="display:none" class="hangar-back" href="https://rift-runner-hotspot-test.gambizt3.workers.dev/p-YJrzfL1VdyPU5speoOLzM2YW/" target="_blank" rel="noopener noreferrer">Create / Join Event</a>
    <label for="cockpit-order" id="cockpit-category-label">Choose Flight Mode</label>
+   <div id="cockpit-mode-choices" class="cockpit-choice-list" role="group" aria-label="Flight mode choices" hidden></div>
    <select id="cockpit-order" disabled><option value="">Choose a flight mode</option></select>
    <button id="cockpit-close-mode" class="hangar-back" type="button">Close flight modes</button>
   </div>
   <div class="cockpit-picker" id="cockpit-mission-picker" hidden>
    <label for="cockpit-mission">Mission ready to fly</label>
+   <div id="cockpit-mission-choices" class="cockpit-choice-list" role="group" aria-label="Mission choices" hidden></div>
    <select id="cockpit-mission" disabled><option value="">Choose an accepted mission</option></select>
    <section id="cockpit-quests" class="cockpit-quests" aria-labelledby="cockpit-quests-title">
     <h4 id="cockpit-quests-title">Bishop’s quest board</h4>
@@ -703,18 +1116,128 @@
    </section>
    <button id="cockpit-close-mission" class="hangar-back" type="button">Close missions</button>
   </div>
-  <p id="cockpit-launch-status" role="status" aria-atomic="true">Choose a flight mode or open the online fleet map.</p>
+  <button type="button" id="cockpit-intercept-pick" class="hangar-back" hidden>Repillian Intercept</button>
+  <p id="cockpit-launch-status" role="status" aria-atomic="true">Choose Free Flight, a simulator, or a mission.</p>
   <div class="cockpit-actions">
-   <button id="cockpit-launch" class="hangar-back" type="button" aria-describedby="cockpit-launch-status" disabled>Online Battle Fleet Map</button>
-   <button id="cockpit-exit" class="hangar-back" type="button">Exit cockpit</button>
+   <button id="cockpit-launch" class="hangar-back" type="button" aria-describedby="cockpit-launch-status" disabled>Go to Free Flight</button>
+   <button id="cockpit-exit" class="hangar-back" type="button">Back to Hangar</button>
   </div>
  </div>
 </section>
 </div>
 </dialog>
+<dialog id="hangar-loadout-screen" aria-labelledby="loadout-screen-title"><div class="loadout-shell"><header class="loadout-nav"><button class="hangar-back" type="button" id="hangar-loadout-back">‹ Back to Hangar</button><span id="loadout-screen-mode">Fitting bay</span></header><div class="loadout-title-row"><p id="loadout-screen-ship"></p><h2 id="loadout-screen-title">Loadout</h2></div>
+<section class="hangar-loadout" id="hangar-loaner-loadout" aria-labelledby="loaner-fit-title" hidden>
+ <div aria-live="polite" aria-atomic="true">
+  <h3 id="loaner-fit-title">Loaner loadout</h3>
+  <p class="fit-build-status" id="loaner-fit-stats"></p>
+  <p class="fit-build-status" id="loaner-fit-status"></p>
+ </div>
+ <div class="hangar-slots">
+  <div class="fit-slot"><span class="fit-name" id="loaner-fit-primary-label">Primary weapon</span><strong id="loaner-fit-primary"></strong><span class="loadout-quick-stat" id="loaner-fit-primary-stat"></span></div>
+  <div class="fit-slot"><span class="fit-name" id="loaner-fit-secondary-label">Secondary weapon</span><strong id="loaner-fit-secondary"></strong><span class="loadout-quick-stat" id="loaner-fit-secondary-stat"></span></div>
+  <div class="fit-slot"><span class="fit-name">Engine</span><strong id="loaner-fit-engine"></strong><span class="loadout-quick-stat" id="loaner-fit-engine-stat"></span></div>
+  <div class="fit-slot"><span class="fit-name">Shield</span><strong id="loaner-fit-shield"></strong><span class="loadout-quick-stat" id="loaner-fit-shield-stat"></span></div>
+  <div class="fit-slot"><span class="fit-name">Power</span><strong id="loaner-fit-power"></strong><span class="loadout-quick-stat" id="loaner-fit-power-stat"></span></div>
+  <div class="fit-slot"><span class="fit-name">Energy storage</span><strong id="loaner-fit-battery"></strong><span class="loadout-quick-stat" id="loaner-fit-battery-stat"></span></div>
+ </div>
+</section>
+<section class="hangar-loadout" id="hangar-player-loadout" aria-label="Editable loadout" hidden>
+<div class="loadout-head"><dl class="loadout-telemetry" aria-label="Current fitted ship stats" aria-live="polite"><div><dt>Hull</dt><dd id="loadout-live-hull">—</dd></div><div><dt>Weight</dt><dd id="loadout-live-weight">—</dd></div><div><dt>Forward speed</dt><dd id="loadout-live-speed">—</dd></div><div><dt>Power output</dt><dd id="loadout-live-output">—</dd></div><div><dt>Reserve</dt><dd id="loadout-live-reserve">—</dd></div></dl><div hidden><small id="fit-hull-stat"></small><small id="fit-weight-stat"></small></div><p id="fit-build-status" class="fit-build-status" role="status">Checking flight readiness…</p><div class="fit-service-links"><a class="fit-shop-link" href="./carrier-shop.html" id="fit-shop-link">Carrier Shop</a></div><details id="fit-details" class="fit-guide"><summary>Part details</summary><p id="hangar-note" class="hangar-note">Fit an engine, generator, reserve cell and primary weapon to launch. Secondary weapon and shield are optional. Heavier fits turn and brake more slowly.</p><p id="fit-gimbal-note" class="hangar-note" hidden>Two Sparrow S2s come fitted from the factory. The Size 2 wing mounts can swivel toward your aim.</p></details></div>
+<div id="fighter-fit-grid">
+<section class="loadout-group" data-group="weapons"><h3>Weapons</h3><div class="hangar-slots">
+<div class="fit-slot"><label class="fit-name" for="fit-primary"><span id="fit-primary-label">Primary Size 3 weapon</span></label><select id="fit-primary" aria-describedby="fit-primary-stat"><option value="">None</option><option value="sparrow-s2" hidden>Sparrow S2 Gimbal Laser</option><option value="blaster">Sterling C.32 Laser</option><option value="ballistic">A-Alkine Ballistic Repeater</option><option value="ak77">AK77 Gatling Ballistic</option></select><button id="fit-primary-picture" class="fit-weapon-trigger" type="button" aria-expanded="false" aria-controls="fit-weapon-picker" aria-describedby="fit-primary-stat" hidden><img id="fit-primary-image" alt="" width="96" height="52" decoding="async" hidden><span id="fit-primary-empty" class="fit-weapon-empty" aria-hidden="true" hidden>—</span><span id="fit-primary-title"></span><span class="fit-weapon-chevron" aria-hidden="true">⌄</span></button><span class="loadout-quick-stat" id="loadout-quick-primary"></span><small id="fit-primary-stat"></small></div>
+<div class="fit-slot" id="fit-secondary-slot"><label class="fit-name" for="fit-secondary"><span id="fit-secondary-label">Secondary Size 3 weapon</span></label><select id="fit-secondary" aria-describedby="fit-secondary-stat"><option value="">None</option><option value="sparrow-s2" hidden>Sparrow S2 Gimbal Laser</option><option value="blaster">Sterling C.32 Laser</option><option value="ballistic">A-Alkine Ballistic Repeater</option><option value="ak77">AK77 Gatling Ballistic</option></select><button id="fit-secondary-picture" class="fit-weapon-trigger" type="button" aria-expanded="false" aria-controls="fit-weapon-picker" aria-describedby="fit-secondary-stat" hidden><img id="fit-secondary-image" alt="" width="96" height="52" decoding="async" hidden><span id="fit-secondary-empty" class="fit-weapon-empty" aria-hidden="true" hidden>—</span><span id="fit-secondary-title"></span><span class="fit-weapon-chevron" aria-hidden="true">⌄</span></button><span class="loadout-quick-stat" id="loadout-quick-secondary"></span><small id="fit-secondary-stat"></small></div>
+</div></section>
+<section class="loadout-group" data-group="systems"><h3>Ship systems</h3><div class="hangar-slots">
+<div class="fit-slot"><span id="loadout-art-engine" class="fit-part-visual" aria-hidden="true" hidden></span><label class="fit-name" for="fit-engine">Engine</label><select id="fit-engine" aria-describedby="fit-engine-stat"><option value="">None</option><option value="stock-thruster">Stock thruster</option><option value="test-thruster">Test thruster</option><option value="surge-7-thruster">Surge-7 thruster</option></select><span class="loadout-quick-stat" id="loadout-quick-engine"></span><small id="fit-engine-stat"></small></div>
+<div class="fit-slot fit-power"><label class="fit-name" for="fit-core">Power</label><strong id="fit-core-empty">Empty</strong><div class="fit-power-module" id="fit-core-module" hidden><img id="fit-core-art" src="./weifer-he3-core.webp?v=74" alt="" width="320" height="180" loading="lazy" decoding="async"><strong id="fit-core-title">Weifer He3 Power Generator</strong><small id="fit-core-badge" class="fit-power-badge">Not fitted</small><small id="fit-core-spec">2 He3 per second · Weight 8</small></div><select id="fit-core" aria-describedby="fit-core-empty"><option value="">None</option><option value="weifer-he3-core">Weifer He3 Power Generator</option><option value="weifer-he3-core-mk2">Weifer He3 Power Generator Mk II</option><option value="weifer-he3-core-mk3">Weifer He3 Power Generator Mk III</option></select><span class="loadout-quick-stat" id="loadout-quick-core"></span></div>
+<div class="fit-slot fit-power"><label class="fit-name" for="fit-battery">Energy storage</label><strong id="fit-battery-empty">Empty</strong><div class="fit-power-module" id="fit-battery-module" hidden><img id="fit-battery-art" src="./kestrel-h20-cell.webp?v=74" alt="" width="320" height="180" loading="lazy" decoding="async"><strong id="fit-battery-title">Kestrel H20 He3 Power Storage Cell</strong><small id="fit-battery-badge" class="fit-power-badge">Not fitted</small><small id="fit-battery-spec">200 He3 capacity · Weight 6 · Superconducting ceramic lattice</small></div><select id="fit-battery" aria-describedby="fit-battery-empty"><option value="">None</option><option value="kestrel-h20-reserve-cell">Kestrel H20 He3 Power Storage Cell</option><option value="kestrel-h30-reserve-cell">Kestrel H30 He3 Power Storage Cell</option></select><span class="loadout-quick-stat" id="loadout-quick-battery"></span></div>
+</div></section>
+<section class="loadout-group" data-group="defense"><h3>Defense</h3><div class="hangar-slots">
+<div class="fit-slot"><span id="loadout-art-shield" class="fit-part-visual" aria-hidden="true" hidden></span><label class="fit-name" for="fit-shield">Shield</label><select id="fit-shield" aria-describedby="fit-shield-stat"><option value="" selected>None</option><option id="fit-aegis-option" value="aegis-s3" disabled>Aegis S-3 Shield Generator</option></select><span class="loadout-quick-stat" id="loadout-quick-shield"></span><small id="fit-shield-stat">Buy Aegis at the Carrier Shop · 200 credits</small></div>
+</div></section>
+</div>
+<section id="fit-weapon-picker" class="fit-weapon-picker" aria-labelledby="fit-weapon-picker-title" hidden>
+<div class="fit-picker-head"><div><h4 id="fit-weapon-picker-title">Weapon Selection</h4><p id="fit-picker-slot"></p></div><button id="fit-picker-done" class="fit-picker-done" type="button" aria-label="Back to loadout">Back</button></div>
+<div class="fit-weapon-grid">
+<button type="button" id="fit-pick-sparrow-s2" class="fit-weapon-card" aria-pressed="false" hidden><img src="./sparrow-s2-gimbal-laser.webp" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>Sparrow S2 Gimbal Laser</strong><small id="fit-pick-sparrow-s2-summary"></small><span class="fit-pick-badge" id="fit-pick-sparrow-s2-status" hidden></span></button>
+<button type="button" id="fit-pick-blaster" class="fit-weapon-card" aria-pressed="false"><img src="./sterling-module.webp?v=58" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>Sterling C.32 Laser</strong><small id="fit-pick-blaster-summary"></small><span class="fit-pick-badge" id="fit-pick-blaster-status" hidden></span></button>
+<button type="button" id="fit-pick-ballistic" class="fit-weapon-card" aria-pressed="false"><img src="./alkine-module.webp?v=58" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>A-Alkine Ballistic Repeater</strong><small id="fit-pick-ballistic-summary"></small><span class="fit-pick-badge" id="fit-pick-ballistic-status" hidden></span></button>
+<button type="button" id="fit-pick-ak77" class="fit-weapon-card" aria-pressed="false"><img src="./ak77-module.webp?v=58" alt="" width="256" height="92" loading="lazy" decoding="async"><strong>AK77 Gatling Ballistic</strong><small id="fit-pick-ak77-summary"></small><span class="fit-pick-badge" id="fit-pick-ak77-status" hidden></span></button>
+<button type="button" id="fit-pick-empty" class="fit-weapon-card" aria-pressed="false"><span class="fit-weapon-empty" aria-hidden="true">—</span><strong>Empty slot</strong><span class="fit-pick-badge" id="fit-pick-empty-status" hidden></span></button>
+</div>
+</section>
+<p id="fit-status" class="fit-status" role="status" aria-live="polite">Optional mounts can be left empty.</p>
+</section>
+</div></dialog>
+<script>
+(() => {
+ const byId=id=>document.getElementById(id);
+ const hangar=byId('hangar'),screen=byId('hangar-loadout-screen'),open=byId('hangar-open-loadout'),back=byId('hangar-loadout-back');
+ const editable=byId('hangar-player-loadout'),preview=byId('hangar-loaner-loadout'),picker=byId('fit-weapon-picker');
+ const ship=byId('loadout-screen-ship'),summary=byId('hangar-loadout-caption'),mode=byId('loadout-screen-mode');
+ if(!hangar||!screen||!open||!back||!editable||!preview)return;
+ let hangarScroll=0;
+ function activePanel(){
+  return !editable.hidden?editable:!preview.hidden?preview:null;
+ }
+ function sync(){
+  const panel=activePanel();
+  open.hidden=!panel;
+  if(!hangar.open||!panel||byId('player-hangar-view')?.hidden){
+   if(screen.open)screen.close();
+   return;
+  }
+  const isPreview=panel===preview;
+  const label=isPreview?byId('loaner-fit-title').textContent.replace(/ · Loadout$/,''):byId('hangar-ship-name').textContent;
+  const caption=isPreview?'View ship equipment':'View and fit ship equipment';
+  if(ship.textContent!==label)ship.textContent=label;
+  if(summary.textContent!==caption)summary.textContent=caption;
+  const next=isPreview?'Read-only':'Fitting bay';
+  if(mode.textContent!==next)mode.textContent=next;
+ }
+ const changes=new MutationObserver(sync);
+ for(const el of [editable,preview,byId('player-hangar-view')])if(el)changes.observe(el,{attributes:true,attributeFilter:['hidden']});
+ changes.observe(hangar,{attributes:true,attributeFilter:['open']});
+ for(const id of ['hangar-ship-name','loaner-fit-title'])changes.observe(byId(id),{childList:true,subtree:true,characterData:true});
+ open.addEventListener('click',()=>{
+  sync();
+  if(!hangar.open||open.hidden||screen.open)return;
+  hangarScroll=hangar.scrollTop;
+  screen.showModal();
+  screen.scrollTop=0;
+  back.focus({preventScroll:true});
+ });
+ back.addEventListener('click',()=>screen.close());
+ screen.addEventListener('cancel',event=>{
+  if(picker&&!picker.hidden){event.preventDefault();byId('fit-picker-done')?.click();}
+ });
+ screen.addEventListener('close',()=>{
+  if(picker&&!picker.hidden)byId('fit-picker-done')?.click();
+  if(hangar.open&&!open.hidden){hangar.scrollTop=hangarScroll;open.focus({preventScroll:true});}
+ });
+ sync();
+})();
+</script>
 <dialog id="freighter-cockpit-view" aria-label="Civilian Freighter cockpit" style="width:min(94vw,960px);padding:8px;background:#10222a;color:white;border:1px solid #58767b;border-radius:8px">
  <img id="freighter-flight-art" width="1100" height="619" alt="Pilot and co-pilot seats looking out at the stars" style="display:block;width:100%;height:auto;max-height:72dvh;object-fit:contain">
  <form method="dialog"><button class="hangar-back" type="submit">Back to flight</button></form>
 </dialog>
+<style>
+#serein-cockpit-cinema{position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483001;background:#071015;color:#f0f8fc;overflow:hidden;isolation:isolate;overscroll-behavior:none}
+#serein-cockpit-cinema[hidden]{display:none!important}
+#serein-cockpit-exterior{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform:translate(var(--serein-out-x,0px),var(--serein-out-y,0px)) scale(var(--serein-out-zoom,1.035))}
+#serein-cockpit-layer{position:absolute;inset:-1%;display:block;transform:translate(var(--serein-in-x,0px),var(--serein-in-y,0px)) scale(var(--serein-in-zoom,1.02))}
+#serein-cockpit-art{display:block;width:100%;height:100%;object-fit:fill;clip-path:url(#serein-cockpit-window)}
+@media(max-aspect-ratio:4/5){
+ #serein-cockpit-art{clip-path:none}
+ #serein-cockpit-exterior{top:7%;height:71%;object-position:53% 48%}
+}
+#serein-cockpit-cinema::after{content:"";position:absolute;z-index:1;inset:0;background:#071015;opacity:var(--serein-veil,1);pointer-events:none}
+#serein-cockpit-caption{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 24px);font:600 11px system-ui;letter-spacing:.17em;color:#d6f1f5;text-shadow:0 1px 8px black}
+#serein-cockpit-skip{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 12px);min-height:44px;background:#07151ee8;border:1px solid #86bdcb;border-radius:8px;padding:0 13px;color:#effaff;font:600 13px system-ui}
+</style>
+<section id="serein-cockpit-cinema" aria-label="Serein approach from inside the cockpit" role="dialog" aria-modal="true" hidden><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="serein-cockpit-window" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" d="M0 0H1V1H0Z M.161 .078 Q.271 .045 .546 .061 L.810 .088 Q.898 .118 .915 .181 L.839 .596 Q.796 .706 .696 .693 Q.541 .699 .408 .709 Q.305 .756 .244 .722 Q.154 .678 .087 .180 Q.106 .106 .161 .078 Z"/></clipPath></defs></svg><img id="serein-cockpit-exterior" alt="The Serein spaceport fills the freighter’s front windows"><picture id="serein-cockpit-layer"><source id="serein-cockpit-phone" media="(max-aspect-ratio:4/5)"><img id="serein-cockpit-art" alt=""></picture><span id="serein-cockpit-caption">SEREIN SPACEPORT</span><button type="button" id="serein-cockpit-skip">Skip</button></section>
 </body>
 </html>

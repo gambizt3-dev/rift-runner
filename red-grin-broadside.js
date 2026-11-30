@@ -8,7 +8,7 @@
  function candidate(pose,target){
   const dx=target.x-pose.x,dy=target.y-pose.y,c=Math.cos(pose.heading),s=Math.sin(pose.heading);
   const x=dx*c+dy*s,y=-dx*s+dy*c;
-  if(Math.abs(x)<42)return null;
+  if(Math.abs(x)<42*(pose.mountScaleX??1))return null;
   const side=x<0?-1:1;
   const traverse=Math.atan2(side*y,Math.abs(x));
   if(Math.abs(traverse)>halfArc+1e-10)return null;
@@ -18,7 +18,8 @@
   const c=Math.cos(pose.heading),s=Math.sin(pose.heading);
   const angle=pose.heading+(aim.side<0?Math.PI:0)+aim.traverse;
   const shots=mounts.filter(m=>m.side===aim.side).map((m,cannon)=>{
-   const x=pose.x+m.x*c-m.y*s+Math.cos(angle)*8,y=pose.y+m.x*s+m.y*c+Math.sin(angle)*8;
+   const mx=m.x*(pose.mountScaleX??1),my=m.y*(pose.mountScaleY??1);
+   const x=pose.x+mx*c-my*s+Math.cos(angle)*8,y=pose.y+mx*s+my*c+Math.sin(angle)*8;
    return {x,y,a:angle,side:aim.side,cannon,pulse};
   });
   return {side:aim.side,shots,pulse};

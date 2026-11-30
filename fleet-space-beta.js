@@ -10,7 +10,7 @@ let overview=false,display=null,confirmedAt=0,stepAt=-Infinity,dirtyInput=false,
 let animating=false,inFlightAction=null,pendingAction=null;
 let stickTurn=0,lastThrustAt=-Infinity,lastTurnAt=-Infinity,lastTurn=0,driveHeading=0;
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const flightInput=()=>({turn:clamp(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))+stickTurn,-1,1),thrust:Number(keys.has('ArrowUp'))});
+const flightInput=()=>({turn:clamp(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))+stickTurn,-1,1),thrust:Number(keys.has('ArrowUp')||keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('Shift'))});
 function preview(frameTime){
  const fleet=last?.state,self=fleet?.ships.find(s=>s.id===last.self);
  if(!self||self.phase!=='airborne'||!connected||document.hidden){display=null;return;}
@@ -65,13 +65,19 @@ function clearDockRadio(){
  dockLine++;dockRadio.hidden=true;radioReplay.hidden=true;
  try{dockVoice.pause?.();}catch{}
 }
+let betaRadioContext=null;
+function unlockBetaRadio(){
+ try{const Context=window.AudioContext||window.webkitAudioContext;if(Context){betaRadioContext??=new Context();if(betaRadioContext.state!=='running')betaRadioContext.resume().catch(()=>{});}}catch{}
+}
+$('dock')?.addEventListener('pointerdown',unlockBetaRadio);
+radioReplay?.addEventListener('pointerdown',unlockBetaRadio);
 async function playDockRadio(){
  const line=dockLine;
  if(dockRadio.hidden||document.hidden)return;
  radioReplay.hidden=true;
  try{
   if(typeof dockVoice.play!=='function')throw Error('Audio unavailable');
-  dockVoice.currentTime=0;await dockVoice.play();
+  dockVoice.currentTime=0;await (window.RiftRadioCodec?.media(dockVoice,betaRadioContext,betaRadioContext?.destination,()=>line===dockLine&&!dockRadio.hidden&&!document.hidden)??dockVoice.play());
  }catch{if(line===dockLine&&!dockRadio.hidden)radioReplay.hidden=false;}
 }
 function reportDock(text,speak=false){
@@ -240,8 +246,10 @@ function clearInput(){
 }
 const steerKeys=['ArrowLeft','ArrowUp','ArrowRight'];
 for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
- if(view!=='fleet'||!steerKeys.includes(e.key))return;
- e.preventDefault();changeKey(e.key,type==='keydown');
+ const key=e.key==='Shift'?(e.code||'Shift'):e.key;
+ if(view!=='fleet'||(!steerKeys.includes(key)&&!['ShiftLeft','ShiftRight','Shift'].includes(key)))return;
+ if(type==='keydown'&&(e.ctrlKey||e.altKey||e.metaKey||document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')))return;
+ e.preventDefault();changeKey(key,type==='keydown');
 });
 window.addEventListener('blur',clearInput);
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)clearInput();else startAnimation();});

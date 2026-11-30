@@ -59,7 +59,7 @@
    const rank=get('quarters-title')&&interior.querySelector('.rank-requirement');
    if(rank)rank.textContent='Pilot rank requirements are fleet-wide. Admiral Bishop issues the qualification orders on Pegasus.';
    const missionNotice=get('crew-mission-reference');
-   if(missionNotice)missionNotice.textContent='Pegasus campaign reference only. Story orders are not available aboard Bifrost yet.';
+   if(missionNotice)missionNotice.textContent='See Admiral Adaline on the Bifrost Bridge for story orders.';
    const bay=interior.querySelector('.room-refuelling-art');
    if(bay)bay.alt=bay.alt.replace('the Pegasus hangar','the Bifrost hangar');
    const certification=get('formation-mode')?.querySelector('option[value="qualification"]');
@@ -137,7 +137,7 @@
  }
  const stockModels=['bastion-9','stocky-light-fighter','civilian-freighter'];
  const insideFields={
-  players:get('carrier-inside-players'),npc:get('carrier-inside-npc'),ready:get('carrier-inventory-pilots'),reserve:get('carrier-inside-reserve'),
+  players:get('carrier-inside-players'),npc:get('carrier-inside-npc'),reserve:get('carrier-inside-reserve'),
   ...Object.fromEntries(['rift-fighter','bastion-9','stocky-light-fighter'].map(hull=>[hull,get('carrier-inside-'+hull)]))
  };
  if(panel?.addEventListener&&supply&&pilots&&npc){
@@ -148,13 +148,17 @@
    pending=true;
    const count=n=>Number.isSafeInteger(n)&&n>=0;
    const renderCapitalResources=data=>{
-    for(const id of ['he3','credits','metals']){
-     const readout=get('carrier-stock-'+id),value=data?.capitalResources?.[id];
-     if(readout)readout.textContent=count(value)?value.toLocaleString('en-US'):data?'Not tracked':'Unavailable';
+    const storyDelivery=id==='rift-carrier'?window.RiftMissions?.getSupplyDelivery?.():null;
+    for(const resource of ['he3','credits','metals']){
+     const field=get('carrier-stock-'+resource),value=data?.capitalResources?.[resource],extra=storyDelivery?.[resource]??0;
+     if(field)field.textContent=count(value)?(value+extra).toLocaleString('en-US'):extra?extra+' delivered · base stock unavailable':data?'Not tracked':'Unavailable';
     }
+    const roster=data?.npcPilots,crew=get('carrier-resource-crew'),delivery=get('carrier-story-cargo');
+    if(crew)crew.textContent=count(roster?.available)&&count(roster?.capacity)?roster.available+' / '+roster.capacity+' ready':'Unavailable';
+    if(delivery){delivery.hidden=!storyDelivery;delivery.textContent=storyDelivery?'Your story delivery: +'+storyDelivery.metals+' Metals and +'+storyDelivery.he3+' He-3. Shared vessel stock is unchanged.':'';}
    };
    const renderInside=data=>{
-    const values={players:data?.playersWithInsideShips,npc:data?.npcPilotsAboard,ready:data?.npcPilotsAboard,reserve:data?.carrierRift4sInside};
+    const values={players:data?.playersWithInsideShips,npc:data?.npcPilotsAboard,reserve:data?.carrierRift4sInside};
     for(const hull of ['rift-fighter','bastion-9','stocky-light-fighter'])values[hull]=data?.playerShipsByHull?.[hull];
     if(data?.carrierShipsByHull)values.reserve=data.carrierShipsByHull['rift-fighter'];
     for(const hull of stockModels){
@@ -224,6 +228,11 @@
  portrait.alt='Portrait of Admiral Adaline';
  for(const page of ['shop','bridge','crew'])get('carrier-'+page).href=href('./carrier-'+page+'.html');
  get('carrier-galaxy-map').href='./galaxy-map.html?vessel=bifrost';
+ const mechanicRoom=get('carrier-mechanic-training-v3');
+ if(mechanicRoom){
+  mechanicRoom.href='./bifrost-mechanic-room-v3.html';
+  mechanicRoom.textContent='Bifrost Mechanic Room · V3';
+ }
  const hangar=get('carrier-hangar');
  hangar.href='./index.html?hangar=carrier&vessel=bifrost';
  hangar.title='Open the Hangar aboard Bifrost.';

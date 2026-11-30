@@ -130,13 +130,13 @@ h1,h2,p,dl,dd{margin:0}
  inset-inline-start:51%;inset-inline-end:auto;inset-block-end:auto;inset-block-start:28%;
  width:15%;min-width:44px
 }
-.crew-resting-pilot[data-pilot=aya][data-room-slot=common] img{height:46dvh}
+.crew-resting-pilot[data-pilot=aya][data-room-slot=common] img{height:46dvh;clip-path:polygon(0 0,100% 0,100% 88%,0 86%)}
 .crew-resting-pilot[data-pilot=aya][data-room-slot=common] .crew-resting-tag{min-width:0;width:max-content;max-width:min(24vw,110px);padding-inline:7px}
 .crew-pilot-chat[data-stage=pinboard]{position:fixed;inset:auto auto max(76px,calc(58px + env(safe-area-inset-bottom,0px))) max(12px,env(safe-area-inset-left,0px));margin:0;width:min(380px,calc(100vw - 24px));max-height:65dvh}
 .crew-pilot-chat[data-stage=pinboard]::backdrop{background:#03080b45}
 @media(orientation:portrait){
  .crew-resting-pilot[data-pilot=aya][data-room-slot=common]{inset-inline-start:46.5%;inset-block-start:max(52px,15vw);width:18%}
- .crew-resting-pilot[data-pilot=aya][data-room-slot=common] img{height:clamp(62px,31vw,184px);clip-path:inset(0 0 9%)}
+ .crew-resting-pilot[data-pilot=aya][data-room-slot=common] img{height:clamp(62px,31vw,184px);clip-path:polygon(0 0,100% 0,100% 88%,0 86%)}
 }
 .enemy-board,.class-board,.squadron-board,.mission-board{z-index:2}
 

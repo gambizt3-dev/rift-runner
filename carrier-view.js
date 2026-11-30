@@ -116,6 +116,7 @@
  }
  picker.addEventListener('change',()=>updateView());
  motion?.addEventListener?.('change',event=>{if(event.matches)snap();});
+ selectActual();
  updateView(true);
  picker.hidden=false;
 })();

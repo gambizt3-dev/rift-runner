@@ -7,10 +7,16 @@
 <title>Crew Quarters · Rift Runner</title>
 <link rel="icon" type="image/png" href="./rift-192.png">
 <script src="./vessel-exterior.js?v=260" defer></script>
-<link rel="stylesheet" href="./carrier-crew.css?v=253">
-<script src="./pilot-missions.js?v=160" defer></script>
-<script src="./wing-rendezvous.js?v=185" defer></script>
+<link rel="stylesheet" href="./carrier-crew.css?v=common-room-occlusion-1">
+<script src="./story-book.js?v=repillian-1"></script>
+<script src="./pilot-credits.js?v=bishop-turn-in-1" data-read-only defer></script>
+<script src="./pilot-missions.js?v=repillian-1" defer></script>
+<script src="./wing-rendezvous.js?v=story-book-1" defer></script>
 <link rel="preload" href="./crew-pilot-aya-resting.webp?v=185" as="image">
+<style>#crew-ranks .rank-state{display:block;color:#b7cfd7;font-size:.76em;margin-top:3px;font-weight:500}#crew-ranks .rank-list [data-current=true]{border-color:#8ed2bd}#crew-ranks .rank-list [data-current=true] dt{color:#b9f3da}#crew-rank-action:not([hidden]){display:inline-flex;margin:0 0 12px}#crew-rank-current{font-weight:700;color:#b9f3da}</style>
+<link rel="stylesheet" href="./bishop-supply-wait-call.css?v=vale-1">
+<script src="./radio-codec.js?v=1" defer></script>
+<script src="./bishop-supply-wait-call.js?v=vale-1" defer></script>
 </head>
 <body>
 <main class="quarters" aria-labelledby="quarters-title">
@@ -38,7 +44,6 @@
    </div>
    <button class="control class-board" id="crew-classes" type="button" aria-haspopup="dialog" aria-controls="crew-ship-classes">Ship Classes</button>
    <button class="control squadron-board" id="crew-squadron" type="button" aria-haspopup="dialog" aria-controls="crew-formation">Formation Deck</button>
-  <img class="crew-ambient" src="./crew-deck-crew-alt.webp?v=2" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
   </section>
   <section class="room" data-room="Galley" aria-label="Galley" hidden>
    <div class="room-lower room-lower-galley" aria-hidden="true"></div>
@@ -101,22 +106,25 @@
  </dialog>
  <dialog id="crew-ranks" aria-labelledby="crew-ranks-title">
   <h2 id="crew-ranks-title">Pilot Ranks</h2>
+  <p id="crew-rank-current" role="status"></p>
   <dl class="rank-list">
-   <div data-min-kills="0"><dt>Cadet</dt><dd>0 kills</dd></div>
-   <div data-min-kills="10"><dt>Wingman</dt><dd>10 kills</dd></div>
-   <div data-min-kills="25"><dt>Ace</dt><dd>25 kills</dd></div>
-   <div data-min-kills="50"><dt>Flight Lead</dt><dd>50 kills</dd></div>
-   <div data-min-kills="75"><dt>Veteran</dt><dd>75 kills</dd></div>
-   <div data-min-kills="150"><dt>Vanguard</dt><dd>150 kills</dd></div>
-   <div data-min-kills="300"><dt>Rift Legend</dt><dd>300 kills</dd></div>
+   <div data-rank-id="mechanic"><dt>Mechanic<small class="rank-state"></small></dt><dd>Starting role</dd></div>
+   <div data-rank-id="cadet"><dt>Cadet<small class="rank-state"></small></dt><dd>10 kills</dd></div>
+   <div data-rank-id="wingman"><dt>Wingman<small class="rank-state"></small></dt><dd>20 kills</dd></div>
+   <div data-rank-id="ace"><dt>Ace<small class="rank-state"></small></dt><dd>50 kills</dd></div>
+   <div data-rank-id="flight-lead"><dt>Flight Lead<small class="rank-state"></small></dt><dd>100 kills</dd></div>
+   <div data-rank-id="veteran"><dt>Veteran<small class="rank-state"></small></dt><dd>150 kills</dd></div>
+   <div data-rank-id="vanguard"><dt>Vanguard<small class="rank-state"></small></dt><dd>300 kills</dd></div>
+   <div data-rank-id="rift-legend"><dt>Rift Legend<small class="rank-state"></small></dt><dd>600 kills</dd></div>
   </dl>
-  <p class="rank-requirement">At each kill milestone, ask Admiral Bishop for your next qualification. Complete them in rank order to earn the badges.</p>
+  <p class="rank-requirement">Career kills raise your rank automatically. Bishop’s optional qualifications award separate badges.</p>
+  <p id="crew-rank-next"></p><a id="crew-rank-action" class="control" hidden></a>
   <form method="dialog"><button class="control" autofocus>Close</button></form>
  </dialog>
  <dialog class="distinction" id="crew-distinction" aria-labelledby="crew-distinction-title">
   <header><span aria-hidden="true">✦</span><p>Combat distinction</p></header>
   <h2 id="crew-distinction-title">Untouched Legend</h2>
-  <p>Clear all six waves of the Vandul Duel without taking any hull damage.</p>
+  <p>Clear all six waves of the Repillian Duel without taking any hull damage.</p>
   <form method="dialog"><button class="control" autofocus>Close</button></form>
  </dialog>
  <dialog class="mission-notice" id="crew-mission-notice" aria-labelledby="crew-mission-notice-title">
@@ -129,7 +137,7 @@
    <li>Outfit the Rift-3</li>
    <li>Launch and Dock</li>
    <li>Formation: Wing Rendezvous</li>
-   <li>Vandul Intercept</li>
+   <li>Repillian Intercept</li>
    <li class="unassigned">Unassigned</li>
    <li class="unassigned">Unassigned</li>
    <li class="unassigned">Unassigned</li>
@@ -152,17 +160,17 @@
   <h2 id="crew-enemy-title">Enemy Ships</h2>
   <ul class="enemy-ships">
    <li><details>
-    <summary>Vandul Fighter</summary>
-    <img src="./vandul-ship.webp" width="272" height="272" loading="lazy" alt="Dark Vandul fighter with three prongs and orange lights">
+    <summary>Repillian Fighter</summary>
+    <img src="./vandul-ship.webp" width="272" height="272" loading="lazy" alt="Dark Repillian fighter with three prongs and orange lights">
     <dl class="rank-list">
      <div><dt>Hull</dt><dd>20 HP · Hull weight 65</dd></div>
-     <div><dt>Propulsion</dt><dd>Vandul thruster · Cruise 63 u/s · Drive-by 190 u/s</dd></div>
-     <div><dt>Primary weapon</dt><dd>Vandul Twinbeam · 2 beams · 2 damage / beam · 335 u/s · 0.88 s cooldown</dd></div>
+     <div><dt>Propulsion</dt><dd>Repillian thruster · Cruise 63 u/s · Drive-by 190 u/s</dd></div>
+     <div><dt>Primary weapon</dt><dd>Repillian Twinbeam · 2 beams · 2 damage / beam · 335 u/s · 0.88 s cooldown</dd></div>
      <div><dt>Secondary weapon</dt><dd>Empty</dd></div>
      <div><dt>Shield</dt><dd>Empty</dd></div>
      <div><dt>Total weight</dt><dd>100 weight units</dd></div>
     </dl>
-    <img src="./vandul-twinbeam-module.webp" width="256" height="128" loading="lazy" alt="Vandul Twinbeam, an alien dual-rail laser with purple emitters">
+    <img src="./vandul-twinbeam-module.webp" width="256" height="128" loading="lazy" alt="Repillian Twinbeam, an alien dual-rail laser with purple emitters">
    </details></li>
   </ul>
   <form method="dialog"><button class="control" autofocus>Close</button></form>
@@ -221,7 +229,7 @@
    <ul><li id="crew-wing-roster-you">You</li><li>Leena</li><li>Tomas</li></ul>
   </section>
   <label class="formation-mode-label" for="formation-mode">Mission</label>
-  <select id="formation-mode" class="control" aria-describedby="formation-test-note"><option value="test">Wingman vs Vandul · Test</option><option value="qualification">Admiral’s Wingman qualification</option><option value="corsair" id="formation-corsair">Corsair · Private</option></select>
+  <select id="formation-mode" class="control" aria-describedby="formation-test-note"><option value="test">Wingman vs Repillian · Test</option><option value="qualification">Admiral’s Wingman qualification</option><option value="corsair" id="formation-corsair">Corsair · Private</option></select>
   <p id="formation-test-note" class="formation-test-note">No career rewards. If destroyed, repair in the Hangar.</p>
   <div id="formation-mover" class="formation-mover" role="group" aria-label="Ship to place">
    <button id="formation-move-player" class="control" type="button" aria-pressed="true">Place my ship</button>
@@ -377,7 +385,7 @@
   e.preventDefault();
   const api=window.RiftMissions,test=testMode();
   const saved=test?api?.setSquadronTestLayout(draft,openedGeneration):api?.setSquadronFormation(official,openedGeneration);
-  status.textContent=saved?'Formation saved for '+(test?'Wingman vs Vandul.':corsairMode()?'Corsair and your cockpit.':'your next Admiral’s Wingman sortie.'):
+  status.textContent=saved?'Formation saved for '+(test?'Wingman vs Repillian.':corsairMode()?'Corsair and your cockpit.':'your next Admiral’s Wingman sortie.'):
    'Could not save this formation. Reopen the deck and try again.';
  });
  let current=0,chatState=null;
@@ -387,10 +395,7 @@
  const wingHasFormed=state=>state?.completedAt!=null;
  const roomIdByName={'Crew Berths':'berths','Common Room':'common','Galley':'galley','Observation Lounge':'observation'};
  const roomId=()=>roomIdByName[rooms[current].dataset.room];
- const restingPilots=[
-  {id:'aya',name:'Leena',rest:'common',idle:'Just taking a breather between flights.',join:'I’m in. I’ll get my Rift-3 ready.',ready:'I’m ready when you are.'},
-  {id:'ellis',name:'Tomas',rest:'observation',idle:'It’s quiet here between shifts. I’m making the most of it.',join:'Count me in. I’ll be ready to fly with you.',ready:'I’m checked in and ready to fly.'}
- ];
+ const restingPilots=window.RiftStoryBook?.chapters?.rendezvous?.pilots??[];
  function pilotInRoom(state){
   const room=roomId();
   return room&&!wingHasFormed(state)?restingPilots.find(p=>(state?.rooms[p.id]??p.rest)===room):null;
@@ -485,10 +490,48 @@
    navigate(e.key==='ArrowLeft'?-1:1);
   }
  });
+ function syncRankBoard(){
+  const api=window.RiftMissions,board=get('crew-ranks'),current=get('crew-rank-current'),next=get('crew-rank-next'),link=get('crew-rank-action');
+  if(!api||!board||!current||!next||!link)return;
+  const career=api.getCareerRank(),kills=career?.kills??null,ladder=api.careerRankLadder;
+  const starter=api.getStarter(),pegasus=window.RiftVessel?.id!=='bifrost';
+  const ranks=api.qualifications.map(q=>({...q,mission:api.getQualification(q.id)}));
+  let earned=0;while(earned<ranks.length&&starter&&ranks[earned].mission?.lodgedAt)earned++;
+  const currentId=career?.id;
+  const currentRank=career?.rank??'Rank unavailable';
+  current.textContent=currentRank+' · '+(kills===null?'Kill count unavailable':kills.toLocaleString('en-US')+' career '+(kills===1?'kill':'kills'));
+  const nextRank=starter?ranks[earned]:null;
+  for(const row of board.querySelectorAll('[data-rank-id]')){
+   const id=row.dataset.rankId,rank=ladder.find(r=>r.id===id),qualification=ranks.find(q=>q.id===id),detail=row.querySelector('.rank-state');
+   row.dataset.current=String(id===currentId);
+   if(!rank)continue;
+   row.querySelector('dt').firstChild.nodeValue=rank.rank;
+   row.querySelector('dd').textContent=id==='mechanic'?'Starting rank':rank.kills.toLocaleString('en-US')+' kills';
+   const state=id===currentId?'Current rank':career&&rank.kills<=kills?'Rank reached':id===career?.next?.id?kills.toLocaleString('en-US')+' / '+rank.kills.toLocaleString('en-US')+' kills':'';
+   const badge=qualification?.mission?.lodgedAt?'Badge earned':qualification?.mission?.victoryAt?'Badge ready to turn in':qualification?.mission?'Qualification in progress':'';
+   detail.textContent=[state,badge].filter(Boolean).join(' · ');
+  }
+  link.hidden=true;link.removeAttribute('href');
+  const bridge='./carrier-bridge.html?vessel=rift-carrier';
+  const showLink=(href,label)=>{link.href=href;link.textContent=label;link.hidden=false;};
+  if(!pegasus){next.textContent='Pegasus qualifications are handled by Admiral Bishop.';return;}
+  if(!starter){
+   const summoned=api.starterSummoned?.()||api.starterBriefed?.();
+   next.textContent=summoned?'Complete Mission 1 to unlock Bishop’s qualifications.':'Return to the Deck Map to receive Bishop’s first call.';
+   showLink(summoned?bridge:'./carrier.html?vessel=rift-carrier',summoned?'Talk to Bishop':'Go to Deck Map');return;
+  }
+  if(!nextRank){next.textContent='All qualification badges earned.';return;}
+  const q=nextRank,qualified=q.mission||api.qualificationEligible(q.id);
+  next.textContent=q.mission?.victoryAt?q.rank+' Qualification cleared. Report to Bishop to earn the badge.':q.mission?q.rank+' Qualification accepted. Review the order with Bishop.':qualified?'The '+q.rank+' badge qualification is ready. Ask Bishop for the assignment.':kills===null?'Next badge: '+q.rank+'. Career kills are unavailable.':'Next badge qualification: '+q.rank+' · '+Math.max(0,q.kills-kills).toLocaleString('en-US')+' more career kills.';
+  if(qualified)showLink(bridge+'&qualification='+encodeURIComponent(q.id),q.mission?.victoryAt?'Report to Bishop':'Open '+q.rank+' Qualification');
+ }
+ const syncOpenRanks=()=>{if(get('crew-ranks')?.open)syncRankBoard();};
+ window.addEventListener('storage',syncOpenRanks);window.addEventListener('pageshow',syncOpenRanks);window.addEventListener('rift:walletchange',syncOpenRanks);
  for(const [board,dialog] of boards){
   if(!board||!dialog)continue;
   board.addEventListener('click',()=>{
    if(dialog.open||visitors.some(visitor=>visitor.button===board&&(board.hidden||visitor.room!==rooms[current].dataset.room)))return;
+   if(dialog.id==='crew-ranks')syncRankBoard();
    if(dialog===squadron&&formationForm){
     refreshRoster();
     const onBifrost=window.RiftVessel?.id==='bifrost';

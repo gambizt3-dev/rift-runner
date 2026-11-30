@@ -7,7 +7,8 @@
  ]);
  const rooms=Object.freeze({berths:'Crew Berths',common:'Common Room',galley:'Galley',observation:'Observation Lounge'});
  const roomIds=Object.keys(rooms);
- const stations=Object.freeze({aya:'common',ellis:'observation'});
+ const authoredPilots=window.RiftStoryBook?.chapters?.rendezvous?.pilots;
+ const stations=Object.freeze(authoredPilots?Object.fromEntries(authoredPilots.map(p=>[p.id,p.rest])):{aya:'common',ellis:'observation'});
  const generation=()=>{try{return window.localStorage.getItem(generationKey);}catch{return undefined;}};
  const timestamp=value=>Number.isSafeInteger(value)&&value>0;
  const parse=(raw,gen)=>{

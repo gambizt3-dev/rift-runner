@@ -4,12 +4,13 @@
  const chart=get('galaxy-chart'),view=get('galaxy-viewport'),markers=get('galaxy-targets'),sky=get('galaxy-stars');
  const finder=get('galaxy-find'),label=get('location-title'),kind=get('location-class'),sector=get('location-sector');
  const description=get('location-description'),status=get('location-route'),portrait=get('location-portrait');
- const plus=get('galaxy-plus'),minus=get('galaxy-minus'),center=get('galaxy-center');
+ const center=get('galaxy-center'),viewButtons=[...document.querySelectorAll('[data-galaxy-view]')],galaxyOverview=get('galaxy-fixed-overview');
  const course=get('carrier-current-course'),scaleLabel=get('galaxy-scale-label'),scaleLine=get('galaxy-scale-line');
  const nebula=get('galaxy-nebula-layer'),motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  const hint=get('galaxy-hint'),captainAlert=get('galaxy-captain-alert'),helm=get('galaxy-helm');
  const online=window.RiftGalaxyState?.watch?.();
  const bifrostOnline=window.RiftGalaxyState?.watch?.('bifrost');
+ const localAge=()=>window.RiftGalaxyState.elapsed();
  const bifrostButton=get('galaxy-locate-bifrost'),companyLink=get('galaxy-bifrost-company'),visitVessel=get('galaxy-visit-vessel');
  const search=window.location?.search??'';
  const match=/^\?transit=1&from=(rift-carrier|bifrost)&to=(rift-carrier|bifrost)$/.exec(search);
@@ -25,7 +26,7 @@
  const bifrostRequested=returnVessel==='vessel=bifrost';
  if(bifrostRequested||returnVessel==='vessel=rift-carrier')
   get('galaxy-back')?.setAttribute('href','./carrier.html?'+returnVessel);
- let pendingPegasusLocate=requestedParams.includes('vessel=rift-carrier')&&!bifrostRequested;
+ let pendingPegasusLocate=requestedParams.includes('vessel=rift-carrier')&&!bifrostRequested&&new URLSearchParams(search).get('mission')!=='supply';
  let pendingBifrostLocate=bifrostRequested,bifrostSelected=bifrostRequested,bifrostSnapshot=null,bifrostReadout='';
  const stripSector=get('carrier-strip-sector'),stripMotion=get('carrier-strip-motion'),stripSpeed=get('carrier-strip-speed'),stripDestination=get('carrier-strip-destination');
  const details=get('galaxy-details'),closeDetail=get('galaxy-detail-close');
@@ -38,9 +39,23 @@
  const point=(x,y)=>plot(x)+' '+plot(y);
  const at=(x,y)=>'translate('+point(x,y)+')';
  const data=window.RiftGalaxyCatalog.worlds;
+ const supplyStory=new URLSearchParams(search).get('mission')==='supply'&&!picker&&!transit;
+ const supplyGo=get('supply-go'),supplyCourse=get('supply-course'),supplyBrief=get('supply-chart-brief'),supplyAction=get('supply-mission-action'),supplyError=get('supply-launch-error');
+ const supplyOrder=()=>supplyStory?window.RiftMissions?.getSupply():null;
+ const adalineSupply=()=>supplyOrder()?.vessel==='bifrost';
+ const supplyPose=()=>adalineSupply()?bifrostSnapshot:online?.sample();
+ const supplyChartText=get('adaline-supply-chart-text');
+ if(adalineSupply()&&supplyChartText){
+  supplyBrief.setAttribute('aria-label','Admiral Adaline briefing');
+  const original=supplyBrief.querySelector('svg');if(original)original.style.display='none';
+  const img=document.createElement('img');img.className='bishop-map-cutout';img.src='./admiral-adaline.webp';img.alt='Admiral Adaline';supplyBrief.prepend(img);
+  supplyChartText.hidden=false;
+ }
+ let supplyScene=null,supplyTarget=null;
+
  // The hideout remains a landmark; Corsair is joinable only at the active Galaxy encounter.
  const pirateHideout=Object.freeze({id:'pirate-hideout',name:'Pirate Hideout',type:'Hidden asteroid outpost',code:'F–11',x:690,y:1380,
-  copy:'A pirate outpost tucked into a hollow asteroid near the Corsair Cluster. Look for the active Corsair encounter on the Galaxy Map to join the fight.'});
+  copy:'A pirate outpost tucked into a hollow asteroid near the Corsair Cluster. The carrier crew can survey the nearby Corsair signal.'});
  // Adjacent chart tiles share one renderer. Blank neighbors have no destinations.
  const tiles={
   reach:{name:'The Outer Reach',number:1,backdrop:'reach',col:0,row:0,worlds:[...data,pirateHideout],links:{east:'frontier'},defaultWorld:'home',origin:[620,469]},
@@ -57,7 +72,7 @@
   const legs=points.map((from,i)=>{const to=points[(i+1)%points.length];
    return {from,to,ms:Math.max(40000,Math.hypot(to.x-from.x,to.y-from.y)*205)};});
   const loop=legs.reduce((sum,leg)=>sum+leg.ms+11000,0);
-  let time=((now-Date.UTC(2026,10,25))%loop+loop)%loop;
+  let time=(now%loop+loop)%loop;
   for(const {from,to,ms} of legs){
    if(time<=ms+11000){
     const u=Math.min(1,time/ms),t=u*u*(3-2*u);
@@ -107,13 +122,12 @@
   syncCapitalShortcut();
  }
  const privateMirror=window.location?.hostname==='rift-runner.boundlessghost16.chatgpt.site';
- const onlineGameOrigin=privateMirror?'https://rift-runner.gambizt3.workers.dev':'';
  const pirateId='blackwake',crossId='blackwake-engagement',crossAction=get('galaxy-cross-action');
  let cross=null,crossPending=false,crossChecked=-Infinity,pirateOption=null,engagementOption=null;
  const home=data[0],corsair=data.find(w=>w.id==='pirates'),pinsByTile=new Map(),
   find=(id)=>tile().worlds.find(w=>w.id===id);
- let tileId='reach',chosen=null,cameraX=620,cameraY=469,width=1,height=1,base=1,scale=1;
- let travel=null,last=null,gesture=null,hasFitted=false,sized='',figure='',readout='Connecting to the shared chart.',scaleShown=0;
+ let tileId='reach',chosen=null,cameraX=620,cameraY=469,width=1,height=1,scale=1,viewMode='region',centerShipPending=false;
+ let travel=null,last=null,gesture=null,hasFitted=false,sized='',figure='',readout='Loading your private chart.',scaleShown=0;
  let helmMode=false,shipKnown=false,flightPhase='connecting',shipSector='reach',destination=null,planPoint=null;
  const pointers=new Map(),surveyed=new Set(),ship={x:home.x,y:home.y,aim:0,speed:0};
  const tile=()=>tiles[tileId],clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -303,7 +317,7 @@
  make('circle',{r:4,fill:'#affff4',stroke:'#6ee5e8','stroke-width':.7},blip);
  const carrierBlipName=make('text',{class:'target-name',y:17},blip);
  const carrierBlipVessel=make('text',{class:'target-name vessel-marker-subtitle',y:28},blip);
- const commanderArt=new Map([['bishop','./captain-bridge-front.webp?v=94'],['adaline','./admiral-adaline.webp']]);
+ const commanderArt=new Map([['bishop','./captain-bridge-front.webp?v=94'],['adaline','./admiral-adaline.webp'],['rook','./captain-imani-rook-relit.webp']]);
  function admiralMedallion(parent,hue){
   make('circle',{r:23,fill:'#07131f',stroke:hue,'stroke-width':2.8},parent);
   const backup=make('text',{class:'map-admiral-initials','text-anchor':'middle',y:5,fill:hue},parent);
@@ -319,7 +333,9 @@
   };
  }
  const carrierArt=make('g',{class:'carrier-art-pin','pointer-events':'none'},cap);
- const carrierCommanderPortrait=admiralMedallion(carrierArt,'#80e5eb');
+ const carrierFace=make('g',{},carrierArt);
+ const carrierCommanderPortrait=admiralMedallion(carrierFace,'#80e5eb');
+ const pegasusChibi=make('image',{x:-32,y:-35,width:64,height:70,href:'./pegasus-galaxy-chibi.webp',display:'none','aria-hidden':'true'},carrierArt);
  const carrierArtName=make('text',{class:'target-name',y:40},carrierArt);
  const carrierArtVessel=make('text',{class:'target-name vessel-marker-subtitle',y:54},carrierArt);
  const bifrostPin=make('g',{class:'bifrost-pin target',display:'none','data-location':'bifrost',tabindex:0,role:'button',
@@ -330,7 +346,9 @@
  const bifrostBlipName=make('text',{class:'target-name',y:17},bifrostBlip);
  const bifrostBlipVessel=make('text',{class:'target-name vessel-marker-subtitle',y:28},bifrostBlip);
  const bifrostArt=make('g',{class:'bifrost-art-pin','pointer-events':'none'},bifrostPin);
- const bifrostCommanderPortrait=admiralMedallion(bifrostArt,'#ecc1ff');
+ const bifrostFace=make('g',{},bifrostArt);
+ const bifrostCommanderPortrait=admiralMedallion(bifrostFace,'#ecc1ff');
+ const bifrostChibi=make('image',{x:-36,y:-33,width:72,height:66,href:'./bifrost-galaxy-chibi.webp',display:'none','aria-hidden':'true'},bifrostArt);
  const bifrostArtName=make('text',{class:'target-name',y:40},bifrostArt);
  const bifrostArtVessel=make('text',{class:'target-name vessel-marker-subtitle',y:54},bifrostArt);
  function makeArmadaStars(pin){
@@ -358,7 +376,7 @@
  const crosswindHull=make('image',{href:crosswindClass?.art??'',x:-6,y:-17,width:12,height:34},crosswindInk);
  make('text',{class:'target-name',y:29},crosswindInk).textContent=crosswind.name;
  activatePin(crosswindPin,crosswind.id);
- function updateCrosswindStatus(pose=crosswindRouteAt(Date.now())){
+ function updateCrosswindStatus(pose=crosswindRouteAt(localAge())){
   if(!pose||chosen!==crosswind.id||details.hidden)return;
   const copy=pose.arrived?'At '+pose.to+' · Preparing for departure':'In transit · '+pose.from+' → '+pose.to;
   if(status.textContent!==copy)status.textContent=copy;
@@ -462,13 +480,20 @@
  const manpowerPanel=get('location-manpower'),manpowerScore=get('location-manpower-score'),manpowerFactors=get('location-manpower-factors');
  const corvetteLoadout=get('location-corvette-loadout');
  const manpowerInputs=get('location-manpower-inputs'),manpowerCoverage=get('location-manpower-coverage');
- const armadas=new Map();
+ const armadas=new Map([
+  [pegasusId,{value:{vesselCount:2,vessels:[
+   {id:pegasusId,name:'Pegasus',vesselClass:'Pegasus-class carrier',role:'command',forward:0,lateral:0},
+   {id:'RN:002',name:'002 Resolute Corvette',vesselClass:'Corvette',hullModel:'Resolute',captain:'Naomi Rook',multicrew:true,role:'escort',forward:-55,lateral:42}
+  ]}}],
+  [bifrostId,{value:{vesselCount:1,vessels:[{id:bifrostId,name:'Bifrost',vesselClass:'Bifrost-class carrier',role:'command',forward:0,lateral:0}]}}]
+ ]);
  function decodeArmada(body,id){
-  const armada=body?.armada,list=armada?.vessels;
+  const armada=body?.armada,rawList=armada?.vessels;
+  const list=Array.isArray(rawList)?rawList.map(v=>v?.id==='pegasus-corvette-escort'?{...v,id:'RN:002'}:v):rawList;
   if(body?.version!==1||body.vesselId!==id||!Array.isArray(list)||list.length<1||list.length>16||armada.vesselCount!==list.length)return null;
   if(new Set(list.map(v=>v?.id)).size!==list.length||
    list.filter(v=>v?.role==='command'&&v.id===id&&v.forward===0&&v.lateral===0).length!==1||
-   !list.every(v=>typeof v?.id==='string'&&/^[a-z0-9-]{1,64}$/.test(v.id)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=80&&
+   !list.every(v=>typeof v?.id==='string'&&/^(?:[a-z0-9-]{1,64}|RN:[0-9]{3})$/.test(v.id)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=80&&
     typeof v.vesselClass==='string'&&v.vesselClass.length>0&&v.vesselClass.length<=80&&
     (v.id===id?v.role==='command':v.role==='escort'&&[v.forward,v.lateral].every(n=>Number.isFinite(n)&&Math.abs(n)<=1500))))return null;
   const ready=armada.launchReady;
@@ -493,7 +518,7 @@
  }
  function paintArmadaStars(overview){
   for(const [id,pin] of [[pegasusId,cap],[bifrostId,bifrostPin]]){
-   const count=armadas.get(id)?.value?.vesselCount??0;
+   const count=escortRoster(id)?.vesselCount??0;
    const star=armadaStars.get(id);
    const active=!picker&&!transit&&count>1;
    if(active){
@@ -516,7 +541,7 @@
  }
  const armadaRoster=get('location-armada-roster');
  const armadaArt=new Map([[pegasusId,'./carrier-capital.webp?v=133'],[bifrostId,'./bifrost-carrier.webp'],
-  ['pegasus-corvette-escort','./corvette-rift4-scale-v6.webp']]);
+  ['RN:002','./resolute-navy-ivory.webp']]);
  let rosterKey='';
  function paintArmadaRoster(id,formation){
   if(!armadaRoster)return;
@@ -527,7 +552,7 @@
   rosterKey=key;armadaRoster.replaceChildren();
   for(const vessel of [...list].sort((a,b)=>Number(b.role==='command')-Number(a.role==='command'))){
    const row=document.createElement('li'),source=armadaArt.get(vessel.id);
-   const keel=vessel.id==='pegasus-corvette-escort';
+   const keel=vessel.id==='RN:002';
    let toggle=null;
    if(source){
     const expander=document.createElement('details');
@@ -538,7 +563,7 @@
      const frame=document.createElement('span'),inside=document.createElement('span'),img=document.createElement('img');
      frame.setAttribute('class',big?'armada-ship-large':'armada-ship-thumbnail');
      inside.setAttribute('class',keel?'armada-keel-crop':'armada-ship-contain');
-     img.setAttribute('alt',big?(keel?'Straight top-down view of the Keel-4 Corvette Resolute with four Size 4 Twin Turrets':'Top view of '+vessel.name):'');
+     img.setAttribute('alt',big?(keel?'Top-down view of the Resolute-class corvette with four Size 4 Twin Turrets':'Top view of '+vessel.name):'');
      img.setAttribute('decoding','async');if(big)img.setAttribute('loading','lazy');
      img.addEventListener('error',()=>{inside.hidden=true;});img.setAttribute('src',source);
      inside.append(img);
@@ -558,7 +583,7 @@
    const copy=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('small');
    name.textContent=vessel.name;
    const lead=vessel.role==='command'?commanderLabel(id):vessel.captain?'Captain '+vessel.captain:null;
-   desc.textContent=[vessel.hullModel,vessel.vesselClass,lead].filter(Boolean).join(' · ');
+   desc.textContent=[vessel.hullModel?vessel.hullModel+'-class '+vessel.vesselClass.toLowerCase():vessel.vesselClass,lead].filter(Boolean).join(' · ');
    copy.append(name,desc);
    if(toggle){
     const hint=document.createElement('small');
@@ -570,7 +595,7 @@
  }
  function paintManpower(id){
   if(corvetteLoadout){
-   const hasCorvette=!picker&&!transit&&id===pegasusId&&armadas.get(id)?.value?.vessels.some(v=>v.role==='escort'&&v.vesselClass.toLowerCase()==='corvette');
+   const hasCorvette=!picker&&!transit&&(chosen===escortId||id&&escortRoster(id)?.vessels.some(v=>v.role==='escort'&&v.vesselClass.toLowerCase()==='corvette'));
    const hasFrigate=!picker&&!transit&&chosen===crosswind.id;
    corvetteLoadout.hidden=!hasCorvette&&!hasFrigate;
    corvetteLoadout.textContent=hasFrigate?'Inspect Frigate loadout':'Inspect Corvette loadout';
@@ -581,9 +606,10 @@
   if(!manpowerPanel)return;
   manpowerPanel.hidden=!id||!!picker||!!transit;
   if(manpowerPanel.hidden){paintArmadaRoster(null,null);return;}
-  const record=armadas.get(id),armada=record?.value;
+  const record=armadas.get(id),armada=escortRoster(id);
   paintArmadaRoster(id,armada);
   const verified=armada?.manpower;
+  manpowerScore.closest('p').hidden=!verified;
   const format=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
   manpowerScore.textContent=verified?format(verified.score):record?.pending?'Loading…':'Unavailable';
   const breakdown=get('location-manpower-breakdown'),inventory=get('location-manpower-inventory'),readiness=get('location-manpower-readiness');
@@ -602,27 +628,9 @@
   }
   if(armada){
    const escorts=armada.vessels.filter(v=>v.role==='escort');
-   manpowerFactors.textContent='Flying vessels in formation: '+armada.vesselCount+' (1 command carrier + '+escorts.length+' escort'+(escorts.length===1?'':'s')+')'+
+   manpowerFactors.textContent='Armada Formation: '+armada.vesselCount+' (1 command carrier + '+escorts.length+' escort'+(escorts.length===1?'':'s')+')'+
     (escorts.length?' ('+escorts.map(v=>v.name+' · '+v.vesselClass+(v.multicrew?' · Multicrew':'')+(v.captain?' · Captain '+v.captain:'')).join(', ')+').':'.');
   }else manpowerFactors.textContent='Formation size unavailable.';
- }
- async function loadManpower(id){
-  if(!id||!vessels.has(id)||picker||transit||document.hidden||typeof window.fetch!=='function')return;
-  const earlier=armadas.get(id);
-  if(earlier?.pending||earlier&&Date.now()-earlier.at<15000)return;
-  const record={pending:true,value:earlier?.value??null,at:Date.now()};
-  armadas.set(id,record);
-  if(!details.hidden&&vesselAt(chosen)===id)paintManpower(id);
-  try{
-   const signal=window.AbortSignal?.timeout?.(5000);
-   const reply=await window.fetch(onlineGameOrigin+'/api/multicrew/vessels/'+id+'/stats',{
-    method:'GET',credentials:'omit',cache:'no-store',redirect:'error',...(signal?{signal}:{})});
-   record.value=decodeArmada(reply.ok?await reply.json():null,id);
-  }catch{record.value=null;}finally{
-   record.pending=false;record.at=Date.now();
-   if(!details.hidden&&vesselAt(chosen)===id)paintManpower(id);
-   render();
-  }
  }
  const portStatus=visit=>visit?(visit.secondsLeft>0?'Docked · Free resupply in '+Math.floor(visit.secondsLeft/60)+':'+String(visit.secondsLeft%60).padStart(2,'0'):'Docked · Resupply window open'):'';
  function updatePortStatus(){
@@ -630,6 +638,121 @@
   if(find(chosen)?.resupplyFor)status.textContent=ports.filter(([,v])=>v?.stationId===chosen).map(([n,v])=>n+' · '+portStatus(v)).join(' / ')||'Open · Free carrier resupply · Five-minute minimum dock time';
   else if(chosen==='home'&&ports[0][1])status.textContent=portStatus(ports[0][1]);
   else if(chosen===bifrostId&&ports[1][1])status.textContent=portStatus(ports[1][1]);
+ }
+ const escortId='RN:002',escortName='002 Resolute Corvette';
+ const escortParams=new URLSearchParams(search);
+ const escortRide=window.parent!==window&&escortParams.get('escort-ride')==='1'&&!picker&&!transit&&!supplyStory;
+ const escortOrigin=escortRide&&escortParams.get('vessel')===bifrostId?bifrostId:pegasusId;
+ const escortCall=escortRide&&escortParams.get('escort-call')==='1';
+ if(escortRide){get('galaxy-atlas')?.setAttribute('data-escort-tracking','true');details.hidden=true;}
+ const escortDestination=escortOrigin===bifrostId?pegasusId:bifrostId;
+ const escortTest=(escortRide||escortParams.get('escort-test')==='1')&&!picker&&!transit&&!supplyStory;
+ const escortSpeed=88;
+ let escortRidePing=0;
+ const postEscortRide=(phase,seconds)=>{if(escortRide)window.parent.postMessage({type:'rift-resolute-passage',vessel:escortId,origin:escortOrigin,target:escortDestination,phase,seconds},window.location.origin);};
+ const escortKey='rift-runner.escort-preview.rn002.v1';
+ const escort={id:escortId,mode:'escorting',attachedTo:escortOrigin,x:0,y:0,sector:'reach',target:null};
+ const validEscortPoint=p=>p&&Object.hasOwn(tiles,p.sector)&&Number.isFinite(p.x)&&p.x>=0&&p.x<=worldW&&Number.isFinite(p.y)&&p.y>=north&&p.y<=south;
+ function restoreEscort(value){
+  try{
+   const a=JSON.parse(value);
+   if(a?.id!==escortId||!['escorting','independent','returning'].includes(a.mode)||!validEscortPoint(a)||
+      !(Date.now()-a.savedAt>=0&&Date.now()-a.savedAt<3600000))return;
+   Object.assign(escort,{mode:a.mode,attachedTo:a.mode==='escorting'?(a.attachedTo===bifrostId?bifrostId:pegasusId):null,sector:a.sector,x:a.x,y:a.y,target:validEscortPoint(a.target)&&typeof a.target.name==='string'?a.target:null});
+  }catch{}
+ }
+ let escortSavedAt=0;
+ function saveEscort(){
+  escortSavedAt=Date.now();
+  try{window.localStorage.setItem(escortKey,JSON.stringify({...escort,savedAt:escortSavedAt}));}catch{}
+ }
+ if(escortTest){
+  if(!escortRide)try{restoreEscort(window.localStorage.getItem(escortKey));}catch{}
+  if(!escortCall)saveEscort();
+  window.addEventListener('storage',event=>{if(event.key===escortKey&&document.hidden)restoreEscort(event.newValue);});
+ }
+ function stepEscort(craft,carrier,dt){
+  if(craft.mode==='escorting'||!Number.isFinite(dt)||dt<=0)return false;
+  const target=craft.mode==='returning'?carrier:craft.target;
+  if(!target)return false;
+  const origin=tiles[craft.sector].col*worldW+craft.x,goal=tiles[target.sector].col*worldW+target.x;
+  const dx=goal-origin,dy=target.y-craft.y,distance=Math.hypot(dx,dy);
+  if(craft.mode==='returning'&&craft.sector===target.sector&&distance<=38){
+   craft.mode='escorting';craft.attachedTo=escortDestination;craft.target=null;return true;
+  }
+  if(distance>0){
+   const ratio=Math.min(1,dt*escortSpeed/distance),globalX=origin+dx*ratio;
+   craft.sector=globalX>=worldW?'frontier':'reach';
+   craft.x=globalX-tiles[craft.sector].col*worldW;craft.y+=dy*ratio;
+  }
+  if(craft.mode==='independent'&&distance<=dt*escortSpeed)craft.target=null;
+  return false;
+ }
+ const escortPanel=get('escort-test-panel'),findEscort=get('escort-test-find'),escortNote=get('escort-test-status');
+ let autoPatrolStarted=!escortRide&&(escort.mode!=='escorting'||escort.attachedTo===bifrostId),escortDepartureClock=0,escortPatrolClock=0;
+ const escortPin=escortTest?make('g',{class:'target',display:'none','data-location':escortId,tabindex:0,role:'button',
+  'aria-label':escortName+', independent corvette','aria-pressed':'false'},get('galaxy-carrier')):null;
+ const escortInk=escortPin&&make('g',{'pointer-events':'none'},escortPin);
+ let escortFace=null,escortChibi=null;
+ if(escortInk){
+  make('circle',{class:'world-hit',r:40},escortPin);
+  escortFace=make('g',{transform:'scale(.64)'},escortInk);
+  admiralMedallion(escortFace,'#dfbd77')({id:'rook',name:'Naomi Rook'});
+  escortChibi=make('image',{x:-19,y:-23,width:38,height:46,href:'./resolute-galaxy-chibi.webp',display:'none','aria-hidden':'true'},escortInk);
+  make('text',{class:'target-name',y:24},escortInk).textContent=escortName;activatePin(escortPin,escortId);
+ }
+ const escortCarrier=(id=pegasusId)=>{const a=id===bifrostId?chartBifrost():online?.sample();return livePose(a)?a:null;};
+ const escortDetached=()=>escortTest&&escort.mode!=='escorting';
+ const escortRoster=id=>{
+  const a=armadas.get(id)?.value;
+  if(!a||!escortTest)return a;
+  const vessels=a.vessels.filter(v=>v.id!==escortId);
+  if(escort.mode==='escorting'&&escort.attachedTo===id)vessels.push({id:escortId,name:escortName,vesselClass:'Corvette',hullModel:'Resolute',captain:'Naomi Rook',multicrew:true,role:'escort',forward:-55,lateral:42});
+  return {...a,vessels,vesselCount:vessels.length};
+ };
+ function escortControls(){
+  if(!escortTest||!escortPanel)return;
+  const d=escortDetached();
+  escortPanel.hidden=!(chosen==='home'||chosen===bifrostId||chosen===escortId);
+  findEscort.hidden=!d||chosen===escortId;
+  const copy=d?(escort.mode==='returning'?'Rendezvous with '+vesselName(escortDestination):escort.target?'Heading to '+escort.target.name:'On patrol')+' · '+tiles[escort.sector].name:escort.attachedTo===escortDestination?'Escorting '+vesselName(escortDestination)+' · Transfer complete':'Escorting '+vesselName(escortOrigin)+' · Transfer about to depart';
+  if(escortNote.textContent!==copy)escortNote.textContent=copy;
+ }
+ if(escortTest)findEscort.addEventListener('click',()=>pick(escortId,true,true));
+ function escortDepartureLeg(p){
+  const side=p.x>worldW-480?-1:1;
+  return {sector:p.sector,x:clamp(p.x+side*68,6,worldW-6),y:clamp(p.y+44,north+10,south-10),
+   target:{sector:p.sector,x:clamp(p.x+side*420,6,worldW-6),y:clamp(p.y-150,north+10,south-10),name:'patrol point'}};
+ }
+ function escortLegDistance(a,b){
+  return Math.hypot((tiles[b.sector].col-tiles[a.sector].col)*worldW+b.x-a.x,b.y-a.y);
+ }
+ function escortRideEstimate(){
+  const dest=escortCarrier(escortDestination);
+  if(!dest)return null;
+  const approach=start=>Math.max(0,escortLegDistance(start,dest)-38)/escortSpeed;
+  if(escort.mode==='returning')return approach(escort);
+  if(escort.mode==='independent')return escort.target?escortLegDistance(escort,escort.target)/escortSpeed+.5+approach(escort.target):Math.max(0,.5-escortPatrolClock)+approach(escort);
+  const from=escortCarrier(escortOrigin);
+  if(!from)return null;
+  if(escortCall)return Math.max(0,2-escortDepartureClock)+approach(from);
+  const leg=escortDepartureLeg(from);
+  return Math.max(0,5-escortDepartureClock)+escortLegDistance(leg,leg.target)/escortSpeed+.5+approach(leg.target);
+ }
+ function advanceEscortPatrol(dt){
+  if(!autoPatrolStarted&&escort.mode==='escorting'){
+   const p=escortCarrier(escortOrigin);if(!p||!escortCarrier(escortDestination))return;
+   escortDepartureClock+=dt;
+   if(escortDepartureClock<(escortCall?2:5))return;
+   autoPatrolStarted=true;
+   if(escortCall)Object.assign(escort,{mode:'returning',attachedTo:null,sector:p.sector,x:p.x,y:p.y,target:null});
+   else Object.assign(escort,{mode:'independent',attachedTo:null},escortDepartureLeg(p));
+   saveEscort();
+   if(chosen==='home'&&!details.hidden)pick(escortId,true,true);
+  }else if(escort.mode==='independent'&&!escort.target){
+   escortPatrolClock+=dt;
+   if(escortPatrolClock>=(escortRide?.5:6)){escort.mode='returning';saveEscort();}
+  }
  }
  function updateDetail(){
   const w=find(chosen),scanned=surveyed.has(chosen),id=vesselAt(chosen);
@@ -648,21 +771,30 @@
    description.textContent='The Free People run Crosswind independently of any armada. Route: '+crosswindPorts.map(w=>w.name).join(' → ')+' → '+crosswindPorts[0]?.name+'.';
   }
   updatePortStatus();
+  const publicPort=get('serein-open-port');if(publicPort)publicPort.hidden=!!picker||!!transit||supplyStory||w?.id!=='serein-resupply';
   paintEventAge();
   if(companyLink)companyLink.hidden=!!picker||chosen!=='bifrost';
   if(visitVessel){
    visitVessel.hidden=!!picker||!id;
    if(id&&!picker){changed(visitVessel,'href','./carrier.html?vessel='+id);visitVessel.textContent='Visit '+vesselName(id);}
   }
-  showPortrait(w);showContactImages(id);paintManpower(id);updateFlightLink(id);updateCrossAction();
+  if(chosen===escortId&&escortDetached()){
+   label.textContent=escortName;kind.textContent='Sol Republic Navy · Resolute-class';sector.textContent=tiles[escort.sector].name;
+   if(commanderDetail){commanderDetail.hidden=false;commanderDetail.textContent='Captain Naomi Rook';}
+   description.textContent='RN:002 is flying independently of Pegasus.';status.textContent='Independent corvette';
+  }
+  showPortrait(w);showContactImages(id);paintManpower(id);updateFlightLink(id);updateCrossAction();escortControls();
  }
  function pick(id,recenter=false,reveal=false){
+  if(escortRide){reveal=false;details.hidden=true;}
   if(id===pegasusId)id='home';
   const pirate=(id===pirateId||id===crossId)&&cross;
   if(id===pirateHideout.id&&recenter&&!transit&&tileId!=='reach')enterTile('reach');
-  const free=id===crosswind.id&&crosswindRouteAt(Date.now());
+  const free=id===crosswind.id&&crosswindRouteAt(localAge());
   if(id===crosswind.id&&(picker||transit))return;
-  const w=find(id);if(!free&&!pirate&&!w&&!vesselAt(id))return;
+  const solo=id===escortId&&escortDetached();
+  const w=find(id);if(!solo&&!free&&!pirate&&!w&&!vesselAt(id))return;
+  if(solo&&recenter){if(tileId!==escort.sector)enterTile(escort.sector);cameraX=escort.x;cameraY=escort.y;}
   if(free&&recenter){
    if(tileId!==crosswind.sector)enterTile(crosswind.sector);
    cameraX=free.x;cameraY=free.y;
@@ -686,13 +818,14 @@
   pin.get(chosen)?.g.setAttribute('aria-pressed','false');
   chosen=id;pin.get(id)?.g.setAttribute('aria-pressed','true');cap.setAttribute('aria-pressed',String(id==='home'));
   crosswindPin.setAttribute('aria-pressed',String(id===crosswind.id));
+  escortPin?.setAttribute('aria-pressed',String(id===escortId));
   piratePin.setAttribute('aria-pressed',String(id===pirateId));
   crossPin.setAttribute('aria-pressed',String(id===crossId));
   bifrostPin.setAttribute('aria-pressed',String(id==='bifrost'));
   syncCapitalShortcut();
   updateDetail();
-  if(reveal){details.hidden=false;loadManpower(vesselAt(id));if(free)updateCrosswindStatus(free);}
-  if(recenter){if(id==='home'){locate();return;}if(id!=='bifrost'&&!free&&!pirate){cameraX=w.x;cameraY=w.y;}render();}
+  if(reveal){details.hidden=false;if(free)updateCrosswindStatus(free);}
+  if(recenter){if(id==='home'){locate();return;}if(id!=='bifrost'&&!free&&!pirate&&!solo){cameraX=w.x;cameraY=w.y;}render();}
  }
  function paintEventAge(){
   if(!eventAge)return;
@@ -707,9 +840,65 @@
   const copy='Elapsed '+format(Math.floor(Math.max(0,ms)/1000));
   if(eventAge.textContent!==copy)eventAge.textContent=copy;
  }
- function scaleLimit(next){
-  const overview=Math.min(width/project(worldW+36),height/project(worldH+36));
-  return clamp(next,Math.max(overview,width<690?Math.max(width/project(1725),height/project(south-north+36)):0),base*2.5);
+ const fixedViewSpan={ship:410,local:790,region:1250,sector:worldW+36};
+ const fixedScale=mode=>{
+  const wide=width/project(fixedViewSpan[mode]??fixedViewSpan.sector);
+  return mode==='sector'?Math.min(wide,height/project(worldH+48)):wide;
+ };
+ const overviewCards=new Map();
+ if(galaxyOverview)for(const [id,record] of Object.entries(tiles)){
+  const b=document.createElement('button');b.type='button';b.className='galaxy-sector-cell';
+  const title=document.createElement('strong'),subtitle=document.createElement('span'),chartMini=document.createElement('span');
+  title.textContent=record.name;subtitle.textContent='Sector '+String(record.number).padStart(2,'0');chartMini.className='galaxy-mini-chart';
+  for(const p of record.worlds){
+   const dot=document.createElement('i');dot.className='galaxy-mini-world';
+   dot.style.left=clamp(p.x/worldW*100,4,96)+'%';dot.style.top=clamp(p.y/worldH*100,8,92)+'%';chartMini.append(dot);
+  }
+  const contacts={};
+  for(const [key,label] of [['pegasus','Pegasus'],['bifrost','Bifrost'],['resolute','Resolute']]){
+   const dot=document.createElement('span');dot.className='galaxy-mini-contact '+key;dot.hidden=true;
+   const portrait=document.createElement('img');portrait.alt='';portrait.loading='lazy';portrait.src=commanderArt.get({pegasus:'bishop',bifrost:'adaline',resolute:'rook'}[key]);
+   const name=document.createElement('span');name.textContent=label;dot.append(portrait,name);
+   chartMini.append(dot);contacts[key]=dot;
+  }
+  b.append(subtitle,title,chartMini);galaxyOverview.append(b);overviewCards.set(id,contacts);
+  b.addEventListener('click',()=>{
+   enterTile(id);cameraX=worldW/2;cameraY=worldH/2;chooseFixedView('region');
+   viewButtons.find(c=>c.dataset.galaxyView==='region')?.focus({preventScroll:true});
+  });
+ }
+ function activeMapShip(){
+  if(escortRide&&escortDetached())return escort;
+  const vessel=picker??transit?.from??(bifrostRequested?bifrostId:pegasusId);
+  if(vessel===bifrostId)return chartBifrost();
+  return shipKnown?{sector:shipSector,x:ship.x,y:ship.y}:null;
+ }
+ function centerActiveMapShip(){
+  const target=activeMapShip();
+  if(!target?.sector||!Object.hasOwn(tiles,target.sector))return false;
+  if(tileId!==target.sector)enterTile(target.sector);
+  cameraX=target.x;cameraY=target.y;return true;
+ }
+ function chooseFixedView(mode){
+  if(mode!=='galaxy'&&!Object.hasOwn(fixedViewSpan,mode))return;
+  viewMode=mode;centerShipPending=mode==='ship'&&!centerActiveMapShip();
+  if(mode==='galaxy'){details.hidden=true;}
+  if(mode==='sector'){cameraX=worldW/2;cameraY=worldH/2;}
+  view.setAttribute('data-fixed-view',mode);
+  if(galaxyOverview)galaxyOverview.hidden=mode!=='galaxy';
+  for(const button of viewButtons)button.setAttribute('aria-pressed',String(button.dataset.galaxyView===mode));
+  scale=fixedScale(mode);render();
+ }
+ function paintGalaxyOverview(){
+  if(viewMode!=='galaxy')return;
+  const contacts={pegasus:shipKnown?{sector:shipSector,x:ship.x,y:ship.y}:null,bifrost:chartBifrost(),resolute:escortDetached()?escort:null};
+  for(const [sector,dots] of overviewCards)for(const [key,dot] of Object.entries(dots)){
+   const pose=contacts[key];dot.hidden=pose?.sector!==sector;
+   if(!dot.hidden){
+    dot.style.left=clamp(pose.x/worldW*100,10,90).toFixed(2)+'%';
+    dot.style.top=clamp(pose.y/worldH*100,12,88).toFixed(2)+'%';
+   }
+  }
  }
  function canLocate(){return shipKnown&&(helmMode||!['connecting','unavailable','stale'].includes(flightPhase));}
  function renderLocate(){
@@ -720,11 +909,12 @@
   changed(center,'aria-label',away?'Go to Carrier':'Locate carrier');
   changed(center,'title',away?'View the carrier in '+tiles[shipSector].name:ready?'Center the chart on the carrier':'Carrier signal unavailable');
   changed(view,'data-carrier-away',String(away));
-  const copy=helmMode?'HELM TEST · TAP SPACE TO STEER':away?'CARRIER OFF THIS CHART':'DRAG / PINCH · TAP TO INSPECT';
+  const copy=helmMode?'HELM TEST · TAP SPACE TO STEER':away?'CARRIER OFF THIS CHART':'DRAG · TAP TO INSPECT';
   if(hint.textContent!==copy)hint.textContent=copy;
  }
  function render(){
-  renderLocate();
+  if(centerShipPending&&centerActiveMapShip())centerShipPending=false;
+  paintGalaxyOverview();renderLocate();
   const w=width/worldToScreen(),h=height/worldToScreen();
   cameraX=w>=worldW?worldW/2:clamp(cameraX,w/2,worldW-w/2);
   cameraY=h>=south-north?(north+south)/2:clamp(cameraY,north+h/2,south-h/2);
@@ -747,7 +937,7 @@
    crossPin.removeAttribute('display');
    changed(pirateHit,'r',hit);
   }else{changed(piratePin,'display','none');changed(crossPin,'display','none');}
-  const free=tileId===crosswind.sector&&!picker&&!transit?crosswindRouteAt(Date.now()):null;
+  const free=tileId===crosswind.sector&&!picker&&!transit?crosswindRouteAt(localAge()):null;
   if(free){
    crosswindPin.removeAttribute('display');
    changed(crosswindPin,'transform',at(free.x,free.y));
@@ -756,21 +946,16 @@
    updateCrosswindStatus(free);
   }else changed(crosswindPin,'display','none');
   changed(cap,'transform',at(ship.x,ship.y));
-  const overview=project(w)>1550,look=(overview?'blip:':'hull:')+scale.toFixed(5);
+  const overview=project(w)>1550,nearView=viewMode==='ship'||viewMode==='local',look=viewMode+':'+scale.toFixed(5);
   if(figure!==look){
    figure=look;
-   if(overview){
-    carrierArt.setAttribute('display','none');blip.removeAttribute('display');
-    blip.setAttribute('transform','scale('+(1/scale).toFixed(3)+')');
-    bifrostArt.setAttribute('display','none');bifrostBlip.removeAttribute('display');
-    bifrostBlip.setAttribute('transform','scale('+(1/scale).toFixed(3)+')');
-   }else{
-    blip.setAttribute('display','none');carrierArt.removeAttribute('display');
-    const transform='scale('+(clamp(.26+scale*1.05,.57,.76)/scale).toFixed(3)+')';
-    carrierArt.setAttribute('transform',transform);
-    bifrostBlip.setAttribute('display','none');bifrostArt.removeAttribute('display');
-    bifrostArt.setAttribute('transform',transform);
-   }
+   changed(blip,'display','none');changed(bifrostBlip,'display','none');
+   carrierArt.removeAttribute('display');bifrostArt.removeAttribute('display');
+   const scaleFactor=(viewMode==='ship'?1.15:viewMode==='local'?.83:.71)/scale;
+   const transform='scale('+scaleFactor.toFixed(3)+')';
+   changed(carrierArt,'transform',transform);changed(bifrostArt,'transform',transform);
+   for(const face of [carrierFace,bifrostFace,escortFace])if(face)changed(face,'display',nearView?'none':'inline');
+   for(const sprite of [pegasusChibi,bifrostChibi,escortChibi])if(sprite)changed(sprite,'display',nearView?'inline':'none');
   }
   const shownBifrost=chartBifrost();
   if(shownBifrost?.sector===tileId){
@@ -780,15 +965,22 @@
   const onScreen=shipKnown&&shipSector===tileId;
   if(onScreen){if(cap.getAttribute('display')==='none')cap.removeAttribute('display');}
   else changed(cap,'display','none');
+  if(escortPin){
+   const visible=escortDetached()&&tileId===escort.sector;
+   changed(escortPin,'display',visible?'inline':'none');
+   if(visible){changed(escortPin,'transform',at(escort.x,escort.y));changed(escortInk,'transform','scale('+(1/scale).toFixed(3)+')');}
+  }
   paintArmadaStars(overview);
   const next=helmMode?travel:planPoint;
   if(onScreen&&next&&Math.hypot(next.x-ship.x,next.y-ship.y)>8){
    if(course.getAttribute('display')==='none')course.removeAttribute('display');
    changed(course,'d','M'+point(ship.x,ship.y)+'L'+point(next.x,next.y));
   }else changed(course,'display','none');
-  const maxed=scale>=base*2.5-1e-5,mined=scale<=scaleLimit(0)+1e-5;
-  if(plus.disabled!==maxed)plus.disabled=maxed;
-  if(minus.disabled!==mined)minus.disabled=mined;
+  if(supplyCourse){
+   const visible=shipKnown&&supplyTarget&&tileId==='reach'&&['pan','ready'].includes(supplyScene?.phase);
+   changed(supplyCourse,'display',visible?'inline':'none');
+   if(visible){const origin=supplyPose();if(origin)changed(supplyCourse,'d','M'+point(origin.sector==='reach'?origin.x:worldW-12,origin.y)+'L'+point(supplyTarget.x,supplyTarget.y));}
+  }
   if(scaleShown!==scale){
    scaleShown=scale;
    const unit=[20,50,100,200,500,1000].find(n=>n*worldToScreen()>=43)??1000;
@@ -803,7 +995,7 @@
    stripMotion.textContent=text;stripMotion.setAttribute('data-motion',motion);
   }
   if(stripSpeed&&stripSpeed.textContent!==speed)stripSpeed.textContent=speed;
-  if(stripSector){const sector=shipKnown?tiles[shipSector].name:'Shared chart';if(stripSector.textContent!==sector)stripSector.textContent=sector;}
+  if(stripSector){const sector=shipKnown?tiles[shipSector].name:'Private chart';if(stripSector.textContent!==sector)stripSector.textContent=sector;}
   if(stripDestination){
    const to=!helmMode&&destination&&(flightPhase==='cruising'||flightPhase==='transit')?'To '+destination:'';
    if(stripDestination.hidden!==!to)stripDestination.hidden=!to;
@@ -812,13 +1004,9 @@
  }
  function fit(){
   const rect=view.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  const ratio=scale/base;
   width=rect.width;height=rect.height;
-  const framingHeight=width<690?Math.min(height,width*1.22):height;
-  base=Math.max(width/1050,framingHeight/756);
-  scale=scaleLimit(!hasFitted&&width<690?width/1250:base*ratio);hasFitted=true;render();
+  scale=fixedScale(viewMode);hasFitted=true;render();
  }
- function adjust(factor){scale=scaleLimit(scale*factor);render();}
  const tileCode=w=>String(w.col).padStart(2,'0')+' · '+String(w.row).padStart(2,'0');
  function enterTile(id,arrival=false){
   tileId=id;const record=tile();chosen=null;details.hidden=true;
@@ -879,8 +1067,8 @@
   if(gap<5){ship.speed=0;travel=null;}
  }
  const phaseText={cruising:'Carrier cruising under crew control.',holding:'Carrier holding position before its next course.',
-  transit:'The carrier is crossing into the next sector.',connecting:'Connecting to the shared chart.',
-  unavailable:'The shared carrier signal is unavailable.',stale:'Signal lost. Showing the last known position.'};
+  transit:'The carrier is crossing into the next sector.',connecting:'Loading your private chart.',
+  unavailable:'The local carrier position is unavailable.',stale:'Signal lost. Showing the last known position.'};
  function syncSurvey(snapshot){
   if(!snapshot?.corsairSurveyed||surveyed.has(corsair.id))return;
   surveyed.add(corsair.id);
@@ -929,12 +1117,34 @@
   if(helmMode){const count=Math.max(1,Math.ceil(dt/.032));for(let n=0;n<count;n++)localFlight(dt/count);}
   else useShared(snapshot,Math.min(dt,.05));
   useBifrost(bifrostOnline?.sample(now));
+  if(escortTest){
+   advanceEscortPatrol(dt);
+   const previousSector=escort.sector,rejoined=stepEscort(escort,escort.mode==='returning'?escortCarrier(escortDestination):null,dt);
+   if(rejoined||escortDetached()&&Date.now()-escortSavedAt>=2000)saveEscort();
+   if(escortRide&&escortDetached()){
+    if(chosen!==escortId||tileId!==escort.sector)pick(escortId,true,false);
+    const f=Math.min(1,dt*5);
+    cameraX+=(escort.x-cameraX)*f;cameraY+=(escort.y-cameraY)*f;
+   }
+   if(escortRide&&now>=escortRidePing){
+    escortRidePing=now+350;
+    const phase=escort.mode==='returning'?'rendezvous':escort.mode==='independent'?'departed':escort.attachedTo===escortDestination?'arrived':'waiting';
+    postEscortRide(phase,phase==='arrived'?0:escortRideEstimate());
+   }
+   if(rejoined&&(chosen===escortId||chosen==='home'||chosen===bifrostId))pick(escortDestination===pegasusId?'home':escortDestination,chosen===escortId,true);
+   else if(chosen===escortId&&previousSector!==escort.sector)updateDetail();
+   escortControls();
+  }
+  const supply=supplyOrder();
+  if(supply?.stationId&&!supply.voyage)window.RiftMissions.ensureSupplyVoyage?.();
+  advanceSupply(now,supply);
+  paintSupplyAction();
   if(now>=nextRangeRefresh){
    nextRangeRefresh=now+500;
    updateFlightLink(vesselAt(chosen));updateCrossAction();paintEventAge();
    if(!details.hidden&&(find(chosen)?.resupplyFor||chosen==='home'||chosen===bifrostId))updatePortStatus();
   }
-  paintTransit(snapshot);refreshCross(now);updateCarrierStrip();render();
+  paintTransit(snapshot);updateCarrierStrip();render();
  }
  function steer(x,y){
   if(!helmMode)return;
@@ -948,12 +1158,119 @@
   helmMode=!helmMode;travel=null;
   helm.setAttribute('aria-pressed',String(helmMode));
   helm.textContent=helmMode?'Release Helm':'Take Helm';
-  if(helmMode){ship.speed=0;locate();announce('Local helm test. The shared carrier keeps moving independently.');}
+  if(helmMode){ship.speed=0;locate();announce('Helm practice. Release Helm to return to the carrier’s patrol.');}
   else{useShared(snapshot,0,true);if(!snapshot?.sector){shipKnown=false;cap.setAttribute('display','none');}}
   updateCarrierStrip();render();
  });
  function locate(){if(!canLocate())return;if(tileId!==shipSector)enterTile(shipSector);cameraX=ship.x;cameraY=ship.y;render();}
- plus.addEventListener('click',()=>adjust(1.44));minus.addEventListener('click',()=>adjust(1/1.44));
+
+ const supplyRead=get('supply-chart-listen'),speech=window.speechSynthesis;
+ const chapter=window.RiftStoryBook?.chapters?.supply;
+ const canSpeak=!!speech&&typeof SpeechSynthesisUtterance==='function';
+ let callAudio=null,callSpeech=null;
+ function stopSupplyCall(){
+  if(callAudio){callAudio.pause();callAudio=null;}
+  if(callSpeech){callSpeech=null;speech.cancel();}
+  supplyBrief?.removeAttribute('data-speaking');
+ }
+ function speakSupply(){
+  stopSupplyCall();
+  const scene=supplyScene;
+  const start=()=>{if(supplyScene===scene&&supplyRead)supplyRead.hidden=true;};
+  const finish=()=>{if(supplyScene===scene)supplyBrief?.removeAttribute('data-speaking');};
+  if(chapter?.chartAudio){
+   const audio=new Audio(chapter.chartAudio);callAudio=audio;
+   const unavailable=()=>{if(callAudio===audio){callAudio=null;finish();if(supplyRead&&supplyScene===scene)supplyRead.hidden=false;}};
+   audio.addEventListener('playing',()=>{if(callAudio===audio)start();},{once:true});
+   audio.addEventListener('ended',()=>{if(callAudio===audio)finish();},{once:true});
+   audio.addEventListener('error',unavailable,{once:true});
+   audio.play().catch(unavailable);
+  }else if(canSpeak&&chapter?.chart&&supplyTarget){
+   const voice=new SpeechSynthesisUtterance(chapter.chart.replace('{station}',supplyTarget.name));
+   callSpeech=voice;voice.lang='en';voice.rate=.96;
+   voice.onstart=()=>{if(callSpeech===voice)start();};
+   voice.onend=voice.onerror=()=>{if(callSpeech===voice){callSpeech=null;finish();}};
+   try{speech.speak(voice);}catch{callSpeech=null;finish();}
+  }
+ }
+ function supplyPanDue(scene,now){
+  const cue=chapter?.chartPanAt??8;
+  if(!chapter?.chartAudio||!callAudio)return now-scene.at>=cue*1000;
+  const time=callAudio.currentTime;
+  if(time>=cue)return true;
+  if(scene.mediaTime!==time){scene.mediaTime=time;scene.lastMediaMove=now;}
+  // Don’t block Go To if loading or autoplay fails. When audio plays, use the recording’s clock.
+  return now-(scene.lastMediaMove??scene.at)>=10000;
+ }
+ function paintSupplyAction(){
+  if(!supplyAction||supplyScene?.phase!=='ready')return;
+  const inCard=!details.hidden,forMission=chosen===supplyTarget?.id;
+  const host=inCard&&forMission?details:view;
+  if(supplyAction.parentElement!==host)host.append(supplyAction);
+  supplyAction.toggleAttribute('data-in-card',inCard&&forMission);
+  supplyAction.hidden=inCard&&!forMission;
+ }
+ function advanceSupply(now,mission){
+  if(!mission||mission.victoryAt){
+   if(supplyScene){stopSupplyCall();supplyScene=null;supplyTarget=null;supplyBrief.hidden=true;supplyAction.hidden=true;}
+   return;
+  }
+  const origin=supplyPose();
+  if(!origin?.sector||!Object.hasOwn(tiles,origin.sector))return;
+  if(!supplyScene&&hasFitted){
+   const ports=data.filter(w=>w.resupplyFor);
+   supplyTarget=mission.stationId?ports.find(w=>w.id===mission.stationId):
+    ports.sort((a,b)=>Math.hypot(a.x-origin.x-tiles[origin.sector].col*worldW,a.y-origin.y)-Math.hypot(b.x-origin.x-tiles[origin.sector].col*worldW,b.y-origin.y))[0];
+   if(!supplyTarget)return;
+   details.hidden=true;
+   supplyScene={phase:'carrier',at:now};
+  }
+  if(!supplyScene)return;
+  const scene=supplyScene;
+  if(scene.phase==='carrier'||scene.phase==='call'){
+   if(tileId!==origin.sector)enterTile(origin.sector);
+   cameraX=origin.x;cameraY=origin.y;
+   if(scene.phase==='carrier'&&now-scene.at>=1200){
+    scene.phase='call';scene.at=now;
+    supplyBrief.removeAttribute('data-fade');supplyBrief.inert=false;supplyBrief.hidden=false;
+    if(supplyRead){supplyBrief.append(supplyRead);supplyRead.hidden=adalineSupply()||!canSpeak&&!chapter?.chartAudio;}
+    if(adalineSupply()){if(supplyChartText)supplyChartText.textContent='Admiral Adaline: Set course for '+supplyTarget.name+'. Once Bifrost is on station, take the freighter in and bring our supplies home.';}
+    else speakSupply();
+   }else if(scene.phase==='call'&&supplyPanDue(scene,now)){
+    const x=cameraX,y=cameraY;
+    scene.phase='pan';scene.at=now;
+    supplyBrief.setAttribute('data-fade','');supplyBrief.inert=true;
+    if(tileId!=='reach'){enterTile('reach');scene.x=worldW;scene.y=y;}
+    else{scene.x=x;scene.y=y;}
+   }
+  }
+  if(scene.phase==='pan'){
+   const t=motion?.matches?1:clamp((now-scene.at)/2300,0,1),ease=t*t*(3-2*t);
+   if(tileId!=='reach')enterTile('reach');
+   cameraX=interpolate(scene.x,supplyTarget.x,ease);
+   cameraY=interpolate(scene.y,supplyTarget.y,ease);
+   if(t===1){
+    scene.phase='ready';supplyBrief.hidden=true;
+    if(supplyRead)supplyGo.after(supplyRead);
+    pick(supplyTarget.id);paintSupplyAction();
+   }
+  }
+ }
+ supplyRead?.addEventListener('click',()=>{if(supplyScene&&supplyOrder())speakSupply();});
+ window.addEventListener('pagehide',()=>{if(supplyStory)stopSupplyCall();});
+ supplyGo?.addEventListener('click',()=>{
+  const mission=supplyOrder(),target=supplyTarget;
+  const origin=supplyPose();
+  if(!mission||mission.victoryAt||!target||supplyScene?.phase!=='ready'||!origin?.sector)return;
+  if(supplyError)supplyError.hidden=true;
+  const dx=target.x-origin.x-tiles[origin.sector].col*worldW,dy=target.y-origin.y;
+  const edge=Math.abs(dx)>=Math.abs(dy)?(dx>=0?'east':'west'):(dy>=0?'south':'north');
+  if(!window.RiftMissions.plotSupply(window.RiftMissions.generation(),target.id,edge,origin)){
+   if(supplyError)supplyError.hidden=false;return;
+  }
+  window.location.assign('./index.html?hangar=carrier&vessel='+(adalineSupply()?'bifrost':'rift-carrier'));
+ });
+ for(const button of viewButtons)button.addEventListener('click',()=>chooseFixedView(button.dataset.galaxyView));
  center.addEventListener('click',locate);bifrostButton?.addEventListener('click',()=>pick(picker?pickerTarget:quickCapital,true,true));
  if(capitalNext&&!picker&&!transit){
   capitalNext.hidden=false;
@@ -982,22 +1299,18 @@
   if(moves[e.key]){const [x,y]=moves[e.key];cameraX+=86*x/worldToScreen();cameraY+=86*y/worldToScreen();render();e.preventDefault();}
   else if(e.key==='Home'){locate();e.preventDefault();}
   else if(e.key==='Enter'&&helmMode){steer(cameraX,cameraY);e.preventDefault();}
-  else if(e.key==='+'||e.key==='-'){adjust(e.key==='+'?1.44:1/1.44);e.preventDefault();}
  });
  function offset(x,y){
   const rect=view.getBoundingClientRect();
   return {x:x-rect.left-width/2,y:y-rect.top-height/2};
  }
  function rebase(moved=false){
-  const [a,b]=pointers.values();if(!a){gesture=null;return;}
-  if(b){
-   const midpoint=offset((a.x+b.x)/2,(a.y+b.y)/2);
-   gesture={type:'pinch',gap:Math.max(12,Math.hypot(a.x-b.x,a.y-b.y)),scale,
-    x:cameraX+midpoint.x/worldToScreen(),y:cameraY+midpoint.y/worldToScreen()};
-  }else gesture={type:'drag',x:a.x,y:a.y,cameraX,cameraY,moved};
+  const [a]=pointers.values();if(!a){gesture=null;return;}
+  gesture={type:'drag',x:a.x,y:a.y,cameraX,cameraY,moved};
  }
  chart.addEventListener('pointerdown',e=>{
-  if(transit||e.button!==0||pointers.has(e.pointerId)||pointers.size>=2)return;
+  if(transit||escortRide||viewMode==='galaxy'||e.button!==0)return;
+  if(pointers.size){if(gesture)gesture.moved=true;return;}
   const id=e.target?.closest?.('[data-location]')?.getAttribute('data-location');
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,id});
   try{chart.setPointerCapture(e.pointerId);}catch{}
@@ -1006,12 +1319,6 @@
  const move=e=>{
   const finger=pointers.get(e.pointerId);if(!finger||!gesture||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
   finger.x=e.clientX;finger.y=e.clientY;
-  if(gesture.type==='pinch'){
-   const [a,b]=pointers.values();if(!b)return;
-   const mid=offset((a.x+b.x)/2,(a.y+b.y)/2);
-   scale=scaleLimit(gesture.scale*Math.max(12,Math.hypot(a.x-b.x,a.y-b.y))/gesture.gap);
-   cameraX=gesture.x-mid.x/worldToScreen();cameraY=gesture.y-mid.y/worldToScreen();render();return;
-  }
   const x=finger.x-gesture.x,y=finger.y-gesture.y;
   if(!gesture.moved&&Math.hypot(x,y)<6)return;
   gesture.moved=true;view.classList.add('dragging');
@@ -1052,9 +1359,7 @@
  }
  for(const event of ['pageshow','storage','rift:walletchange'])window.addEventListener(event,refreshCaptainAlert);
  refreshCaptainAlert();
- window.addEventListener('pageshow',()=>{for(const id of vessels.keys())loadManpower(id);});
- window.setInterval?.(()=>{if(!details.hidden)loadManpower(vesselAt(chosen));},15000);
  motion?.addEventListener?.('change',render);
- fit();enterTile('reach');useShared(online?.sample(),0);useBifrost(bifrostOnline?.sample());updateCarrierStrip();render();refreshParking();refreshCross(0);window.requestAnimationFrame(advance);
- for(const id of vessels.keys()){loadManpower(id);paintIdentity(id);loadIdentity(id).then(updatePickerLabel).catch(()=>{});}
+ fit();enterTile('reach');useShared(online?.sample(),0);useBifrost(bifrostOnline?.sample());updateCarrierStrip();render();refreshParking();window.requestAnimationFrame(advance);
+ for(const id of vessels.keys()){paintIdentity(id);loadIdentity(id).then(updatePickerLabel).catch(()=>{});}
 })();

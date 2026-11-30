@@ -1,10 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-test('hangar uses a fixed, non-blocking stock overlay without changing the cockpit tally',()=>{
+test('hangar uses an anchored, non-blocking stock overlay without changing the cockpit tally',()=>{
  const page=read('index.html');
- assert.match(page,/#hangar-unload-slot\{position:fixed;[^}]*width:min\(228px,[^}]*pointer-events:none/);
+ assert.match(page,/#hangar-unload-slot\{position:absolute;[^}]*inset-block-start:clamp\(14px,4vw,22px\);inset-inline-start:50%;[^}]*width:min\(280px,[^}]*pointer-events:none/);
  assert.match(page,/#hangar-unload-slot #supply-unload-retry:not\(\[hidden\]\)\{pointer-events:auto;min-height:44px\}/);
- assert.match(page,/<dialog id="hangar"[^>]*>\s*<div id="hangar-unload-slot"><\/div>\s*<div class="hangar-interior">/);
+ assert.match(page,/id="player-hangar-view"[^>]*>\s*<div id="hangar-unload-slot"><\/div>\s*<figure/);
  assert.match(read('game.js'),/const host=inHangar\?document\.getElementById\('hangar-unload-slot'\):supplyHud/);
 });
 test('only the main menu can show and launch an unlocked replay, using the same no-reward route',()=>{

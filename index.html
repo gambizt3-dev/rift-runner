@@ -160,7 +160,8 @@
  #supply-unload-tally:not([hidden]){display:grid;flex:1 0 100%;box-sizing:border-box;gap:4px;padding:8px;margin-top:1px;border:1px solid #447584;border-radius:7px;background:#081d2a;color:#eefeff}
  #hangar-unload-slot:empty,#hangar-unload-slot:has(> [hidden]){display:none}
  /* Float over the deck without adding height or blocking the controls underneath. */
- #hangar-unload-slot{position:fixed;z-index:4;inset-inline-end:max(calc(var(--hangar-end) + 9px),calc((100% - 1010px)/2 + 9px));inset-block-end:calc(var(--hangar-bottom) + 9px);width:min(228px,calc(100% - var(--hangar-start) - var(--hangar-end) - 18px));pointer-events:none}
+ #player-hangar-view{position:relative}
+ #hangar-unload-slot{position:absolute;z-index:1;inset-block-start:clamp(14px,4vw,22px);inset-inline-start:50%;transform:translateX(-50%);width:min(280px,calc(100% - 48px));pointer-events:none}
  #hangar-unload-slot>#supply-unload-tally:not([hidden]){margin:0;padding:6px 8px;gap:3px;background:#081d2aeF;box-shadow:0 4px 14px #02080ba8}
  #hangar-unload-slot #supply-unload-tally [data-resource]{grid-template-columns:18px minmax(32px,1fr) auto minmax(26px,auto);gap:4px;font-size:11px}
  #hangar-unload-slot #supply-unload-tally img{width:17px;height:17px}
@@ -903,7 +904,6 @@
  <iframe id="fighter-transit-chart" title="Galaxy Map" tabindex="-1"></iframe>
 </section>
 <dialog id="hangar" class="hangar" aria-labelledby="hangar-title">
-<div id="hangar-unload-slot"></div>
 <div class="hangar-interior">
 <header class="hangar-head">
 <div><p id="hangar-bay-heading" class="hangar-kicker">PERSONAL FIGHTER BAY · 01</p><h2 id="hangar-title" tabindex="-1">Hangar</h2></div>
@@ -929,6 +929,7 @@
  <img class="guest-hangar-deck" src="./hangar-service-deck.webp" alt="" width="800" height="1000" loading="lazy" decoding="async">
 </section>
 <div class="hangar-content" id="player-hangar-view" data-fighter="unclaimed" data-bay="01">
+<div id="hangar-unload-slot"></div>
 <figure class="hangar-hero hangar-damaged-bay" id="hangar-damaged-bay" tabindex="-1" aria-label="Damaged Rift-3 Fighter in bay 1 of the Hangar" hidden>
  <div class="hangar-deck-window"><div class="hangar-camera"><div class="hangar-floor-frame" aria-hidden="true"></div><div class="hangar-lift-smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="hangar-fleet" aria-hidden="true">

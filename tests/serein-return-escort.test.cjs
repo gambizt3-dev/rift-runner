@@ -3,7 +3,7 @@ const code=fs.readFileSync(process.env.RIFT_TEST_GAME||require('node:path').join
 function slice(start,end){const i=code.indexOf(start),j=code.indexOf(end,i);a.ok(i>=0&&j>i,start);return code.slice(i,j);}
 test('same silent fighter waits clear of the airlock, joins and crosses into fleet space',()=>{
  const fighter={displayName:'Pegasus · Rift-3 Escort'},ship={phase:'docked'},sortie={sereinEscort:fighter,approach:{exitEdge:'north'}};
- const zone={x:0,y:0,angle:0,unit:1.75,outer:773.5,gateHalf:192.5,cargo:true,docked:true,sortie,ship,mode:{supplyRun:true},bounds:{top:0,bottom:2048,left:0,right:2048}};
+ const zone={x:0,y:0,angle:0,unit:1.75,outer:773.5,gateHalf:192.5,cargo:true,docked:true,departedCargoBerth:true,sortie,ship,mode:{supplyRun:true},bounds:{top:0,bottom:2048,left:0,right:2048}};
  const ctx=vm.createContext({state:'play',supplyZone:zone,capitalShip:null,p:{x:820,y:0,vx:0,vy:0,speed:120,r:22},document:{hidden:false,getElementById:()=>null},elapsed:0,
   supplyWorld:(z,x,y)=>({x:x+z.x,y:y+z.y}),supplyLocal:(z,x,y)=>({x:x-z.x,y:y-z.y}),headingDelta:(a,b)=>b-a,clamp:(a,l,h)=>Math.min(h,Math.max(l,a)),
   sereinCinema:()=>null,arena:{...zone.bounds},flightMode:null,pendingCarrierSortie:null,arenaScreen:null,tileDirections:{north:[0,-1]},
@@ -11,10 +11,14 @@ test('same silent fighter waits clear of the airlock, joins and crosses into fle
   stopSupplyApproachVoice(){},stopSupplyTrafficVoice(){},stopSupplyDockVoice(){throw Error('Tessa cut off across boundary');},captureFleetBackdropOnEntry(){},fetchSupplyStock(){}
  });
  const run=s=>vm.runInContext(s,ctx);
- run(slice('function stageSereinReturnEscort','function beginSereinDeparture')+slice('function leaveSupplyZone','function atSupplyAirlock'));
+ run(slice('const sereinReturnHold=','function beginSereinDeparture')+slice('function leaveSupplyZone','function atSupplyAirlock'));
  run('stageSereinReturnEscort(supplyZone)');a.equal(zone.returnEscort.fighter,fighter);a.equal(run('activeSereinEscort()'),null);
  zone.docked=false;ctx.p.x=zone.outer+32*zone.unit;run('updateSereinReturnEscort(.016)');a.equal(run('activeSereinEscort()'),fighter);a.equal(zone.returnEscort.joined,false);a.ok(fighter.x>zone.outer);
- ctx.p.x=zone.outer+70*zone.unit;run('updateSereinReturnEscort(.016)');a.equal(zone.returnEscort.joined,true);
+ ctx.p.x=zone.outer+114*zone.unit;run('updateSereinReturnEscort(.016)');a.equal(zone.returnEscort.joined,false,'no rendezvous next to the airlock');
+ a.equal(run('sereinReturnGateReady(supplyZone,{x:sereinReturnExit(supplyZone),y:0})'),false,'cannot skip the join');
+ ctx.p.x=fighter.x+12;ctx.p.y=fighter.y;run('updateSereinReturnEscort(.016)');a.equal(zone.returnEscort.joined,true);
+ a.equal(run('sereinReturnGateReady(supplyZone,{x:sereinReturnExit(supplyZone)-1,y:0})'),false,'the return route extends beyond the escort');
+ a.equal(run('sereinReturnGateReady(supplyZone,{x:sereinReturnExit(supplyZone)+1,y:0})'),true);
  zone.farewell={departureVoice:true};zone.departedCargoBerth=true;run('leaveSupplyZone(supplyZone)');
  a.equal(ctx.capitalShip,ship);a.equal(run('activeSereinEscort()'),fighter);a.equal(ship.supplyDepartureRadio.farewell,zone.farewell);
  ctx.p.y+=180;const start=fighter.y;run('updateSereinReturnEscort(.16)');a.ok(fighter.y>start);
@@ -55,7 +59,8 @@ test('Leena warns on the return flight before a temporary port-side spawn passes
  run(slice('const leenaTrafficCard=','function activeSereinEscort'));
  run('updateSereinLeenaTraffic()');a.equal(actor.leena,undefined);
  run('supplyZone=null;updateSereinLeenaTraffic()');a.equal(actor.leena,undefined,'Tessa still on the channel');
- run('elapsed=20;updateSereinLeenaTraffic()');a.equal(card.hidden,true,'wait briefly for voice');a.equal(actor.leena,undefined);
+ run('elapsed=20;updateSereinLeenaTraffic()');a.equal(actor.leena,undefined,'wait for the whole farewell exchange');
+ ship.supplyDepartureRadio.farewell.closed=true;run('updateSereinLeenaTraffic()');a.equal(card.hidden,true,'wait briefly for voice');a.equal(actor.leena,undefined);
  cx.audioReady=true;run('updateSereinLeenaTraffic()');a.equal(card.hidden,false);a.ok(actor.leena.audio);a.ok(actor.leena.warnUntil>25.79);a.match(copy.textContent,/Heads up, freighter/);
  a.doesNotMatch(copy.textContent,/Leena/); const {x,y,dx,dy}=actor.leena;const px=x-cx.p.x,py=y-cx.p.y;
  a.ok(Math.abs(px*dx+py*dy-180)<1e-8);a.ok(Math.abs(px*dy-py*dx-91)<1e-8);

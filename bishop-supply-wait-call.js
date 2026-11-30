@@ -5,7 +5,6 @@
  const isHangar=location.pathname.endsWith('/index.html')||location.pathname.endsWith('/');
  if(!mission?.claimSupplyWaitCall||!config||(vessel&&vessel!=='rift-carrier')||(isHangar&&query.get('hangar')!=='carrier'))return;
  let card=null,button=null,audio=null,ctx=null,phase='idle',token=0,cleanup=null,shownOrder=null,closeWake=null;
- const speech=window.speechSynthesis,canSpeak=!!speech&&typeof SpeechSynthesisUtterance==='function';
  const soundOn=()=>{try{return localStorage.getItem('rift-runner.sound.v1')!=='off';}catch{return true;}};
  if(config.audio){audio=new Audio(config.audio);audio.preload='none';}
  function unlock(){
@@ -19,7 +18,7 @@
  function stop(){
   closeWake?.();closeWake=null;
   token++;clearTimeout(cleanup);cleanup=null;
-  if(audio){audio.pause();audio.onended=null;audio.onerror=null;}else if(phase==='playing')speech?.cancel();
+  if(audio){audio.pause();audio.onended=null;audio.onerror=null;}
   card?.remove();card=null;button=null;phase='idle';shownOrder=null;
  }
  function fadeAfter(ms){
@@ -36,11 +35,7 @@
    (window.RiftRadioCodec?.media(audio,ctx,ctx?.destination,()=>token===id&&!!card&&soundOn()&&!document.hidden)??audio.play()).then(()=>{if(token===id)fadeAfter((Number.isFinite(audio.duration)?audio.duration:8)*1000+4000);}).catch(blocked);
    return;
   }
-  if(canSpeak){
-   const line=new SpeechSynthesisUtterance(config.text);line.rate=.96;line.lang='en';
-   line.onstart=()=>{if(token===id)fadeAfter(14000);};line.onend=done;line.onerror=blocked;
-   fadeAfter(11000);try{speech.speak(line);}catch{blocked();}
-  }else blocked();
+  blocked();
  }
  function openCall(order){
   phase='ring';shownOrder=order.acceptedAt;const id=++token;
@@ -52,10 +47,15 @@
   const begin=voiced=>{
    if(token!==id||!card)return;
    if(!mission.claimSupplyWaitCall(mission.generation(),order.acceptedAt,Date.now())){stop();return;}
-   phase='ready';button.hidden=!soundOn()||(!audio&&!canSpeak);
+   phase='ready';button.hidden=!soundOn()||!audio;
    if(voiced){unlock();voice();}else stop();
   };
   button.addEventListener('click',()=>{unlock();voice();});card.append(frame,name,button);mount();
+  if(!audio){
+   const copy=document.createElement('span');copy.textContent=config.text;card.append(copy);
+   if(!mission.claimSupplyWaitCall(mission.generation(),order.acceptedAt,Date.now())){stop();return;}
+   phase='ready';fadeAfter(8500);return;
+  }
   closeWake=window.RiftStoryWake?.({
    title:'Incoming call from Admiral Bishop',detail:'Tap once to hear the Supply Run update.',
    wake:()=>begin(true),skip:()=>begin(false)

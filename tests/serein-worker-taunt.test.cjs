@@ -1,12 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),a=require('node:assert/strict');
 const js=fs.readFileSync(__dirname+'/../serein-dock-concept.js','utf8'),html=fs.readFileSync(__dirname+'/../serein-dock-concept.html','utf8');
-a.match(html,/worker-audio-2/);a.match(html,/id="worker-taunt" role="status" hidden/);
+a.match(html,/worker-audio-3/);a.match(html,/id="worker-taunt" role="status" hidden/);
 const hand=js.match(/ if\(held&&\(x!==px\|\|y!==py\)\).*queueWorkerTaunt\(held.prop\);.*}/)[0];
 const assets=vm.createContext({window:{}});vm.runInContext(fs.readFileSync(__dirname+'/../serein-assets.js','utf8'),assets);
 const crate=assets.window.SereinAssets.props.find(x=>x.movable&&!x.staysOnDeck);a.ok(crate);
 const e={hidden:true,style:{}};let started=0,stopped=0;const clip={duration:4.52};
 const audio={state:'running',decodeAudioData:async()=>clip,createGain:()=>({gain:{},connect(){},disconnect(){}}),createBufferSource:()=>({connect(){},disconnect(){},start(){started++;},stop(){stopped++;}})};
-const cx=vm.createContext({document:{hidden:false,querySelector:k=>k==='#worker-taunt'?e:null},cargoMission:true,bayWorker:{},bare:false,inCockpit:false,cockpitPhase:null,launchState:null,cargoSceneSuspended:false,driving:false,workerVoiceSource:null,talkingToWorker:()=>false,last:100,bootAudio:audio,audioSaved:audio,roomSoundOn:()=>true,workerNear:()=>true,status:{},dt:.03,t:100,view:{h:600},canvas:{offsetTop:50,dataset:{}},fetch:async url=>{a.match(url,/^\.\/serein-bay-worker-(taunt|grunt)\.mp3$/);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(32)};},held:{prop:{...crate},ox:0,oy:0},x:5,y:5,px:5,py:5});
+const cx=vm.createContext({document:{hidden:false,getElementById:()=>null,querySelector:k=>k==='#worker-taunt'?e:null},cargoMission:true,bayWorker:{},bare:false,inCockpit:false,cockpitPhase:null,launchState:null,cargoSceneSuspended:false,driving:false,workerVoiceSource:null,talkingToWorker:()=>false,last:100,bootAudio:audio,audioSaved:audio,roomSoundOn:()=>true,workerNear:()=>true,status:{},dt:.03,t:100,view:{h:600},canvas:{offsetTop:50,dataset:{}},fetch:async url=>{a.match(url,/^\.\/serein-bay-worker-(taunt|grunt)\.mp3$/);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(32)};},held:{prop:{...crate},ox:0,oy:0},x:5,y:5,px:5,py:5});
 const run=code=>vm.runInContext(code,cx);
 run(js.slice(js.indexOf('async function waitDockSound('),js.indexOf('const dockSoundButton='))+js.slice(js.indexOf('const workerTaunt='),js.indexOf('const workerNear=')));
 const tick=()=>new Promise(r=>setImmediate(r));

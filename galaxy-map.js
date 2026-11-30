@@ -1245,14 +1245,13 @@
  });
  function locate(){if(!canLocate())return;if(tileId!==shipSector)enterTile(shipSector);cameraX=ship.x;cameraY=ship.y;render();}
 
- const supplyRead=get('supply-chart-listen'),supplyReadControls=get('supply-chart-controls'),supplySkip=get('supply-chart-continue'),speech=window.speechSynthesis;
+ const supplyRead=get('supply-chart-listen'),supplyReadControls=get('supply-chart-controls'),supplySkip=get('supply-chart-continue');
  const chapter=window.RiftStoryBook?.chapters?.supply;
- const canSpeak=!!speech&&typeof SpeechSynthesisUtterance==='function';
- let callAudio=null,callSpeech=null,closeSupplyWake=null;
+ let callAudio=null,closeSupplyWake=null;
  function stopSupplyCall(){
   if(callAudio){callAudio.pause();callAudio=null;}
-  if(callSpeech){callSpeech=null;speech.cancel();}
   supplyBrief?.removeAttribute('data-speaking');
+  if(supplyChartText)supplyChartText.hidden=false;
  }
  function speakSupply(){
   stopSupplyCall();
@@ -1260,6 +1259,7 @@
   const start=()=>{
    if(supplyScene!==scene)return;
    scene.voiceState='playing';scene.lastMediaMove=performance.now();
+   if(supplyChartText)supplyChartText.hidden=true;
    if(supplyRead)supplyRead.hidden=true;
    if(supplySkip)supplySkip.hidden=true;
   };
@@ -1270,6 +1270,7 @@
   const unavailable=()=>{
    if(supplyScene!==scene)return;
    scene.voiceState='blocked';
+   if(supplyChartText)supplyChartText.hidden=false;
    if(supplyRead){supplyRead.textContent='Play Bishop’s briefing';supplyRead.hidden=false;}
    if(supplySkip)supplySkip.hidden=false;
   };
@@ -1282,15 +1283,9 @@
    audio.addEventListener('playing',()=>{if(callAudio===audio)start();});
    audio.addEventListener('ended',()=>{if(callAudio===audio){scene.voiceState='finished';finish();}},{once:true});
    audio.addEventListener('error',fail,{once:true});
+   audio.addEventListener('pause',()=>{if(callAudio===audio&&supplyChartText)supplyChartText.hidden=false;});
    try{audio.play().catch(fail);}catch{fail();}
-  }else if(canSpeak&&chapter?.chart&&supplyTarget){
-   const voice=new SpeechSynthesisUtterance(chapter.chart.replace('{station}',supplyTarget.name));
-   callSpeech=voice;voice.lang='en';voice.rate=.96;
-   voice.onstart=()=>{if(callSpeech===voice)start();};
-   voice.onend=()=>{if(callSpeech===voice){callSpeech=null;scene.voiceState='finished';finish();}};
-   voice.onerror=()=>{if(callSpeech===voice){callSpeech=null;unavailable();}};
-   try{speech.speak(voice);}catch{callSpeech=null;unavailable();}
-  }else unavailable();
+  }else{scene.voiceState='finished';if(supplyRead)supplyRead.hidden=true;if(supplySkip)supplySkip.hidden=false;}
  }
  function supplyPanDue(scene,now){
   if(scene.skipAudio||scene.voiceState==='finished')return true;

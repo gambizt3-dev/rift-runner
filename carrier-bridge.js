@@ -220,6 +220,14 @@
   };
   try{clip.play()?.catch(failed);}catch(error){failed(error);}
  }
+ function syncSupplyBriefingCaption(){
+  const text=get('mission-orders');if(!text)return;
+  text.hidden=!!(shown==='supply'&&voice&&voice.getAttribute('src')===story?.supply?.audio&&!voice.paused&&!voice.ended&&cueSoundAllowed());
+ }
+ for(const type of ['playing','pause','ended','waiting','error','emptied'])voice?.addEventListener(type,()=>{
+  if(type==='waiting'||type==='error'||type==='emptied'){const text=get('mission-orders');if(text)text.hidden=false;}
+  else syncSupplyBriefingCaption();
+ });
  const playVoice=(url=starterAudio)=>{if(voice&&url){if(voice.getAttribute('src')!==url)voice.src=url;voice.currentTime=0;tryVoice(voice);}};
  let completion=null,completionAttempt=0;
  function stopCompletion(){

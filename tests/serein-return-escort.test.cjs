@@ -51,7 +51,7 @@ test('Leena warns on the return flight before a temporary port-side spawn passes
  const cx=vm.createContext({flightMode:{supplyRun:true},capitalShip:ship,supplyZone:{},elapsed:15,state:'play',
   p:{x:450,y:450,vx:71,vy:45},arena:{left:0,right:1200,top:0,bottom:1200},cargoBayOn:()=>false,
   document:{hidden:false,getElementById:()=>card},civilianFreighter:{id:'civ'},smoothBerth:x=>Math.min(1,Math.max(0,x)),
-  landingRequest:null,supplyDockVoice:null,battleAudioOpen:()=>true,
+  landingRequest:null,supplyDockVoice:null,battleAudioOpen:()=>true,isAudibleRecording:()=>true,
   readySupplyRadio:()=>({buffer:cx.audioReady?{}:null}),window:{},master:{},
   playPreparedSupplyRadio:(src,finish)=>{a.equal(src,'./serein-leena-pegasus-load.mp3');cx.voiceEnd=finish;return {duration:5.799125,pause(){}};}
  });

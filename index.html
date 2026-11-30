@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-return-escort-3" defer></script>
+<script src="game.js?v=recorded-voices-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -506,7 +506,7 @@
 </style>
 <style>#career-promotion:not([hidden]){position:fixed;z-index:45;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);padding:8px 15px;border:1px solid #e9ca79;border-radius:9px;background:#102634f5;color:#fce8ad;text-align:center;pointer-events:none;box-shadow:0 3px 16px #000a;font:700 15px/1.25 system-ui}#career-promotion small{display:block;margin-top:4px;color:#e0eee9;font:500 12px/1.3 system-ui}</style>
 <link rel="stylesheet" href="./bishop-supply-wait-call.css?v=vale-1">
-<script src="./bishop-supply-wait-call.js?v=story-wake-1" defer></script>
+<script src="./bishop-supply-wait-call.js?v=recorded-voices-1" defer></script>
 <style>
 #supply-hangar-start:not([hidden]){display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;box-sizing:border-box;padding:9px 12px;margin:9px 12px 5px;border-radius:8px;background:#14353d;border:1px solid #67aeb3;color:#e4ffff}
 #supply-hangar-start small{display:block;margin-top:4px;color:#bde1e4}
@@ -533,6 +533,7 @@
 #unused-legacy-serein-radio img{width:clamp(48px,9vw,62px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}
 #unused-legacy-serein-radio small{display:block;margin-top:4px;color:#c7e8ed}
 @media(pointer:coarse){#unused-legacy-serein-radio:not([hidden]){top:66px}}
+#supply-pilot-call-text:not([hidden]),#supply-dockmaster-text:not([hidden]),[data-supply-zone] #landing-request-copy:not([hidden]),#arena-screen[data-supply-voice-captions] :is(#landing-request-copy,#docking-comms-text):not([hidden]){display:block;position:static;width:min(250px,64vw);height:auto;margin:5px 0 0;padding:7px;white-space:normal;clip-path:none;border-radius:5px;background:#0b1927ed;color:#f1fcff;font:600 12px/1.35 system-ui}
 .docking-comms.pilot-codec{z-index:7;inset-block-start:8px;inset-inline-start:8px}
 .docking-comms.pilot-codec strong{display:block;color:#cefff3;font:700 11px/1.25 system-ui,sans-serif;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding:3px 1px 0}
 .docking-comms,.docking-comms.pilot-codec{inset-block-start:50%;inset-inline-start:max(8px,env(safe-area-inset-left));translate:0 -50%}

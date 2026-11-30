@@ -2003,6 +2003,9 @@ function unlockAudio(onReady,event,keepEnginePress=null){
 }
 const landingRequestRadio=document.getElementById('landing-request-radio'),landingRequestAudio=document.getElementById('landing-request-audio');
 const landingRequestFace=document.getElementById('landing-request-face'),landingRequestName=document.getElementById('landing-request-name'),landingRequestCopy=document.getElementById('landing-request-copy');
+// Captions are the fallback, not a duplicate of an audible supplied take.
+const isAudibleRecording=voice=>!!(soundOn&&!document.hidden&&voice&&!voice.paused&&!voice.ended&&
+ (voice.readyState===undefined||voice.currentTime>0)&&(!voice.context||voice.context.state==='running'));
 const landingRequestClips=Object.freeze({
  male:{src:'./Pilot-Pegasus-Landing-Request-Male.mp3',seconds:5.06775,line:'Landing Control, this is Pegasus Flight. We’re on approach. Requesting clearance to land.'},
  female:{src:'./Pilot-Pegasus-Landing-Request-Female.mp3',seconds:6.03425,line:'Landing Control, this is Pegasus Flight. We’re lined up on approach. Requesting clearance to land.'}
@@ -2041,6 +2044,7 @@ function advanceLandingRequest(){
  const call=landingRequest;
  if(!call)return;
  if(call.ship!==capitalShip||state!=='play'||document.hidden||routeParked||galaxyOverlayActive()||hangarDialog?.open||!(p?.hp>0)){dropLandingRequest();return;}
+ if(landingRequestCopy)landingRequestCopy.hidden=!!(flightMode.supplyRun&&isAudibleRecording(landingRequestAudio));
  if(!call.ended&&elapsed<(call.playing&&soundOn?call.max:call.end))return;
  const useRadio=call.playing&&soundOn;
  dropLandingRequest();
@@ -3287,7 +3291,10 @@ function updateCapitalHud(){
    if(dockingComms.getAttribute('aria-label')!==speaker)dockingComms.setAttribute('aria-label',speaker);
   }
   const reply=rook?'Captain Rook here. 002 Resolute Corvette clears you to dock. Enter the ring and match our speed.':comms;
-  if(dockingCommsText&&dockingCommsText.textContent!==reply)dockingCommsText.textContent=reply;
+  if(dockingCommsText){
+   if(dockingCommsText.textContent!==reply)dockingCommsText.textContent=reply;
+   dockingCommsText.hidden=!!(flightMode.supplyRun&&[dockVoice,dockReturnVoice,landingRequestAudio].some(isAudibleRecording));
+  }
  }
  const stageText=selectedApproach?selectedApproach.note:cancelArmed?'Tap Queue again to cancel':text;
  const status=onBifrost&&!flightMode.fourWay?capitalShip.name+' · '+stageText:stageText;
@@ -3907,6 +3914,7 @@ function syncSereinCinemaAudio(){
   }
  }
  const escortVoice=sereinRadioPlayback;
+ if(sereinRadioCopy)sereinRadioCopy.hidden=!!(radioOpen&&audioOpen&&script?.recording&&escortVoice?.cue===radioCue);
  paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&escortVoice?.cue===radioCue&&escortVoice?script?.recording:null,
   escortVoice?escortVoice.offset+Math.max(0,escortVoice.context.currentTime-escortVoice.at):0);
  if(sereinRevealFx&&(!battleAudioOpen()||!supplyZone||sereinRevealFx.context!==audio)){const fx=sereinRevealFx;sereinRevealFx=null;try{fx.source.stop();}catch{}}
@@ -4065,7 +4073,11 @@ function updateSereinLeenaTraffic(){
  }
  if(leenaTrafficCard){
   leenaTrafficCard.hidden=!active||!z.leena||z.leena.done||elapsed>=z.leena.warnUntil;
-  if(!leenaTrafficCard.hidden&&leenaTrafficCard.querySelector('#serein-leena-copy').textContent!==leenaTrafficLine)leenaTrafficCard.querySelector('#serein-leena-copy').textContent=leenaTrafficLine;
+  if(!leenaTrafficCard.hidden){
+   const copy=leenaTrafficCard.querySelector('#serein-leena-copy');
+   if(copy.textContent!==leenaTrafficLine)copy.textContent=leenaTrafficLine;
+   copy.hidden=isAudibleRecording(z.leena.audio);
+  }
  }
  // Local, decorative traffic only: no roster, collision body, or saved ship ID.
  if(z?.leena&&elapsed>=z.leena.until){z.leena.audio?.pause();z.leena={done:true};}
@@ -4159,7 +4171,7 @@ function openSereinCargoBay(z){
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Serein cargo bay');
   panel.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0a1420;';
   iframe.title='Serein cargo bay';iframe.style.cssText='width:100%;height:100%;border:0;display:block';
-  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=worker-audio-2#'+token;
+  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=worker-audio-3#'+token;
   notice.style.cssText='position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#e8f6ff;background:#0a1420;font:16px system-ui';
   const readout=document.createElement('output');readout.textContent='Opening Serein cargo bay…';notice.setAttribute('role','status');
   back.type='button';back.textContent='Back to cockpit';back.onclick=()=>{if(sereinCargoScene?.token===token){closeSereinCargoBay(true);}};
@@ -4334,7 +4346,6 @@ function supplyPadCanLand(z,pad){
  return Math.abs(along.x)<42*z.unit&&Math.abs(along.y)<31*z.unit&&Math.hypot(p.vx-velocity.x,p.vy-velocity.y)<28;
 }
 const supplyComms=document.getElementById('supply-dockmaster-call'),supplyCommsSay=document.getElementById('supply-dockmaster-text');
-let supplyCommsLine=null;
 const supplyDockFirstPortrait='./tessa-calder-first-contact.webp',supplyDockOffMicPortrait='./tessa-calder-off-mic.webp';
 const supplyDockPilotLine='Tessa, it’s the freighter from Pegasus. We’re coming up on the side airlock. Let us know when we’re clear to dock.';
 const supplyDockRequestAudio=Object.freeze({male:'./Pilot-Serein-Dock-Request-Male.mp3'});
@@ -4445,17 +4456,7 @@ function receiveSupplyClearance(z){
  else{z.cleared=true;z.comms=z.visit?'Serein Control. You are cleared to enter. Follow the marker to the berth.':z.cargo?(z.trafficVessel??'Pegasus')+' freighter, you’re clear to return to the berth. Follow the marker and slow down.':'This is Tessa, dock control. You’re cleared through the side opening. Enter the marked zone in the airlock, slow down, then dock.';}
  z.commsUntil=elapsed+7;
  tone('sine',720,980,.10,.12);
- if(soundOn&&!document.hidden&&window.speechSynthesis&&typeof SpeechSynthesisUtterance==='function'&&!supplyCommsLine){
-  try{
-   const line=new SpeechSynthesisUtterance(z.comms);supplyCommsLine=line;line.lang='en';line.rate=.94;line.volume=.88;
-   const voice=window.speechSynthesis.getVoices?.().find(v=>/^en/.test(v.lang)&&/samantha|aria|zira|jenny|karen|serena|female/i.test(v.name));
-   if(voice)line.voice=voice;
-   line.onend=line.onerror=()=>{if(supplyCommsLine===line)supplyCommsLine=null;};
-   const delay=window.RiftRadioCodec?.lead(audio,master)??0;
-   if(delay)setTimeout(()=>{if(supplyCommsLine===line&&!document.hidden&&soundOn)window.speechSynthesis.speak(line);},132);
-   else window.speechSynthesis.speak(line);
-  }catch{supplyCommsLine=null;}
- }
+ // No browser-generated voice: unrecorded clearance is caption-only.
 }
 function callSupplyDockmaster(z,pad){
  if(z.call)return;
@@ -4636,6 +4637,8 @@ function updateSupplyPilotApproachHud(zone,active){
  if(supplyPilotTitle.textContent!==title)supplyPilotTitle.textContent=title;
  const line=supplyTrafficCopy(speaking?supplyDockPilotLine:supplyPilotApproachLine);
  if(supplyPilotText.textContent!==line)supplyPilotText.textContent=line;
+ const voice=speaking?(supplyDockVoice?.request===zone.call?supplyDockVoice.audio:null):supplyApproachVoice;
+ supplyPilotText.hidden=isAudibleRecording(voice);
 }
 const supplyTally=document.getElementById('supply-unload-tally'),supplyTallyState=document.getElementById('supply-unload-state');
 const supplyTallyRows=[...supplyTally?.querySelectorAll('[data-resource]')??[]].map(row=>({key:row.dataset.resource,total:row.querySelector('strong'),delta:row.querySelector('small')}));
@@ -4709,6 +4712,7 @@ supplyTallyRetry?.addEventListener('click',e=>{if(e.isTrusted)retrySupplyUnload(
 window.setInterval(()=>{if(hangarDialog?.open)syncSupplyUnloadDisplay();},125);
 function updateSupplyHud(){
  if(!supplyHud)return;
+ arenaScreen?.toggleAttribute('data-supply-voice-captions',!!flightMode.supplyRun);
  const zone=supplyZone,c=capitalShip;
  const active=state==='play'&&p?.hp>0&&(!!zone||!!flightMode.supplyRun&&c?.supplyReturned);
  supplyHud.hidden=!active;
@@ -4749,7 +4753,10 @@ function updateSupplyHud(){
    const voicedClip=actualVoice&&!actualVoice.paused&&!actualVoice.ended&&!dropout&&!offscreenCrates?(playback?.clip??cue?.file):null;
    paintStoryVoicePortrait(tessaExpression,'tessa',voicedClip,actualVoice?.currentTime);
    const caption=radioZone?.trafficVessel==='Bifrost'?line.replaceAll('Pegasus','Bifrost'):line;
-   if(supplyCommsSay&&supplyCommsSay.textContent!==caption)supplyCommsSay.textContent=caption;
+   if(supplyCommsSay){
+    if(supplyCommsSay.textContent!==caption)supplyCommsSay.textContent=caption;
+    supplyCommsSay.hidden=!!(!dropout&&radioZone?.trafficVessel!=='Bifrost'&&isAudibleRecording(actualVoice));
+   }
   }else paintStoryVoicePortrait(tessaExpression,'tessa',null,0);
  }
  if(supplyViewButton){supplyViewButton.hidden=!active||!zone;const viewLabel=isSereinDockView(zone)?(zone.cockpitOnly?'Dock view':'Cockpit view'):zone?.expandedView?'Normal view':'Expanded view';if(supplyViewButton.textContent!==viewLabel)supplyViewButton.textContent=viewLabel;supplyViewButton.setAttribute('aria-pressed',String(!!zone?.expandedView));}

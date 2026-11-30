@@ -756,6 +756,8 @@ function updateWorkerTaunt(t){
  if((gruntSource||gruntLoading)&&!roomSoundOn())stopWorkerGrunt();
  if(tauntSource&&!roomSoundOn()){try{tauntSource.stop();}catch{}tauntSource=null;}
  if(t>=tauntUntil)workerTaunt.hidden=true;
+ const tauntCopy=document.getElementById('worker-taunt-copy');
+ if(tauntCopy)tauntCopy.hidden=!!(tauntSource&&bootAudio?.state==='running'&&roomSoundOn()&&!document.hidden);
  if(gruntRequested&&!workerNear())gruntRequested=false;
  if(gruntRequested&&!workerVoiceSource&&!tauntSource&&!talkingToWorker(t)&&!gruntLoading&&!gruntSource&&tauntState!=='queued'&&tauntState!=='loading'&&t>=manualGruntAt){
   gruntRequested=false;manualGruntAt=t+1600;

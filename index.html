@@ -13,7 +13,7 @@
 <title>Rift Runner</title>
 <meta name="description" content="Pilot a low hovercraft through a single test arena. Push cones and try the manual blaster.">
 <link rel="stylesheet" href="style.css?v=279-bison-loadout">
-<script src="./sound-activation.js?v=flight-radio-wake-1" defer></script>
+<script src="./sound-activation.js?v=continue-wake-1" defer></script>
 <script src="blaster-sfx.js" defer></script>
 <script src="ballistic-sfx.js?v=13" defer></script>
 <script src="ballistic-burst-echo-sfx.js?v=2" defer></script>
@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=tessa-offscreen-crates-1" defer></script>
+<script src="game.js?v=serein-fullscreen-reveal-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -1236,7 +1236,7 @@
 #serein-cockpit-art{display:block;width:100%;height:100%;object-fit:fill;clip-path:url(#serein-cockpit-window)}
 @media(max-aspect-ratio:4/5){
  #serein-cockpit-art{clip-path:none}
- #serein-cockpit-exterior{top:7%;height:71%;object-position:53% 48%}
+ #serein-cockpit-exterior{top:17%;height:49%;object-position:53% 48%;mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent)}
 }
 #serein-cockpit-cinema::after{content:"";position:absolute;z-index:1;inset:0;background:#071015;opacity:var(--serein-veil,1);pointer-events:none}
 #serein-cockpit-caption{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 24px);font:600 11px system-ui;letter-spacing:.17em;color:#d6f1f5;text-shadow:0 1px 8px black}

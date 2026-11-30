@@ -3711,7 +3711,7 @@ const sereinCockpitPhone=document.getElementById('serein-cockpit-phone');
 const sereinCockpitSkip=document.getElementById('serein-cockpit-skip');
 const sereinStoryStation=z=>z?.station?.id==='serein-resupply'&&!z.visit&&!z.mode?.visitSerein;
 const sereinFlightCue=()=>pendingCarrierSortie?.sereinDeparture??null;
-const sereinCinema=()=>sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
+const sereinCinema=()=>pendingCarrierSortie?.sereinTransitCockpit??sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
 function prepareSereinEscort(context){
  if(!context||sereinRadioAsset?.context===context)return;
  const item=sereinRadioAsset={context,buffer:null};
@@ -3730,7 +3730,16 @@ function finishSereinCockpit(z){
  if(!z?.sereinCockpit)return;
  delete z.sereinCockpit;clearInput();stopThruster(true);liveFocus();
 }
-sereinCockpitSkip?.addEventListener('click',()=>finishSereinCockpit(supplyZone));
+function finishSereinTransitCockpit(sortie){
+ if(sortie!==pendingCarrierSortie||!sortie.sereinTransitCockpit)return;
+ delete sortie.sereinTransitCockpit;delete sortie.borderFlight;
+ clearInput();stopThruster(true);
+ transferCarrierSortie(sortie);
+}
+sereinCockpitSkip?.addEventListener('click',()=>{
+ if(pendingCarrierSortie?.sereinTransitCockpit)finishSereinTransitCockpit(pendingCarrierSortie);
+ else finishSereinCockpit(supplyZone);
+});
 function maybeShowSereinCockpit(){
  const z=supplyZone;
  if(!sereinStoryStation(z)||z.sereinArrival||z.cockpitCinemaSeen||z.sortie?.sereinCockpitSeen||z.cargo||z.docked||z.landing||z.lifting||z.departedCargoBerth||
@@ -7148,8 +7157,14 @@ function tryMissionBorder(sortie,gate,steeringOut,movingOut){
 function updateMissionBorder(dt){
  const sortie=pendingCarrierSortie,leg=missionBorderOn();if(!leg)return;
  if(!missionBorderReady(sortie)||!carrierSortieCurrent(sortie)){
-  delete sortie.borderFlight;delete sortie.sereinDeparture;
+  delete sortie.borderFlight;delete sortie.sereinDeparture;delete sortie.sereinTransitCockpit;
   p.vx=p.vy=0;if(!carrierSortieCurrent(sortie))failCarrierSortie(sortie);syncArenaMusic();return;
+ }
+ if(sortie.sereinTransitCockpit){
+  const cockpit=sortie.sereinTransitCockpit;
+  cockpit.clock+=dt;
+  if(cockpit.clock>=4.7)finishSereinTransitCockpit(sortie);
+  return;
  }
  const serein=sortie.sereinDeparture,leadShare=serein?.leadShare??0;
  if(serein&&serein.radioClock<sereinRadioLead){
@@ -7175,7 +7190,14 @@ function updateMissionBorder(dt){
  updateFlightVisual(p,dt,p.speed);
  if(sortie.sereinDeparture){sortie.sereinDeparture.clock=leg.clock;positionSereinEscort(sortie.sereinDeparture,u);}
  if(u>=1){
-  delete sortie.borderFlight;transferCarrierSortie(sortie);
+  if(serein&&sereinCockpitArt?.naturalWidth&&sereinCockpitExterior?.naturalWidth){
+   // Show the existing full-screen parallax reveal before opening the destination map.
+   sortie.sereinCockpitSeen=true;
+   sortie.sereinTransitCockpit={clock:0,cockpit:true};
+   stopThruster(true);
+  }else{
+   delete sortie.borderFlight;transferCarrierSortie(sortie);
+  }
  }
 }
 function missionBorderCamera(view){

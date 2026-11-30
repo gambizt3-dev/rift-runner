@@ -39,19 +39,20 @@ window.RiftSoundActivation=({needed,start,host=()=>document.body,skip=()=>false}
 window.RiftStoryWake=({title,detail,wake,skip})=>{
  const sheet=document.createElement('dialog');
  sheet.setAttribute('aria-label',title);
+ sheet.setAttribute('aria-describedby','rift-story-wake-detail');
  sheet.className='rift-story-wake';
  const css=document.createElement('style');
  css.textContent=`
-  .rift-story-wake{box-sizing:border-box;width:min(340px,calc(100% - 32px));max-width:none;padding:19px;border:1px solid #5a8596;border-radius:12px;background:#102330;color:#effaff;font:15px/1.4 system-ui;box-shadow:0 12px 42px #050b12aa}
-  .rift-story-wake::backdrop{background:rgba(3,10,19,.57)}
-  .rift-story-wake h2{font:700 1.1rem/1.3 system-ui;margin:0 0 6px}
-  .rift-story-wake p{color:#b4c9d5;margin:0 0 15px}
-  .rift-story-wake button{width:100%;min-height:44px;margin:0;border:1px solid #75b5bf;border-radius:7px;color:#f1fbff;background:#1d5160;font:700 .95rem system-ui;cursor:pointer;touch-action:manipulation}
-  .rift-story-wake button+button{margin-top:7px;background:#152935;border-color:#476677}
+  .rift-story-wake{position:fixed;inset:0;box-sizing:border-box;width:min(260px,calc(100% - 48px));height:52px;max-width:none;max-height:none;margin:auto;padding:0;border:0;background:transparent;color:#effaff;overflow:visible;font:15px/1.4 system-ui}
+  .rift-story-wake::backdrop{background:rgba(3,10,19,.28)}
+  .rift-story-wake h2,.rift-story-wake p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rift-story-wake button{display:block;width:100%;min-height:52px;margin:0;border:1px solid #92d9e3;border-radius:8px;color:#f1fbff;background:#1d5160;font:700 1rem system-ui;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 20px #050b1266}
+  .rift-story-wake button:focus-visible{outline:2px solid #eaffff;outline-offset:3px}
+  .rift-story-wake button+button{position:absolute;top:calc(100% + 9px);min-height:44px;border:0;background:transparent;color:#f1fbff;font:650 .82rem system-ui;text-decoration:underline;text-shadow:0 1px 4px #02080e,0 1px 3px #02080e;box-shadow:none}
  `;
  const heading=document.createElement('h2');heading.textContent=title;
- const description=document.createElement('p');description.textContent=detail;
- const play=document.createElement('button');play.type='button';play.textContent='Tap to wake';play.autofocus=true;
+ const description=document.createElement('p');description.id='rift-story-wake-detail';description.textContent=detail;
+ const play=document.createElement('button');play.type='button';play.textContent='Continue';play.autofocus=true;
  const silent=document.createElement('button');silent.type='button';silent.textContent='Continue without audio';
  let pending=true;
  const close=()=>{

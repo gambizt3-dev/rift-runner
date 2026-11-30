@@ -35,7 +35,7 @@ test('sprite points toward all cardinal and diagonal travel headings, including 
  assert.match(source,/nearView=viewMode==='ship'\|\|viewMode==='local'/);
  assert.match(source,/if\(nearView\)changed\(escortChibi,'transform','rotate\('/);
  assert.match(source,/admiralMedallion\(escortFace/);
- assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=ship-local-framing-1/);
+ assert.match(read('galaxy-map.html'),/galaxy-map\.js\?v=smooth-travel-backdrop-1/);
 });
 
 test('recall is available at either carrier only when Resolute is away or a passage was interrupted',()=>{
@@ -96,4 +96,18 @@ test('Ship is a tighter fixed view than Local, with larger ship art',()=>{
   assert.ok(spans[2]>spans[1]);
   assert.ok(art.ship>art.local);
  }
+});
+
+test('travel backdrop has smooth bounded parallax independent of chart zoom',()=>{
+ const start=source.indexOf('function travelBackdropOffset(');
+ const offset=vm.runInNewContext('('+source.slice(start,source.indexOf(' function paintTravelBackdrop()',start)).trim()+')');
+ const mapWidth=430,mapHeight=710;
+ const dx=44/60;
+ const sky=offset(dx,0,mapWidth,mapHeight,.18)[0],nebula=offset(dx,0,mapWidth,mapHeight,.055)[0];
+ assert.ok(sky>nebula&&nebula>0&&sky<.14);
+ const before=offset(2399.9,0,mapWidth,mapHeight,.18)[0];
+ const after=offset(2400+.1,0,mapWidth,mapHeight,.18)[0];
+ assert.ok(after>=before&&after-before<.037);
+ const [rx,ry]=offset(1e6,-1e6,mapWidth,mapHeight,.18);
+ assert.ok(rx<mapWidth*.22&&Math.abs(ry)<mapHeight*.22);
 });

@@ -644,7 +644,37 @@
  const escortRide=window.parent!==window&&escortParams.get('escort-ride')==='1'&&!picker&&!transit&&!supplyStory;
  const escortOrigin=escortRide&&escortParams.get('vessel')===bifrostId?bifrostId:pegasusId;
  const escortCall=escortRide&&escortParams.get('escort-call')==='1';
- if(escortRide){get('galaxy-atlas')?.setAttribute('data-escort-tracking','true');details.hidden=true;}
+ function travelLayer(art){
+  const layer=document.createElementNS(ns,'svg');
+  for(const [k,v] of Object.entries({class:'galaxy-travel-backdrop','aria-hidden':'true',
+   viewBox:'0 0 2750 1810',preserveAspectRatio:'xMidYMid slice'}))layer.setAttribute(k,v);
+  art.setAttribute('transform','scale('+chartExpansion+')');
+  layer.append(art);chart.before(layer);return layer;
+ }
+ let travelNebula=null,travelStars=null,travelBackdropOrigin=null;
+ if(escortRide){
+  get('galaxy-atlas')?.setAttribute('data-escort-tracking','true');details.hidden=true;
+  travelNebula=travelLayer(nebula);travelStars=travelLayer(sky);
+ }
+ // Global coordinates stay continuous at the sector seam. Limit drift to the
+ // overscan, with the more distant nebula moving less than the stars.
+ function travelBackdropOffset(dx,dy,width,height,depth){
+  return [width*.16*Math.tanh(dx*depth/(width*.16)),height*.16*Math.tanh(dy*depth/(height*.16))];
+ }
+ function paintTravelBackdrop(){
+  if(!escortDetached()||motion?.matches){
+   for(const layer of [travelNebula,travelStars])if(layer.style.transform)layer.style.transform='';
+   return;
+  }
+  const x=tiles[escort.sector].col*worldW+escort.x,y=escort.y;
+  const origin=travelBackdropOrigin??= {x,y};
+  for(const [layer,depth] of [[travelNebula,.055],[travelStars,.18]]){
+   const [dx,dy]=travelBackdropOffset(origin.x-x,origin.y-y,width,height,depth);
+   const transform='translate3d('+dx.toFixed(3)+'px, '+dy.toFixed(3)+'px, 0px)';
+   if(layer.style.transform!==transform)layer.style.transform=transform;
+  }
+ }
+
  const escortDestination=escortOrigin===bifrostId?pegasusId:bifrostId;
  const escortTest=(escortRide||escortParams.get('escort-test')==='1')&&!picker&&!transit&&!supplyStory;
  const escortSpeed=44; // Galaxy transit only; the same pace drives the ETA.
@@ -930,10 +960,12 @@
   cameraX=w>=worldW?worldW/2:clamp(cameraX,w/2,worldW-w/2);
   cameraY=h>=south-north?(north+south)/2:clamp(cameraY,north+h/2,south-h/2);
   changed(chart,'viewBox',[cameraX-w/2,cameraY-h/2,w,h].map(n=>project(n).toFixed(3)).join(' '));
-  // Backdrop moves less than the physical chart; nearby stars move faster than the nebula.
-  const px=motion?.matches?0:cameraX-worldW/2,py=motion?.matches?0:cameraY-(north+south)/2;
-  changed(nebula,'transform','translate('+point(px*.27,py*.21)+') scale('+chartExpansion+')');
-  changed(sky,'transform','translate('+point(px*.12,py*.09)+') scale('+chartExpansion+')');
+  if(escortRide)paintTravelBackdrop();
+  else{
+   const px=motion?.matches?0:cameraX-worldW/2,py=motion?.matches?0:cameraY-(north+south)/2;
+   changed(nebula,'transform','translate('+point(px*.27,py*.21)+') scale('+chartExpansion+')');
+   changed(sky,'transform','translate('+point(px*.12,py*.09)+') scale('+chartExpansion+')');
+  }
   const hit=Math.max(29,22/scale).toFixed(2),sizeKey=tileId+':'+hit;
   if(sized!==sizeKey){
    sized=sizeKey;capHit.setAttribute('r',hit);bifrostHit.setAttribute('r',hit);
@@ -1030,13 +1062,13 @@
    if(name===id)group.removeAttribute('display');else group.setAttribute('display','none');
   }
   for(const name of ['galaxy-atlas-art','galaxy-sector-labels']){
-   const el=get(name);if(record.worlds.length)el.removeAttribute('display');else el.setAttribute('display','none');
+   const el=get(name);if(record.worlds.length||escortRide&&name==='galaxy-atlas-art')el.removeAttribute('display');else el.setAttribute('display','none');
   }
   get('galaxy-sector-title').textContent=record.name;get('galaxy-sector-coordinate').textContent='TILE '+tileCode(record);
   get('galaxy-sector-number').textContent='Sector '+String(record.number).padStart(2,'0');
   for(const style of ['reach','frontier']){
    const group=get('galaxy-backdrop-'+style);
-   if(record.backdrop===style)group.removeAttribute('display');else group.setAttribute('display','none');
+   if((escortRide?'reach':record.backdrop)===style)group.removeAttribute('display');else group.setAttribute('display','none');
   }
   finder.replaceChildren();
   const placeholder=document.createElement('option');

@@ -3716,13 +3716,14 @@ const sereinGreetingLead=sereinEscortScenes?.greeting?.hold??2.18,sereinRadioLea
 const sereinPilotFraction=sereinEscortScenes?.reveal?.pilotLegFraction??.25,sereinDepartureAfterVoice=sereinEscortScenes?.reveal?.departureAfterVoice??1.7;
 const sereinRadioAssets=new Map();
 let sereinRadioPlayback=null,sereinRevealFx=null,sereinCockpitAsset=null,sereinCockpitPlayback=null;
-const sereinRevealArt=new Image();
 const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPortrait=document.getElementById('serein-escort-portrait'),sereinRadioCopy=document.getElementById('serein-escort-copy');
 const sereinCockpit=document.getElementById('serein-cockpit-cinema');
 const sereinCockpitArt=document.getElementById('serein-cockpit-art');
 const sereinCockpitExterior=document.getElementById('serein-cockpit-exterior');
 const sereinCockpitPhone=document.getElementById('serein-cockpit-phone');
 const sereinCockpitSkip=document.getElementById('serein-cockpit-skip');
+const sereinRadioHome=sereinRadio?.parentNode,sereinRadioNext=sereinRadio?.nextSibling;
+const sereinExteriorAt=sereinEscortScenes?.reveal?.exteriorAt??.16,sereinExteriorFadeIn=.76,sereinExteriorFadeOut=.68;
 const sereinStoryStation=z=>z?.station?.id==='serein-resupply'&&!z.visit&&!z.mode?.visitSerein;
 const sereinFlightCue=()=>pendingCarrierSortie?.sereinDeparture??null;
 const sereinCinema=()=>pendingCarrierSortie?.sereinTransitCockpit??sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
@@ -3754,7 +3755,9 @@ function finishSereinTransitCockpit(sortie){
  transferCarrierSortie(sortie);
 }
 sereinCockpitSkip?.addEventListener('click',()=>{
- if(pendingCarrierSortie?.sereinTransitCockpit)finishSereinTransitCockpit(pendingCarrierSortie);
+ const shot=pendingCarrierSortie?.sereinTransitCockpit;
+ if(shot?.exterior){if(shot.fadeOut===undefined)shot.fadeOut=0;}
+ else if(shot)finishSereinTransitCockpit(pendingCarrierSortie);
  else finishSereinCockpit(supplyZone);
 });
 function maybeShowSereinCockpit(){
@@ -3767,10 +3770,26 @@ function maybeShowSereinCockpit(){
 }
 function syncSereinCockpit(cue){
  const visible=!!cue?.cockpit&&state==='play'&&!document.hidden&&!routeParked&&!hangarDialog?.open;
+ const exterior=visible&&cue.exterior;
+ if(sereinCockpit){
+  sereinCockpit.toggleAttribute('data-exterior',!!exterior);
+  if(exterior)sereinCockpit.setAttribute('aria-label','Exterior view of Serein Spaceport');
+  else sereinCockpit.setAttribute('aria-label','Serein approach from inside the cockpit');
+ }
+ if(sereinCockpitSkip){
+  const waiting=!!exterior&&!cue.ready;
+  sereinCockpitSkip.hidden=waiting;
+  sereinCockpitSkip.disabled=waiting||!!exterior&&cue.fadeOut!==undefined;
+ }
+ if(exterior&&sereinRadio?.parentNode!==sereinCockpit)sereinCockpit?.append(sereinRadio);
+ else if(!exterior&&sereinRadio?.parentNode===sereinCockpit)sereinRadioHome?.insertBefore(sereinRadio,sereinRadioNext);
  if(sereinCockpit&&sereinCockpit.hidden===visible)sereinCockpit.hidden=!visible;
  if(visible){
-  const u=clamp(cue.clock/4.7,0,1);
-  sereinCockpit.style.setProperty('--serein-veil',String(Math.max(1-u*9,cue.hold?0:(u-.84)/.16,0)));
+  const u=clamp(cue.clock/(exterior?24:4.7),0,1);
+  const ease=x=>{const t=clamp(x,0,1);return t*t*(3-2*t);};
+  sereinCockpit.style.setProperty('--serein-opacity',exterior?String(ease(cue.clock/sereinExteriorFadeIn)):'1');
+  const darkness=exterior?ease((cue.fadeOut??0)/sereinExteriorFadeOut):Math.max(1-u*9,cue.hold?0:(u-.84)/.16,0);
+  sereinCockpit.style.setProperty('--serein-veil',String(darkness));
   const v=motion?.matches?0:u;
   sereinCockpit.style.setProperty('--serein-out-x',(-5+17*v)+'px');
   sereinCockpit.style.setProperty('--serein-out-y',(-12*v)+'px');
@@ -3788,7 +3807,7 @@ function syncSereinCockpit(cue){
   const buffer=sereinCockpitAsset?.context===audio?sereinCockpitAsset.buffer:null;
   if(buffer&&cue.clock<buffer.duration-.05&&!cue.soundDone&&!sereinCockpitPlayback){
    const source=audio.createBufferSource(),level=audio.createGain(),voice={source,level,context:audio};
-   source.buffer=buffer;level.gain.value=.29;source.connect(level);level.connect(master);
+   source.buffer=buffer;level.gain.value=exterior?.14:.29;source.connect(level);level.connect(master);
    source.onended=()=>{source.disconnect();level.disconnect();if(sereinCockpitPlayback===voice){sereinCockpitPlayback=null;cue.soundDone=true;}};
    sereinCockpitPlayback=voice;source.start(0,cue.clock);
   }
@@ -3799,7 +3818,7 @@ function syncSereinCinemaAudio(){
  const radioCue=cue?.departing?cue:greeting,radioAge=radioCue?.radioClock??Infinity,limit=greeting?sereinGreetingLead:sereinRadioLead;
  const script=sereinEscortScenes?.[greeting?'greeting':'reveal'];
  const radioOpen=!!radioCue&&radioAge>=.16&&radioAge<limit&&state==='play'&&!document.hidden&&!routeParked;
- syncSereinCockpit(cue);
+ syncSereinCockpit(cue?.departing&&cue.radioClock>=sereinExteriorAt&&sereinCockpitExterior?.naturalWidth?cue.exteriorShot:cue);
  if(sereinRadio)sereinRadio.hidden=!radioOpen;
  if(radioOpen&&sereinRadioCopy){
   const line=script?.captions?.findLast(([at])=>at<=radioAge-.16)?.[1]??script?.recordedText??(greeting?'Freighter, escort here. Stay with me.':'Look ahead. That is Serein.');
@@ -3844,7 +3863,6 @@ function syncSereinCinemaAudio(){
 }
 function warmSereinCinema(){
  warmStoryVoiceArt('escort');warmStoryVoiceArt('tessa');
- if(!sereinRevealArt.getAttribute('src'))sereinRevealArt.src='./serein-escort-reveal.webp';
  if(sereinCockpitArt&&!sereinCockpitArt.getAttribute('src')){
   if(sereinCockpitPhone)sereinCockpitPhone.srcset='./serein-cockpit-portrait.webp';
   sereinCockpitArt.src='./serein-cockpit-wide.webp';
@@ -3892,7 +3910,7 @@ function updateSereinFleetEscort(dt){
 function beginSereinDeparture(sortie,gate){
  const {dx,dy,angle}=gate;
  const escort=sortie.sereinEscort??makeSereinEscort();
- sortie.sereinDeparture={clock:0,radioClock:0,leadBlend:0,flightTime:0,joinX:escort.x-p.x,joinY:escort.y-p.y,from:{...gate.from},angle,dx,dy,escort,departing:true};
+ sortie.sereinDeparture={clock:0,radioClock:0,leadBlend:0,flightTime:0,exteriorShot:{clock:0,cockpit:true,hold:true,exterior:true},joinX:escort.x-p.x,joinY:escort.y-p.y,from:{...gate.from},angle,dx,dy,escort,departing:true};
  warmSereinCinema();syncArenaMusic();
 }
 function positionSereinEscort(cue,progress){
@@ -3933,19 +3951,6 @@ function paintSereinTitle(camera){
  const u=cue.departing?cue.leadBlend:(cue.clock-sereinDepartureSeconds)/sereinArrivalSeconds;
  const bar=Math.max(15,Math.round(viewH*.055));
  g.save();g.setTransform(1,0,0,1,0,0);
- if(!cue.departing&&sereinRevealArt.naturalWidth){
-  const show=Math.min(1,Math.max(0,(.84-u)/.33));
-  if(show){
-   const art=sereinRevealArt,k=Math.max(viewW/art.naturalWidth,viewH/art.naturalHeight)*(motion?.matches?1:1+.035*u);
-   g.globalAlpha=show;
-   if(viewW/viewH<1.05){
-    g.fillStyle='#07151c';g.fillRect(0,0,viewW,viewH);
-    const fit=viewW/art.naturalWidth,hh=art.naturalHeight*fit,yy=(viewH-hh)*.43;
-    g.drawImage(art,0,yy,viewW,hh);
-    const fade=g.createLinearGradient(0,yy,0,yy+hh);fade.addColorStop(0,'#07151c');fade.addColorStop(.11,'#07151c00');fade.addColorStop(.88,'#07151c00');fade.addColorStop(1,'#07151c');g.fillStyle=fade;g.fillRect(0,yy,viewW,hh);
-   }else g.drawImage(art,(viewW-art.naturalWidth*k)*.5,(viewH-art.naturalHeight*k)*.5,art.naturalWidth*k,art.naturalHeight*k);
-  }
- }
  g.globalAlpha=cue.departing?Math.min(1,u*8):Math.min(1,(1-u)*7);
  g.fillStyle='#070e18';g.fillRect(0,0,viewW,bar);g.fillRect(0,viewH-bar,viewW,bar);
  g.fillStyle='#e2edf3';g.font='600 '+Math.max(11,bar*.32)+'px system-ui';g.textAlign='center';g.textBaseline='middle';
@@ -7221,7 +7226,12 @@ function updateMissionBorder(dt){
  }
  if(sortie.sereinTransitCockpit){
   const cockpit=sortie.sereinTransitCockpit;
-  cockpit.clock=Math.min(3.8,cockpit.clock+dt);
+  if(cockpit.exterior){
+   if(cockpit.fadeOut!==undefined){
+    cockpit.fadeOut+=dt;
+    if(cockpit.fadeOut>=sereinExteriorFadeOut)finishSereinTransitCockpit(sortie);
+   }
+  }else cockpit.clock=Math.min(3.8,cockpit.clock+dt);
   return;
  }
  const serein=sortie.sereinDeparture;
@@ -7240,15 +7250,16 @@ function updateMissionBorder(dt){
  updateFlightVisual(p,dt,p.speed);
  if(serein){
   serein.flightTime=leg.clock;serein.radioClock=Math.min(sereinRadioLead,leg.clock);
+  serein.exteriorShot.clock=Math.max(0,leg.clock-sereinExteriorAt);
   serein.leadBlend=clamp((leg.clock-sereinRadioLead)/(leg.duration-sereinRadioLead),0,1);
   serein.clock=sereinDepartureSeconds*serein.leadBlend;positionSereinEscort(serein,serein.leadBlend);
   serein.escort.aim+=Math.sin(clamp((leg.clock-.78)/1.65,0,1)*TAU)*.25;
  }
  if(u>=1){
-  if(serein&&sereinCockpitArt?.naturalWidth&&sereinCockpitExterior?.naturalWidth){
-   // Show the existing full-screen parallax reveal before opening the destination map.
+  if(serein&&sereinCockpitExterior?.naturalWidth){
+   // Hold the same exposure after the guided flight. Never re-cut to a cockpit.
    sortie.sereinCockpitSeen=true;
-   sortie.sereinTransitCockpit={clock:0,cockpit:true,hold:true};
+   serein.exteriorShot.ready=true;sortie.sereinTransitCockpit=serein.exteriorShot;
    stopThruster(true);
   }else{
    delete sortie.borderFlight;transferCarrierSortie(sortie);

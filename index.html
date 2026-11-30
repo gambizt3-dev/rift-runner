@@ -17,7 +17,7 @@
 <script src="blaster-sfx.js" defer></script>
 <script src="ballistic-sfx.js?v=13" defer></script>
 <script src="ballistic-burst-echo-sfx.js?v=2" defer></script>
-<script src="./story-book.js?v=serein-escort-voice-2" defer></script>
+<script src="./story-book.js?v=serein-exterior-3" defer></script>
 <script src="./director-scenes.js?v=serein-shared-radio-1" defer></script>
 <script src="./pilot-missions.js?v=repair-pegasus-route-1" defer></script>
 <script src="wing-rendezvous.js?v=story-book-1" defer></script>
@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-escort-voice-2" defer></script>
+<script src="game.js?v=serein-exterior-3" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -1230,7 +1230,15 @@
 </dialog>
 <style>
 #serein-cockpit-cinema{position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483001;background:#071015;color:#f0f8fc;overflow:hidden;isolation:isolate;overscroll-behavior:none}
-#serein-cockpit-cinema[hidden]{display:none!important}
+#serein-cockpit-cinema[hidden],#serein-cockpit-skip[hidden]{display:none!important}
+#serein-cockpit-cinema[data-exterior]{opacity:var(--serein-opacity,1);background:radial-gradient(ellipse at 38% 62%,#061524 0%,#030915 48%,#02050d 78%)}
+#serein-cockpit-cinema[data-exterior] #serein-cockpit-layer{display:none}
+#serein-cockpit-cinema[data-exterior] #serein-cockpit-exterior{inset:0;aspect-ratio:auto;object-fit:contain;object-position:50% 46%;height:100%;mask-image:none;transform:scale(var(--serein-out-zoom,1.05))}
+#serein-cockpit-cinema[data-exterior] #serein-escort-radio{bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:2}
+#serein-cockpit-cinema[data-exterior]::after{z-index:3}
+@media(max-aspect-ratio:4/5){
+ #serein-cockpit-cinema[data-exterior] #serein-cockpit-exterior{top:45%;height:auto;aspect-ratio:20/9;object-fit:fill;transform:translateY(-50%) scale(calc(var(--serein-out-zoom,1.05) + .10));mask-image:linear-gradient(transparent,#000 14%,#000 76%,transparent)}
+}
 #serein-cockpit-exterior{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform:translate(var(--serein-out-x,0px),var(--serein-out-y,0px)) scale(var(--serein-out-zoom,1.035))}
 #serein-cockpit-layer{position:absolute;inset:-1%;display:block;transform:translate(var(--serein-in-x,0px),var(--serein-in-y,0px)) scale(var(--serein-in-zoom,1.02))}
 #serein-cockpit-art{display:block;width:100%;height:100%;object-fit:fill;clip-path:url(#serein-cockpit-window)}

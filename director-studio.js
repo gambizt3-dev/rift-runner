@@ -117,7 +117,7 @@ function dispatch({phase,event:e,key}){
  else if(e.type==='audio')sound(D.audioCues[e.cue],null);
  else if(e.type==='camera'&&scene.kind==='intercom'){
   const stage=$('stage-portrait');
-  if(scene.id==='serein-escort-reveal'&&e.id==='serein-cockpit-reveal'){
+  if(scene.id==='serein-escort-reveal'&&e.id==='serein-exterior-reveal'){
    portrait('serein-donut-horizontal.webp',stage);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-out'});
   }

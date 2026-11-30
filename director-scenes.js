@@ -190,7 +190,7 @@ function escortScene(which,book=root.RiftStoryBook){
  if(!cue||!escortSceneIds.has(cue.id))throw Error('Escort scene not available');
  return validate({id:cue.id,title:cue.title,kind:'intercom',revision:2,recordingScript:cue.text,escortBackdrop:cue.art,flightStart:cue.pilotLegFraction,
   cast:{'navy-escort':{name:'Pegasus Rift-3 Escort',voice:'Navy Escort'}},
-  events:[{id:'escort-line',type:'dialogue',speaker:'navy-escort',text:cue.recordedText,recording:cue.recording,recordingOffset:cue.offset,duration:cue.end-cue.offset},...(cue.art?[{id:'serein-cockpit-reveal',type:'camera',at:cue.end,zoom:1.07}]:[])]});
+  events:[{id:'escort-line',type:'dialogue',speaker:'navy-escort',text:cue.recordedText,recording:cue.recording,recordingOffset:cue.offset,duration:cue.end-cue.offset},...(cue.art?[{id:'serein-exterior-reveal',type:'camera',at:cue.exteriorAt??.16,zoom:1.07}]:[])]});
 }
 const api={escortScene,escortSceneIds,escortRecordingById,cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues,
  sereinId,sereinCue,sereinBeat,sereinScene,cargoBriefingId,cargoBriefingScene};

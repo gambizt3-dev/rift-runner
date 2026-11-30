@@ -29,7 +29,15 @@ after takeoff. Keep the scene ID stable when revising the dialogue; retain
 and apply the validated replacement to that field in source control.
 Local editing or voice files in Director do not change the deployed game.
 
-Run `node --test tests/live-release.test.mjs tests/story-rally.test.cjs`.
-The production import includes a much older test harness: run the complete
-suite separately and record results, but do not treat a pass on the release
-or rally tests as a gameplay-wide pass.
+Run `node --test tests/live-release.test.mjs tests/story-rally.test.cjs tests/fleet-layer-contract.test.cjs`.
+The Fleet Map contract exercises actual launch functions with an isolated
+runtime fixture: one camera tuning reaches both carriers, mission starts,
+Private Cross-map and Director, while the direct labs and observers bypass
+it. The fighter test verifies separate saved slots across different models;
+it does not claim that multiple fighters of the same model are supported.
+
+The full legacy suite is not a release gate yet: 747 failures on the pure
+production import and the same 747 after the first scene refactor. Common
+failures are missing timer and DOM methods in the old test doubles. Triage
+the assertions after updating the fixtures, before any live deployment. No
+full browser or iPhone run has been verified in this branch.

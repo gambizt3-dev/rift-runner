@@ -112,6 +112,28 @@ function receiver(runId,dispatch){
 }
 const actor=(s,id)=>{const c=Object.hasOwn(s.cast??{},id)?s.cast[id]:null;return {...(cast[id]??{}),...(c?{name:c.name,voice:c.voice??c.name}:{})};};
 const lines=s=>validate(s).events.filter(x=>x.type==='dialogue').map(e=>({id:e.id,voice:actor(s,e.speaker).voice,expression:e.expression??'neutral',text:e.text,filename:e.id+'.mp3'}));
-const api={cast,templates,audioCues,author,validate,runner,receiver,lines,actor};
+// One campaign scene, shared by the real sortie, Replay, and this rehearsal.
+const rallyId='intercept-rally';
+function rallyScene(carrier,book=root.RiftStoryBook){
+ const source=book?.chapters?.intercept?.departureRadio;
+ if(!source)return null;
+ if(source.id!==rallyId||source.kind!=='intercom')throw Error('Wrong campaign scene ID.');
+ const scene=copy(source);
+ if(carrier)for(const event of scene.events)if(typeof event.text==='string')event.text=event.text.replaceAll('{carrier}',carrier);
+ validate(scene);
+ let previousEnd=0;
+ for(const event of scene.events){
+  const start=event.at,end=start+event.duration;
+  if(event.type!=='dialogue'||!['leena','tomas'].includes(event.speaker)||event.after?.length||event.when||
+     !Number.isFinite(start)||!Number.isFinite(end)||start<previousEnd||end<=start||
+     !Number.isFinite(event.fadeAt)||event.fadeAt<start||event.fadeAt>=end)throw Error('Invalid rally radio timing: '+event.id);
+  previousEnd=end;
+ }
+ return scene;
+}
+const rallyCues=(carrier,book)=>rallyScene(carrier,book)?.events.map(event=>({
+ speaker:event.speaker,text:event.text,start:event.at,fade:event.fadeAt,end:event.at+event.duration
+}))??null;
+const api={cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.RiftDirector=api;
 })(globalThis);

@@ -64,10 +64,6 @@ const wingRadioCues=[
  {speaker:'leena',text:'Leena here. I’m out in front. Stay with me.',start:.35,fade:3.78,end:4.1},
  {speaker:'tomas',text:'Tomas here. I’m with you.',start:4.35,fade:6.95,end:7.27}
 ];
-const interceptWingRadioCues=[
- {speaker:'leena',text:'Leena here. We’re off the side of Pegasus. Join up on the marker.',start:.35,fade:3.78,end:4.1},
- {speaker:'tomas',text:'Tomas here. Once you’re in formation, we’ll head north together.',start:4.35,fade:7.5,end:7.85}
-];
 let wingRadioRun=null,wingRadioStatic=null;
 const gunButtons={blaster:gunBlaster,ballistic:gunBallistic,ak77:document.getElementById('gun-ak77'),'sparrow-s2':document.getElementById('gun-sparrow-s2')};
 const hangarDialog=document.getElementById('hangar'),openHangarButton=document.getElementById('open-hangar'),closeHangarButton=document.getElementById('close-hangar'),fitPrimary=document.getElementById('fit-primary'),fitSecondary=document.getElementById('fit-secondary'),fitStatus=document.getElementById('fit-status'),hangarTitle=document.getElementById('hangar-title');
@@ -2157,7 +2153,7 @@ function updateWingRadio(dt=0){
  if(run.index!==index){
   run.index=index;run.phase=phase;
   wingRadio.dataset.speaker=cue.speaker;wingRadio.dataset.phase=phase;wingRadio.hidden=false;
-  for(const [i,image] of wingRadioPortraits.entries()){if(image)image.hidden=i!==index;}
+  for(const [i,image] of wingRadioPortraits.entries()){if(image)image.hidden=(i===0?'leena':'tomas')!==cue.speaker;}
   wingRadioCaption.textContent=cue.text;playWingRadioStatic();
  }else if(run.phase!==phase){
   run.phase=phase;
@@ -6997,7 +6993,9 @@ function advanceMissionRally(ship,dt){
   Object.assign(craft,{x,y,vx:dt>0?(at.x-old.x)/dt:0,vy:dt>0?(at.y-old.y)/dt:0,aim:-Math.PI/2,wingExhaust:.42});
  }
  if(ship.phase==='flight'&&p.hp>0&&!rally.called){
-  rally.called=true;armWingRadio(interceptWingRadioCues);
+  rally.called=true;
+  const cues=window.RiftDirector?.rallyCues(vesselName(currentCapitalId(ship)),window.RiftStoryBook);
+  if(cues?.length)armWingRadio(cues);
  }
  if(ship.phase==='flight'&&p.hp>0&&Math.hypot(p.x-at.x,p.y-at.y)<=44){
   rally.joined=true;setWingmanOrder('formation');syncWingmanCommands();updateCapitalHud();

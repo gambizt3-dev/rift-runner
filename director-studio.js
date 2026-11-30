@@ -55,6 +55,11 @@ function download(name,text,type){const url=URL.createObjectURL(new Blob([text],
 function errorWrap(fn){return async e=>{try{await fn(e);}catch(e){say(e.message);}};}
 $('sample-flight').onclick=()=>{show(D.templates.flight);say('Flight sample ready.');};
 $('sample-dock').onclick=()=>{show(D.templates.intercom);say('Intercom sample ready.');};
+$('campaign-rally').onclick=errorWrap(()=>{
+ const canonical=D.rallyScene();
+ if(!canonical)throw Error('Campaign scene unavailable.');
+ show(canonical);say('Loaded the campaign and Replay script. Rehearsal and saved drafts stay local; export an edit to update the Story Book in source control.');
+});
 $('interpret').onclick=errorWrap(()=>{const s=D.author($('brief').value,$('scene-kind').value);if(s.id===scene.id)s.revision=scene.revision+1;show(s);say('Draft staged. Edit any beat in Scene JSON.');});
 $('apply').onclick=errorWrap(()=>{const s=JSON.parse($('scene-data').value);if(s.id===scene.id&&s.revision<=scene.revision)s.revision=scene.revision+1;show(s);say('Scene revision saved.');});
 $('import-scene').onchange=errorWrap(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw Error('Scene file exceeds 500 KB.');show(JSON.parse(await f.text()));say('Scene imported.');});
@@ -71,7 +76,7 @@ function dispatch({phase,event:e,key}){
  const log=document.createElement('li');log.textContent=run.time.toFixed(1)+'s · '+e.id;$('log').append(log);
  if(e.type==='dialogue'){const speaker=D.actor(scene,e.speaker),art=localArt(e.speaker,'expression',e.expression??'neutral')??speaker.expressions?.[e.expression]??localArt(e.speaker,'portrait')??speaker.art;
   captionId=e.id;portrait(art,$('portrait'));$('speaker').textContent=speaker.name;$('expression').textContent=e.expression??'';$('dialogue').textContent=e.text;$('caption').hidden=false;
-  if(scene.kind==='intercom'){portrait(art??D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;}
+  if(scene.kind==='intercom'){portrait(art??(scene.id===D.rallyId?null:D.cast.tessa.art),$('stage-portrait'));$('stage-placeholder').hidden=true;}
   if(bindings.has(slot(e.id)))sound(null,bindings.get(slot(e.id)));
  }else if(e.type==='sprite'){
   let img=spriteNodes.get(e.speaker);if(e.hide){img?.remove();spriteNodes.delete(e.speaker);}
@@ -82,7 +87,8 @@ function dispatch({phase,event:e,key}){
  if(adapter&&!adapter.apply(e,key))throw Error('Flight command could not be applied: '+e.id);
 }
 function play(epoch){
- run=D.runner(scene,dispatch,{runId:'local-'+epoch});let then=performance.now();
+ const script=scene.id===D.rallyId?D.rallyScene('Pegasus',{chapters:{intercept:{departureRadio:scene}}}):scene;
+ run=D.runner(script,dispatch,{runId:'local-'+epoch});let then=performance.now();
  function step(now){
   if(serial!==epoch||!run)return;
   try{
@@ -97,7 +103,7 @@ function play(epoch){
 }
 function startPreview(baseOnly=false){
  reset();const epoch=serial;say('Starting rehearsal…');
- if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent='Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
+ if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent='Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
  const f=$('flight');f.hidden=false;$('guide').textContent='Solo Free Flight · Battle Fleet Map. Press Launch on the Pegasus flight deck.'+(baseOnly?' No mission events will run.':' Scene events begin after takeoff.');
  f.onload=()=>{if(serial!==epoch)return;try{
   adapter=f.contentWindow.RiftDirectorFlight;if(!adapter?.start())throw Error('The Solo Free Flight preview did not start. Reload this page and retry.');

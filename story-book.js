@@ -132,6 +132,16 @@
       "audio": null,
       "title": "Repillian Intercept",
       "number": "04",
+      "departureRadio": {
+        "id": "intercept-rally",
+        "revision": 1,
+        "kind": "intercom",
+        "title": "Repillian Intercept · Rally comms",
+        "events": [
+          {"id":"leena-rally","type":"dialogue","speaker":"leena","text":"Leena here. We’re off the side of {carrier}. Join up on the marker.","at":0.35,"duration":3.75,"fadeAt":3.78},
+          {"id":"tomas-rally","type":"dialogue","speaker":"tomas","text":"Tomas here. Once you’re in formation, we’ll head north together.","at":4.35,"duration":3.5,"fadeAt":7.5}
+        ]
+      },
       "order": "“Two Repillian scouts are sweeping the asteroid field. Find them among the rocks, take them out, then report back to me.”"
     },
     "qualification": {

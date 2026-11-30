@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Director Mode · Rift Runner</title><link rel="stylesheet" href="./director-mode.css?v=1"><script defer src="./director-scenes.js?v=2"></script><script defer src="./director-studio.js?v=3"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Director Mode · Rift Runner</title><link rel="stylesheet" href="./director-mode.css?v=1"><script defer src="./story-book.js?v=intercept-rally-1"></script><script defer src="./director-scenes.js?v=intercept-rally-1"></script><script defer src="./director-studio.js?v=intercept-rally-1"></script></head>
 <body><main>
 <header><a href="./">← Rift Runner</a><p class="kicker">RIFT RUNNER / DEVELOPMENT SANDBOX</p><h1>Director Mode</h1><p>Write the dialogue. Stage the scene. Test it without changing pilot progress.</p></header>
 <div class="grid">
 <section aria-labelledby="author"><h2 id="author">Scene desk</h2>
-<div class="row"><button id="sample-flight" type="button">Northbound flight</button><button id="sample-dock" type="button">Tessa’s open mic</button></div>
+<div class="row"><button id="sample-flight" type="button">Northbound flight</button><button id="sample-dock" type="button">Tessa’s open mic</button><button id="campaign-rally" type="button">Campaign: Intercept rally</button></div>
 <label for="brief">Dialogue or direction</label><textarea id="brief" rows="5" placeholder="Lena: Keep it steady.&#10;Thomas: Just keeping you awake."></textarea>
 <div class="row"><label for="scene-kind">Staging</label><select id="scene-kind"><option value="">Infer from text</option><option value="flight">Flight encounter</option><option value="intercom">Intercom scene</option></select><button type="button" id="interpret">Stage draft</button></div>
 <details><summary>Scene data and manual overrides</summary><label for="scene-data">Scene JSON</label><textarea rows="12" id="scene-data" spellcheck="false"></textarea><div class="row"><button id="apply" type="button">Apply JSON</button><button id="export-scene" type="button">Export scene</button><label class="upload">Import scene <input id="import-scene" type="file" accept=".json,application/json"></label></div></details>

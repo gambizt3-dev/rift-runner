@@ -8287,7 +8287,7 @@ function showFighterFit(prefix=''){
   const image=document.getElementById('loadout-art-'+slot),control=document.getElementById('fit-'+slot);
   if(control&&control.dataset.equipped!==String(!!part))control.dataset.equipped=String(!!part);
   if(!image)continue;
-  const hasArt=['stock-thruster','test-thruster','surge-7-thruster','aegis-s3'].includes(part);
+  const hasArt=['stock-thruster','test-thruster','surge-7-thruster','aegis-s3','hauler-drive'].includes(part);
   if(image.hidden===hasArt)image.hidden=!hasArt;
   if(image.dataset.part!==(part??''))image.dataset.part=part??'';
  }

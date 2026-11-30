@@ -32,6 +32,7 @@ section{margin:14px 0;padding:clamp(10px,3vw,20px);border:1px solid #36566a;bord
 .corvette-mounts,dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:7px}
 .corvette-mounts>div,dl>div{display:grid;gap:5px;background:#122938;border-radius:6px;padding:8px}
 dd{margin:0;font-weight:700}dt,p{color:#b6ccd4}
+.module-slot-art{display:block;width:100%;max-width:160px;height:auto;aspect-ratio:16/9;object-fit:contain;margin:4px 0;background:#0a1723;border-radius:5px}
 #corvette-fit-status{margin-top:8px}
 .corvette-range{position:relative;display:grid;place-items:center;height:90px;overflow:hidden;background:radial-gradient(circle,#28484e 0 1px,transparent 2px 19px,#45626b99 20px,transparent 21px 30px,#45626b55 31px,transparent 32px),#081623;border-radius:6px}
 .corvette-sight,.corvette-volley{position:absolute;width:46px;height:46px}

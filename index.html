@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=hangar-unload-fade-1" defer></script>
+<script src="game.js?v=ship-module-art-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -393,9 +393,12 @@
 #hangar-loadout-screen .fit-slot:has(.fit-part-visual:not([hidden])){grid-template-columns:72px minmax(0,1fr);align-items:center}
 #hangar-loadout-screen .fit-part-visual{width:64px;aspect-ratio:1;grid-column:1;grid-row:1/span 3;border:1px solid #3e616d;border-radius:6px;background:#071525 url("./loadout-part-atlas.webp?v=1") 0 0/200% 200% no-repeat}
 #hangar-loadout-screen .fit-slot:has(.fit-part-visual:not([hidden]))>*:not(.fit-part-visual){grid-column:2}
-#hangar-loadout-screen .fit-part-visual[data-part=test-thruster]{background-position:100% 0}
-#hangar-loadout-screen .fit-part-visual[data-part=surge-7-thruster]{background-position:0 100%}
-#hangar-loadout-screen .fit-part-visual[data-part=aegis-s3]{background-position:100% 100%}
+#hangar-loadout-screen .fit-part-visual[data-part=stock-thruster]{background-image:url("./shop-stock-thruster.webp")}
+#hangar-loadout-screen .fit-part-visual[data-part=test-thruster]{background-image:url("./shop-test-thruster.webp")}
+#hangar-loadout-screen .fit-part-visual[data-part=surge-7-thruster]{background-image:url("./shop-surge-7-thruster.webp")}
+#hangar-loadout-screen .fit-part-visual[data-part=aegis-s3]{background-image:url("./shop-aegis-s3.webp?v=75")}
+#hangar-loadout-screen .fit-part-visual[data-part=hauler-drive]{background-image:url("./module-hauler-drive.webp")}
+#hangar-loadout-screen .fit-part-visual[data-part]{background-position:center;background-size:contain;background-repeat:no-repeat}
 #hangar-loadout-screen .fit-slot select{width:100%;background:#0c1d28;border-color:#527782}
 #hangar-loadout-screen .fit-slot .fit-weapon-trigger{width:100%;min-height:57px;background:#0c1d28}
 #hangar-loadout-screen .fit-power-module img{border-radius:5px}

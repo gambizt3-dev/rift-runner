@@ -3615,11 +3615,17 @@ function stageSupplyRun(gen,stamp,replay=false){
  syncArrivalControls();updateDuelReadout();return true;
 }
 function supplyLoadMass(){p.weight+=24;p.invMass=contactMassScale/p.weight;p.speed*=.88;}
+function supplyInterestLayout(stationId,x,mapY){
+ const mapUnit=2,serein=stationId==='serein-resupply',northOffset=serein?640:0;
+ const y=mapY-northOffset;
+ const bounds={left:x-1260*mapUnit,right:x+1260*mapUnit,top:mapY-1200*mapUnit,bottom:mapY+1200*mapUnit};
+ return {x,y,entryReach:1032*mapUnit,entryMapY:mapY,southExitY:serein?bounds.bottom-290:null,bounds};
+}
 function supplyInterestEntry(zone,edge){
  const directions={south:[0,1],north:[0,-1],east:[1,0],west:[-1,0]};
  const [dx,dy]=directions[edge]??directions.east;
  const reach=zone.entryReach;
- return {x:zone.x+dx*reach,y:zone.y+dy*reach,vx:-dx*30,vy:-dy*30,aim:Math.atan2(-dy||0,-dx||0)};
+ return {x:zone.x+dx*reach,y:(dy?(zone.entryMapY??zone.y):zone.y)+dy*reach,vx:-dx*30,vy:-dy*30,aim:Math.atan2(-dy||0,-dx||0)};
 }
 function supplyInterestCamera(ship,width,height,bounds,zone){
  const fit=(position,lo,hi,span)=>span>=hi-lo?(lo+hi-span)/2:clamp(position-span/2,lo,hi-span);
@@ -3695,11 +3701,11 @@ function enterSupplyZone(sortie){
  if(cinema)stopArenaMusic(.12);
  const ship=capitalShip,mode=flightMode,bounds={...arena},resources={hp:p.hp,he3:p.he3,heat:p.heat,coolAt:p.coolAt};
  if(!start(sortie.mode,false,sortie.check)){if(cinema){delete sortie.sereinDeparture;failCarrierSortie(sortie);syncArenaMusic();}return;}
- const x=W/2-70,y=H/2-80,mapUnit=2,unit=1.75;
- Object.assign(arena,{left:x-1260*mapUnit,right:x+1260*mapUnit,top:y-1200*mapUnit,bottom:y+1200*mapUnit});
+ const map=supplyInterestLayout(sortie.station?.id,W/2-70,H/2-80),unit=1.75;
+ Object.assign(arena,map.bounds);
  cones=[];asteroids=[];sceneryDebris=[];
  // A station is a Galaxy destination, not a second ship physics implementation.
- supplyZone={x,y,unit,entryReach:1032*mapUnit,inner:246*unit,outer:442*unit,gateHalf:110*unit,angle:0,exitReach:550*unit,berth:{x:330*unit,y:0,halfLength:65*unit,halfWidth:120*unit},station:sortie.station,sortie,ship,mode,bounds,
+ supplyZone={x:map.x,y:map.y,unit,entryReach:map.entryReach,entryMapY:map.entryMapY,southExitY:map.southExitY,inner:246*unit,outer:442*unit,gateHalf:110*unit,angle:0,exitReach:550*unit,berth:{x:330*unit,y:0,halfLength:65*unit,halfWidth:120*unit},station:sortie.station,sortie,ship,mode,bounds,
   trafficVessel:ship.vessel===bifrostCapital?'Bifrost':'Pegasus',visit:!!sortie.mode.visitSerein,cargo:!sortie.mode.visitSerein&&!sortie.replay&&!!supplyOrder()?.cargoAt,docked:false,cleared:false,visitedInterior:false,exitArmed:false,trafficAt:elapsed};
  if(cinema){
   delete sortie.sereinDeparture;sortie.sereinIntroSeen=true;
@@ -3996,20 +4002,31 @@ function updateSereinFleetEscort(dt){
 }
 // Reuse the outbound actor for the return, without starting an escort radio cue.
 const sereinReturnHold=zone=>supplyWorld(zone,zone.outer+305*zone.unit,-72*zone.unit);
-const sereinReturnExit=zone=>zone.outer+735*zone.unit;
+const sereinReturnExit=zone=>zone.southExitY!=null
+ ? {x:zone.x+zone.outer+370*zone.unit,y:zone.southExitY}
+ : supplyWorld(zone,zone.outer+735*zone.unit,0);
+function sereinReturnExitRange(zone,q){
+ if(zone.southExitY==null)return {forward:q.x-(zone.outer+735*zone.unit),side:q.y};
+ const target=sereinReturnExit(zone),world=supplyWorld(zone,q.x,q.y);
+ return {forward:world.y-target.y,side:world.x-target.x};
+}
+const sereinReturnRadioReady=zone=>!zone.farewell||zone.farewell.closed===true;
 function sereinReturnGateReady(zone,q){
  if(!zone.departedCargoBerth||!zone.returnEscort)return null;
  // Keep the return route navigable even after flying off the narrow airlock line.
  if(q.x>=zone.outer+60*zone.unit)zone.exitArmed=true;
  else if(q.x<=zone.inner)zone.exitArmed=false;
- return zone.exitArmed&&zone.returnEscort.joined&&q.x>=sereinReturnExit(zone)&&Math.abs(q.y)<=320*zone.unit;
+  if(!zone.exitArmed||!zone.returnEscort.joined||!sereinReturnRadioReady(zone))return false;
+ const {forward,side}=sereinReturnExitRange(zone,q);
+ return forward>=0&&Math.abs(side)<=320*zone.unit;
 }
 function paintSereinReturnObjective(zone,camera){
  const actor=zone.returnEscort;if(!actor||!zone.departedCargoBerth||zone.docked||zone.lifting)return;
- const target=actor.joined?supplyWorld(zone,sereinReturnExit(zone),0):sereinReturnHold(zone);
+ const target=actor.joined?sereinReturnExit(zone):sereinReturnHold(zone);
  const x=clamp(target.x,camera.x+79,camera.x+camera.w-79),y=clamp(target.y,camera.y+34,camera.y+camera.h-47);
  const clip=Math.abs(target.x-x)+Math.abs(target.y-y)>4;
- const label=actor.joined?'RETURN TO PEGASUS':'JOIN YOUR ESCORT';
+ const nearExit=actor.joined&&sereinReturnExitRange(zone,supplyLocal(zone,p.x,p.y)).forward>=-140*zone.unit;
+ const label=!actor.joined?'JOIN YOUR ESCORT':nearExit&&!sereinReturnRadioReady(zone)?'TESSA ON COMMS':'RETURN TO PEGASUS';
  g.save();g.strokeStyle='#08232d';g.lineWidth=3;g.fillStyle='#b0f5ff';
  g.font='bold 11px system-ui';g.textAlign='center';g.strokeText(label,x,y-28);g.fillText(label,x,y-28);
  g.translate(x,y);
@@ -4043,8 +4060,15 @@ function updateSereinReturnEscort(dt){
    Object.assign(e,sereinReturnHold(zone),{aim:zone.angle,wingExhaust:.26});
    return;
   }
-  const aim=zone.angle,target=supplyWorld(zone,Math.max(zone.outer+44*zone.unit,q.x+36),q.y-102);
-  stepSereinReturnWing(e,target.x,target.y,aim,dt);
+  if(zone.southExitY!=null){
+   const exit=sereinReturnExit(zone),dx=exit.x-p.x,dy=exit.y-p.y;
+   const aim=Math.hypot(dx,dy)>64&&dy>0?Math.atan2(dy,dx):Math.PI/2;
+   const ux=Math.cos(aim),uy=Math.sin(aim);
+   stepSereinReturnWing(e,p.x+ux*36+uy*102,p.y+uy*36-ux*102,aim,dt);
+  }else{
+   const target=supplyWorld(zone,Math.max(zone.outer+44*zone.unit,q.x+36),q.y-102);
+   stepSereinReturnWing(e,target.x,target.y,zone.angle,dt);
+  }
   return;
  }
  const carrier=capitalShip,actor=carrier?.sereinReturnEscort;

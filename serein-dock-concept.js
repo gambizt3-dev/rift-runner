@@ -58,9 +58,9 @@ const direction=keys=>motion[[...keys].at(-1)]??[0,0];
 const pilotFacing=(vx,vy)=>vx<0?1:vx>0?2:vy<0?3:0;
 // NPC Interaction: route to a clear spot on the NPC’s front side.
 const roomSoundKey='rift-runner.sound.v1';
-let bootAudio=null,bootBuffers=[],bootVoice=0,lastBootAt=-Infinity;
+let bootAudio=null,bootBuffers=[],bootVoice=0,lastBootAt=-Infinity,cargoAudioSkipped=false;
 function roomSoundOn(){
- if(cargoSceneSuspended)return false;
+ if(cargoSceneSuspended||cargoAudioSkipped)return false;
  try{return localStorage.getItem(roomSoundKey)!=='off';}catch{return true;}
 }
 function makeBootStep(context,variant){
@@ -82,6 +82,10 @@ function makeBootStep(context,variant){
 }
 function unlockBootSteps(e){
  if(!e.isTrusted||document.hidden||!roomSoundOn())return;
+ if(cargoMission)try{
+  if(localStorage.getItem('rift-runner.iphone-audio.v1')==='on'&&navigator.audioSession)
+   navigator.audioSession.type='playback';
+ }catch{}
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio)return;
  try{
@@ -209,6 +213,13 @@ function playBootStep(){
   source.start();lastBootAt=context.currentTime;
  }catch{}
 }
+// The cargo bay owns an iframe audio context; the preceding cockpit tap
+// cannot reliably unlock it on iPhone. Start its existing mix in this frame.
+if(cargoMission&&roomSoundOn())window.RiftStoryWake?.({
+ title:'Serein Dock',detail:'Tap once to start the loading bay’s music and sound.',
+ wake:event=>{unlockBootSteps(event);canvas.focus({preventScroll:true});},
+ skip:()=>{cargoAudioSkipped=true;canvas.focus({preventScroll:true});}
+});
 canvas.addEventListener('pointerdown',unlockBootSteps,{passive:true});
 canvas.addEventListener('pointerup',unlockBootSteps,{passive:true});
 window.addEventListener('keydown',e=>{if(Object.hasOwn(motion,e.key)||Object.hasOwn(motion,e.key.toLowerCase()))unlockBootSteps(e);});

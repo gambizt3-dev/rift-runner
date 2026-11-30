@@ -3681,7 +3681,6 @@ function storyVoiceFrame(actor,clip,at,reduced=false){
  }
  if(actor==='tessa'){
   if((clip==='Tessa-Serein-Hot-Mic-Apology.mp3'||clip==='Tessa-Bifrost-Apology-Draft.mp3'))return at>=2.8?3:at<1.25&&(speaking||reduced)?2:(speaking||reduced?1:0);
-  if(clip==='Tessa-Serein-Docking-Clearance.mp3'&&at>=4.78&&at<7.24)return speaking||reduced?2:0;
   if((clip==='Serein-Farewell.mp3'&&at>=8.18)||(clip==='Tessa-Bifrost-Farewell-Draft.mp3'&&at>=4.25))return 3;
   return speaking||reduced?1:0;
  }
@@ -4426,11 +4425,13 @@ function updateSupplyHud(){
    const phaseId=reply?'dock':apology?'apology':hotMic?'hot-mic':farewellVisible?'farewell':trafficCue&&zone?.comms===trafficCue.beats[0][1]?'traffic':null;
    const cue=phaseId?supplyRadioCue(phaseId,radioZone):null;
    const beat=window.RiftDirector?.sereinBeat(cue,scene?age:traffic?.currentTime??elapsed-(zone?.trafficCueStarted??elapsed));
+   const offscreenCrates=!!reply&&cue?.file==='Tessa-Serein-Docking-Clearance.mp3'&&beat?.[2]==='irritated';
    const portrait=dropout||beat?.[2]==='irritated'?supplyDockOffMicPortrait:beat?.[2]==='relieved'?supplyApologyPortrait:supplyDockFirstPortrait;
    const line=dropout?'[Intercom static]':beat?.[1]??zone?.comms??'';
    if(supplyDockPortrait&&supplyDockPortrait.getAttribute('src')!==portrait)supplyDockPortrait.src=portrait;
    const actualVoice=voice??traffic;
-   const voicedClip=actualVoice&&!actualVoice.paused&&!actualVoice.ended&&!dropout?(playback?.clip??cue?.file):null;
+   // Let the off-screen portrait show instead of covering it with the speaking sheet.
+   const voicedClip=actualVoice&&!actualVoice.paused&&!actualVoice.ended&&!dropout&&!offscreenCrates?(playback?.clip??cue?.file):null;
    paintStoryVoicePortrait(tessaExpression,'tessa',voicedClip,actualVoice?.currentTime);
    const caption=radioZone?.trafficVessel==='Bifrost'?line.replaceAll('Pegasus','Bifrost'):line;
    if(supplyCommsSay&&supplyCommsSay.textContent!==caption)supplyCommsSay.textContent=caption;

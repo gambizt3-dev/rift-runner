@@ -11,7 +11,7 @@ for the existing implementation, exceptions and known gaps.
 | Private Cross-map Battle | `startPrivateCrossMap` begins in Free Flight; `solo-cross-map.js` handles linked regions | Run state is temporary; personal kill awards remain distinct. |
 | Cockpit simulator | Loaner in the common fighter engine; eligible routes stage a carrier departure | Do not transfer career rewards, owned-hull damage or fits. |
 | Concept and Test shortcuts and observer | `launchRedGrinSimulator` starts these directly, not via career staging | This is an intentional exception, as are Sandbox's alternate helm and large-battle AI paths. |
-| Director | Intercom-only rehearsal or isolated Free Flight with authored events | Never writes pilot progression. The Intercept rally reads the actual Story Book; Tessa's current preview is still separate from Supply Run. |
+| Director | Intercom-only rehearsal or isolated Free Flight with authored events | Never writes pilot progression. The Intercept rally and Tessa’s Supply Run radio both rehearse the actual Story Book. |
 | Shared online modes | `rift-multiplayer.js`, `online-battle-client.js` and authoritative Worker; separate fleet beta | Do not reuse solo save or physics assumptions for real shared sessions. |
 
 Identifiers: `pegasus` and `resolute` are definitions; `rift-carrier`,
@@ -29,7 +29,23 @@ after takeoff. Keep the scene ID stable when revising the dialogue; retain
 and apply the validated replacement to that field in source control.
 Local editing or voice files in Director do not change the deployed game.
 
-Run `node --test tests/live-release.test.mjs tests/story-rally.test.cjs tests/fleet-layer-contract.test.cjs`.
+## Shared scene: Serein Supply Run radio
+`story-book.js` → `chapters.supply.sereinRadio` owns the recordings and
+timed captions for the traffic clearance, dock clearance, farewell,
+open mic, and apology. The open mic is shared; the order-specific
+recordings for Pegasus and Bifrost are intentionally separate. In Director,
+**Supply Run: Pegasus** and **Supply Run: Bifrost** rehearse the same script
+without simulating travel. Apply and export the original scene payload
+(with both carrier variants) for source-control review. Replace that same
+Story Book field to release a revision; local drafts cannot write to the
+campaign. If a recording changes, check both its caption timing and
+the existing voice-expression envelope before release.
+
+Mission code still owns when each beat is allowed to start and when
+clearance is granted. The cargo loading interaction, docking, rewards,
+travel and simulator/story separation do not change.
+
+Run `node --test tests/live-release.test.mjs tests/story-rally.test.cjs tests/fleet-layer-contract.test.cjs tests/serein-radio.test.cjs`.
 The Fleet Map contract exercises actual launch functions with an isolated
 runtime fixture: one camera tuning reaches both carriers, mission starts,
 Private Cross-map and Director, while the direct labs and observers bypass

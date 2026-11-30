@@ -4071,18 +4071,11 @@ let supplyCommsLine=null;
 const supplyDockFirstPortrait='./tessa-calder-first-contact.webp',supplyDockOffMicPortrait='./tessa-calder-off-mic.webp';
 const supplyDockPilotLine='Tessa, it’s the freighter from Pegasus. We’re coming up on the side airlock. Let us know when we’re clear to dock.';
 const supplyDockRequestAudio=Object.freeze({male:'./Pilot-Serein-Dock-Request-Male.mp3'});
-const supplyDockReplyAudio='./Tessa-Serein-Docking-Clearance.mp3';
-const tessaBifrostDraft=Object.freeze({"Traffic":{"file":"Tessa-Bifrost-Traffic-Draft.mp3","seconds":9.645},"Docking":{"file":"Tessa-Bifrost-Docking-Draft.mp3","seconds":9.175},"Farewell":{"file":"Tessa-Bifrost-Farewell-Draft.mp3","seconds":6.125},"Apology":{"file":"Tessa-Bifrost-Apology-Draft.mp3","seconds":6.085}});
-const bifrostDraftBeats={Docking:[[0,"Bifrost freighter, you are cleared through the side airlock. Follow the lights and stop over the marker. Once you are docked, load the three crates by hand."]],Farewell:[[0,"Cargo confirmed, Bifrost. You are clear to undock. Take it slow through the airlock. Safe flight back."]],Apology:[[0,"Oh, you heard all that, did you? Sorry, Bifrost. I keep forgetting to turn this thing off."]]};
-const supplyDockReplyBeats=[
- [0,'Hang on, those crates are for Pegasus. Leave them by the side berth, would you?'],
- [4.78,'Sorry about that. Busy shift.'],
- [7.24,'I’ve got you, Pegasus. I’ve opened the side airlock for you.'],
- [10.68,'Follow the lights in and bring her to a stop over the marker.'],
- [13.95,'The loading crew’s already down there with your metal and helium-three, so you can stay in the cockpit.'],
- [18.78,'We’ll let you know when the last crate’s aboard.'],
- [21.1,'Oh, right. Pegasus freighter, you’re cleared to dock.']
-];
+const supplyRadioCue=(phase,zone)=>window.RiftDirector?.sereinCue(phase,zone?.trafficVessel==='Bifrost'||zone?.ship?.vessel===bifrostCapital);
+const playSupplyRadioCue=(request,phase,zone,open=true)=>{
+ const cue=supplyRadioCue(phase,zone);
+ playSupplyDockVoice(request,cue?'./'+cue.file:null,cue?.seconds??0,open,phase==='hot-mic'?.40:.92);
+};
 const supplyDockPortrait=document.getElementById('supply-dockmaster-call')?.querySelector('img');
 const tessaExpression=document.getElementById('serein-tessa-expression');
 const supplyDockPortraitCache=new Image();supplyDockPortraitCache.src=supplyDockOffMicPortrait;
@@ -4092,36 +4085,23 @@ function stopSupplyDockVoice(){
  const voice=supplyDockVoice.audio;supplyDockVoice=null;
  try{voice.pause();}catch{}
 }
-function playSupplyDockVoice(request,src,fallback,open=true){
+function playSupplyDockVoice(request,src,fallback,open=true,gain=.92){
  request.started=elapsed;request.replyAt=elapsed+fallback+(open ? .15 : 0);request.hardEnd=request.replyAt+5;
  if(!soundOn||document.hidden||!src)return;
  stopSupplyDockVoice();
  const audio=new Audio(src),playback={audio,request,clip:src.split('/').at(-1)};supplyDockVoice=playback;
- audio.volume=src==='./Serein-Hot-Mic-Angry-Man.mp3' ? .40 : .92;
+ audio.volume=gain;
  audio.onended=()=>{if(supplyDockVoice===playback){request.replyAt=elapsed;supplyDockVoice=null;}};
  audio.onerror=()=>{if(supplyDockVoice===playback)supplyDockVoice=null;};
  (open?playValeCodecVoice(audio,()=>supplyDockVoice===playback):audio.play()).catch(()=>{if(supplyDockVoice===playback)supplyDockVoice=null;});
 }
-const supplyFarewellBeats=[
- [0,'That’s the last crate aboard. You’re clear to undock.'],
- [3.53,'Take it slow through the airlock, and give the ring a little room on your way out.'],
- [8.18,'Safe flight back to Pegasus. See you next run.']
-];
 function beginSupplyFarewell(zone){
  if(zone.farewell)return;
  const farewell={};zone.farewell=farewell;
- playSupplyDockVoice(farewell,zone.trafficVessel==='Bifrost'?'./'+tessaBifrostDraft.Farewell.file:'./Serein-Farewell.mp3',zone.trafficVessel==='Bifrost'?tessaBifrostDraft.Farewell.seconds:11.075875);
+ playSupplyRadioCue(farewell,'farewell',zone);
 }
-const supplyHotMicBeats=[
- [0,'[Open mic]'],
- [.5,'[Voice in the control room] Tessa! Why is there a tug parked in my bay again? I put a sign up this time!']
-];
 const supplyApologyPortrait='./tessa-calder-hot-mic-smile.webp';
 const supplyApologyPortraitCache=new Image();supplyApologyPortraitCache.src=supplyApologyPortrait;
-const supplyApologyBeats=[
- [0,'Oh, you heard all that, didn’t you?'],
- [3.0,'Sorry, Pegasus. I keep forgetting to switch this thing off.']
-];
 const supplyMicDropouts=Object.freeze([.65,2.15,3.85]);
 function advanceSupplyHotMic(zone){
  const farewell=zone?.farewell;
@@ -4140,7 +4120,7 @@ function advanceSupplyHotMic(zone){
   }
   if(elapsed<farewell.apologyAt||landingRequest||elapsed<(capitalShip?.commsUntil??0))return;
   farewell.apology=true;
-  playSupplyDockVoice(farewell,zone.trafficVessel==='Bifrost'?'./'+tessaBifrostDraft.Apology.file:'./Tessa-Serein-Hot-Mic-Apology.mp3',zone.trafficVessel==='Bifrost'?tessaBifrostDraft.Apology.seconds:7.079125);
+  playSupplyRadioCue(farewell,'apology',zone);
   return;
  }
  farewell.complaintAt??=elapsed+5.5;
@@ -4156,7 +4136,7 @@ function advanceSupplyHotMic(zone){
  }
  if(landingRequest||elapsed<(capitalShip?.commsUntil??0))return;
  farewell.hotMic=true;
- playSupplyDockVoice(farewell,'./Serein-Hot-Mic-Angry-Man.mp3',5.746939,false);
+ playSupplyRadioCue(farewell,'hot-mic',zone,false);
 }
 function advanceSupplyDockRadio(zone){
  const request=zone.call;
@@ -4166,7 +4146,7 @@ function advanceSupplyDockRadio(zone){
  if(request.phase==='pilot'){
   request.phase='station';
   tone('sine',720,980,.10,.12);
-  playSupplyDockVoice(request,zone.ship?.vessel===bifrostCapital?'./'+tessaBifrostDraft.Docking.file:supplyDockReplyAudio,zone.ship?.vessel===bifrostCapital?tessaBifrostDraft.Docking.seconds:24.26775);
+  playSupplyRadioCue(request,'dock',zone);
  }else receiveSupplyClearance(zone);
 }
 function receiveSupplyClearance(z){
@@ -4239,10 +4219,7 @@ supplyViewButton?.addEventListener('click',()=>{if(toggleSupplyView())liveFocus(
 const supplyPilotCard=document.getElementById('supply-pilot-call'),supplyPilotPortrait=document.getElementById('supply-pilot-call-image');
 const supplyPilotTitle=document.getElementById('supply-pilot-call-title'),supplyPilotText=document.getElementById('supply-pilot-call-text');
 const supplyPilotApproachLine='Serein Control, this is the freighter from Pegasus. We’re inbound for a supply pickup. Requesting clearance to enter your traffic zone.';
-const supplyTrafficReplyLine='Pegasus freighter, this is Tessa at Serein Control. You’re cleared into our traffic zone. Keep your speed down near the ring. Call me again when you have the side airlock in sight, and I’ll get you a berth.';
-const supplyTrafficReplySrc='./Tessa-Serein-Traffic-Clearance.mp3';
-const trafficDraftLine="Bifrost freighter, this is Tessa at Serein Control. You are cleared into our traffic zone. Keep your speed down near the ring. Call me again when the side airlock is in sight.";
-const trafficReplyCopy=z=>z?.ship?.vessel===bifrostCapital?trafficDraftLine:supplyTrafficReplyLine;
+const trafficReplyCopy=z=>supplyRadioCue('traffic',z)?.beats[0][1];
 let supplyApproachVoice=null,supplyTrafficVoice=null;
 function stopSupplyTrafficVoice(){
  const a=supplyTrafficVoice;if(!a)return;supplyTrafficVoice=null;
@@ -4280,9 +4257,10 @@ function advanceSupplyTrafficReply(zone){
  zone.trafficReplySent=true;
  if(zone.call||zone.cleared||zone.padClearance||zone.docked||zone.comms&&elapsed<zone.commsUntil)return;
  stopSupplyApproachVoice();
- zone.comms=trafficReplyCopy(zone);zone.commsUntil=elapsed+12;
+ const cue=supplyRadioCue('traffic',zone);if(!cue)return;
+ zone.trafficCueStarted=elapsed;zone.comms=cue.beats[0][1];zone.commsUntil=elapsed+cue.seconds;
  if(!soundOn)return;
- const voice=new Audio(zone.ship?.vessel===bifrostCapital?'./'+tessaBifrostDraft.Traffic.file:supplyTrafficReplySrc);supplyTrafficVoice=voice;voice.volume=.92;
+ const voice=new Audio('./'+cue.file);supplyTrafficVoice=voice;voice.volume=.92;
  voice.onloadedmetadata=()=>{if(supplyTrafficVoice===voice&&Number.isFinite(voice.duration))zone.commsUntil=Math.max(zone.commsUntil,elapsed+voice.duration+.25);};
  voice.onended=voice.onerror=()=>{if(supplyTrafficVoice===voice)supplyTrafficVoice=null;};
  playValeCodecVoice(voice,()=>supplyTrafficVoice===voice).catch(()=>{if(supplyTrafficVoice===voice)supplyTrafficVoice=null;});
@@ -4380,7 +4358,7 @@ function updateSupplyHud(){
  supplyHud.hidden=!active;
  const unload=syncSupplyUnloadDisplay();
  updateSupplyPilotApproachHud(zone,active);
- if(!active||!soundOn||document.hidden||zone?.comms!==trafficReplyCopy(zone)||elapsed>=zone.commsUntil)stopSupplyTrafficVoice();
+ if(!active||!zone||!soundOn||document.hidden||zone.comms!==trafficReplyCopy(zone)||elapsed>=zone.commsUntil)stopSupplyTrafficVoice();
  const radioZone=zone??c?.supplyDepartureRadio;
  if(active)advanceSupplyHotMic(radioZone);
  const farewell=radioZone?.farewell,playingFarewell=!!(farewell&&supplyDockVoice?.request===farewell);
@@ -4401,15 +4379,16 @@ function updateSupplyHud(){
    const phase=dropout?'dropout':(voice&&Number.isFinite(voice.duration)&&signoff<Infinity?voice.duration-voice.currentTime:signoff-elapsed)<=.32?'fade':'live';
    if(supplyComms.dataset.phase!==phase)supplyComms.dataset.phase=phase;
    const hotMic=farewellVisible&&farewell.hotMic,apology=hotMic&&farewell.apology;
-   const portrait=apology?supplyApologyPortrait:(reply&&age<4.78||hotMic||dropout)?supplyDockOffMicPortrait:supplyDockFirstPortrait;
-   const bifrostCall=radioZone?.trafficVessel==='Bifrost';
-   const beats=reply?(bifrostCall?bifrostDraftBeats.Docking:supplyDockReplyBeats):apology?(bifrostCall?bifrostDraftBeats.Apology:supplyApologyBeats):hotMic?supplyHotMicBeats:farewellVisible?(bifrostCall?bifrostDraftBeats.Farewell:supplyFarewellBeats):null;
-   const line=dropout?'[Intercom static]':beats?beats.reduce((line,[start,text])=>start<=age?text:line,beats[0][1]):zone?.comms??'';
+   const trafficCue=supplyRadioCue('traffic',zone);
+   const traffic=!scene&&trafficCue&&zone?.comms===trafficCue.beats[0][1]?supplyTrafficVoice:null;
+   const phaseId=reply?'dock':apology?'apology':hotMic?'hot-mic':farewellVisible?'farewell':trafficCue&&zone?.comms===trafficCue.beats[0][1]?'traffic':null;
+   const cue=phaseId?supplyRadioCue(phaseId,radioZone):null;
+   const beat=window.RiftDirector?.sereinBeat(cue,scene?age:traffic?.currentTime??elapsed-(zone?.trafficCueStarted??elapsed));
+   const portrait=dropout||beat?.[2]==='irritated'?supplyDockOffMicPortrait:beat?.[2]==='relieved'?supplyApologyPortrait:supplyDockFirstPortrait;
+   const line=dropout?'[Intercom static]':beat?.[1]??zone?.comms??'';
    if(supplyDockPortrait&&supplyDockPortrait.getAttribute('src')!==portrait)supplyDockPortrait.src=portrait;
-   const traffic=!scene&&zone?.comms===trafficReplyCopy(zone)?supplyTrafficVoice:null;
    const actualVoice=voice??traffic;
-   const voicedClip=actualVoice&&!actualVoice.paused&&!actualVoice.ended&&!dropout
-    ?(playback?.clip??(traffic?(zone?.ship?.vessel===bifrostCapital?tessaBifrostDraft.Traffic.file:'Tessa-Serein-Traffic-Clearance.mp3'):null)):null;
+   const voicedClip=actualVoice&&!actualVoice.paused&&!actualVoice.ended&&!dropout?(playback?.clip??cue?.file):null;
    paintStoryVoicePortrait(tessaExpression,'tessa',voicedClip,actualVoice?.currentTime);
    const caption=radioZone?.trafficVessel==='Bifrost'?line.replaceAll('Pegasus','Bifrost'):line;
    if(supplyCommsSay&&supplyCommsSay.textContent!==caption)supplyCommsSay.textContent=caption;

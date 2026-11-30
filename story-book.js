@@ -115,6 +115,164 @@
     },
     "supply": {
       "title": "Supply Run",
+      "sereinRadio": {
+        "id": "serein-supply-radio",
+        "revision": 1,
+        "title": "Tessa · Serein Supply Run",
+        "pegasus": {
+          "traffic": {
+            "file": "Tessa-Serein-Traffic-Clearance.mp3",
+            "seconds": 12,
+            "beats": [
+              [
+                0,
+                "Pegasus freighter, this is Tessa at Serein Control. You’re cleared into our traffic zone. Keep your speed down near the ring. Call me again when you have the side airlock in sight, and I’ll get you a berth.",
+                "neutral"
+              ]
+            ]
+          },
+          "dock": {
+            "file": "Tessa-Serein-Docking-Clearance.mp3",
+            "seconds": 24.26775,
+            "beats": [
+              [
+                0.0,
+                "Hang on, those crates are for Pegasus. Leave them by the side berth, would you?",
+                "irritated"
+              ],
+              [
+                4.78,
+                "Sorry about that. Busy shift.",
+                "neutral"
+              ],
+              [
+                7.24,
+                "I’ve got you, Pegasus. I’ve opened the side airlock for you.",
+                "neutral"
+              ],
+              [
+                10.68,
+                "Follow the lights in and bring her to a stop over the marker.",
+                "neutral"
+              ],
+              [
+                13.95,
+                "The loading crew’s already down there with your metal and helium-three, so you can stay in the cockpit.",
+                "neutral"
+              ],
+              [
+                18.78,
+                "We’ll let you know when the last crate’s aboard.",
+                "neutral"
+              ],
+              [
+                21.1,
+                "Oh, right. Pegasus freighter, you’re cleared to dock.",
+                "neutral"
+              ]
+            ]
+          },
+          "farewell": {
+            "file": "Serein-Farewell.mp3",
+            "seconds": 11.075875,
+            "beats": [
+              [
+                0.0,
+                "That’s the last crate aboard. You’re clear to undock.",
+                "neutral"
+              ],
+              [
+                3.53,
+                "Take it slow through the airlock, and give the ring a little room on your way out.",
+                "neutral"
+              ],
+              [
+                8.18,
+                "Safe flight back to Pegasus. See you next run.",
+                "neutral"
+              ]
+            ]
+          },
+          "apology": {
+            "file": "Tessa-Serein-Hot-Mic-Apology.mp3",
+            "seconds": 7.079125,
+            "beats": [
+              [
+                0.0,
+                "Oh, you heard all that, didn’t you?",
+                "relieved"
+              ],
+              [
+                3.0,
+                "Sorry, Pegasus. I keep forgetting to switch this thing off.",
+                "relieved"
+              ]
+            ]
+          }
+        },
+        "bifrost": {
+          "traffic": {
+            "file": "Tessa-Bifrost-Traffic-Draft.mp3",
+            "seconds": 12,
+            "beats": [
+              [
+                0,
+                "Bifrost freighter, this is Tessa at Serein Control. You are cleared into our traffic zone. Keep your speed down near the ring. Call me again when the side airlock is in sight.",
+                "neutral"
+              ]
+            ]
+          },
+          "dock": {
+            "file": "Tessa-Bifrost-Docking-Draft.mp3",
+            "seconds": 9.24,
+            "beats": [
+              [
+                0,
+                "Bifrost freighter, you are cleared through the side airlock. Follow the lights and stop over the marker. Once you are docked, load the three crates by hand.",
+                "neutral"
+              ]
+            ]
+          },
+          "farewell": {
+            "file": "Tessa-Bifrost-Farewell-Draft.mp3",
+            "seconds": 6.192,
+            "beats": [
+              [
+                0,
+                "Cargo confirmed, Bifrost. You are clear to undock. Take it slow through the airlock. Safe flight back.",
+                "neutral"
+              ]
+            ]
+          },
+          "apology": {
+            "file": "Tessa-Bifrost-Apology-Draft.mp3",
+            "seconds": 6.144,
+            "beats": [
+              [
+                0,
+                "Oh, you heard all that, did you? Sorry, Bifrost. I keep forgetting to turn this thing off.",
+                "relieved"
+              ]
+            ]
+          }
+        },
+        "hotMic": {
+          "file": "Serein-Hot-Mic-Angry-Man.mp3",
+          "seconds": 5.746939,
+          "beats": [
+            [
+              0.0,
+              "[Open mic]",
+              "irritated"
+            ],
+            [
+              0.5,
+              "[Voice in the control room] Tessa! Why is there a tug parked in my bay again? I put a sign up this time!",
+              "irritated"
+            ]
+          ]
+        }
+      },
       "audio": "./Mission-Bishop-Supply-Run.mp3",
       "number": "05",
       "order": "Pegasus needs metal plates to repair the landing deck and He-3 to power its systems. Take the Civ-Freighter to collect both. Open the Galaxy Map and I’ll plot your course.",

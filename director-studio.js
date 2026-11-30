@@ -1,7 +1,9 @@
 'use strict';
 (()=>{
 const D=window.RiftDirector,$=id=>document.getElementById(id);
+const SEREIN_KEY='rift-director.serein-radio.v1';
 const KEY='rift-director.scene.v1',defaults=()=>JSON.parse(JSON.stringify(D.templates.flight)),clone=x=>JSON.parse(JSON.stringify(x));
+let sereinDraft=null,sereinBifrost=false;
 let scene=defaults(),run=null,adapter=null,audio=null,raf=0,serial=0,bindingEpoch=0,captionId=null;
 const bindings=new Map(),artFiles=new Map(),artUrls=new Map(),spriteNodes=new Map(),unused=new Set(),say=t=>$('status').textContent=t;
 const slot=e=>scene.id+':'+e;
@@ -32,9 +34,9 @@ $('art-brief').onclick=async()=>{const [id,t,e]=artSelection(),name=D.actor(scen
  try{await navigator.clipboard.writeText(prompt);say('Art brief copied. Paste it into your chat with Dot.');}catch{say(prompt);}
 };
 function stopAudio(){if(!audio)return;audio.el.pause();if(audio.url.startsWith('blob:'))URL.revokeObjectURL(audio.url);audio=null;}
-function sound(cue,file){if($('mute').checked||!cue&&!file)return;stopAudio();const url=file?URL.createObjectURL(file):'./'+cue;const el=new Audio(url);el.volume=file?0.85:0.4;audio={el,url};el.play().catch(()=>{});}
+function sound(cue,file,gain){if($('mute').checked||!cue&&!file)return;stopAudio();const url=file?URL.createObjectURL(file):'./'+cue;const el=new Audio(url);el.volume=gain??(file?0.85:0.4);audio={el,url};el.play().catch(()=>{});}
 function reset(){serial++;cancelAnimationFrame(raf);run?.close();run=null;adapter?.unfreeze();adapter=null;stopAudio();captionId=null;spriteNodes.clear();$('sprite-layer').replaceChildren();$('flight').removeAttribute('src');$('flight').hidden=true;$('intercom').hidden=true;$('caption').hidden=true;$('log').replaceChildren();$('objective').textContent='';$('guide').textContent='Select a scene, then run the preview.';}
-function show(s,store=true){D.validate(s);reset();scene=clone(s);unused.clear();$('scene-data').value=JSON.stringify(scene,null,2);$('active-title').textContent=scene.title+' · v'+scene.revision;if(store)try{localStorage.setItem(KEY,JSON.stringify(scene));}catch{}renderLines();const people=$('art-actor');people.replaceChildren();
+function show(s,store=true,canonical=null){D.validate(s);reset();scene=clone(s);sereinDraft=canonical?clone(canonical):null;unused.clear();$('scene-data').value=JSON.stringify(sereinDraft??scene,null,2);$('active-title').textContent=scene.title+' · v'+scene.revision;if(store)try{localStorage.setItem(KEY,JSON.stringify(scene));}catch{}renderLines();const people=$('art-actor');people.replaceChildren();
  for(const id of Object.keys({...D.cast,...scene.cast})){const o=document.createElement('option');o.value=id;o.textContent=D.actor(scene,id).name;people.append(o);}
  hydrate();void hydrateArt();}
 function renderLines(){
@@ -54,16 +56,30 @@ async function bind(key,file){
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function errorWrap(fn){return async e=>{try{await fn(e);}catch(e){say(e.message);}};}
 $('sample-flight').onclick=()=>{show(D.templates.flight);say('Flight sample ready.');};
-$('sample-dock').onclick=()=>{show(D.templates.intercom);say('Intercom sample ready.');};
+function showSerein(source,bifrost,save=false){
+ const pegasus=D.sereinScene(source,false),other=D.sereinScene(source,true);
+ sereinBifrost=bifrost;
+ show(bifrost?other:pegasus,false,source);
+ if(save)try{localStorage.setItem(SEREIN_KEY,JSON.stringify(source));}catch{}
+ say('Campaign radio ready. Travel and docking are skipped in rehearsal. Edits stay local until released from the Story Book.');
+}
+function openSerein(bifrost){
+ let local=null;try{local=JSON.parse(localStorage.getItem(SEREIN_KEY));}catch{}
+ const canonical=window.RiftStoryBook?.chapters?.supply?.sereinRadio;
+ showSerein(local?.revision>=canonical?.revision?local:canonical,bifrost);
+}
+$('sample-dock').onclick=errorWrap(()=>openSerein(false));
+$('serein-bifrost').onclick=errorWrap(()=>openSerein(true));
+$('serein-restore').onclick=errorWrap(()=>showSerein(window.RiftStoryBook?.chapters?.supply?.sereinRadio,sereinBifrost));
 $('campaign-rally').onclick=errorWrap(()=>{
  const canonical=D.rallyScene();
  if(!canonical)throw Error('Campaign scene unavailable.');
  show(canonical);say('Loaded the campaign and Replay script. Rehearsal and saved drafts stay local; export an edit to update the Story Book in source control.');
 });
 $('interpret').onclick=errorWrap(()=>{const s=D.author($('brief').value,$('scene-kind').value);if(s.id===scene.id)s.revision=scene.revision+1;show(s);say('Draft staged. Edit any beat in Scene JSON.');});
-$('apply').onclick=errorWrap(()=>{const s=JSON.parse($('scene-data').value);if(s.id===scene.id&&s.revision<=scene.revision)s.revision=scene.revision+1;show(s);say('Scene revision saved.');});
-$('import-scene').onchange=errorWrap(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw Error('Scene file exceeds 500 KB.');show(JSON.parse(await f.text()));say('Scene imported.');});
-$('export-scene').onclick=()=>download(scene.id+'-v'+scene.revision+'.json',JSON.stringify(scene,null,2),'application/json');
+$('apply').onclick=errorWrap(()=>{const s=JSON.parse($('scene-data').value);if(s.id===D.sereinId){if(sereinDraft&&s.revision<=sereinDraft.revision)s.revision=sereinDraft.revision+1;showSerein(s,sereinBifrost,true);return;}if(sereinDraft)throw Error('Keep the campaign scene ID when applying changes.');if(s.id===scene.id&&s.revision<=scene.revision)s.revision=scene.revision+1;show(s);say('Scene revision saved.');});
+$('import-scene').onchange=errorWrap(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw Error('Scene file exceeds 500 KB.');const data=JSON.parse(await f.text());if(data?.id===D.sereinId)showSerein(data,sereinBifrost,true);else{show(data);say('Scene imported.');}});
+$('export-scene').onclick=()=>{const data=sereinDraft??scene;download(data.id+'-v'+data.revision+'.json',JSON.stringify(data,null,2),'application/json');};
 $('export-script').onclick=()=>download(scene.id+'-voice-script.txt',D.lines(scene).map(x=>'['+x.voice+' | '+x.expression+' | '+x.filename+']\n'+x.text).join('\n\n'),'text/plain');
 $('review-lines').onclick=()=>{$('line-assets').hidden=!$('line-assets').hidden;};
 $('bulk-audio').onchange=errorWrap(async e=>{const ids=new Set(D.lines(scene).map(x=>x.id));for(const f of e.target.files){const id=f.name.replace(/\.[^.]+$/,'').toLowerCase();if(ids.has(id))await bind(slot(id),f);else unused.add(f.name);}renderLines();});
@@ -72,12 +88,13 @@ $('emit').onclick=()=>{const n=$('signal').value.trim();if(run&&/^[a-z][a-z0-9-]
 $('reset').onclick=()=>{reset();say('Preview reset. Scene and recordings are retained.');};
 function portrait(url,node){node.hidden=!url;if(url)node.src=url.startsWith('blob:')?url:'./'+url;else node.removeAttribute('src');}
 function dispatch({phase,event:e,key}){
- if(phase==='end'){if(e.type==='dialogue'&&captionId===e.id){$('caption').hidden=true;captionId=null;stopAudio();}if(e.type==='pause')adapter?.unfreeze();return;}
+ if(phase==='end'){if(e.type==='dialogue'&&captionId===e.id){$('caption').hidden=true;captionId=null;if(!sereinDraft||!e.carryVoice)stopAudio();}if(e.type==='pause')adapter?.unfreeze();return;}
  const log=document.createElement('li');log.textContent=run.time.toFixed(1)+'s · '+e.id;$('log').append(log);
  if(e.type==='dialogue'){const speaker=D.actor(scene,e.speaker),art=localArt(e.speaker,'expression',e.expression??'neutral')??speaker.expressions?.[e.expression]??localArt(e.speaker,'portrait')??speaker.art;
   captionId=e.id;portrait(art,$('portrait'));$('speaker').textContent=speaker.name;$('expression').textContent=e.expression??'';$('dialogue').textContent=e.text;$('caption').hidden=false;
   if(scene.kind==='intercom'){portrait(art??(scene.id===D.rallyId?null:D.cast.tessa.art),$('stage-portrait'));$('stage-placeholder').hidden=true;}
   if(bindings.has(slot(e.id)))sound(null,bindings.get(slot(e.id)));
+  else if(sereinDraft&&/^[a-z0-9][a-z0-9_-]*\.mp3$/i.test(e.recording??''))sound(e.recording,null,e.recordingGain);
  }else if(e.type==='sprite'){
   let img=spriteNodes.get(e.speaker);if(e.hide){img?.remove();spriteNodes.delete(e.speaker);}
   else{const src=localArt(e.speaker,'sprite');if(src){if(!img){img=document.createElement('img');img.alt='';$('sprite-layer').append(img);spriteNodes.set(e.speaker,img);}img.src=src;img.style.left=e.x+'%';img.style.top=e.y+'%';img.style.transform='translate(-50%,-100%) scale('+e.scale+')';}else say('Missing NPC sprite for '+e.speaker);}
@@ -103,7 +120,7 @@ function play(epoch){
 }
 function startPreview(baseOnly=false){
  reset();const epoch=serial;say('Starting rehearsal…');
- if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent='Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
+ if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent=sereinDraft?'Campaign radio · existing recordings and captions.':'Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
  const f=$('flight');f.hidden=false;$('guide').textContent='Solo Free Flight · Battle Fleet Map. Press Launch on the Pegasus flight deck.'+(baseOnly?' No mission events will run.':' Scene events begin after takeoff.');
  f.onload=()=>{if(serial!==epoch)return;try{
   adapter=f.contentWindow.RiftDirectorFlight;if(!adapter?.start())throw Error('The Solo Free Flight preview did not start. Reload this page and retry.');

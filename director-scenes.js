@@ -134,6 +134,44 @@ function rallyScene(carrier,book=root.RiftStoryBook){
 const rallyCues=(carrier,book)=>rallyScene(carrier,book)?.events.map(event=>({
  speaker:event.speaker,text:event.text,start:event.at,fade:event.fadeAt,end:event.at+event.duration
 }))??null;
-const api={cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues};
+// Mission triggers stay in game.js; the dialogue and recordings live in the Story Book.
+const sereinId='serein-supply-radio';
+const sereinPhases=['traffic','dock','farewell','hot-mic','apology'];
+function sereinCue(phase,bifrost,book=root.RiftStoryBook){
+ const scene=book?.chapters?.supply?.sereinRadio;
+ if(!scene||scene.id!==sereinId||!sereinPhases.includes(phase))return null;
+ return phase==='hot-mic'?(scene.hotMic??null):(scene[bifrost?'bifrost':'pegasus']?.[phase]??null);
+}
+function sereinBeat(cue,time){
+ if(!cue?.beats?.length)return null;
+ return cue.beats.findLast(([at])=>at<=time)??cue.beats[0];
+}
+function sereinScene(source,bifrost=false){
+ if(source?.id!==sereinId||!Number.isSafeInteger(source.revision)||source.revision<1||
+     typeof source.title!=='string'||!source.title.trim())throw Error('Invalid Supply Run radio scene.');
+ const scene={id:sereinId+'-'+(bifrost?'bifrost':'pegasus'),revision:source.revision,kind:'intercom',
+  title:source.title+' · '+(bifrost?'Bifrost':'Pegasus'),events:[]};
+ const book={chapters:{supply:{sereinRadio:source}}};
+ let offset=0;
+ for(const phase of sereinPhases){
+  const cue=sereinCue(phase,bifrost,book);
+  if(!cue||!/^[a-z0-9][a-z0-9_-]*\.mp3$/i.test(cue.file)||!Number.isFinite(cue.seconds)||cue.seconds<=0||cue.seconds>120||
+     !Array.isArray(cue.beats)||!cue.beats.length||cue.beats[0]?.[0]!==0)throw Error('Invalid Supply Run recording: '+phase);
+  cue.beats.forEach((beat,i)=>{
+   const [at,text,expression]=Array.isArray(beat)?beat:[];
+   const end=cue.beats[i+1]?.[0]??cue.seconds;
+   if(!Number.isFinite(at)||!Number.isFinite(end)||at<0||at>=end||end>cue.seconds||
+     !['neutral','irritated','relieved'].includes(expression))throw Error('Invalid Supply Run caption: '+phase);
+   scene.events.push({id:phase+'-'+(i+1),type:'dialogue',speaker:phase==='hot-mic'&&i>0?'coworker':'tessa',
+    text,expression,at:offset+at,duration:end-at,carryVoice:i<cue.beats.length-1,
+    ...(i===0?{recording:cue.file,recordingGain:phase==='hot-mic'?.40:.92}:{})});
+  });
+  // Rehearse back-to-back but don't simulate travel or wait for docking.
+  offset+=cue.seconds+.55;
+ }
+ return validate(scene);
+}
+const api={cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues,
+ sereinId,sereinCue,sereinBeat,sereinScene};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.RiftDirector=api;
 })(globalThis);

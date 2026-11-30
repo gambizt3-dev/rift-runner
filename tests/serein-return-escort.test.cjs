@@ -53,8 +53,8 @@ test('Leena warns on the return flight before a temporary port-side spawn passes
  run(slice('const leenaTrafficCard=','function activeSereinEscort'));
  run('updateSereinLeenaTraffic()');a.equal(actor.leena,undefined);
  run('supplyZone=null;updateSereinLeenaTraffic()');a.equal(actor.leena,undefined,'Tessa still on the channel');
- run('elapsed=20;updateSereinLeenaTraffic()');a.equal(card.hidden,false);a.match(copy.textContent,/this is Leena/);
- const {x,y,dx,dy}=actor.leena;const px=x-cx.p.x,py=y-cx.p.y;
+ run('elapsed=20;updateSereinLeenaTraffic()');a.equal(card.hidden,false);a.match(copy.textContent,/Heads up, freighter/);
+ a.doesNotMatch(copy.textContent,/Leena/); const {x,y,dx,dy}=actor.leena;const px=x-cx.p.x,py=y-cx.p.y;
  a.ok(Math.abs(px*dx+py*dy-180)<1e-8);a.ok(Math.abs(px*dy-py*dx-91)<1e-8);
  const early=run('sereinLeenaTrafficCraft(capitalShip.sereinReturnEscort,20.4)'),late=run('sereinLeenaTrafficCraft(capitalShip.sereinReturnEscort,23)');
  a.equal(early.x,x);a.ok(late.x<x&&late.y<y);a.equal(late.art,'civ');a.ok(!Object.hasOwn(late,'id'));

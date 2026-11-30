@@ -4017,7 +4017,7 @@ function updateSereinReturnEscort(dt){
   clamp(p.y+dy*64-dx*94,arena.top+34,arena.bottom-34),aim,dt);
 }
 const leenaTrafficCard=document.getElementById('serein-leena-traffic');
-const leenaTrafficLine='Freighter, this is Leena. Give me a little room on your port side. I’m headed to Serein for the next Pegasus load.';
+const leenaTrafficLine='Heads up, freighter. Give me a little room on your port side. I’m headed to Serein for the next Pegasus load.';
 const leenaTrafficClip=null; // Set to the matching recorded line when available.
 function updateSereinLeenaTraffic(){
  const z=flightMode.supplyRun&&!supplyZone&&capitalShip?.phase==='flight'?capitalShip.sereinReturnEscort:null;

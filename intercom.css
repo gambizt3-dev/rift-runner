@@ -1,0 +1,73 @@
+/* One footprint for the in-flight, Deck Map and fleet comms. Keep each
+   HUD's existing anchor, signal animation, audio and caption policy. */
+:root {
+ --rift-comms-portrait:clamp(68px, 20vw, 88px);
+ --rift-comms-width:320px;
+}
+@media (max-height:500px) and (orientation:landscape) {
+ :root { --rift-comms-portrait:68px; }
+}
+:is(#landing-request-radio,#supply-pilot-call,#supply-dockmaster-call,#docking-comms,#wing-radio,
+    #serein-escort-radio,#serein-leena-traffic,#bishop-incoming-call,#dock-radio):not([hidden]) {
+ box-sizing:border-box;
+ width:min(var(--rift-comms-width), calc(100% - 24px));
+ height:calc(var(--rift-comms-portrait) + 16px);
+ max-inline-size:none;
+ padding:7px;
+ display:grid;
+ grid-template-columns:var(--rift-comms-portrait) minmax(0,1fr);
+ grid-auto-rows:minmax(0,auto);
+ align-items:center;
+ column-gap:10px;
+ row-gap:0;
+ justify-items:stretch;
+ overflow:hidden;
+}
+:is(#landing-request-radio,#supply-pilot-call,#supply-dockmaster-call,#docking-comms,#wing-radio,
+    #serein-escort-radio,#serein-leena-traffic,#bishop-incoming-call,#dock-radio)[hidden] {display:none}
+:is(#landing-request-radio,#supply-pilot-call,#supply-dockmaster-call,#docking-comms,#wing-radio,
+    #serein-escort-radio,#serein-leena-traffic,#bishop-incoming-call,#dock-radio) >
+ :is(.docking-comms-portrait,.mission-intercom-portrait,.radio-signal-portrait,#serein-escort-portrait,#serein-player-portrait,img):not([hidden]) {
+ box-sizing:border-box;
+ display:block;
+ grid-column:1;
+ grid-row:1 / span 2;
+ width:var(--rift-comms-portrait);
+ height:var(--rift-comms-portrait);
+ aspect-ratio:1;
+ align-self:center;
+ object-fit:cover;
+ object-position:50% 43%;
+ border-radius:4px;
+}
+:is(#landing-request-radio,#supply-pilot-call,#supply-dockmaster-call,#docking-comms,#wing-radio,
+    #serein-escort-radio,#serein-leena-traffic,#bishop-incoming-call,#dock-radio) >
+ :is(strong,.mission-intercom-name,[data-radio-lines],div,#wing-radio-caption) {
+ grid-column:2;
+ min-width:0;
+}
+:is(#landing-request-radio,#supply-pilot-call,#supply-dockmaster-call) > strong,
+#bishop-incoming-call > .mission-intercom-name {
+ max-width:none;
+ padding:0;
+ text-align:left;
+}
+:is(#landing-request-radio,#supply-pilot-call,#supply-dockmaster-call,#docking-comms).docking-comms >
+ :is(#landing-request-copy,#supply-pilot-call-text,#supply-dockmaster-text,#docking-comms-text):not([hidden]) {
+ grid-column:2;
+ margin:0;
+ padding:0;
+ width:auto;
+ background:transparent;
+}
+#serein-escort-radio > [data-radio-lines],
+#serein-leena-traffic > div,
+#wing-radio > #wing-radio-caption {
+ font-size:12px;
+ line-height:1.24;
+ overflow-wrap:anywhere;
+}
+#serein-escort-radio strong,#serein-leena-traffic strong {margin-bottom:2px}
+#serein-escort-radio [data-radio-lines] {grid-row:1 / span 2;align-self:center}
+#serein-leena-traffic > div,#wing-radio > #wing-radio-caption,
+#bishop-incoming-call > .mission-intercom-name,#dock-radio > div {grid-row:1 / span 2;align-self:center}

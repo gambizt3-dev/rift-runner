@@ -1,0 +1,26 @@
+const fs=require('node:fs'),vm=require('node:vm'),a=require('node:assert/strict');
+const js=fs.readFileSync(__dirname+'/../serein-dock-concept.js','utf8'),html=fs.readFileSync(__dirname+'/../serein-dock-concept.html','utf8');
+a.match(html,/worker-taunt-1/);a.match(html,/id="worker-taunt" role="status" hidden/);
+const hand=js.match(/ if\(held&&\(x!==px\|\|y!==py\)\).*queueWorkerTaunt\(held.prop\);.*}/)[0];
+const assets=vm.createContext({window:{}});vm.runInContext(fs.readFileSync(__dirname+'/../serein-assets.js','utf8'),assets);
+const crate=assets.window.SereinAssets.props.find(x=>x.movable&&!x.staysOnDeck);a.ok(crate);
+const e={hidden:true,style:{}};let started=0,stopped=0;const clip={duration:4.52};
+const audio={state:'running',decodeAudioData:async()=>clip,createGain:()=>({gain:{},connect(){},disconnect(){}}),createBufferSource:()=>({connect(){},disconnect(){},start(){started++;},stop(){stopped++;}})};
+const cx=vm.createContext({document:{hidden:false,querySelector:k=>k==='#worker-taunt'?e:null},cargoMission:true,bayWorker:{},bare:false,inCockpit:false,cockpitPhase:null,launchState:null,cargoSceneSuspended:false,driving:false,workerVoiceSource:null,talkingToWorker:()=>false,last:100,bootAudio:audio,audioSaved:audio,roomSoundOn:()=>true,workerNear:()=>true,status:{},dt:.03,t:100,view:{h:600},canvas:{offsetTop:50,dataset:{}},fetch:async url=>{a.match(url,/^\.\/serein-bay-worker-(taunt|grunt)\.mp3$/);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(32)};},held:{prop:{...crate},ox:0,oy:0},x:5,y:5,px:5,py:5});
+const run=code=>vm.runInContext(code,cx);
+run(js.slice(js.indexOf('const workerTaunt='),js.indexOf('const workerNear=')));
+const tick=()=>new Promise(r=>setImmediate(r));
+(async()=>{
+run(hand+'updateWorkerTaunt(100)');a.equal(run('tauntState'),'waiting');
+run('driving=true;x++;'+hand+'updateWorkerTaunt(100)');a.equal(run('tauntState'),'waiting');
+run('driving=false;cargoMission=false;'+hand+'updateWorkerTaunt(100)');a.equal(run('tauntState'),'waiting');
+run('cargoMission=true;workerVoiceSource={};'+hand+'updateWorkerTaunt(100)');a.equal(run('tauntState'),'queued');a.equal(started,0);
+run('workerVoiceSource=null;updateWorkerTaunt(101)');await tick();a.equal(started,1);a.equal(e.hidden,false);
+run(hand+'updateWorkerTaunt(101);updateWorkerTaunt(4900)');await tick();a.equal(started,1);a.equal(e.hidden,true);
+run('stopWorkerTaunt(true);bootAudio=null;'+hand+'updateWorkerTaunt(4900)');a.equal(stopped,1);a.equal(e.hidden,false);a.equal(started,1);
+run('bootAudio=audioSaved;tauntUntil=100;last=6000;gruntAt=5.5;gruntClock=5.49;t=6000;'+hand+'updateWorkerTaunt(t)');await tick();a.equal(started,2);
+run('stopWorkerGrunt();held=null;gruntRequested=true;workerVoiceSource={};updateWorkerTaunt(6100)');await tick();a.equal(started,2);
+run('workerVoiceSource=null;updateWorkerTaunt(6200)');await tick();a.equal(started,3);a.match(cx.status.textContent,/Hmph/);
+a.match(js,/if\(cargoMission&&\+\+workerTalkCount>2\).*gruntRequested=true;return;/);
+console.log('PASS:  actual first cargo movement, instructions queue, once-only playback and caption, muted fallback, forklift and Concept unaffected');
+})().catch(e=>{console.error(e);process.exitCode=1});

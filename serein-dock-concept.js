@@ -399,7 +399,7 @@ if(cargoMission){
 continueFlight.onclick=e=>{if(e.isTrusted&&launchState?.mode==='hold')cargoSignal('depart');};
 window.addEventListener('message',e=>{
  if(!cargoMission||e.origin!==location.origin||e.source!==window.parent||e.data?.token!==location.hash.slice(1))return;
- if(e.data.serein==='suspend'){cargoSceneSuspended=true;keys.clear();syncDockEngine(last);syncDockMusic();stopWorkerVoice();stopBayFoley();}
+ if(e.data.serein==='suspend'){cargoSceneSuspended=true;keys.clear();syncDockEngine(last);syncDockMusic();stopWorkerVoice();stopWorkerTaunt();stopBayFoley();}
  if(e.data.serein==='resume'){
   cargoSceneSuspended=false;
   if(Number.isSafeInteger(e.data.loaded)&&e.data.loaded>loaded){loaded=e.data.loaded;updateLoadCount();}
@@ -656,11 +656,96 @@ async function playWorkerVoice(clock){
   if(clock&&run===workerVoiceRun&&last<workerUntil&&!document.hidden&&workerEligible())startWorkerClock(clock,last);
  }
 }
+// A story-only, non-blocking aside. Queue only on actual hand-carried motion.
+const workerTaunt=document.querySelector('#worker-taunt');
+let tauntState='waiting',tauntUntil=0,tauntSource=null,tauntBuffer=null,tauntRun=0;
+const nextGruntAt=()=>5.5+Math.random()*6;
+let gruntClock=0,gruntAt=nextGruntAt(),gruntMovingAt=-Infinity,gruntBuffer=null,gruntSource=null,gruntLoading=false,gruntRun=0,workerTalkCount=0,gruntRequested=false,manualGruntAt=-Infinity;
+function stopWorkerGrunt(reset=false){
+ ++gruntRun;gruntLoading=false;
+ if(gruntSource){try{gruntSource.stop();}catch{}gruntSource=null;}
+ if(reset){gruntClock=0;gruntAt=nextGruntAt();workerTalkCount=0;gruntRequested=false;manualGruntAt=-Infinity;}
+}
+async function playWorkerGrunt(audio,manual=false){
+ const run=++gruntRun;gruntLoading=true;
+ try{
+  if(!gruntBuffer){
+   const r=await fetch('./serein-bay-worker-grunt.mp3');
+   if(!r.ok)throw Error('Worker grunt unavailable');
+   gruntBuffer=await audio.decodeAudioData(await r.arrayBuffer());
+  }
+  if(run!==gruntRun||audio!==bootAudio||audio.state!=='running'||!roomSoundOn()||!canShowWorkerTaunt()||(manual?!workerNear():!held||last-gruntMovingAt>180)||workerVoiceSource||tauntSource||talkingToWorker(last))return;
+  const voice=audio.createBufferSource(),gain=audio.createGain();
+  voice.buffer=gruntBuffer;gain.gain.value=.44;voice.connect(gain);gain.connect(audio.destination);
+  voice.onended=()=>{voice.disconnect();gain.disconnect();if(gruntSource===voice)gruntSource=null;};
+  gruntSource=voice;voice.start();
+ }catch{}finally{if(run===gruntRun)gruntLoading=false;}
+}
+function tickWorkerGrunt(crate,t,dt){
+ if(!cargoMission||!crate?.movable||crate.staysOnDeck||driving||tauntState!=='played'||t<tauntUntil+1200||tauntSource||workerVoiceSource||talkingToWorker(t)||!canShowWorkerTaunt()||!roomSoundOn()||bootAudio?.state!=='running')return;
+ gruntMovingAt=t;gruntClock+=Math.max(0,dt);
+ if(gruntLoading||gruntSource||gruntClock<gruntAt)return;
+ gruntClock=0;gruntAt=nextGruntAt();void playWorkerGrunt(bootAudio);
+}
+function stopWorkerTaunt(reset=false){
+ stopWorkerGrunt(reset);
+ ++tauntRun;
+ if(tauntSource){try{tauntSource.stop();}catch{}tauntSource=null;}
+ if(reset||tauntState==='loading')tauntState=reset?'waiting':'queued';
+ tauntUntil=0;
+ if(workerTaunt)workerTaunt.hidden=true;
+}
+function queueWorkerTaunt(crate){
+ if(cargoMission&&workerTaunt&&bayWorker&&crate?.movable&&!crate.staysOnDeck&&!driving&&tauntState==='waiting')tauntState='queued';
+}
+const canShowWorkerTaunt=()=>!bare&&!inCockpit&&!cockpitPhase&&!launchState&&!cargoSceneSuspended&&!document.hidden&&!document.querySelector('dialog.rift-story-wake[open]');
+function showWorkerTaunt(t,ms=4700){
+ tauntUntil=t+ms;tauntState='played';
+ workerTaunt.style.top=(canvas.offsetTop+view.h-7)+'px';
+ workerTaunt.hidden=false;
+}
+async function playWorkerTaunt(audio){
+ const run=++tauntRun;
+ tauntState='loading';
+ try{
+  if(!tauntBuffer){
+   const response=await fetch('./serein-bay-worker-taunt.mp3');
+   if(!response.ok)throw Error('Worker taunt unavailable');
+   tauntBuffer=await audio.decodeAudioData(await response.arrayBuffer());
+  }
+  if(run!==tauntRun)return;
+  if(!canShowWorkerTaunt()||workerVoiceSource||talkingToWorker(last)||audio!==bootAudio){tauntState='queued';return;}
+  if(audio.state!=='running'||!roomSoundOn()){showWorkerTaunt(last);return;}
+  const voice=audio.createBufferSource(),gain=audio.createGain();
+  voice.buffer=tauntBuffer;gain.gain.value=.52;voice.connect(gain);gain.connect(audio.destination);
+  voice.onended=()=>{voice.disconnect();gain.disconnect();if(tauntSource===voice)tauntSource=null;};
+  tauntSource=voice;voice.start();
+  showWorkerTaunt(last,Math.max(4700,tauntBuffer.duration*1000+150));
+ }catch{if(run===tauntRun){if(canShowWorkerTaunt()&&!workerVoiceSource&&!talkingToWorker(last))showWorkerTaunt(last);else tauntState='queued';}}
+}
+function updateWorkerTaunt(t){
+ if(!cargoMission||!workerTaunt)return;
+ if(!canShowWorkerTaunt()){if(tauntState==='loading'||tauntUntil||gruntSource||gruntLoading)stopWorkerTaunt();return;}
+ if((gruntSource||gruntLoading)&&!roomSoundOn())stopWorkerGrunt();
+ if(tauntSource&&!roomSoundOn()){try{tauntSource.stop();}catch{}tauntSource=null;}
+ if(t>=tauntUntil)workerTaunt.hidden=true;
+ if(gruntRequested&&!workerNear())gruntRequested=false;
+ if(gruntRequested&&!workerVoiceSource&&!tauntSource&&!talkingToWorker(t)&&!gruntLoading&&!gruntSource&&tauntState!=='queued'&&tauntState!=='loading'&&t>=manualGruntAt){
+  gruntRequested=false;manualGruntAt=t+1600;
+  status.textContent='Loading-bay worker: Hmph.';
+  if(roomSoundOn()&&bootAudio?.state==='running')void playWorkerGrunt(bootAudio,true);
+ }
+ if(tauntState!=='queued'||workerVoiceSource||talkingToWorker(t))return;
+ if(bootAudio?.state==='running'&&roomSoundOn())void playWorkerTaunt(bootAudio);
+ else showWorkerTaunt(t);
+}
 const workerNear=()=>!!bayWorker&&Math.hypot(x-bayWorker.feet[0],y-bayWorker.feet[1])<=53;
 function talkToBayWorker(){
  if(!bayWorker||bare||driving||held||feed||inCockpit)return;
  if(workerNear()){
-  workerMet=true;workerPending=false;path=[];
+  if(cargoMission&&++workerTalkCount>2){workerPending=false;path=[];gruntRequested=true;return;}
+  // Don't let a random work grunt overlap the loading instructions.
+  stopWorkerTaunt();workerMet=true;workerPending=false;path=[];
   workerClock=workerCue?{started:null,deadline:last+2500,audio:null,audioStart:0}:null;
   workerUntil=workerClock?workerClock.deadline:last+workerLineMs;
   void playWorkerVoice(workerClock);
@@ -704,8 +789,8 @@ function updateWorkerMessage(t){
  const open=!!workerMessage&&talkingToWorker(t);
  if(!workerMessage)return;
  workerMessage.hidden=!open;
- if(!open){if(workerVoiceSource)stopWorkerVoice();return;}
- if(workerVoiceSource&&(document.hidden||!roomSoundOn()))stopWorkerVoice();
+ if(workerVoiceSource&&(document.hidden||!roomSoundOn()||inCockpit||cockpitPhase||launchState||(!cargoMission&&!open)))stopWorkerVoice();
+ if(!open)return;
  workerMessage.style.top=(canvas.offsetTop+view.h-7)+'px';
 }
 function updateBoardCue(){
@@ -1095,7 +1180,7 @@ function draw(t){
  const dt=Math.min(.032,(t-last)/1000||0);last=t;updateCockpit(t);tickLaunch(t);syncDockEngine(t);syncDockMusic();const px=x,py=y;const [dx,dy]=feed||inCockpit||cockpitPhase?[0,0]:direction(keys),speed=driving?105:held?SPEED*.5:SPEED;
  if(dx||dy){if(driving)stepDrive(x+dx*speed*dt,y+dy*speed*dt);else{if(free(x+dx*speed*dt,y))x+=dx*speed*dt;if(free(x,y+dy*speed*dt))y+=dy*speed*dt;}}
  else if(path.length){const [a,b]=path[0],s=speed*dt;const nx=x!==a?(Math.abs(a-x)<=s?a:x+Math.sign(a-x)*s):x,ny=x===a?(Math.abs(b-y)<=s?b:y+Math.sign(b-y)*s):y;if(driving?stepDrive(nx,ny):free(nx,ny)){x=nx;y=ny;if(x===a&&y===b)path.shift();}else path=[];}
- if(held&&(x!==px||y!==py)){held.prop.x=x+held.ox;held.prop.y=y+held.oy;canvas.dataset.moved=held.prop.id;}
+ if(held&&(x!==px||y!==py)){held.prop.x=x+held.ox;held.prop.y=y+held.oy;canvas.dataset.moved=held.prop.id;queueWorkerTaunt(held.prop);tickWorkerGrunt(held.prop,t,dt);}
  if(boarding&&!path.length){finishBoard();if(boarding)boarding=null;}
  if(approach&&!path.length){finishGrip();if(approach)releaseCargo();}
  if(workerPending&&!path.length){workerPending=false;if(workerNear())talkToBayWorker();}
@@ -1136,7 +1221,7 @@ function draw(t){
  paintLaunchedShip(t);paintCargoTarget(t,true);
  if(!bare&&t-strutVaporAt<strutVaporMs)paintStrutAir(t,artRect(props[0]));
  canvas.dataset.feet=Math.round(x)+','+Math.round(y);canvas.dataset.shipOccludes=String(!bare&&y<feet(props[0])&&x>props[0].x&&x<props[0].x+props[0].rect[2]&&y>props[0].y);
- updateWorkerMessage(t);updateWorkerArrival(t);updateBoardCue();requestAnimationFrame(draw);
+ updateWorkerMessage(t);updateWorkerArrival(t);updateWorkerTaunt(t);updateBoardCue();requestAnimationFrame(draw);
 }
 canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;const b=canvas.getBoundingClientRect(),[tx,ty]=unprojectDockPoint(e.clientX-b.left,e.clientY-b.top);
  if(driving){
@@ -1161,6 +1246,6 @@ canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;c
 window.addEventListener('keydown',e=>{if(cockpitPhase){if(e.key==='Escape'&&cockpitPhase.mode==='enter'){e.preventDefault();exitCockpit();}return;}if(inCockpit){if(e.key==='Escape'||e.key.toLowerCase()==='e'){e.preventDefault();exitCockpit();}return;}if(driving&&(e.key==='Escape'||e.key.toLowerCase()==='e')){e.preventDefault();if(e.repeat)return;if(e.key==='Escape')endDrive();else operateLift();return;}if(e.key==='Escape'||((held||approach)&&e.key.toLowerCase()==='e')){releaseCargo();return;}const k=e.key.length===1?e.key.toLowerCase():e.key;if(!ready||e.altKey||e.ctrlKey||e.metaKey||!Object.hasOwn(motion,k)||document.activeElement?.id==='back')return;e.preventDefault();boarding=null;if(approach)releaseCargo();keys.add(k);path=[];workerPending=false;workerUntil=0;workerClock=null;});
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
 document.querySelector('#show').onclick=e=>{if(launchState)return;if(inCockpit||cockpitPhase)exitCockpit(true);if(driving&&!endDrive())return;boarding=null;if(held||approach)releaseCargo();bare=!bare;selected=null;e.currentTarget.setAttribute('aria-pressed',bare);refresh();if(!free(x,y)){x=219;y=628;}status.textContent=bare?'Bare deck: check the floor beneath all nine props.':hint;};
-document.querySelector('#reset').onclick=()=>{workerUntil=0;workerClock=null;workerPending=false;workerSmokeIdleAt=null;view.tilt=0;touchdownAt=strutVaporAt=-Infinity;clearLaunch();if(inCockpit||cockpitPhase)exitCockpit(true);endDrive(true);boarding=null;delete forklift.driveFace;delete forklift.rollDistance;if(held||approach)releaseCargo();props.splice(0,props.length,...originalProps);for(const p of props){[p.x,p.y]=p.home;delete p.loading;}feed=null;loadingProp=null;loaded=0;supplySerial=0;bayVisited=false;delete canvas.dataset.spawned;updateLoadCount();x=219;y=628;lookX=0;selected=null;delete canvas.dataset.moved;refresh();status.textContent=hint;};
+document.querySelector('#reset').onclick=()=>{stopWorkerVoice();stopWorkerTaunt(true);workerUntil=0;workerClock=null;workerPending=false;workerSmokeIdleAt=null;view.tilt=0;touchdownAt=strutVaporAt=-Infinity;clearLaunch();if(inCockpit||cockpitPhase)exitCockpit(true);endDrive(true);boarding=null;delete forklift.driveFace;delete forklift.rollDistance;if(held||approach)releaseCargo();props.splice(0,props.length,...originalProps);for(const p of props){[p.x,p.y]=p.home;delete p.loading;}feed=null;loadingProp=null;loaded=0;supplySerial=0;bayVisited=false;delete canvas.dataset.spawned;updateLoadCount();x=219;y=628;lookX=0;selected=null;delete canvas.dataset.moved;refresh();status.textContent=hint;};
 Promise.all([floor,ring,walker,...forkViews,...props.map(p=>p.image)].map(p=>p.decode())).then(()=>{freighterLayers=window.SereinAssets.makeFreighterLayers(props[0].image);try{sceneLamps.floor=buildLightField(floor);sceneLamps.ring=buildLightField(ring,true);ringRender=extendRingLayer(ring);}catch{}resize();new ResizeObserver(resize).observe(canvas);refresh();ready=true;canvas.dataset.ready='true';status.textContent=cargoMission?'Tap each crate to grab it by hand, move it behind the freighter, then board the cockpit.':hint;cargoSignal('ready');requestAnimationFrame(draw);}).catch(()=>{status.textContent='Dock art did not load. Refresh and try again.';cargoSignal('failed');});
 })();

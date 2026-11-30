@@ -265,7 +265,7 @@ const box=(p,dx=0,dy=0)=>{const [x,y]=artRect(p,dx,dy),k=propScale(p);return [x+
 const hitsArt=(p,x,y)=>{const [l,t,w,h]=artRect(p);return x>=l&&x<l+w&&y>=t&&y<t+h;};
 function refresh(){blocks=bare?[]:props.filter(p=>p!==held?.prop&&(!driving||p!==forklift&&p!==driving.load)).map(p=>box(p));for(let i=0;i<count;i++)walkable[i]=Number(free(...cellPos(i)));path=[];}
 const covers=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
-const drop=document.querySelector('#drop');
+const drop=document.querySelector('#drop'),loadHeld=document.querySelector('#load-held');
 function fitsCargo(p,a,b,ox,oy){const next=box(p,a+ox-p.x,b+oy-p.y),[l,t,w,h]=next;
  return [[l,t],[l+w,t],[l,t+h],[l+w,t+h]].every(([i,j])=>inside(i,j))&&!props.some(q=>q!==p&&covers(box(q),next));
 }
@@ -273,8 +273,9 @@ function cargoApproach(ax,ay,p){const [,t,,h]=box(p),b=t+h*.5,bootClearance=14/P
  const pushFeet=Math.min(t-R-2,top+Math.min(36/PLATFORM_SCALE,artH*.72)),fromBehind=ay<t-1&&Math.abs(ax-cx)<w*.65;
  return [[l-bootClearance,b,2],[l+w+bootClearance,b,1],[cx,pushFeet,0]].map(([a,b,face])=>({a,b,face,route:free(a,b)?route(ax,ay,a,b):[]})).filter(o=>Math.hypot(ax-o.a,ay-o.b)<1||o.route.at(-1)?.[0]===o.a&&o.route.at(-1)?.[1]===o.b).sort((a,b)=>{if(fromBehind&&(a.face===0)!==(b.face===0))return a.face===0?-1:1;const cost=o=>o.route.reduce((d,q,i)=>{const z=o.route[i-1]??[ax,ay];return d+Math.hypot(q[0]-z[0],q[1]-z[1]);},0);return cost(a)-cost(b);})[0];
 }
-function releaseCargo(){held=null;approach=null;selected=null;drop.hidden=true;delete canvas.dataset.grabbed;delete canvas.dataset.gripFace;refresh();status.textContent=hint;}
-function finishGrip(){if(!approach||Math.hypot(x-approach.a,y-approach.b)>1)return;void playBayFoley('./rr-sfx-metal-hammer-bass-1.mp3',.14,1.08);const p=selected;held={prop:p,ox:p.x-x,oy:p.y-y,face:approach.face};approach=null;canvas.dataset.grabbed=p.id;canvas.dataset.gripFace=String(held.face);drop.hidden=false;refresh();status.textContent='Holding cargo · walk to move it · Release to let go';}
+function releaseCargo(){held=null;approach=null;selected=null;drop.hidden=true;if(loadHeld)loadHeld.hidden=true;delete canvas.dataset.grabbed;delete canvas.dataset.gripFace;refresh();status.textContent=hint;}
+function finishGrip(){if(!approach||Math.hypot(x-approach.a,y-approach.b)>1)return;void playBayFoley('./rr-sfx-metal-hammer-bass-1.mp3',.14,1.08);const p=selected;held={prop:p,ox:p.x-x,oy:p.y-y,face:approach.face};approach=null;canvas.dataset.grabbed=p.id;canvas.dataset.gripFace=String(held.face);drop.hidden=false;if(loadHeld)loadHeld.hidden=!cargoMission||!!p.staysOnDeck;refresh();
+ status.textContent=cargoMission&&!p.staysOnDeck?'Tap the blue loading zone or choose Load held crate.':'Holding cargo · walk to move it · Release to let go';}
 function startGrip(p){const a=cargoApproach(x,y,p);if(!a){status.textContent='No clear path to grab that cargo.';return;}selected=p;approach=a;path=a.route.slice();status.textContent='Walking to the cargo…';finishGrip();}
 drop.onclick=releaseCargo;
 const forklift=props.find(p=>p.id==='forklift'),driveExit=document.querySelector('#drive-exit'),liftButton=document.querySelector('#drive-lift');
@@ -760,6 +761,25 @@ const originalProps=props.slice(),hatch={x:218,y:100,w:79,h:118},loading={l:242,
 let feed=null,loadingProp=null,loaded=0,supplySerial=0,bayVisited=false;
 const bayDepth=(a,b)=>a>=232&&a<=293&&b>=174&&b<=229?Math.max(0,Math.min(1,(b-193)/30)):1;
 function enterBay(){if(feed)return;const a=route(x,y,247,222);if(a.at(-1)?.[0]!==247||a.at(-1)?.[1]!==222||!clear(247,222,247,190)){status.textContent='Clear the lane in front of the supply bay.';return;}path=[...a,[247,190]];status.textContent='Walking into the supply bay…';}
+function routeHeldCargo(){
+ if(!cargoMission||!held||held.prop.staysOnDeck||loadingProp)return false;
+ const {prop,ox,oy}=held,footX=ox+prop.feet[0]-prop.rect[0],footY=oy+prop.feet[1]-prop.rect[1];
+ const points=[];
+ for(const a of [.50,.27,.72,.12,.88])for(const b of [.50,.27,.72]){
+  const px=loading.l+(loading.r-loading.l)*a-footX,py=loading.t+(loading.b-loading.t)*b-footY;
+  if(free(px,py))points.push([px,py]);
+ }
+ points.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y));
+ for(const [px,py] of points){
+  const course=route(x,y,px,py),end=course.at(-1)??[x,y];
+  const fx=end[0]+footX,fy=end[1]+footY;
+  if(fx<loading.l+2||fx>loading.r-2||fy<loading.t+2||fy>loading.b-2)continue;
+  keys.clear();path=course;status.textContent='Carrying the crate to the blue loading zone…';return true;
+ }
+ status.textContent='Can’t reach the loading zone from this side. Release the crate and grab it from another side.';
+ return false;
+}
+loadHeld?.addEventListener('click',e=>{if(e.isTrusted)routeHeldCargo();});
 const loadReadout=document.querySelector('#supply-count');
 function updateLoadCount(){loadReadout.textContent=loaded>cargoTarget?'Loaded: '+loaded+' ('+cargoTarget+' needed)':'Loaded: '+loaded+' / '+cargoTarget;canvas.dataset.loaded=String(loaded);if(inCockpit)updateTakeoffButton();}
 function callSupply(){
@@ -1107,6 +1127,7 @@ canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;c
  if(!held&&!bare&&canopyHit(tx,ty)){enterCockpit(tx,ty);return;}
  if(boarding)boarding=null;
  if(!held&&!bare&&hitsArt(forklift,tx,ty)){if(approach)releaseCargo();beginBoard();canvas.focus({preventScroll:true});return;}
+ if(held&&cargoMission&&!held.prop.staysOnDeck&&tx>=loading.l&&tx<=loading.r&&ty>=loading.t&&ty<=loading.b){routeHeldCargo();return;}
  if(held&&hitsArt(held.prop,tx,ty)){releaseCargo();return;}
  if(approach)releaseCargo();
  if(!held&&!bare&&tx>=hatch.x-4&&tx<=hatch.x+hatch.w+10&&ty>=hatch.y&&ty<=hatch.y+hatch.h){enterBay();return;}

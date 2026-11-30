@@ -4014,7 +4014,7 @@ function openSereinCargoBay(z){
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Serein cargo bay');
   panel.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0a1420;';
   iframe.title='Serein cargo bay';iframe.style.cssText='width:100%;height:100%;border:0;display:block';
-  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=serein-cargo-briefing-1#'+token;
+  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=cargo-guide-2#'+token;
   notice.style.cssText='position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#e8f6ff;background:#0a1420;font:16px system-ui';
   const readout=document.createElement('output');readout.textContent='Opening Serein cargo bay…';notice.setAttribute('role','status');
   back.type='button';back.textContent='Back to cockpit';back.onclick=()=>{if(sereinCargoScene?.token===token){closeSereinCargoBay(true);}};

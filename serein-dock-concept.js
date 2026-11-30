@@ -94,6 +94,30 @@ function unlockBootSteps(e){
   if(bootAudio.state!=='running')bootAudio.resume().catch(()=>{});
  }catch{}
 }
+// A talk click can lose its gesture before the character finishes walking.
+async function waitDockSound(context){
+ if(!context||context!==bootAudio||!roomSoundOn()||document.hidden)return false;
+ if(context.state!=='running'){
+  let timer;
+  try{await Promise.race([context.resume(),new Promise(resolve=>{timer=setTimeout(resolve,900);})]);}catch{}
+  finally{clearTimeout(timer);}
+ }
+ return context===bootAudio&&context.state==='running'&&roomSoundOn()&&!document.hidden;
+}
+const dockSoundButton=document.getElementById('dock-sound');
+function updateDockSoundButton(){
+ if(!dockSoundButton)return;
+ let muted=false;try{muted=localStorage.getItem(roomSoundKey)==='off';}catch{}
+ dockSoundButton.hidden=!cargoMission||cargoSceneSuspended||muted||Boolean(document.querySelector('dialog.rift-story-wake[open]'))||(!cargoAudioSkipped&&bootAudio?.state==='running');
+}
+dockSoundButton?.addEventListener('click',e=>{
+ if(!e.isTrusted||document.hidden||cargoSceneSuspended)return;
+ cargoAudioSkipped=false;unlockBootSteps(e);
+ if(workerMet&&workerNear()&&!held&&!driving&&!inCockpit&&!workerVoiceSource&&workerTalkCount<=2){
+  workerTalkCount=Math.max(0,workerTalkCount-1);talkToBayWorker();
+ }
+ updateDockSoundButton();
+});
 let dockEngine=null;
 function startDockEngine(context){
  const span=3,rate=context.sampleRate,frames=Math.floor(span*rate);
@@ -614,7 +638,7 @@ const workerCue=(()=>{
  try{return window.parent.RiftStoryBook?.chapters?.supply?.cargoBriefing?.events?.[0]??null;}catch{return null;}
 })();
 const workerLineMs=workerCue?workerCue.duration*1000:7000;
-const workerVoiceUrl=cargoMission?(workerCue?'./'+workerCue.recording:null):'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3';
+const workerVoiceUrl=cargoMission?'./'+(workerCue?.recording??'Serein-Cargo-Worker-Hand-Loading-Draft.mp3'):'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3';
 if(cargoMission&&workerCue){const copy=document.getElementById('worker-dialogue');if(copy)copy.textContent=workerCue.text;}
 let workerVoiceBuffer=null,workerVoiceLoading=null,workerVoiceSource=null,workerVoiceRun=0,workerClock=null;
 function stopWorkerVoice(){
@@ -643,10 +667,11 @@ async function playWorkerVoice(clock){
    }).then(bytes=>audio.decodeAudioData(bytes)).then(buffer=>workerVoiceBuffer=buffer).finally(()=>{workerVoiceLoading=null;});
    await workerVoiceLoading;
   }
-  if(run!==workerVoiceRun||audio.state!=='running'||!roomSoundOn()||document.hidden||last>=workerUntil||
+  if(!await waitDockSound(audio))return;
+  if(run!==workerVoiceRun||!roomSoundOn()||document.hidden||last>=workerUntil||
      !workerEligible()||clock&&(workerClock!==clock||clock.started!==null||last>=clock.deadline))return;
   const voice=audio.createBufferSource(),gain=audio.createGain();
-  voice.buffer=workerVoiceBuffer;gain.gain.value=.52;voice.connect(gain);gain.connect(audio.destination);
+  voice.buffer=workerVoiceBuffer;gain.gain.value=.77;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(workerVoiceSource===voice)workerVoiceSource=null;};
   voice.start();
   workerVoiceSource=voice;
@@ -674,9 +699,10 @@ async function playWorkerGrunt(audio,manual=false){
    if(!r.ok)throw Error('Worker grunt unavailable');
    gruntBuffer=await audio.decodeAudioData(await r.arrayBuffer());
   }
-  if(run!==gruntRun||audio!==bootAudio||audio.state!=='running'||!roomSoundOn()||!canShowWorkerTaunt()||(manual?!workerNear():!held||last-gruntMovingAt>180)||workerVoiceSource||tauntSource||talkingToWorker(last))return;
+  if(!await waitDockSound(audio))return;
+  if(run!==gruntRun||!roomSoundOn()||!canShowWorkerTaunt()||(manual?!workerNear():!held||last-gruntMovingAt>180)||workerVoiceSource||tauntSource||talkingToWorker(last))return;
   const voice=audio.createBufferSource(),gain=audio.createGain();
-  voice.buffer=gruntBuffer;gain.gain.value=.44;voice.connect(gain);gain.connect(audio.destination);
+  voice.buffer=gruntBuffer;gain.gain.value=.62;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(gruntSource===voice)gruntSource=null;};
   gruntSource=voice;voice.start();
  }catch{}finally{if(run===gruntRun)gruntLoading=false;}
@@ -715,9 +741,10 @@ async function playWorkerTaunt(audio){
   }
   if(run!==tauntRun)return;
   if(!canShowWorkerTaunt()||workerVoiceSource||talkingToWorker(last)||audio!==bootAudio){tauntState='queued';return;}
-  if(audio.state!=='running'||!roomSoundOn()){showWorkerTaunt(last);return;}
+  if(!await waitDockSound(audio)){if(run===tauntRun)showWorkerTaunt(last);return;}
+  if(run!==tauntRun||!canShowWorkerTaunt()||workerVoiceSource||talkingToWorker(last)){if(run===tauntRun)tauntState='queued';return;}
   const voice=audio.createBufferSource(),gain=audio.createGain();
-  voice.buffer=tauntBuffer;gain.gain.value=.52;voice.connect(gain);gain.connect(audio.destination);
+  voice.buffer=tauntBuffer;gain.gain.value=.70;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(tauntSource===voice)tauntSource=null;};
   tauntSource=voice;voice.start();
   showWorkerTaunt(last,Math.max(4700,tauntBuffer.duration*1000+150));
@@ -733,10 +760,10 @@ function updateWorkerTaunt(t){
  if(gruntRequested&&!workerVoiceSource&&!tauntSource&&!talkingToWorker(t)&&!gruntLoading&&!gruntSource&&tauntState!=='queued'&&tauntState!=='loading'&&t>=manualGruntAt){
   gruntRequested=false;manualGruntAt=t+1600;
   status.textContent='Loading-bay worker: Hmph.';
-  if(roomSoundOn()&&bootAudio?.state==='running')void playWorkerGrunt(bootAudio,true);
+  if(roomSoundOn()&&bootAudio)void playWorkerGrunt(bootAudio,true);
  }
  if(tauntState!=='queued'||workerVoiceSource||talkingToWorker(t))return;
- if(bootAudio?.state==='running'&&roomSoundOn())void playWorkerTaunt(bootAudio);
+ if(bootAudio&&roomSoundOn())void playWorkerTaunt(bootAudio);
  else showWorkerTaunt(t);
 }
 const workerNear=()=>!!bayWorker&&Math.hypot(x-bayWorker.feet[0],y-bayWorker.feet[1])<=53;
@@ -1221,7 +1248,7 @@ function draw(t){
  paintLaunchedShip(t);paintCargoTarget(t,true);
  if(!bare&&t-strutVaporAt<strutVaporMs)paintStrutAir(t,artRect(props[0]));
  canvas.dataset.feet=Math.round(x)+','+Math.round(y);canvas.dataset.shipOccludes=String(!bare&&y<feet(props[0])&&x>props[0].x&&x<props[0].x+props[0].rect[2]&&y>props[0].y);
- updateWorkerMessage(t);updateWorkerArrival(t);updateWorkerTaunt(t);updateBoardCue();requestAnimationFrame(draw);
+ updateWorkerMessage(t);updateWorkerArrival(t);updateWorkerTaunt(t);updateDockSoundButton();updateBoardCue();requestAnimationFrame(draw);
 }
 canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;const b=canvas.getBoundingClientRect(),[tx,ty]=unprojectDockPoint(e.clientX-b.left,e.clientY-b.top);
  if(driving){

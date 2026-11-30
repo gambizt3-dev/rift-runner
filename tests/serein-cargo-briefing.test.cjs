@@ -14,12 +14,12 @@ function fixture({cargoMission=true,sound=true}={}){
  const delayed=new Promise(r=>resolve=r);
  const box=vm.createContext({cargoMission,last:1000,fetch:async url=>(frames.urls.push(url),{ok:true,arrayBuffer:async()=>new ArrayBuffer(0)}),
   bootAudio:{state:'running',currentTime:80,destination:{},decodeAudioData:()=>delayed,createBufferSource:()=>({connect(){},disconnect(){},start(){frames.audioStarts++;},stop(){}}),createGain:()=>({gain:{},connect(){},disconnect(){}})},
-  roomSoundOn:()=>sound,document:{hidden:false,getElementById:()=>frames.documents},
+  roomSoundOn:()=>sound,document:{hidden:false,getElementById:()=>frames.documents,querySelector:()=>null},
   workerMessage:{hidden:true,style:{}},canvas:{offsetTop:0},view:{h:800},
-  path:[],status:{},x:0,y:0,bayWorker:{feet:[0,0]},bare:false,driving:null,held:null,feed:null,inCockpit:false,cockpitPhase:null,cargoSceneSuspended:false});
+  path:[],status:{},x:0,y:0,bayWorker:{feet:[0,0]},bare:false,driving:null,held:null,feed:null,inCockpit:false,cockpitPhase:null,cargoSceneSuspended:false,launchState:null,setTimeout,clearTimeout});
  vm.runInContext('globalThis.window=globalThis;globalThis.parent=globalThis;',box);
  vm.runInContext(book.replace('Then take it to the marked spot','Then take it to the yellow marker'),box);
- vm.runInContext(read('director-scenes.js')+declarations+update+'globalThis.controls={talkToBayWorker,workerPointing,talkingToWorker,updateWorkerMessage,end:()=>workerUntil}',box);
+ vm.runInContext(read('director-scenes.js')+dock.slice(dock.indexOf('async function waitDockSound('),dock.indexOf('const dockSoundButton='))+declarations+update+'globalThis.controls={talkToBayWorker,workerPointing,talkingToWorker,updateWorkerMessage,end:()=>workerUntil}',box);
  return {box,frames,resolve,c:box.controls};
 }
 const settle=()=>new Promise(r=>setImmediate(r));
@@ -58,4 +58,16 @@ test('walking away while the clip loads does not play detached voice',async()=>{
  c.talkToBayWorker();box.x=90;box.last=2300;c.updateWorkerMessage(2300);
  resolve({duration:8});await settle();
  assert.equal(frames.audioStarts,0);assert.equal(c.talkingToWorker(2300),false);
+});
+
+test('worker voice waits for a temporarily suspended dock audio context',async()=>{
+ const {box,frames,resolve,c}=fixture();
+ let resume;
+ box.bootAudio.state='suspended';
+ box.bootAudio.resume=()=>new Promise(r=>resume=()=>{box.bootAudio.state='running';r();});
+ c.talkToBayWorker();resolve({duration:7.99});await settle();
+ assert.equal(frames.audioStarts,0);
+ assert.equal(typeof resume,'function');
+ resume();await settle();
+ assert.equal(frames.audioStarts,1);
 });

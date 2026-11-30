@@ -9,5 +9,15 @@ test('NPC22 identifies the existing Serein worker locally and in NPC Storage',()
  const context=vm.createContext({window:{}});vm.runInContext(read('serein-assets.js'),context);
  const sceneWorker=context.window.SereinAssets.props.find(p=>p.id===worker.sourceId);
  a.equal(sceneWorker.npcId,worker.id);a.match(read('npc-storage-room.js'),new RegExp("sereinWorker:'"+sceneWorker.path.slice(2)+"'"));
- a.match(read('npc-storage-room.html'),/npc-storage-room\.js\?v=serein-npc22-1/);
+ a.match(read('npc-storage-room.html'),/npc-storage-room\.js\?v=off-duty-npc24-1/);
+});
+test('off-duty wingmen have their own exportable storage records without touching player avatars',()=>{
+ const {layout,hit,nextFacing}=require('../npc-storage-room.js');
+ for(const [id,name] of [['npc23','Leena'],['npc24','Tomas']]){
+  const n=layout.find(x=>x.id===id);
+  a.equal(n.name,name+' · Off duty');a.equal(n.category,'federal-navy');a.equal(n.profileAvatar,undefined);
+  a.equal(nextFacing(n),n.facing);a.equal(hit(n.x,n.y-40),n);
+  a.equal(fs.readFileSync(path.join(__dirname,'../npc-'+name.toLowerCase()+'-off-duty.webp')).subarray(8,12).toString(),'WEBP');
+ }
+ for (const [id,key] of [['npc17','aya'],['npc18','ellis']])a.equal(layout.find(n=>n.id===id).profileAvatar,key);
 });

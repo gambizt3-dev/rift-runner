@@ -3763,6 +3763,7 @@ const sereinEscortBanter=window.RiftStoryBook?.chapters?.supply?.escortBanter;
 const sereinBanterLength=lines=>(lines??[]).reduce((sum,line)=>sum+line.hold,0);
 const sereinRendezvousSeconds=sereinBanterLength(sereinEscortBanter?.rendezvous),sereinClosingBanterSeconds=sereinBanterLength(sereinEscortBanter?.approach);
 const sereinBanterFrames=Object.values(sereinEscortBanter??{}).flat();
+const sereinBanterRecording=(cue,pilot)=>cue?.recordings?.[pilot?.voice]??cue?.recording;
 function sereinBanterLine(cue,lines,clock){
  if(!cue||clock<0)return null;
  for(const script of lines??[]){
@@ -3795,8 +3796,8 @@ const sereinFlightCue=()=>pendingCarrierSortie?.sereinDeparture??null;
 const sereinCinema=()=>sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
 function prepareSereinEscort(context){
  if(!context)return;
- for(const cue of [...Object.values(sereinEscortScenes??{}),...sereinBanterFrames]){
-  const key=cue.recording;if(!key||sereinRadioAssets.get(key)?.context===context)continue;
+ for(const key of [...Object.values(sereinEscortScenes??{}),...sereinBanterFrames].flatMap(cue=>cue.recordings?Object.values(cue.recordings):[cue.recording])){
+  if(!key||sereinRadioAssets.get(key)?.context===context)continue;
   const token={context,buffer:null};sereinRadioAssets.set(key,token);
   fetch('./'+key).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?context.decodeAudioData(b):null).then(buffer=>{
    if(sereinRadioAssets.get(key)===token)token.buffer=buffer;
@@ -3877,6 +3878,7 @@ function syncSereinCinemaAudio(){
  const script=incoming?.script??sereinEscortScenes?.[greeting?'greeting':'reveal'];
  const radioOpen=!!radioCue&&radioAge>=.16&&radioAge<limit&&state==='play'&&!document.hidden&&!routeParked;
  const playerSpeaking=radioOpen&&script?.actor==='player',pilot=pendingCarrierSortie?.sereinBanterPilot;
+ const recording=sereinBanterRecording(script,pilot);
  if(sereinPlayerPortrait){
   if(playerSpeaking&&pilot?.src&&sereinPlayerPortrait.getAttribute('src')!==pilot.src)sereinPlayerPortrait.src=pilot.src;
   sereinPlayerPortrait.hidden=!(playerSpeaking&&pilot?.src);
@@ -3904,7 +3906,7 @@ function syncSereinCinemaAudio(){
    source.buffer=pegasusRevealAsset.buffer;level.gain.value=.15;source.connect(level);level.connect(master);
    sereinRevealFx={source,context:audio};source.onended=()=>{source.disconnect();level.disconnect();if(sereinRevealFx?.source===source)sereinRevealFx=null;};source.start();
   }
-  const token=sereinRadioAssets.get(script?.recording),buffer=token?.context===audio?token.buffer:null;
+  const token=sereinRadioAssets.get(recording),buffer=token?.context===audio?token.buffer:null;
   const offset=(script?.offset??0)+radioAge-.16,stopAt=Math.min(script?.end??Infinity,buffer?.duration??0);
   if(audioOpen&&!radioCue.voiceCompleted&&buffer&&offset>=0&&offset<stopAt-.04&&!sereinRadioPlayback){
    const source=audio.createBufferSource(),level=audio.createGain(),voice={cue:radioCue,context:audio,source,offset,at:audio.currentTime};
@@ -3914,8 +3916,8 @@ function syncSereinCinemaAudio(){
   }
  }
  const escortVoice=sereinRadioPlayback;
- if(sereinRadioCopy)sereinRadioCopy.hidden=!!(radioOpen&&audioOpen&&script?.recording&&escortVoice?.cue===radioCue);
- paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&escortVoice?.cue===radioCue&&escortVoice?script?.recording:null,
+ if(sereinRadioCopy)sereinRadioCopy.hidden=!!(radioOpen&&audioOpen&&recording&&escortVoice?.cue===radioCue);
+ paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&!playerSpeaking&&escortVoice?.cue===radioCue&&escortVoice?recording:null,
   escortVoice?escortVoice.offset+Math.max(0,escortVoice.context.currentTime-escortVoice.at):0);
  if(sereinRevealFx&&(!battleAudioOpen()||!supplyZone||sereinRevealFx.context!==audio)){const fx=sereinRevealFx;sereinRevealFx=null;try{fx.source.stop();}catch{}}
  const zone=supplyZone;

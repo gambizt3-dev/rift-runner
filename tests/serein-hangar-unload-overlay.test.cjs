@@ -7,17 +7,23 @@ test('hangar uses an anchored, non-blocking stock overlay without changing the c
  assert.match(page,/id="player-hangar-view"[^>]*>\s*<div id="hangar-unload-slot"><\/div>\s*<figure/);
  assert.match(read('game.js'),/const host=inHangar\?document\.getElementById\('hangar-unload-slot'\):supplyHud/);
 });
-test('only the main menu can show and launch an unlocked replay, using the same no-reward route',()=>{
+
+test('the completed Supply Run row in Add mission owns the replay action',()=>{
  const page=read('index.html'),g=read('game.js');
- const replay=page.indexOf('id="mission-replay-tab"');
- assert.ok(replay>page.indexOf('id="main-menu"')&&replay<page.indexOf('id="arena-screen"'));
- assert.ok(replay<page.indexOf('<dialog id="hangar"'));
- const v={state:'menu',mainScreen:{hidden:false},hangarDialog:{open:false},cockpitSession:null,boarding:null,missionReplayTab:{},supplyOrder:()=>v.saved,document:{hidden:false},routeParked:false,returnFlightToCarrier:false,currentCharacterGeneration:()=>1,stageSupplyRun(...a){v.launched=a;return true;},missionReplayNote:{},unlockAudio(){},syncArrivalControls(){},liveFocus(){},sereinReplayLaunch:{addEventListener(_,fn){v.launch=fn;}}};
- vm.createContext(v);vm.runInContext(g.slice(g.indexOf('function sereinReplayUnlocked()'),g.indexOf('const supplyArrived=')),v);
- const refresh=()=>vm.runInContext('refreshMissionReplay()',v);
- refresh();assert.equal(v.missionReplayTab.hidden,true);
- v.saved={acceptedAt:111,victoryAt:222,lodgedAt:333};
- v.hangarDialog.open=true;refresh();v.launch({isTrusted:true});assert.equal(v.launched,undefined);assert.equal(v.missionReplayTab.hidden,true);
- v.hangarDialog.open=false;refresh();assert.equal(v.missionReplayTab.hidden,false);
- v.launch({isTrusted:true});assert.deepEqual(v.launched,[1,111,true]);assert.equal(vm.runInContext('returnFlightToCarrier',v),true);
+ assert.doesNotMatch(page,/id="mission-replay-tab"/);
+ assert.match(page,/id="cockpit-mission-picker"[\s\S]*id="cockpit-quest-list"/);
+ const createElement=tag=>({tag,children:[],append(...els){this.children.push(...els);},setAttribute(key,value){this[key]=value;},addEventListener(_,fn){this.click=fn;}});
+ const session={generation:1,picker:'mission'};
+ const v={state:'menu',hangarDialog:{open:true,close(){this.open=false;}},cockpitSession:session,boarding:null,cockpitQuestList:{replaceChildren(...rows){this.rows=rows;}},supplyOrder:()=>v.saved,document:{hidden:false,createElement},routeParked:false,returnFlightToCarrier:false,currentCharacterGeneration:()=>1,cockpitIsBifrost:()=>v.bifrost,aboardGuestHangar:()=>false,cockpitQuestEntries:()=>[['Supply Run',v.saved?.lodgedAt?'Completed':'Ready to launch'],['Wing Rendezvous','Completed']],stageSupplyRun(...a){v.launched=a;return true;},unlockAudio(){},syncArrivalControls(){},hangarLaunching:false};
+ vm.createContext(v);vm.runInContext(g.slice(g.indexOf('function canReplaySupplyFromCockpit('),g.indexOf('const cockpitPlanKind=')),v);
+ const render=()=>vm.runInContext('renderCockpitQuests(cockpitSession)',v);
+ render();assert.deepEqual(v.cockpitQuestList.rows.map(r=>r.children.length),[0,0]);
+ v.saved={acceptedAt:111,victoryAt:222,lodgedAt:333};render();
+ const row=v.cockpitQuestList.rows[0],btn=row.children[1];
+ assert.equal(row.children[0].textContent,'Supply Run · Completed');
+ assert.equal(btn.textContent,'Do Mission Again');
+ assert.equal(v.cockpitQuestList.rows[1].children.length,0);
+ session.picker='mode';btn.click({isTrusted:true});assert.equal(v.launched,undefined);
+ session.picker='mission';v.bifrost=true;btn.click({isTrusted:true});assert.equal(v.launched,undefined);
+ v.bifrost=false;btn.click({isTrusted:true});assert.deepEqual(v.launched,[1,111,true]);assert.equal(v.hangarLaunching,true);assert.equal(v.hangarDialog.open,false);
 });

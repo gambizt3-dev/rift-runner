@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=hangar-float-1" defer></script>
+<script src="game.js?v=cockpit-replay-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -167,8 +167,8 @@
  #hangar-unload-slot #supply-unload-tally img{width:17px;height:17px}
  #hangar-unload-slot #supply-unload-tally strong{font-size:15px}
  #hangar-unload-slot #supply-unload-retry:not([hidden]){pointer-events:auto;min-height:44px}
- #mission-replay-tab:not([hidden]){display:grid;justify-items:start;gap:4px}
- #mission-replay-note:not(:empty){margin:0;color:#b9d8e1;font:600 12px system-ui}
+ #cockpit-quest-list .cockpit-replay-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+ #cockpit-quest-list .cockpit-replay-button{min-height:44px;max-width:100%;padding-inline:8px;font-size:11px}
  #supply-unload-progress:not([hidden]){width:100%;height:8px;accent-color:#76dbc4}
  #supply-unload-tally header{display:flex;justify-content:space-between;align-items:center;gap:5px;font:700 11px system-ui;color:#b9d8e1}
  #supply-unload-tally [data-resource]{display:grid;grid-template-columns:27px minmax(44px,1fr) auto minmax(56px,auto);align-items:center;gap:5px;font:700 12px system-ui}
@@ -578,10 +578,6 @@
   </nav>
   <div class="main-menu-footer">
    <p id="menu-build-status" class="menu-build-status" role="status">Checking flight readiness…</p>
-   <section id="mission-replay-tab" aria-label="Mission Replay" hidden>
-    <button id="serein-replay-launch" class="hangar-back" type="button">Replay Serein Supply Run</button>
-    <p id="mission-replay-note" role="status"></p>
-   </section>
    <details class="main-menu-character" hidden>
     <summary>Character</summary>
     <a class="menu-choice" id="main-menu-pilot" href="./pilot-profile.html"><span>Manage Character</span><small>View or edit your saved pilot</small></a>

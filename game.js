@@ -3684,10 +3684,10 @@ function warmStoryVoiceArt(actor){
  const image=new Image();storyVoiceImages.set(actor,image);image.src=url;
 }
 function storyVoiceFrame(actor,clip,at,reduced=false){
- const timing=storyVoiceWindows[clip];if(!timing||!Number.isFinite(at)||at<0)return null;
+ const timing=storyVoiceWindows[clip]??Object.values(sereinEscortScenes??{}).find(cue=>cue.recording===clip)?.voiceWindows;if(!timing||!Number.isFinite(at)||at<0)return null;
  const speaking=timing[Math.floor(at*10)]==='1';
  if(actor==='escort'){
-  if(at>=4.78)return 3;
+  if(clip==='Serein-Escort-Radio.mp3'&&at>=4.78)return 3;
   return speaking||reduced?(at>=2.36&&at<3.55?2:1):0;
  }
  if(actor==='tessa'){
@@ -3712,8 +3712,10 @@ function paintStoryVoicePortrait(el,actor,clip,at){
 }
 
 const sereinEscortScenes=window.RiftStoryBook?.chapters?.supply?.escortScenes;
-const sereinRadioSplit=sereinEscortScenes?.reveal.offset??1.96,sereinGreetingLead=sereinEscortScenes?.greeting.hold??2.18,sereinRadioLead=sereinEscortScenes?.reveal.hold??3.24,sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45,sereinEscortSrc='./serein-escort-radio.mp3';
-let sereinRadioAsset=null,sereinRadioPlayback=null,sereinRevealFx=null,sereinCockpitAsset=null,sereinCockpitPlayback=null;
+const sereinGreetingLead=sereinEscortScenes?.greeting?.hold??2.18,sereinRadioLead=sereinEscortScenes?.reveal?.hold??3.24,sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45;
+const sereinPilotFraction=sereinEscortScenes?.reveal?.pilotLegFraction??.25,sereinDepartureAfterVoice=sereinEscortScenes?.reveal?.departureAfterVoice??1.7;
+const sereinRadioAssets=new Map();
+let sereinRadioPlayback=null,sereinRevealFx=null,sereinCockpitAsset=null,sereinCockpitPlayback=null;
 const sereinRevealArt=new Image();
 const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPortrait=document.getElementById('serein-escort-portrait'),sereinRadioCopy=document.getElementById('serein-escort-copy');
 const sereinCockpit=document.getElementById('serein-cockpit-cinema');
@@ -3725,11 +3727,14 @@ const sereinStoryStation=z=>z?.station?.id==='serein-resupply'&&!z.visit&&!z.mod
 const sereinFlightCue=()=>pendingCarrierSortie?.sereinDeparture??null;
 const sereinCinema=()=>pendingCarrierSortie?.sereinTransitCockpit??sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
 function prepareSereinEscort(context){
- if(!context||sereinRadioAsset?.context===context)return;
- const item=sereinRadioAsset={context,buffer:null};
- fetch(sereinEscortSrc).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?context.decodeAudioData(b):null).then(buffer=>{
-  if(sereinRadioAsset===item)item.buffer=buffer;
- }).catch(()=>{if(sereinRadioAsset===item)sereinRadioAsset=null;});
+ if(!context)return;
+ for(const cue of Object.values(sereinEscortScenes??{})){
+  const key=cue.recording;if(!key||sereinRadioAssets.get(key)?.context===context)continue;
+  const token={context,buffer:null};sereinRadioAssets.set(key,token);
+  fetch('./'+key).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?context.decodeAudioData(b):null).then(buffer=>{
+   if(sereinRadioAssets.get(key)===token)token.buffer=buffer;
+  }).catch(()=>{});
+ }
 }
 function prepareSereinCockpitAudio(context){
  if(!context||sereinCockpitAsset?.context===context)return;
@@ -3792,11 +3797,12 @@ function syncSereinCockpit(cue){
 function syncSereinCinemaAudio(){
  const cue=sereinCinema(),age=cue?.clock??Infinity,greeting=!cue&&pendingCarrierSortie?.sereinGreeting;
  const radioCue=cue?.departing?cue:greeting,radioAge=radioCue?.radioClock??Infinity,limit=greeting?sereinGreetingLead:sereinRadioLead;
+ const script=sereinEscortScenes?.[greeting?'greeting':'reveal'];
  const radioOpen=!!radioCue&&radioAge>=.16&&radioAge<limit&&state==='play'&&!document.hidden&&!routeParked;
  syncSereinCockpit(cue);
  if(sereinRadio)sereinRadio.hidden=!radioOpen;
  if(radioOpen&&sereinRadioCopy){
-  const line=greeting?(sereinEscortScenes?.greeting.recordedText??'Freighter, escort here. Stay with me.'):(sereinEscortScenes?.reveal.recordedText??'Look ahead. That is Serein.');
+  const line=script?.captions?.findLast(([at])=>at<=radioAge-.16)?.[1]??script?.recordedText??(greeting?'Freighter, escort here. Stay with me.':'Look ahead. That is Serein.');
   if(sereinRadioCopy.textContent!==line)sereinRadioCopy.textContent=line;
  }
  const audioOpen=radioOpen&&battleAudioOpen(),playing=sereinRadioPlayback;
@@ -3811,8 +3817,8 @@ function syncSereinCinemaAudio(){
    source.buffer=pegasusRevealAsset.buffer;level.gain.value=.15;source.connect(level);level.connect(master);
    sereinRevealFx={source,context:audio};source.onended=()=>{source.disconnect();level.disconnect();if(sereinRevealFx?.source===source)sereinRevealFx=null;};source.start();
   }
-  const buffer=sereinRadioAsset?.context===audio?sereinRadioAsset.buffer:null,offset=(greeting?0:sereinRadioSplit)+radioAge-.16;
-  const stopAt=greeting?sereinRadioSplit:buffer?.duration??0;
+  const token=sereinRadioAssets.get(script?.recording),buffer=token?.context===audio?token.buffer:null;
+  const offset=(script?.offset??0)+radioAge-.16,stopAt=Math.min(script?.end??Infinity,buffer?.duration??0);
   if(audioOpen&&!radioCue.voiceCompleted&&buffer&&offset>=0&&offset<stopAt-.04&&!sereinRadioPlayback){
    const source=audio.createBufferSource(),level=audio.createGain(),voice={cue:radioCue,context:audio,source,offset,at:audio.currentTime};
    source.buffer=buffer;level.gain.value=.75;source.connect(level);level.connect(master);
@@ -3821,14 +3827,16 @@ function syncSereinCinemaAudio(){
   }
  }
  const escortVoice=sereinRadioPlayback;
- paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&escortVoice?.cue===radioCue&&escortVoice?'Serein-Escort-Radio.mp3':null,
+ paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&escortVoice?.cue===radioCue&&escortVoice?script?.recording:null,
   escortVoice?escortVoice.offset+Math.max(0,escortVoice.context.currentTime-escortVoice.at):0);
  if(sereinRevealFx&&(!battleAudioOpen()||!supplyZone||sereinRevealFx.context!==audio)){const fx=sereinRevealFx;sereinRevealFx=null;try{fx.source.stop();}catch{}}
  const zone=supplyZone;
  const voice=arenaMusic;
- if(voice?.zone&&(voice.zone===zone&&sereinStoryStation(zone)||voice.zone===sereinFlightCue())){
-  const speaking=radioOpen||supplyApproachVoice?.paused===false||supplyTrafficVoice?.paused===false||supplyDockVoice?.audio?.paused===false;
-  const target=(speaking||cue?.cockpit) ? .105 : .27;
+ const stationScore=!!voice?.zone&&(voice.zone===zone&&sereinStoryStation(zone)||voice.zone===sereinFlightCue());
+ if(voice&&(stationScore||radioOpen||voice.sereinDucked)){
+  const speaking=radioOpen||stationScore&&(supplyApproachVoice?.paused===false||supplyTrafficVoice?.paused===false||supplyDockVoice?.audio?.paused===false);
+  voice.sereinDucked=!!speaking&&!stationScore;
+  const target=(speaking||stationScore&&cue?.cockpit)?Math.min(.105,voice.baseGain*.42):stationScore ? .27:voice.baseGain;
   if(voice.sereinTarget!==target){
    const now=audio.currentTime,gain=voice.level.gain;gain.cancelScheduledValues(now);gain.setTargetAtTime(target,now,speaking?.13:.35);voice.sereinTarget=target;
   }
@@ -3854,7 +3862,10 @@ function updateSereinFleetEscort(dt){
  const sortie=pendingCarrierSortie,e=sortie?.sereinEscort,c=capitalShip;
  if(!e||sereinCinema()||!c||state!=='play'||dt<=0||document.hidden)return;
  const call=sortie.sereinGreeting;
- if(call&&call.radioClock<sereinGreetingLead&&['docked','launching','flight'].includes(c.phase))
+ if(c.phase==='flight'&&!Number.isFinite(sortie.sereinRouteStart)){
+  const gate=tileGate(sortie.approach.exitEdge);if(gate)sortie.sereinRouteStart=p[gate.axis];
+ }
+ if(call&&call.radioClock<sereinGreetingLead&&['launching','flight'].includes(c.phase))
   call.radioClock=Math.min(sereinGreetingLead,call.radioClock+dt);
  if(c.phase==='docked'||c.phase==='launching'||c.phase==='flight'&&!sortie.sereinEscortJoined){
   const slot=berthWorld(c,-99,150);e.x=slot.x;e.y=slot.y;e.aim=c.aim;
@@ -3865,28 +3876,31 @@ function updateSereinFleetEscort(dt){
   return;
  }
  if(c.phase!=='flight')return;
- // The escort leads north only after the freighter comes to its position.
- // Slow at the edge and when the freighter drops back.
+ // Once the freighter has joined, keep a steady lead off its starboard bow.
  const [dx,dy]=tileDirections[sortie.approach.exitEdge],gate=tileGate(sortie.approach.exitEdge);
- const gap=(e.x-p.x)*dx+(e.y-p.y)*dy;
- const room=gate?(gate.line-e[gate.axis])*gate.sign:Infinity;
- const pace=clamp(78-(gap-65)*.93,0,88);
- const advance=Math.min(pace*dt,Math.max(0,room-34));
- e.x+=dx*advance;e.y+=dy*advance;
- e.aim+=headingDelta(e.aim,Math.atan2(dy,dx))*(-Math.expm1(-dt*3.2));
- e.wingExhaust=.32+pace*.005;
+ const lead=Math.hypot(p.vx,p.vy)<10?66:104,flank=104;
+ const room=gate?Math.max(0,(gate.line-p[gate.axis])*gate.sign-28):lead;
+ const targetX=p.x+dx*Math.min(lead,room)-dy*flank,targetY=p.y+dy*Math.min(lead,room)+dx*flank;
+ const vx=p.vx*.80+(targetX-e.x)*1.8,vy=p.vy*.80+(targetY-e.y)*1.8;
+ const speed=Math.hypot(vx,vy),factor=Math.min(1,Math.max(115,p.speed*1.2)/Math.max(1,speed));
+ e.x+=vx*dt*factor;e.y+=vy*dt*factor;
+ if(gate&&(e[gate.axis]-gate.line)*gate.sign>0)e[gate.axis]=gate.line;
+ const heading=speed>8?Math.atan2(vy,vx):Math.atan2(dy,dx);
+ e.aim+=headingDelta(e.aim,heading)*(-Math.expm1(-dt*3.2));
+ e.wingExhaust=clamp(.30+speed*.003,.30,.86);
 }
 function beginSereinDeparture(sortie,gate){
  const {dx,dy,angle}=gate;
  const escort=sortie.sereinEscort??makeSereinEscort();
- sortie.sereinDeparture={clock:0,radioClock:0,from:{...gate.from},angle,dx,dy,escort,departing:true};
+ sortie.sereinDeparture={clock:0,radioClock:0,leadBlend:0,flightTime:0,joinX:escort.x-p.x,joinY:escort.y-p.y,from:{...gate.from},angle,dx,dy,escort,departing:true};
  warmSereinCinema();syncArenaMusic();
 }
 function positionSereinEscort(cue,progress){
  const {dx,dy,angle,escort,departing}=cue;
  const shift=departing?90-155*Math.min(1,progress*1.85):44+310*progress;
- const flank=departing?110-30*progress:86+145*progress*progress;
- escort.x=p.x+dx*shift+dy*flank;escort.y=p.y+dy*shift-dx*flank;
+ const flank=departing?-110+30*progress:86+145*progress*progress;
+ const ease=departing?clamp(cue.flightTime/1.6,0,1):1,t=ease*ease*(3-2*ease);
+ escort.x=p.x+(cue.joinX??0)*(1-t)+(dx*shift+dy*flank)*t;escort.y=p.y+(cue.joinY??0)*(1-t)+(dy*shift-dx*flank)*t;
  const point=departing?Math.sin(clamp((progress-.51)/.40,0,1)*TAU)*.29:Math.sin(progress*TAU*1.25)*.18*(1-progress)-progress*.40;
  escort.aim=angle+point;escort.wingExhaust=.65+progress*.22;
 }
@@ -3905,8 +3919,8 @@ function sereinSceneCamera(camera){
  const cue=sereinCinema();if(!cue||cue.cockpit||motion?.matches)return camera;
  if(cue.departing){
   if(cue.radioClock<sereinRadioLead)return camera;
-  const u=cue.clock/sereinDepartureSeconds,shift=Math.pow(u,1.85)*((cue.dx?camera.w:camera.h)*.61);
-  return {...camera,x:cue.from.x-camera.w/2-cue.dx*shift,y:cue.from.y-camera.h/2-cue.dy*shift};
+  const u=cue.leadBlend,shift=Math.pow(u,1.85)*((cue.dx?camera.w:camera.h)*.61);
+  return {...camera,x:camera.x-cue.dx*shift,y:camera.y-cue.dy*shift};
  }
  const {dx,dy}=cue,u=clamp((cue.clock-sereinDepartureSeconds)/sereinArrivalSeconds,0,1);
  const settle=u*u*(3-2*u),wide=Math.min(camera.zoom*.63,(dx?camera.w:camera.h)*camera.zoom/(supplyZone.entryReach+supplyZone.outer*1.42));
@@ -3916,7 +3930,7 @@ function sereinSceneCamera(camera){
 }
 function paintSereinTitle(camera){
  const cue=sereinCinema();if(!cue||cue.cockpit||cue.departing&&cue.radioClock<sereinRadioLead)return;
- const u=cue.departing?cue.clock/sereinDepartureSeconds:(cue.clock-sereinDepartureSeconds)/sereinArrivalSeconds;
+ const u=cue.departing?cue.leadBlend:(cue.clock-sereinDepartureSeconds)/sereinArrivalSeconds;
  const bar=Math.max(15,Math.round(viewH*.055));
  g.save();g.setTransform(1,0,0,1,0,0);
  if(!cue.departing&&sereinRevealArt.naturalWidth){
@@ -7184,12 +7198,18 @@ function tryMissionBorder(sortie,gate,steeringOut,movingOut){
  if(!storyMissionBorder(sortie)||!missionBorderReady(sortie)||!gate||!movingOut||missionBorderOn())return false;
  const remaining=(gate.line-p[gate.axis])*gate.sign;
  // Never capture a fly-by or let a moving fleet edge sweep the player into a mission.
- if(!(steeringOut&&remaining<=118&&remaining>=-40)&&!(remaining<=0&&gate.crossed))return false;
- if(!carrierSortieCurrent(sortie)){failCarrierSortie(sortie);return true;}
- const [dx,dy]=gate.vector,angle=Math.atan2(dy,dx);
  const cinematic=sortie.mode.supplyRun&&sereinStoryStation(sortie)&&!sortie.sereinIntroSeen;
- const leg=sortie.borderFlight={...gate,clock:0,duration:cinematic?sereinDepartureSeconds:1.65,cinematic,dx,dy,angle,
-  from:{x:p.x,y:p.y},aim:p.aim,range:Math.max(10,remaining+8)};
+ if(cinematic&&sortie.sereinGreeting?.radioClock<sereinGreetingLead)return false;
+ const total=(gate.line-sortie.sereinRouteStart)*gate.sign;
+ const quarter=cinematic&&total>150&&remaining<=total*(1-sereinPilotFraction);
+ const ready=cinematic&&total>150?quarter:remaining<=118;
+ if(!(steeringOut&&ready&&remaining>=-40)&&!(remaining<=0&&gate.crossed))return false;
+ if(!carrierSortieCurrent(sortie)){failCarrierSortie(sortie);return true;}
+ const [dx,dy]=gate.vector,angle=Math.atan2(dy,dx),range=Math.max(10,remaining+8);
+ const initialSpeed=Math.max(0,p.vx*dx+p.vy*dy);
+ const duration=cinematic?Math.max(sereinRadioLead+sereinDepartureAfterVoice,range/Math.max(100,p.speed??100)):1.65;
+ const leg=sortie.borderFlight={...gate,clock:0,duration,cinematic,dx,dy,angle,initialSpeed,
+  from:{x:p.x,y:p.y},aim:p.aim,range};
  clearInput();if(cinematic)beginSereinDeparture(sortie,leg);
  return true;
 }
@@ -7204,29 +7224,26 @@ function updateMissionBorder(dt){
   cockpit.clock=Math.min(3.8,cockpit.clock+dt);
   return;
  }
- const serein=sortie.sereinDeparture,leadShare=serein?.leadShare??0;
- if(serein&&serein.radioClock<sereinRadioLead){
-  serein.radioClock=Math.min(sereinRadioLead,serein.radioClock+dt);
-  serein.leadShare=.21;
-  const lead=serein.radioClock/sereinRadioLead,travel=leg.range*serein.leadShare*lead;
-  p.prevX=p.x;p.prevY=p.y;p.x=leg.from.x+leg.dx*travel;p.y=leg.from.y+leg.dy*travel;
-  const pace=leg.range*serein.leadShare/sereinRadioLead;
-  p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.angle;p.mainMomentum=true;
-  updateFlightVisual(p,dt,p.speed);
-  positionSereinEscort(serein,0);
-  serein.escort.aim+=Math.sin(clamp((lead-.50)/.45,0,1)*TAU)*.29;
-  return;
- }
+ const serein=sortie.sereinDeparture;
  advanceResoluteDeparture(sortie,dt);
  leg.clock=Math.min(leg.duration,leg.clock+dt);
  const u=leg.clock/leg.duration;
- // Keep moving at low power through the hold, then commit with a visible throttle-up.
- const f=leadShare+(1-leadShare)*(.30*u+.70*u*u*u*u),pace=(1-leadShare)*leg.range*(.30+2.80*u*u*u)/leg.duration;
+ // A monotone Hermite pass matches the incoming thrust and accelerates toward the exit.
+ const slope=clamp(leg.initialSpeed*leg.duration/leg.range,.45,1.16),end=1.20;
+ const shaped=(-2*u+3)*u*u+slope*u*(1-u)*(1-u)+end*u*u*(u-1);
+ const tangent=6*u*(1-u)+slope*(1-4*u+3*u*u)+end*(3*u*u-2*u);
+ const f=serein?shaped:.30*u+.70*u*u*u*u;
+ const pace=leg.range*(serein?tangent:(.30+2.80*u*u*u))/leg.duration;
  p.prevX=p.x;p.prevY=p.y;p.x=leg.from.x+leg.dx*leg.range*f;p.y=leg.from.y+leg.dy*leg.range*f;
- p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.aim+headingDelta(leg.aim,leg.angle)*Math.min(1,u*5);
+ p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.aim+headingDelta(leg.aim,leg.angle)*Math.min(1,leg.clock*1.65);
  p.mainMomentum=true;
  updateFlightVisual(p,dt,p.speed);
- if(sortie.sereinDeparture){sortie.sereinDeparture.clock=leg.clock;positionSereinEscort(sortie.sereinDeparture,u);}
+ if(serein){
+  serein.flightTime=leg.clock;serein.radioClock=Math.min(sereinRadioLead,leg.clock);
+  serein.leadBlend=clamp((leg.clock-sereinRadioLead)/(leg.duration-sereinRadioLead),0,1);
+  serein.clock=sereinDepartureSeconds*serein.leadBlend;positionSereinEscort(serein,serein.leadBlend);
+  serein.escort.aim+=Math.sin(clamp((leg.clock-.78)/1.65,0,1)*TAU)*.25;
+ }
  if(u>=1){
   if(serein&&sereinCockpitArt?.naturalWidth&&sereinCockpitExterior?.naturalWidth){
    // Show the existing full-screen parallax reveal before opening the destination map.

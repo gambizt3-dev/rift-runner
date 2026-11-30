@@ -105,9 +105,9 @@ function dispatch({phase,event:e,key}){
  const log=document.createElement('li');log.textContent=run.time.toFixed(1)+'s · '+e.id;$('log').append(log);
  if(e.type==='dialogue'){const speaker=D.actor(scene,e.speaker),art=localArt(e.speaker,'expression',e.expression??'neutral')??speaker.expressions?.[e.expression]??localArt(e.speaker,'portrait')??speaker.art;
   captionId=e.id;portrait(art,$('portrait'));$('speaker').textContent=speaker.name;$('expression').textContent=e.expression??'';$('dialogue').textContent=e.text;$('caption').hidden=false;
-  if(scene.kind==='intercom'){portrait(D.escortSceneIds.has(scene.id)?scene.escortBackdrop:art??(scene.id===D.rallyId?null:D.cast.tessa.art),$('stage-portrait'));$('stage-placeholder').hidden=true;}
+  if(scene.kind==='intercom'){const stage=$('stage-portrait');stage.style.transform='';portrait(art??(scene.id===D.rallyId?null:D.cast.tessa.art),stage);$('stage-placeholder').hidden=true;}
   if(bindings.has(slot(e.id)))sound(null,bindings.get(slot(e.id)));
-  else if(D.escortSceneIds.has(scene.id)&&e.recording==='serein-escort-radio.mp3')
+  else if(D.escortSceneIds.has(scene.id)&&D.escortRecordingById[scene.id]===e.recording)
    sound(e.recording,null,.75,e.recordingOffset);
   else if((sereinDraft||scene.id===D.cargoBriefingId)&&/^[a-z0-9][a-z0-9_-]*\.mp3$/i.test(e.recording??''))sound(e.recording,null,e.recordingGain??.52);
  }else if(e.type==='sprite'){
@@ -115,7 +115,14 @@ function dispatch({phase,event:e,key}){
   else{const src=localArt(e.speaker,'sprite');if(src){if(!img){img=document.createElement('img');img.alt='';$('sprite-layer').append(img);spriteNodes.set(e.speaker,img);}img.src=src;img.style.left=e.x+'%';img.style.top=e.y+'%';img.style.transform='translate(-50%,-100%) scale('+e.scale+')';}else say('Missing NPC sprite for '+e.speaker);}
  }else if(e.type==='objective')$('objective').textContent=e.text;
  else if(e.type==='audio')sound(D.audioCues[e.cue],null);
- else if(e.type==='camera'&&scene.kind==='intercom'){$('stage-portrait').style.transform='scale('+(e.zoom??1)+')';}
+ else if(e.type==='camera'&&scene.kind==='intercom'){
+  const stage=$('stage-portrait');
+  if(scene.id==='serein-escort-reveal'&&e.id==='serein-cockpit-reveal'){
+   portrait('serein-donut-horizontal.webp',stage);
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-out'});
+  }
+  stage.style.transform='scale('+(e.zoom??1)+')';
+ }
  if(adapter&&!adapter.apply(e,key))throw Error('Flight command could not be applied: '+e.id);
 }
 function play(epoch){

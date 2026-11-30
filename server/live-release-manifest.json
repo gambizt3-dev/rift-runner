@@ -1503,6 +1503,16 @@
       "encoding": "raw",
       "sha256": "8cda93d750be6132203641b8e863f85af6df954b218e50ca5ea24afa673789c1"
     },
+    "/serein-escort-follow-me.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "6b26f4a2aab86749132823d977ca5f82dde791f8fa52aea9a14eb51738a4f072"
+    },
+    "/serein-escort-look-ahead.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "8659292591428a88d0ff1f9e0596aa8e977a179237d452fc0d4269331ef7e961"
+    },
     "/serein-escort-radio.mp3": {
       "type": "audio/mpeg",
       "encoding": "raw",

@@ -3700,7 +3700,7 @@ function enterSupplyZone(sortie){
  const cinema=sortie.sereinDeparture;
  if(cinema)stopArenaMusic(.12);
  const ship=capitalShip,mode=flightMode,bounds={...arena},resources={hp:p.hp,he3:p.he3,heat:p.heat,coolAt:p.coolAt};
- if(!start(sortie.mode,false,sortie.check)){if(cinema){delete sortie.sereinDeparture;failCarrierSortie(sortie);syncArenaMusic();}return;}
+ if(!start(sortie.mode,false,sortie.check,undefined,resources.he3)){if(cinema){delete sortie.sereinDeparture;failCarrierSortie(sortie);syncArenaMusic();}return;}
  const map=supplyInterestLayout(sortie.station?.id,W/2-70,H/2-80),unit=1.75;
  Object.assign(arena,map.bounds);
  cones=[];asteroids=[];sceneryDebris=[];
@@ -7157,7 +7157,7 @@ function privateCrossTransition([direction,next]){
  const shields={shieldClock,shieldHp,shieldUntil,shieldReadyAt,shieldHitAt};
  const currentField=privateCrossSnapshot(), entry=direction==='north'?'south':'north';
  const entering=next==='south'?run.mode:privateCrossFlight(run.mode,entry);
- if(!start(entering,false)){
+ if(!start(entering,false,undefined,undefined,ship.he3)){
   run.gateRetryAt=elapsed+1;run.gateMessage='Could not enter this map. Try the gate button again.';syncPrivateCrossHud();return false;
  }
  run.gateMessage=null;run.gateRetryAt=0;
@@ -7637,7 +7637,7 @@ function transferCarrierSortie(sortie){
    :sortie.mode;
   const tileReturn={ship:capitalShip,mode:flightMode,bounds:{...arena},sortie};
   const resolutePlan=resoluteBattlePlan(sortie),escort=wingman?.corsairWing&&wingman.hp>0?wingman:null;
-  if(!start(Object.freeze({...mode,tileApproach:approach,tileReturn,resolutePlan}),false,sortie.check)){failCarrierSortie(sortie);return;}
+  if(!start(Object.freeze({...mode,tileApproach:approach,tileReturn,resolutePlan}),false,sortie.check,undefined,resources.he3)){failCarrierSortie(sortie);return;}
   if(sortie.resume){
    ({pirateCapitals,blackwake,asteroids,sceneryDebris,cones}=sortie.resume);
    // Drop stale aiming at the pre-repair pilot object. Preserve each ship,
@@ -7659,7 +7659,7 @@ function transferCarrierSortie(sortie){
   const inbound=sortie.northbound?{speed:Math.abs(p.vy),wing:saved?.wing??sortie.rally?.ships.map(({hp,he3,heat})=>({hp,he3,heat}))}:null;
   const battleReturn=sortie.mode.duel&&!sortie.mode.loaner?{ship:capitalShip,mode:flightMode,bounds:{...arena},
    sortie:{mode:sortie.mode,title:sortie.title,check:sortie.check,approach:sortie.approach??{exitEdge:inbound?'north':'south',entryEdge:'south'}}}:null;
-  if(!start(battleReturn?{...sortie.mode,battleReturn,missionInbound:inbound}:sortie.mode,false,sortie.check)){failCarrierSortie(sortie);return;}
+  if(!start(battleReturn?{...sortie.mode,battleReturn,missionInbound:inbound}:sortie.mode,false,sortie.check,undefined,resources.he3)){failCarrierSortie(sortie);return;}
   if(saved){
    ({vanduls,asteroids,sceneryDebris,cones,waveAdmitted,duelWave,duelClock,duelKills,sortieCredits,battleTallyKills,battleTallyAssists,playerHullHits}=saved);
    for(const enemy of vanduls){enemy.attackTarget=null;enemy.lastSeen=null;enemy.playerContact=null;enemy.laserBurst=null;enemy.blindShot=null;enemy.searchPath=null;enemy.flankedCover=null;enemy.thermalTracking=false;}
@@ -7729,7 +7729,13 @@ function launchSoloScenario(mode,title,check,wingOrigin='solo'){
 function hasFlightScenarioAssets(mode){
  return !(mode.cargoRecovery&&!window.RiftCargoRecovery||mode.redGrinSolo&&(!window.RiftRedGrinBroadside||!window.RiftFrigateHulls?.crosswind)||(mode.scaleFly||mode.largeBattle)&&!window.RiftFrigateHulls?.crosswind);
 }
-function start(mode,fromCarrier=false,checkCockpit,wingOrigin){
+// Fresh sorties are supplied on the deck; map transitions carry the pilot's
+// actual charge, including a depleted cell, instead of refilling it.
+function primeSortieHe3(pilot,carriedHe3){
+ const capacity=pilot.flightModules?.storage?.spec?.capacityHe3??fittedBattery()?.capacityHe3??0;
+ pilot.he3=Number.isFinite(carriedHe3)?clamp(carriedHe3,0,capacity):capacity;
+}
+function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
  if(mode.fleetLayer)mode={...mode.fleetLayer.defaults,...mode};
  fleetMusicStable=fleetMusicProbe=false;fleetMusicChangedAt=fleetMusicCheckAt=0;
  if(!hasFlightScenarioAssets(mode))return false;
@@ -7756,7 +7762,7 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin){
  if(flightQuest?.quest==='intercept')missions?.recordStoryAttempt?.('intercept',generation,active.acceptedAt,'ongoing');
  if(fighterLoadout.shield==='aegis-s3')refreshShieldOwnership();
  const cinematic=duel&&fromCarrier&&!motion?.matches;
- duelEnabled=duel;resetField(cinematic);
+ duelEnabled=duel;resetField(cinematic);primeSortieHe3(p,carriedHe3);showFlightPower();
  if(mode.tileApproach){
   const {entryEdge,heading}=mode.tileApproach;
   Object.assign(p,tileArrivalPoint(entryEdge));

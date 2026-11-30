@@ -3697,6 +3697,10 @@ function enterSupplyZone(sortie){
  preparePegasusReveal(audio);
  prepareSupplyStationArt();prepareSereinDockLayers();
  supplyZone.approachPilot=window.RiftPlayerRoster?.selected?.()??null;
+ if(sereinStoryStation(supplyZone)&&ship.vessel===pegasusCapital){
+  readySupplyRadio(window.RiftPlayerRoster?.supplyApproachVoice?.[supplyZone.approachPilot?.voice??'male']);
+  const cue=supplyRadioCue("traffic",supplyZone);if(cue)readySupplyRadio("./"+cue.file);
+ }
  const {aim,...entry}=supplyInterestEntry(supplyZone,sortie.approach.entryEdge);
  Object.assign(p,resources,entry);p.prevX=p.x;p.prevY=p.y;snapAim(aim);
  arenaScreen?.setAttribute('data-supply-zone','');layout();
@@ -4332,6 +4336,31 @@ const supplyPilotTitle=document.getElementById('supply-pilot-call-title'),supply
 const supplyPilotApproachLine='Serein Control, this is the freighter from Pegasus. We’re inbound for a supply pickup. Requesting clearance to enter your traffic zone.';
 const trafficReplyCopy=z=>supplyRadioCue('traffic',z)?.beats[0][1];
 let supplyApproachVoice=null,supplyTrafficVoice=null;
+const supplyRadioBuffers=new Map();
+function readySupplyRadio(src,context=audio){
+ if(!src||!context?.decodeAudioData)return null;
+ const old=supplyRadioBuffers.get(src);
+ if(old?.context===context)return old;
+ const item={context,buffer:null};supplyRadioBuffers.set(src,item);
+ fetch(src).then(r=>r.ok?r.arrayBuffer():null).then(bytes=>bytes?.byteLength&&bytes.byteLength<1200000?context.decodeAudioData(bytes):null).then(buffer=>{
+  if(supplyRadioBuffers.get(src)===item)item.buffer=buffer;
+ }).catch(()=>{});
+ return item;
+}
+function playPreparedSupplyRadio(src,onEnd){
+ if(!battleAudioOpen())return null;
+ const item=readySupplyRadio(src),buffer=item?.buffer;
+ if(!buffer)return null;
+ const context=item.context,start=context.currentTime;
+ const source=context.createBufferSource(),level=context.createGain();
+ source.buffer=buffer;level.gain.value=.88;source.connect(level);level.connect(master);
+ const voice={paused:false,ended:false,duration:buffer.duration,
+  get currentTime(){return clamp(context.currentTime-start,0,buffer.duration);},
+  pause(){if(voice.paused||voice.ended)return;voice.paused=true;try{source.stop();}catch{}}
+ };
+ source.onended=()=>{voice.ended=true;source.disconnect();level.disconnect();if(!voice.paused)onEnd(voice);};
+ try{source.start();return voice;}catch{source.disconnect();level.disconnect();return null;}
+}
 function stopSupplyTrafficVoice(){
  const a=supplyTrafficVoice;if(!a)return;supplyTrafficVoice=null;
  try{a.pause();}catch{}
@@ -4366,6 +4395,21 @@ function advanceSupplyPilotApproach(zone,c){
  const near={x:c.x-margin,y:c.y-margin,w:c.w+2*margin,h:c.h+2*margin};
  if(!supplyRingInView(zone,near))return;
  const pilot=zone.approachPilot,src=zone.ship?.vessel===bifrostCapital?null:window.RiftPlayerRoster?.supplyApproachVoice?.[pilot?.voice??'male'];
+ if(src&&soundOn&&sereinStoryStation(zone)&&battleAudioOpen()){
+  const item=readySupplyRadio(src);
+  const voice=playPreparedSupplyRadio(src,v=>{
+   if(supplyApproachVoice!==v)return;
+   supplyApproachVoice=null;zone.approachUntil=elapsed;zone.trafficReplyAt=elapsed+1.35;
+  });
+  if(voice){
+   zone.approachSent=true;supplyApproachVoice=voice;
+   zone.approachUntil=elapsed+voice.duration+.15;zone.trafficReplyAt=zone.approachUntil+1.35;
+   return;
+  }
+  // Let a cold clip decode without interrupting flight. If it fails, keep the
+  // existing explicit audio wake as the fallback instead of losing dialogue.
+  if(item){zone.approachAudioDeadline??=elapsed+1.2;if(elapsed<zone.approachAudioDeadline)return;}
+ }
  if(src&&soundOn){
   const resume=(event)=>{
    zone.approachWake=null;
@@ -4395,6 +4439,10 @@ function advanceSupplyTrafficReply(zone){
  const cue=supplyRadioCue('traffic',zone);if(!cue)return;
  zone.trafficCueStarted=elapsed;zone.comms=cue.beats[0][1];zone.commsUntil=elapsed+cue.seconds;
  if(!soundOn)return;
+ if(sereinStoryStation(zone)&&zone.ship?.vessel===pegasusCapital){
+  const prepared=playPreparedSupplyRadio('./'+cue.file,v=>{if(supplyTrafficVoice===v)supplyTrafficVoice=null;});
+  if(prepared){supplyTrafficVoice=prepared;zone.commsUntil=elapsed+prepared.duration+.25;return;}
+ }
  const voice=new Audio('./'+cue.file);supplyTrafficVoice=voice;voice.volume=.92;
  voice.onloadedmetadata=()=>{if(supplyTrafficVoice===voice&&Number.isFinite(voice.duration))zone.commsUntil=Math.max(zone.commsUntil,elapsed+voice.duration+.25);};
  voice.onended=voice.onerror=()=>{if(supplyTrafficVoice===voice)supplyTrafficVoice=null;};

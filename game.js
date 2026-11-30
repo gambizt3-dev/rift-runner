@@ -126,6 +126,7 @@ const g=canvas.getContext('2d',{alpha:false});
 if(!g){overlay.textContent='This browser cannot display the game canvas.';return;}
 const fullBattleScalePreview=/(?:^\?|&)battleScale=full(?:&|$)/.test(window.location?.search??'');
 const shipDefinitions=window.RiftShipDefinitions;
+const flightModuleFit=(id,fit,spec,equipment)=>window.RiftShipModuleCatalogue?.flightLoadout?.(id,fit,spec,equipment)??null;
 const riftFourFlightLength=shipDefinitions.get('rift-fighter').frame[1];
 const VIEW_W=480,VIEW_H=720,W=960,H=1440,TAU=Math.PI*2,edge=12,arena={left:edge,right:W-edge,top:edge,bottom:H-edge};
 const floorNorth=()=>arena.top-edge;
@@ -1052,7 +1053,7 @@ function updateSurgeHud(){
  }
 }
 const powerProfiles={'weifer-he3-core':{name:'Weifer He3 Power Generator',weight:8,he3PerSecond:2},'weifer-he3-core-mk2':{name:'Weifer He3 Power Generator Mk II',weight:13,he3PerSecond:3.5,art:'./shop-weifer-mk2.webp',requiresPurchase:true},'weifer-he3-core-mk3':{name:'Weifer He3 Power Generator Mk III',weight:21,he3PerSecond:5,art:'./shop-weifer-mk3.webp',requiresPurchase:true}};
-const batteryProfiles={'kestrel-h20-reserve-cell':{name:'Kestrel H20 He3 Power Storage Cell',capacityHe3:200,weight:6,medium:'Superconducting ceramic lattice'},'kestrel-h30-reserve-cell':{name:'Kestrel H30 He3 Power Storage Cell',capacityHe3:300,weight:10,art:'./shop-kestrel-h30.webp',medium:'Superconducting ceramic lattice',requiresPurchase:true}};
+const batteryProfiles={'kestrel-h20-reserve-cell':{name:'Kestrel H20 He3 Power Storage Cell',capacityHe3:1000,weight:6,medium:'Superconducting ceramic lattice'},'kestrel-h30-reserve-cell':{name:'Kestrel H30 He3 Power Storage Cell',capacityHe3:1500,weight:10,art:'./shop-kestrel-h30.webp',medium:'Superconducting ceramic lattice',requiresPurchase:true}};
 const shieldProfiles={'aegis-s3':{name:'Aegis S-3 Shield Generator',weight:12,capacity:5,duration:5,cooldown:10,he3PerSecond:3,radius:48,absorption:{energy:1,ballistic:.5}}};
 const shieldFitKey='rift-runner.shield-fit.v1';
 function ownsAegis(){
@@ -1394,10 +1395,11 @@ function advanceFlightHeat(dt,ship=p){
  }
 }
 function simulateFlightPower(dt,commanded){
- const available=p.he3+fittedGenerator().he3PerSecond*dt;
- const draw=commanded?fittedEngine().he3PerSecond*dt:0;
+ const fit=p.flightModules,generator=fit?.generator?.spec??fittedGenerator(),engine=fit?.drive?.spec??fittedEngine(),battery=fit?.storage?.spec??fittedBattery();
+ const available=p.he3+generator.he3PerSecond*dt;
+ const draw=commanded?engine.he3PerSecond*dt:0;
  const powered=available+1e-8>=draw;
- p.he3=clamp(available-(powered?draw:0),0,fittedBattery().capacityHe3);
+ p.he3=clamp(available-(powered?draw:0),0,battery.capacityHe3);
  return powered;
 }
 function spendShotHe3(cost){
@@ -1441,8 +1443,34 @@ freighterViewOpen?.addEventListener('click',event=>{
  freighterView?.showModal?.();
 });
 const fighterDisplayCode=()=>fittedFighter().name?.replace(/ (?:fleet )?fighter$/i,'').toUpperCase()??'RIFT-3';
+function fittedFlightModuleSnapshot(){
+ return flightModuleFit(fighterLoadout.fighter,{
+  drive:fighterLoadout.engine,generator:fighterLoadout.power,storage:fighterLoadout.battery,
+  primary:fighterFit.primary,secondary:fighterFit.secondary,shield:fighterLoadout.shield
+ },{drive:fittedEngine(),generator:fittedGenerator(),storage:fittedBattery(),
+  primary:guns[fighterFit.primary],secondary:guns[fighterFit.secondary],shield:fittedShield()});
+}
+let flightModuleReadoutFit;
+const flightModulePanel=document.getElementById('flight-module-readout'),flightModuleList=document.getElementById('flight-module-list'),flightModuleSummary=document.getElementById('flight-module-summary');
+function renderFlightModuleReadout(fit){
+ if(!flightModulePanel||!flightModuleList||flightModuleReadoutFit===fit)return;
+ flightModuleReadoutFit=fit;flightModulePanel.hidden=!fit;
+ const summary=flightModuleSummary;
+ if(summary)summary.textContent=fit?fit.name+' · Fitted modules':'Fitted modules';
+ const rows=['drive','generator','storage','primary','secondary','shield','secondaryShield','jump'].flatMap(slot=>{
+  const part=fit?.[slot];if(!part)return [];
+  const item=document.createElement('li'),art=document.createElement('img'),label=document.createElement('span');
+  art.src=part.art;art.alt='';art.width=48;art.height=27;art.loading='lazy';
+  const capacity=slot==='storage'?(part.spec?.capacityHe3??part.spec?.capacity):null;
+  label.textContent=part.name+(capacity!=null?' · '+capacity.toLocaleString('en-US')+' He3':'');
+  item.append(art,label);return [item];
+ });
+ flightModuleList.replaceChildren(...rows);
+}
 function syncFlightFit(){
- const weight=fittedWeight(),engine=fittedEngine(),ratios=flightMassRatios(weight);
+ const modules=p.flightModules=fittedFlightModuleSnapshot();
+ const weight=fittedWeight(),engine=modules?.drive?.spec??fittedEngine(),ratios=flightMassRatios(weight);
+ renderFlightModuleReadout(modules);
  const hull=fittedFighter(),thrustFactor=((engine?.strength??0)/stockEngineStrength)*ratios.handling*(hull.thrustMultiplier??1);
  Object.assign(p,{fighter:fighterLoadout.fighter,r:hull.radius??17,turnMultiplier:hull.turnMultiplier??1,weight,recoilFactor:ratios.impulse,speed:(engine?.speedRating??0)*speedPerRating*ratios.speed,
   acceleration:(engine?.acceleration??0)*thrustFactor,brakeDamping:stockBrakeDamping*thrustFactor,invMass:contactMassScale/weight});
@@ -5385,7 +5413,7 @@ function updateCapital(dt){
  updateArmadaReferenceFlights(c,dt);
 }
 function advanceCourseShip(ship,course,sections,dt,pose=capitalCoursePose){
- ship.distance+=ship.speed*dt;
+ ship.distance+=(ship.flightModules?.drive?.spec?.max??ship.speed)*dt;
  Object.assign(ship,pose(ship.distance,course)); const a=ship.aim+Math.PI/2,u=Math.cos(a),v=Math.sin(a);
  for(const [i,[x,y]] of sections.entries()){
   const piece=ship.hull[i],lx=x*course.width*(ship.worldScale?.x??1),ly=y*course.height*(ship.worldScale?.y??1);
@@ -5421,6 +5449,8 @@ function launchCapitalTest(vessel=pegasusCapital,stream=false,rendezvous=null,te
  capitalShip={vessel,worldScale,name:testCarrier??vessel.name,testCarrier,hp:carrierMaxHp,maxHp:carrierMaxHp,lift,distance:rendezvous?.distance??0,speed:capitalCourse.speed,pad:2,pads,deckCrew,returnGreeting:false,pilotPads:[2,3],phase:rendezvous?'flight':'docked',transfer:rendezvous??null,
   ...(stream?{stream:{bands:new Map(),seed:vessel===bifrostCapital?0x4f3c:0x7531,chart:testCarrier?undefined:window.RiftGalaxyState?.watch?.(vessel===bifrostCapital?'bifrost':'rift-carrier')}}:{}),
   berthMove:null,hull:vessel.sections.map(([, ,r])=>({capitalHull:true,r:r*(worldScale?Math.min(worldScale.x,worldScale.y):1),invMass:0,spin:0}))};
+ const fittedCarrier=capitalShip;
+ fittedCarrier.flightModules=flightModuleFit(vessel===bifrostCapital?'bifrost':'pegasus',null,{drive:{get max(){return fittedCarrier.speed;}}});
  captureFleetBackdropOnEntry(capitalShip,entryChart);
  for(const part of capitalShip.hull)carrierHullOwner.set(part,capitalShip);
  if(!capitalArt.has(vessel.id)&&typeof window.Image==='function'){
@@ -6558,6 +6588,7 @@ function admitVandul(x,y,vx=0,vy=0,post=null,aim=Math.PI/2){
  const seed=Math.floor(Math.random()*4294967296)>>>0;
  const ship={vandul:true,slot,x,y,r:radius,trainingGuard,post,vx,vy,angle:0,aim,spin:0,hitGlow:0,wallFx:0,invMass,weight,
   hp:hullHp,maxHp:hullHp,rockSign:1,stacks:[],bonus:0,nextLaser:duelClock+laser.grace,laserIndex:0,lastLaserBonus:null,laserBurst:null,
+  flightModules:flightModuleFit('repillian-scout',null,{drive:vandulEngine,generator:vandulCore,primary:laser}),
   heat:0,heatAt:duelClock,heatRest:duelClock,overheated:false,
   attackTarget:null,seesTarget:false,seesPlayer:false,thermalTracking:false,playerSightLostAt:null,lastSeen:null,laserLockLost:false,sightLostAt:null,searchPrediction:null,searchPath:null,flankedCover:null,searchSide:0,blindShot:null,blindAttempted:false,patrolAnchor:{x,y},patrolLeg:0,playerContact:null,
   driveSeed:slot===1?seed:(seed^Math.imul(slot,0x9e3779b9))>>>0,drive:null,orbitPhase:(slot-1)*2.1,laserPhase:(slot-1)*2};
@@ -10322,7 +10353,8 @@ function searchForTarget(ship,dt,obstacles,current=null){
  if(ship.x>arena.right-inset)dirX=Math.min(dirX,-.36);
  if(ship.y<arena.top+inset)dirY=Math.max(dirY,.36);
  if(ship.y>arena.bottom-inset)dirY=Math.min(dirY,-.36);
- steerAroundVandulCover(ship,dirX,dirY,bodies,vandulProfile.speed,vandulProfile.acceleration,dt);
+ const drive=ship.flightModules?.drive?.spec??vandulProfile;
+ steerAroundVandulCover(ship,dirX,dirY,bodies,drive.speed,drive.acceleration,dt);
 }
 function steerTrainingPatrol(ship,dt,obstacles){
  const {group,ox,oy}=ship.post,patrol=trainingPatrols[group];
@@ -10477,7 +10509,9 @@ function makeBlackwake(center,openingAim=-Math.PI/2,objective=false,name='Blackw
   }
  }
  const ship={...center,anchor:center,patrol:0,patrolPhase:0,yaw:Math.PI/2,speed:0,driveBurn:0,driveReadyAt:0,driveBurstUntil:0,invMass:1/248,hammerheadProw:true,kickX:0,kickY:0,r:44*blackwakeScale,hp:48,maxHp:48,objective,name,
-  loadout:blackwakeLoadout,he3Capacity:blackwakeLoadout.storage.reduce((sum,cell)=>sum+cell.capacity,0),he3:0,
+  loadout:blackwakeLoadout,flightModules:flightModuleFit('blackwake',null,{drive:blackwakeLoadout.engine,generator:blackwakeLoadout.generator,
+   storage:{capacity:blackwakeLoadout.storage.reduce((sum,cell)=>sum+cell.capacity,0)},primary:blackwakeGimbal}),
+  he3Capacity:blackwakeLoadout.storage.reduce((sum,cell)=>sum+cell.capacity,0),he3:0,
   pieces:[],turret:{
   weapon:blackwakeGimbal,aim:openingAim,nextShot:elapsed+.78,followAt:null,burstRemaining:0,flashUntil:0,shots:0,target:null}};
  ship.he3=ship.he3Capacity;
@@ -10617,7 +10651,7 @@ function blackwakeRamSurge(ship){
 }
 function advanceBlackwakePatrol(ship,dt,contact,rocks,standOff,ramTarget){
  ship.patrol+=dt;
- const t=ship.patrol,phase=ship.patrolPhase,{patrolSpeed,turnRate,acceleration}=ship.loadout.engine;
+ const t=ship.patrol,phase=ship.patrolPhase,{patrolSpeed,turnRate,acceleration}=ship.flightModules?.drive?.spec??ship.loadout.engine;
  const drift=t*patrolSpeed/64+phase;
  const px=ship.anchor.x+64*(Math.sin(drift)-Math.sin(phase));
  const py=ship.anchor.y+48*(Math.cos(drift)-Math.cos(phase));
@@ -10688,7 +10722,7 @@ function advanceBlackwakeTurret(dt,cover,ship,candidates,contact,rocks,contacts)
   const proxy={x:piece.x,y:piece.y,r:piece.r,invMass:0,craft:true,spin:0,vx:(piece.x-piece.prevX)/dt,vy:(piece.y-piece.prevY)/dt};
   pushLooseFlightBodies(proxy,cover);
  }
- ship.he3=Math.min(ship.he3Capacity,ship.he3+ship.loadout.generator.rate*dt);
+ ship.he3=Math.min(ship.flightModules?.storage?.spec?.capacity??ship.he3Capacity,ship.he3+(ship.flightModules?.generator?.spec?.rate??ship.loadout.generator.rate)*dt);
  const arm=ship.turret,weapon=arm.weapon;
  // Pirate ships share a faction and are never turret targets.
  let target=null,distance=Infinity;
@@ -10730,7 +10764,7 @@ function makeRedGrinSolo(){
  const y=launch.y-(simSize.h*.55+(p?.r??17)+64);
  const ship={x:launch.x,y,courseSouth:y,simSize,pauseAt:elapsed+2.2,vx:0,vy:0,r:47*simSize.sx,invMass:0,yaw:Math.PI*1.5,
   simStartedAt:elapsed,simPhase:'briefing',simVolleys:0,telegraph:null,
-  objective:true,redGrinSolo:true,name:'Red Grin',hp:66,maxHp:66,phase:Math.PI/2,
+  objective:true,redGrinSolo:true,name:'Red Grin',hp:66,maxHp:66,phase:Math.PI/2,flightModules:flightModuleFit('red-grin',null,{drive:{patrolRate:.225,spanX:142,spanY:111}}),
   simShield:{hp:14,maxHp:14,hitAt:-Infinity},shieldRipples:[],
   broadside:window.RiftRedGrinBroadside.state(),turret:{},pieces:[]};
  ship.pieces=[-142,-99,-52,-4,45,93,139].map(dy=>({dy:dy*simSize.sy,r:(Math.abs(dy)>125?28:43)*simSize.sx,blackwakePart:ship}));
@@ -10741,9 +10775,10 @@ function makeRedGrinSolo(){
 function advanceRedGrinSolo(ship,dt,cover){
  if(!ship?.hp||duelResult||dt<=0)return;
  const previous={x:ship.x,y:ship.y};
- ship.phase+=dt*.225;const t=ship.phase;
- ship.x=launch.x+142*Math.cos(t);ship.y=ship.courseSouth-111+111*Math.sin(t);
- ship.yaw=Math.atan2(-142*Math.sin(t),-111*Math.cos(t));
+ const drive=ship.flightModules?.drive?.spec??{patrolRate:.225,spanX:142,spanY:111};
+ ship.phase+=dt*drive.patrolRate;const t=ship.phase;
+ ship.x=launch.x+drive.spanX*Math.cos(t);ship.y=ship.courseSouth-drive.spanY+drive.spanY*Math.sin(t);
+ ship.yaw=Math.atan2(-drive.spanX*Math.sin(t),-drive.spanY*Math.cos(t));
  ship.vx=(ship.x-previous.x)/dt;ship.vy=(ship.y-previous.y)/dt;
  placeBlackwakeTurret(ship);
  if(!p.hp||elapsed<ship.pauseAt)return;
@@ -13266,7 +13301,7 @@ function advanceFleetResolute(ship,dt){
  const pose=resoluteFormation(ship,elapsed);
  if(!pose||ship.transfer&&!ship.transfer.passage||ship.phase!=='flight')return null;
  const craft=ship.resoluteEscort??={...pose,vesselId:'RN:002',resoluteEscort:true,allyShip:true,hp:resoluteBattleHP,maxHp:resoluteBattleHP,
-  vx:Math.cos(ship.aim)*ship.speed,vy:Math.sin(ship.aim)*ship.speed,invMass:1/230,spin:0};
+  vx:Math.cos(ship.aim)*ship.speed,vy:Math.sin(ship.aim)*ship.speed,invMass:1/230,spin:0,flightModules:flightModuleFit('resolute',null,{drive:{max:resoluteSortiePace}})};
  const moved=pose.x!==craft.x||pose.y!==craft.y;
  if(moved&&dt>0){
   const dx=pose.x-craft.x,dy=pose.y-craft.y;
@@ -15433,6 +15468,7 @@ function syncScaleFlyHelm(){
  scaleFlyHelmMenu.hidden=!(s&&!flightMode.simWatch&&(s.overview||helm));
  if(scaleFlyDock)scaleFlyDock.hidden=scaleFlyHelmMenu.hidden;
  syncScaleFlyPower(helm);
+ renderFlightModuleReadout(helm?.flightModules??p?.flightModules);
  syncResoluteLiveryButton(s?.corvette);
  if(arenaScreen){
   if(s&&scaleFlyWeaponsLocked())arenaScreen.dataset.scaleWeaponsLocked='true';
@@ -15590,13 +15626,16 @@ function makeScaleFlyLineup(){
  // Match the regular Pegasus touchdown scale on every comparison pad.
  const parkedScale=capitalBerth.parkScale,fleet=[carrier,frigate,corvette,bifrost],hulls=[carrierCells,frigateCells,corvetteCells,bifrostCells];
  for(const [group,h] of fleet.entries()){
-  const spec=factors[group],profile=spec.handling;
-  // Temporary Resolute reserve for this practice lineup only.
-  const capacity=h===corvette?1000:scaleCapitalPower.capacity;
+  const spec=factors[group],id=['pegasus','crosswind','resolute','bifrost'][group];
+  // Keep Resolute's larger practice-only reserve, raised by the same 5× multiplier.
+  const capacity=h===corvette?5000:scaleCapitalPower.capacity;
   const skill=h===corvette?{spec:astralShieldModule,readyAt:0}:null;
+  const modules=flightModuleFit(id,null,{drive:spec.handling,generator:{rate:scaleCapitalPower.generation},storage:{capacity},jump:scaleFlyDriveModule},
+   {shield:skill?'astral-shield':id==='crosswind'?'frigate-shield-generator':'carrier-deflector',secondaryShield:skill?'reactive-shield':null,jump:'capital-hyperdrive'});
+  const profile=modules?.drive?.spec??spec.handling;
   const shieldCapacity=skill?.spec.capacity??spec.shield;
-  const maxHp=scaleFlyHullHp[['pegasus','crosswind','resolute','bifrost'][group]];
-  Object.assign(h,{group,sector:0,hp:maxHp,maxHp,activeShield:skill,reactiveShield:skill?{shield:spec.shield,shieldMax:spec.shield,shieldBreakDesign:'reactive',shieldRipples:[],rechargeElapsed:0}:null,shield:skill?0:shieldCapacity,shieldMax:shieldCapacity,shieldBreakDesign:spec.shieldBreakDesign??'reactive',shieldRipples:[],outerWall:null,power:{...scaleCapitalPower,capacity,he3:capacity,starved:false},drive:{chargeAt:null,note:0,boostUntil:0,readyAt:0},invMass:1/profile.mass,impactSpin:0,impactInvI:16/(profile.mass*(lengths[group]**2+widths[group]**2)),originX:h.x,originY:h.y,yaw:0,wanted:0,vx:0,vy:0,thrust:0,profile});
+  const maxHp=scaleFlyHullHp[id];
+  Object.assign(h,{group,sector:0,hp:maxHp,maxHp,activeShield:skill,reactiveShield:skill?{shield:spec.shield,shieldMax:spec.shield,shieldBreakDesign:'reactive',shieldRipples:[],rechargeElapsed:0}:null,shield:skill?0:shieldCapacity,shieldMax:shieldCapacity,shieldBreakDesign:spec.shieldBreakDesign??'reactive',shieldRipples:[],outerWall:null,flightModules:modules,power:{...scaleCapitalPower,generation:modules?.generator?.spec?.rate??scaleCapitalPower.generation,capacity:modules?.storage?.spec?.capacity??capacity,he3:capacity,starved:false},drive:{chargeAt:null,note:0,boostUntil:0,readyAt:0},invMass:1/profile.mass,impactSpin:0,impactInvI:16/(profile.mass*(lengths[group]**2+widths[group]**2)),originX:h.x,originY:h.y,yaw:0,wanted:0,vx:0,vy:0,thrust:0,profile});
   for(const obj of [...hulls[group],...pads.filter(pad=>pad.group===group),...referenceFlights.filter(f=>f.group===group)]){
    obj.lx=obj.x-h.x;obj.ly=obj.y-h.y;
   }

@@ -72,6 +72,32 @@
   blackwake:ship('Blackwake','Pirate freighter',[entry('hammerdrive-v1','Blackwake’s installed patrol and surge drive.'),entry('weifer-he3-core','Modified utility generator.'),entry('kestrel-h20-reserve-cell','Matched port and starboard reserve cells.','existing',2),entry('blackwake-gimbal','Existing aft weapon mount.')]),
   'repillian-scout':ship('Repillian Scout','Hostile scout',[entry('repillian-phase-drive','Proposed housing for the scout’s existing flight system.','concept'),entry('repillian-lattice-core','Proposed alien power system visual.','concept'),entry('repillian-twinbeam','Existing scout weapon concept art.')])
  });
- const api=Object.freeze({modules,ships,getShip:id=>Object.hasOwn(ships,id)?ships[id]:null,getModule:id=>Object.hasOwn(modules,id)?modules[id]:null});
+ // Fit identifiers are separate from purchase, tuning and saved ownership.
+ // Owner-provided slots are exact: an empty slot must never fabricate a module.
+ const defaults=Object.freeze(Object.fromEntries(Object.entries({
+  'rift-fighter':['stock-thruster','weifer-he3-core','kestrel-h20-reserve-cell','blaster','ballistic'],
+  'stocky-light-fighter':['stock-thruster','weifer-he3-core','kestrel-h20-reserve-cell','sparrow-s2','sparrow-s2'],
+  'bastion-9':['stock-thruster','weifer-he3-core','kestrel-h20-reserve-cell','sparrow-s2','sparrow-s2'],
+  'civilian-freighter':['hauler-drive','weifer-he3-core','kestrel-h20-reserve-cell'],
+  pegasus:['carrier-main-drive','carrier-he3-plant','carrier-he3-bank'],
+  bifrost:['bifrost-main-drive','carrier-he3-plant','carrier-he3-bank'],
+  resolute:['corvette-keel-drive','corvette-keel-he3-generator','corvette-keel-reserve-cell','corvette-twin-s4'],
+  crosswind:['frigate-drive','frigate-he3-generator','frigate-reserve-cell','crosswind-broadside'],
+  'red-grin':['frigate-drive','frigate-he3-generator','frigate-reserve-cell','red-grin-broadside'],
+  blackwake:['hammerdrive-v1','weifer-he3-core','kestrel-h20-reserve-cell','blackwake-gimbal'],
+  'repillian-scout':['repillian-phase-drive','repillian-lattice-core','repillian-lattice-core','repillian-twinbeam']
+ }).map(([id,ids])=>[id,Object.freeze(ids)])));
+ const slots=['drive','generator','storage','primary','secondary','shield','secondaryShield','jump'];
+ function flightLoadout(id,fit,spec={},equipment={}){
+  const hull=id==='winged'?'rift-fighter':id,ship=Object.hasOwn(ships,hull)?ships[hull]:null;
+  if(!ship)return null;
+  const ids=fit??{...Object.fromEntries(slots.map((slot,i)=>[slot,defaults[hull][i]])),...equipment};
+  const result=Object.fromEntries(slots.flatMap(slot=>{
+   const part=ids[slot],definition=Object.hasOwn(modules,part)?modules[part]:null;
+   return definition?[[slot,Object.freeze({id:part,...definition,spec:spec[slot]??null})]]:[];
+  }));
+  return Object.freeze({hull,name:ship.name,...result});
+ }
+ const api=Object.freeze({modules,ships,flightLoadout,getShip:id=>Object.hasOwn(ships,id)?ships[id]:null,getModule:id=>Object.hasOwn(modules,id)?modules[id]:null});
  if(typeof exports==='object')exports.ShipModuleCatalogue=api;else root.RiftShipModuleCatalogue=api;
 })(typeof window==='object'?window:globalThis);

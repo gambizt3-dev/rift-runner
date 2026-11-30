@@ -27,7 +27,7 @@
   crosswind:freeze({...crosswind,shieldBreakDesign:'stock',artUrl:'./crosswind-garage-hull.webp'}),
   resolute:freeze({...resolute,shieldBreakDesign:'whole',artUrl:'./corvette-rift4-scale-v6.webp',turretArt:'./corvette-twin-s4.svg?v=gunmetal-1'})});
  const ballisticShieldBypass=freeze({ballistic:.10,ak77:.10});
- const capitalPower=freeze({capacity:400,generation:2,shieldDraw:3,restartHe3:6});
+ const capitalPower=freeze({capacity:2000,generation:2,shieldDraw:3,restartHe3:6});
  const catalog=freeze({ships,riftSize,docking,hyperdrive,shieldRules,ballisticShieldBypass,capitalPower,capitalShips:freeze([ships.pegasus,ships.crosswind,ships.resolute]),get:id=>ships[id]});
  if(typeof module==='object'&&module.exports)module.exports=catalog;
  else root.RiftShipDefinitions=catalog;

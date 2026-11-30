@@ -29,7 +29,8 @@
 <script src="./cross-battle.js?v=1" defer></script>
 <script src="rift-multiplayer.js?v=4" defer></script>
 <script src="online-battle-client.js?v=3" defer></script>
-<script src="./ship-definitions.js?v=crosswind-garage-1" defer></script>
+<script src="./ship-definitions.js?v=he3-storage-5x" defer></script>
+<script src="./ship-module-catalogue.js?v=flight-fit-1" defer></script>
 <script src="./shield-tech.js?v=astral-manifest-1" defer></script>
 <script src="./frigate-hulls.js?v=crosswind-garage-1" defer></script>
 <script src="./cargo-recovery.js?v=1" defer></script>
@@ -38,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=ship-module-art-1" defer></script>
+<script src="game.js?v=flight-fit-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -60,6 +61,10 @@
  #scale-helm-dock:not([hidden]){display:flex;position:relative;flex-wrap:wrap;justify-content:center;gap:4px 8px;padding:4px;background:#10232e;border-top:1px solid #3b716f}
  #scale-helm-dock :is(#scale-fly-helm,#scale-fly-turn):not([hidden]){display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
  .scale-fly-power-status{flex:1 0 100%;color:#c6e9ef;text-align:center;font:650 11px/1.25 system-ui}
+ #flight-module-readout summary{cursor:pointer;min-height:34px;align-content:center}
+ #flight-module-list{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+ #flight-module-list li{display:flex;align-items:center;gap:6px;font:650 11px system-ui}
+ #flight-module-list img{object-fit:contain}
  #scale-fly-helm{flex:1 0 100%;flex-wrap:wrap}
  #arena-screen[data-capital-helm] :is(#arena-toolbar,#flight-canopy,#flight-action-strip){display:none}
  #arena-screen:has(#scale-helm-dock:not([hidden])) :is(#arena-toolbar,#flight-action-strip){pointer-events:none}
@@ -809,7 +814,7 @@
 <div class="flight-vitals" id="flight-vitals">
 <div class="compact-hull" id="compact-hull"><span>Hull</span><b id="compact-hull-value">20/20</b></div>
 <div class="flight-power">
- <span aria-hidden="true">He3</span><meter id="flight-he3-meter" min="0" max="200" value="0" aria-label="Kestrel H20 He3 Power Storage Cell · He3 battery charge">0 out of 200</meter><span id="flight-he3-amount" aria-hidden="true">0 / 200</span>
+ <span aria-hidden="true">He3</span><meter id="flight-he3-meter" min="0" max="1000" value="0" aria-label="Kestrel H20 He3 Power Storage Cell · He3 battery charge">0 out of 1000</meter><span id="flight-he3-amount" aria-hidden="true">0 / 1000</span>
 </div>
 <div class="flight-heat" id="flight-heat">
  <span aria-hidden="true">Heat</span><span id="flight-heat-eye" class="flight-heat-eye" title="Heat signature exposed. Nearby enemies can track you behind cover." aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 10s3-5.4 8.5-5.4 8.5 5.4 8.5 5.4-3 5.4-8.5 5.4S1.5 10 1.5 10Z"/><circle cx="10" cy="10" r="2.5"/></svg></span><span class="sr-only" role="status" id="flight-heat-alert"></span><meter id="flight-heat-meter" min="0" max="100" value="0" aria-label="Ship heat">0 out of 100</meter><span id="flight-heat-amount" aria-hidden="true">0 / 100</span>
@@ -841,6 +846,7 @@
 <span class="sr-only" id="aim-assist-note">Optional touch aim assist. Using the right aim pad takes over until you reset the field or re-enable Auto Aim.</span>
 </div>
 <p id="vandul-duel-help" class="vandul-duel-help">Asteroid cover adds a new field of movable rocks and scrap each duel. Both sides’ shots can be blocked.</p>
+<details id="flight-module-readout" class="flight-module-readout" hidden><summary id="flight-module-summary">Fitted modules</summary><ul id="flight-module-list"></ul></details>
 <div class="audio-tests"><button class="sound-test" id="test-sound" type="button" aria-label="Test selected shot sound" aria-describedby="sound-status">Test shot</button>
 <button class="sound-test" id="test-engine" type="button" aria-label="Hold to test thruster" aria-describedby="sound-status">Test engine</button></div>
 <div class="phone-audio-tools" id="phone-audio-tools" hidden>

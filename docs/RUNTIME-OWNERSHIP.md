@@ -11,7 +11,7 @@ for the existing implementation, exceptions and known gaps.
 | Private Cross-map Battle | `startPrivateCrossMap` begins in Free Flight; `solo-cross-map.js` handles linked regions | Run state is temporary; personal kill awards remain distinct. |
 | Cockpit simulator | Loaner in the common fighter engine; eligible routes stage a carrier departure | Do not transfer career rewards, owned-hull damage or fits. |
 | Concept and Test shortcuts and observer | `launchRedGrinSimulator` starts these directly, not via career staging | This is an intentional exception, as are Sandbox's alternate helm and large-battle AI paths. |
-| Director | Intercom-only rehearsal or isolated Free Flight with authored events | Never writes pilot progression. The Intercept rally and Tessa’s Supply Run radio both rehearse the actual Story Book. |
+| Director | Intercom-only rehearsal or isolated Free Flight with authored events | Never writes pilot progression. The Intercept rally, Tessa’s Supply Run radio and the cargo worker rehearse the actual Story Book. |
 | Shared online modes | `rift-multiplayer.js`, `online-battle-client.js` and authoritative Worker; separate fleet beta | Do not reuse solo save or physics assumptions for real shared sessions. |
 
 Identifiers: `pegasus` and `resolute` are definitions; `rift-carrier`,
@@ -45,7 +45,16 @@ Mission code still owns when each beat is allowed to start and when
 clearance is granted. The cargo loading interaction, docking, rewards,
 travel and simulator/story separation do not change.
 
-Run `node --test tests/live-release.test.mjs tests/story-rally.test.cjs tests/fleet-layer-contract.test.cjs tests/serein-radio.test.cjs`.
+## Cargo worker briefing
+The same Story Book briefing is used by the campaign cargo room and
+Director’s **Campaign: Cargo worker** rehearsal. It starts in the mission
+when the player talks to the worker. The in-game pointing clock starts
+with decoded audio rather than with the fetch request; a bounded wait
+falls back to captions and gesture without restarting later. Standalone
+Serein keeps its original briefing and does not load Story Book or Director.
+The Story Director link is separate from Concept and Test.
+
+Run `node --test tests/live-release.test.mjs tests/story-rally.test.cjs tests/fleet-layer-contract.test.cjs tests/serein-radio.test.cjs tests/serein-cargo-briefing.test.cjs`.
 The Fleet Map contract exercises actual launch functions with an isolated
 runtime fixture: one camera tuning reaches both carriers, mission starts,
 Private Cross-map and Director, while the direct labs and observers bypass

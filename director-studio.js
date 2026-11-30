@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const D=window.RiftDirector,$=id=>document.getElementById(id);
-const SEREIN_KEY='rift-director.serein-radio.v1';
+const SEREIN_KEY='rift-director.serein-radio.v1',CARGO_KEY='rift-director.cargo-briefing.v1';
 const KEY='rift-director.scene.v1',defaults=()=>JSON.parse(JSON.stringify(D.templates.flight)),clone=x=>JSON.parse(JSON.stringify(x));
 let sereinDraft=null,sereinBifrost=false;
 let scene=defaults(),run=null,adapter=null,audio=null,raf=0,serial=0,bindingEpoch=0,captionId=null;
@@ -71,14 +71,25 @@ function openSerein(bifrost){
 $('sample-dock').onclick=errorWrap(()=>openSerein(false));
 $('serein-bifrost').onclick=errorWrap(()=>openSerein(true));
 $('serein-restore').onclick=errorWrap(()=>showSerein(window.RiftStoryBook?.chapters?.supply?.sereinRadio,sereinBifrost));
+function showCargo(source,save=false){
+ const script=D.cargoBriefingScene(source);
+ show(script,false);
+ if(save)try{localStorage.setItem(CARGO_KEY,JSON.stringify(script));}catch{}
+ say('Campaign cargo briefing ready. The mission plays this when the pilot talks to the worker.');
+}
+$('campaign-cargo').onclick=errorWrap(()=>{
+ let draft=null;try{draft=JSON.parse(localStorage.getItem(CARGO_KEY));}catch{}
+ const source=window.RiftStoryBook?.chapters?.supply?.cargoBriefing;
+ showCargo(draft?.revision>=source?.revision?draft:source);
+});
 $('campaign-rally').onclick=errorWrap(()=>{
  const canonical=D.rallyScene();
  if(!canonical)throw Error('Campaign scene unavailable.');
  show(canonical);say('Loaded the campaign and Replay script. Rehearsal and saved drafts stay local; export an edit to update the Story Book in source control.');
 });
 $('interpret').onclick=errorWrap(()=>{const s=D.author($('brief').value,$('scene-kind').value);if(s.id===scene.id)s.revision=scene.revision+1;show(s);say('Draft staged. Edit any beat in Scene JSON.');});
-$('apply').onclick=errorWrap(()=>{const s=JSON.parse($('scene-data').value);if(s.id===D.sereinId){if(sereinDraft&&s.revision<=sereinDraft.revision)s.revision=sereinDraft.revision+1;showSerein(s,sereinBifrost,true);return;}if(sereinDraft)throw Error('Keep the campaign scene ID when applying changes.');if(s.id===scene.id&&s.revision<=scene.revision)s.revision=scene.revision+1;show(s);say('Scene revision saved.');});
-$('import-scene').onchange=errorWrap(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw Error('Scene file exceeds 500 KB.');const data=JSON.parse(await f.text());if(data?.id===D.sereinId)showSerein(data,sereinBifrost,true);else{show(data);say('Scene imported.');}});
+$('apply').onclick=errorWrap(()=>{const s=JSON.parse($('scene-data').value);if(s.id===D.sereinId){if(sereinDraft&&s.revision<=sereinDraft.revision)s.revision=sereinDraft.revision+1;showSerein(s,sereinBifrost,true);return;}if(s.id===D.cargoBriefingId){if(scene.id===s.id&&s.revision<=scene.revision)s.revision=scene.revision+1;showCargo(s,true);return;}if(sereinDraft||scene.id===D.cargoBriefingId)throw Error('Keep the campaign scene ID when applying changes.');if(s.id===scene.id&&s.revision<=scene.revision)s.revision=scene.revision+1;show(s);say('Scene revision saved.');});
+$('import-scene').onchange=errorWrap(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw Error('Scene file exceeds 500 KB.');const data=JSON.parse(await f.text());if(data?.id===D.sereinId)showSerein(data,sereinBifrost,true);else if(data?.id===D.cargoBriefingId)showCargo(data,true);else{show(data);say('Scene imported.');}});
 $('export-scene').onclick=()=>{const data=sereinDraft??scene;download(data.id+'-v'+data.revision+'.json',JSON.stringify(data,null,2),'application/json');};
 $('export-script').onclick=()=>download(scene.id+'-voice-script.txt',D.lines(scene).map(x=>'['+x.voice+' | '+x.expression+' | '+x.filename+']\n'+x.text).join('\n\n'),'text/plain');
 $('review-lines').onclick=()=>{$('line-assets').hidden=!$('line-assets').hidden;};
@@ -94,7 +105,7 @@ function dispatch({phase,event:e,key}){
   captionId=e.id;portrait(art,$('portrait'));$('speaker').textContent=speaker.name;$('expression').textContent=e.expression??'';$('dialogue').textContent=e.text;$('caption').hidden=false;
   if(scene.kind==='intercom'){portrait(art??(scene.id===D.rallyId?null:D.cast.tessa.art),$('stage-portrait'));$('stage-placeholder').hidden=true;}
   if(bindings.has(slot(e.id)))sound(null,bindings.get(slot(e.id)));
-  else if(sereinDraft&&/^[a-z0-9][a-z0-9_-]*\.mp3$/i.test(e.recording??''))sound(e.recording,null,e.recordingGain);
+  else if((sereinDraft||scene.id===D.cargoBriefingId)&&/^[a-z0-9][a-z0-9_-]*\.mp3$/i.test(e.recording??''))sound(e.recording,null,e.recordingGain??.52);
  }else if(e.type==='sprite'){
   let img=spriteNodes.get(e.speaker);if(e.hide){img?.remove();spriteNodes.delete(e.speaker);}
   else{const src=localArt(e.speaker,'sprite');if(src){if(!img){img=document.createElement('img');img.alt='';$('sprite-layer').append(img);spriteNodes.set(e.speaker,img);}img.src=src;img.style.left=e.x+'%';img.style.top=e.y+'%';img.style.transform='translate(-50%,-100%) scale('+e.scale+')';}else say('Missing NPC sprite for '+e.speaker);}
@@ -120,7 +131,7 @@ function play(epoch){
 }
 function startPreview(baseOnly=false){
  reset();const epoch=serial;say('Starting rehearsal…');
- if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent=sereinDraft?'Campaign radio · existing recordings and captions.':'Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
+ if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:scene.id===D.cargoBriefingId?D.cast['cargo-worker'].art:D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent=(sereinDraft||scene.id===D.cargoBriefingId)?'Campaign intercom · existing recordings and captions.':'Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
  const f=$('flight');f.hidden=false;$('guide').textContent='Solo Free Flight · Battle Fleet Map. Press Launch on the Pegasus flight deck.'+(baseOnly?' No mission events will run.':' Scene events begin after takeoff.');
  f.onload=()=>{if(serial!==epoch)return;try{
   adapter=f.contentWindow.RiftDirectorFlight;if(!adapter?.start())throw Error('The Solo Free Flight preview did not start. Reload this page and retry.');

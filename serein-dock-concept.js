@@ -553,46 +553,73 @@ let cueKind='';
 const pointingWorker=asset("./serein-bay-worker-point.webp"),smokingWorker=asset("./serein-bay-worker-smoking-matched.png"),cigaretteOutWorker=asset("./serein-bay-worker-cigarette-out.png"),blinkWorker=asset("./serein-bay-worker-blink.png"),southWorker=asset("./serein-bay-worker-look-south.png");
 const bayWorker=props.find(p=>p.id==='bay-worker'),workerMessage=document.querySelector('#worker-message');
 let workerPending=false,workerUntil=0;
-const workerLineMs=cargoMission?9700:7000;
-if(cargoMission){const copy=document.getElementById("worker-dialogue");if(copy)copy.textContent="Tap a crate to grab it by hand. Then take it to the marked spot behind your ship. Load three crates, then head back to the cockpit.";}
-let workerVoiceBuffer=null,workerVoiceLoading=null,workerVoiceSource=null,workerVoiceRun=0;
+const workerCue=(()=>{
+ if(!cargoMission)return null;
+ try{return window.parent.RiftStoryBook?.chapters?.supply?.cargoBriefing?.events?.[0]??null;}catch{return null;}
+})();
+const workerLineMs=workerCue?workerCue.duration*1000:7000;
+const workerVoiceUrl=cargoMission?(workerCue?'./'+workerCue.recording:null):'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3';
+if(cargoMission&&workerCue){const copy=document.getElementById('worker-dialogue');if(copy)copy.textContent=workerCue.text;}
+let workerVoiceBuffer=null,workerVoiceLoading=null,workerVoiceSource=null,workerVoiceRun=0,workerClock=null;
 function stopWorkerVoice(){
  ++workerVoiceRun;
  if(workerVoiceSource){try{workerVoiceSource.stop();}catch{}workerVoiceSource=null;}
 }
-async function playWorkerVoice(){
+function workerEligible(){
+ return !cargoSceneSuspended&&workerNear()&&!bare&&!inCockpit&&!cockpitPhase&&!feed&&!held&&!driving;
+}
+function startWorkerClock(clock,at,audio=null,durationMs=0){
+ if(workerClock!==clock||clock.started!==null)return;
+ clock.started=at;
+ clock.audio=audio;
+ clock.audioStart=audio?.currentTime??0;
+ workerUntil=at+Math.max(workerLineMs,durationMs);
+}
+async function playWorkerVoice(clock){
  stopWorkerVoice();
- const run=workerVoiceRun;
- if(!roomSoundOn()||document.hidden||!bootAudio)return;
- const audio=bootAudio;
+ const run=workerVoiceRun,audio=bootAudio;
  try{
+  if(!roomSoundOn()||document.hidden||!audio||!workerVoiceUrl)return;
   if(!workerVoiceBuffer){
-   workerVoiceLoading??=fetch(cargoMission?'./Serein-Cargo-Worker-Hand-Loading-Draft.mp3':'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3').then(r=>{
+   workerVoiceLoading??=fetch(workerVoiceUrl).then(r=>{
     if(!r.ok)throw Error('Worker voice unavailable');
     return r.arrayBuffer();
    }).then(bytes=>audio.decodeAudioData(bytes)).then(buffer=>workerVoiceBuffer=buffer).finally(()=>{workerVoiceLoading=null;});
    await workerVoiceLoading;
   }
-  if(run!==workerVoiceRun||audio.state!=='running'||!roomSoundOn()||document.hidden||last>=workerUntil||!workerNear()||bare||inCockpit)return;
+  if(run!==workerVoiceRun||audio.state!=='running'||!roomSoundOn()||document.hidden||last>=workerUntil||
+     !workerEligible()||clock&&(workerClock!==clock||clock.started!==null||last>=clock.deadline))return;
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=workerVoiceBuffer;gain.gain.value=.52;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(workerVoiceSource===voice)workerVoiceSource=null;};
-  workerVoiceSource=voice;voice.start();
+  voice.start();
+  workerVoiceSource=voice;
+  if(clock)startWorkerClock(clock,last,audio,workerVoiceBuffer.duration*1000+80);
  }catch{}
+ finally{
+  if(clock&&run===workerVoiceRun&&last<workerUntil&&!document.hidden&&workerEligible())startWorkerClock(clock,last);
+ }
 }
 const workerNear=()=>!!bayWorker&&Math.hypot(x-bayWorker.feet[0],y-bayWorker.feet[1])<=53;
 function talkToBayWorker(){
  if(!bayWorker||bare||driving||held||feed||inCockpit)return;
  if(workerNear()){
-  workerPending=false;path=[];workerUntil=last+workerLineMs;void playWorkerVoice();
-  status.textContent=cargoMission?'Loading-bay worker: Tap a crate to grab it, then take it to the marked spot behind your ship.':'Loading-bay worker: Push the crates behind the freighter to load them.';return;
+  workerPending=false;path=[];
+  workerClock=workerCue?{started:null,deadline:last+2500,audio:null,audioStart:0}:null;
+  workerUntil=workerClock?workerClock.deadline:last+workerLineMs;
+  void playWorkerVoice(workerClock);
+  status.textContent=cargoMission?(workerCue?'Loading-bay worker: '+workerCue.text:'Hand-load three crates before takeoff.'):'Loading-bay worker: Push the crates behind the freighter to load them.';return;
  }
  path=route(x,y,bayWorker.feet[0],bayWorker.feet[1]+28);
  workerPending=path.length>0;
  if(workerPending)status.textContent='Walking over to the loading-bay worker…';
 }
-const talkingToWorker=t=>!!bayWorker&&!bare&&t<workerUntil&&workerNear()&&!feed&&!inCockpit;
-const workerPointing=t=>{const age=t-(workerUntil-workerLineMs);return talkingToWorker(t)&&age>=820&&age<=3920;};
+const talkingToWorker=t=>!!bayWorker&&t<workerUntil&&workerEligible();
+const workerPointing=t=>{
+ if(!talkingToWorker(t)||workerClock?.started===null)return false;
+ const age=workerClock?(workerClock.audio&&workerVoiceSource?(workerClock.audio.currentTime-workerClock.audioStart)*1000:t-workerClock.started):t-(workerUntil-workerLineMs);
+ return age>=(workerCue?.gestureAt??.82)*1000&&age<=(workerCue?.gestureUntil??3.92)*1000;
+};
 const workerIdleCycle=15800,workerDragAt=8400,workerCigaretteOutAt=11100;
 let workerSmokeIdleAt=null;
 function workerSmoking(t){
@@ -617,6 +644,7 @@ function workerLooksDown(t){
  return phase>=start&&phase<start+2450&&phase<workerDragAt;
 }
 function updateWorkerMessage(t){
+ if(workerClock?.started===null&&workerUntil>0&&t>=workerClock.deadline&&workerEligible()&&!document.hidden)startWorkerClock(workerClock,t);
  const open=!!workerMessage&&talkingToWorker(t);
  if(!workerMessage)return;
  workerMessage.hidden=!open;
@@ -1042,7 +1070,7 @@ canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;c
   path=route(x,y,tx,ty);status.textContent=path.length?driveHint:'Not enough room to drive that way.';canvas.focus({preventScroll:true});return;
  }
  if(inCockpit||cockpitPhase)return;
- workerPending=false;workerUntil=0;
+ workerPending=false;workerUntil=0;workerClock=null;
  if(!held&&!bare&&bayWorker&&hitsArt(bayWorker,tx,ty)){talkToBayWorker();canvas.focus({preventScroll:true});return;}
  if(!held&&!bare&&canopyHit(tx,ty)){enterCockpit(tx,ty);return;}
  if(boarding)boarding=null;
@@ -1054,9 +1082,9 @@ canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;c
  if(item){startGrip(item);canvas.focus({preventScroll:true});return;}
  path=route(x,y,tx,ty);status.textContent=path.length?(held?'Holding cargo · walk to move it · Release to let go':hint):(held?'Not enough room for you and the cargo that way.':'No clear path · try a clear spot inside the railing');canvas.focus({preventScroll:true});
 });
-window.addEventListener('keydown',e=>{if(cockpitPhase){if(e.key==='Escape'&&cockpitPhase.mode==='enter'){e.preventDefault();exitCockpit();}return;}if(inCockpit){if(e.key==='Escape'||e.key.toLowerCase()==='e'){e.preventDefault();exitCockpit();}return;}if(driving&&(e.key==='Escape'||e.key.toLowerCase()==='e')){e.preventDefault();if(e.repeat)return;if(e.key==='Escape')endDrive();else operateLift();return;}if(e.key==='Escape'||((held||approach)&&e.key.toLowerCase()==='e')){releaseCargo();return;}const k=e.key.length===1?e.key.toLowerCase():e.key;if(!ready||e.altKey||e.ctrlKey||e.metaKey||!Object.hasOwn(motion,k)||document.activeElement?.id==='back')return;e.preventDefault();boarding=null;if(approach)releaseCargo();keys.add(k);path=[];workerPending=false;workerUntil=0;});
+window.addEventListener('keydown',e=>{if(cockpitPhase){if(e.key==='Escape'&&cockpitPhase.mode==='enter'){e.preventDefault();exitCockpit();}return;}if(inCockpit){if(e.key==='Escape'||e.key.toLowerCase()==='e'){e.preventDefault();exitCockpit();}return;}if(driving&&(e.key==='Escape'||e.key.toLowerCase()==='e')){e.preventDefault();if(e.repeat)return;if(e.key==='Escape')endDrive();else operateLift();return;}if(e.key==='Escape'||((held||approach)&&e.key.toLowerCase()==='e')){releaseCargo();return;}const k=e.key.length===1?e.key.toLowerCase():e.key;if(!ready||e.altKey||e.ctrlKey||e.metaKey||!Object.hasOwn(motion,k)||document.activeElement?.id==='back')return;e.preventDefault();boarding=null;if(approach)releaseCargo();keys.add(k);path=[];workerPending=false;workerUntil=0;workerClock=null;});
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
 document.querySelector('#show').onclick=e=>{if(launchState)return;if(inCockpit||cockpitPhase)exitCockpit(true);if(driving&&!endDrive())return;boarding=null;if(held||approach)releaseCargo();bare=!bare;selected=null;e.currentTarget.setAttribute('aria-pressed',bare);refresh();if(!free(x,y)){x=219;y=628;}status.textContent=bare?'Bare deck: check the floor beneath all nine props.':hint;};
-document.querySelector('#reset').onclick=()=>{workerUntil=0;workerPending=false;workerSmokeIdleAt=null;view.tilt=0;touchdownAt=strutVaporAt=-Infinity;clearLaunch();if(inCockpit||cockpitPhase)exitCockpit(true);endDrive(true);boarding=null;delete forklift.driveFace;delete forklift.rollDistance;if(held||approach)releaseCargo();props.splice(0,props.length,...originalProps);for(const p of props){[p.x,p.y]=p.home;delete p.loading;}feed=null;loadingProp=null;loaded=0;supplySerial=0;bayVisited=false;delete canvas.dataset.spawned;updateLoadCount();x=219;y=628;lookX=0;selected=null;delete canvas.dataset.moved;refresh();status.textContent=hint;};
+document.querySelector('#reset').onclick=()=>{workerUntil=0;workerClock=null;workerPending=false;workerSmokeIdleAt=null;view.tilt=0;touchdownAt=strutVaporAt=-Infinity;clearLaunch();if(inCockpit||cockpitPhase)exitCockpit(true);endDrive(true);boarding=null;delete forklift.driveFace;delete forklift.rollDistance;if(held||approach)releaseCargo();props.splice(0,props.length,...originalProps);for(const p of props){[p.x,p.y]=p.home;delete p.loading;}feed=null;loadingProp=null;loaded=0;supplySerial=0;bayVisited=false;delete canvas.dataset.spawned;updateLoadCount();x=219;y=628;lookX=0;selected=null;delete canvas.dataset.moved;refresh();status.textContent=hint;};
 Promise.all([floor,ring,walker,...forkViews,...props.map(p=>p.image)].map(p=>p.decode())).then(()=>{freighterLayers=window.SereinAssets.makeFreighterLayers(props[0].image);try{sceneLamps.floor=buildLightField(floor);sceneLamps.ring=buildLightField(ring,true);ringRender=extendRingLayer(ring);}catch{}resize();new ResizeObserver(resize).observe(canvas);refresh();ready=true;canvas.dataset.ready='true';status.textContent=cargoMission?'Tap each crate to grab it by hand, move it behind the freighter, then board the cockpit.':hint;cargoSignal('ready');requestAnimationFrame(draw);}).catch(()=>{status.textContent='Dock art did not load. Refresh and try again.';cargoSignal('failed');});
 })();

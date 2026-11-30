@@ -4,6 +4,7 @@ const cast={
  leena:{name:'Leena',art:'wing-comms-leena.webp?v=193',voice:'Leena'},
  tomas:{name:'Tomas',art:'wing-comms-tomas.webp?v=193',voice:'Tomas'},
  tessa:{name:'Tessa Calder',art:'tessa-calder-first-contact.webp',voice:'Tessa',expressions:{irritated:'tessa-calder-off-mic.webp',relieved:'tessa-calder-hot-mic-smile.webp'}},
+ 'cargo-worker':{name:'Loading-bay worker',art:'serein-bay-worker-portrait-mirrored.webp',voice:'Cargo worker'},
  coworker:{name:'Dock coworker',voice:'Coworker'},pilot:{name:'Pilot',voice:'Pilot'}
 };
 const alias={lena:'leena',leena:'leena',thomas:'tomas',tomas:'tomas',tessa:'tessa','tessa calder':'tessa','docking master tessa':'tessa',coworker:'coworker','dock coworker':'coworker',pilot:'pilot',player:'pilot'};
@@ -171,7 +172,18 @@ function sereinScene(source,bifrost=false){
  }
  return validate(scene);
 }
+const cargoBriefingId='serein-cargo-briefing';
+function cargoBriefingScene(source=root.RiftStoryBook?.chapters?.supply?.cargoBriefing){
+ const scene=validate(copy(source??null)),cue=scene.events[0];
+ if(scene.id!==cargoBriefingId||scene.kind!=='intercom'||scene.events.length!==1||
+     cue.id!=='hand-loading'||cue.type!=='dialogue'||cue.speaker!=='cargo-worker'||
+     !/^[a-z0-9][a-z0-9_-]*\.mp3$/i.test(cue.recording??'')||!Number.isFinite(cue.duration)||cue.duration<=0||
+     !Number.isFinite(cue.gestureAt)||!Number.isFinite(cue.gestureUntil)||
+     cue.gestureAt<0||cue.gestureUntil<=cue.gestureAt||cue.gestureUntil>cue.duration||
+     cue.when||cue.after?.length||cue.at!==undefined&&cue.at!==0)throw Error('Invalid cargo worker briefing.');
+ return scene;
+}
 const api={cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues,
- sereinId,sereinCue,sereinBeat,sereinScene};
+ sereinId,sereinCue,sereinBeat,sereinScene,cargoBriefingId,cargoBriefingScene};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.RiftDirector=api;
 })(globalThis);

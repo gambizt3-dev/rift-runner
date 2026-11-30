@@ -115,6 +115,24 @@
     },
     "supply": {
       "title": "Supply Run",
+      "cargoBriefing": {
+        "id": "serein-cargo-briefing",
+        "revision": 1,
+        "kind": "intercom",
+        "title": "Serein · Cargo worker briefing",
+        "events": [
+          {
+            "id": "hand-loading",
+            "type": "dialogue",
+            "speaker": "cargo-worker",
+            "text": "Tap a crate to grab it by hand. Then take it to the marked spot behind your ship. Load three crates, then head back to the cockpit.",
+            "recording": "Serein-Cargo-Worker-Hand-Loading-Draft.mp3",
+            "duration": 9.7,
+            "gestureAt": 0.82,
+            "gestureUntil": 3.92
+          }
+        ]
+      },
       "sereinRadio": {
         "id": "serein-supply-radio",
         "revision": 1,

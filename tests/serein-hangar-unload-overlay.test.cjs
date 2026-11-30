@@ -13,17 +13,31 @@ test('the completed Supply Run row in Add mission owns the replay action',()=>{
  assert.doesNotMatch(page,/id="mission-replay-tab"/);
  assert.match(page,/id="cockpit-mission-picker"[\s\S]*id="cockpit-quest-list"/);
  const createElement=tag=>({tag,children:[],append(...els){this.children.push(...els);},setAttribute(key,value){this[key]=value;},addEventListener(_,fn){this.click=fn;}});
- const session={generation:1,picker:'mission'};
- const v={state:'menu',hangarDialog:{open:true,close(){this.open=false;}},cockpitSession:session,boarding:null,cockpitQuestList:{replaceChildren(...rows){this.rows=rows;}},supplyOrder:()=>v.saved,document:{hidden:false,createElement},routeParked:false,returnFlightToCarrier:false,currentCharacterGeneration:()=>1,cockpitIsBifrost:()=>v.bifrost,aboardGuestHangar:()=>false,cockpitQuestEntries:()=>[['Supply Run',v.saved?.lodgedAt?'Completed':'Ready to launch'],['Wing Rendezvous','Completed']],stageSupplyRun(...a){v.launched=a;return true;},unlockAudio(){},syncArrivalControls(){},hangarLaunching:false};
+ const session={generation:1,picker:'mission',orders:[{id:'vandul-scout-replay',replay:true},{id:'wingman',replay:true}]};
+ const v={state:'menu',hangarDialog:{open:true,close(){this.open=false;}},cockpitSession:session,boarding:null,cockpitQuestList:{replaceChildren(...rows){this.rows=rows;}},supplyOrder:()=>v.saved,document:{hidden:false,createElement},routeParked:false,returnFlightToCarrier:false,currentCharacterGeneration:()=>1,cockpitIsBifrost:()=>v.bifrost,aboardGuestHangar:()=>false,cockpitQuestEntries:()=>[['Supply Run',v.saved?.lodgedAt?'Completed':'Ready to launch'],['Wing Rendezvous','Completed'],['Repillian Intercept','Completed','vandul-scout-replay'],['Wingman Qualification','Completed','wingman']],selectCockpitPlan(id,kind){if(session.picker===kind)v.selected=id;},stageSupplyRun(...a){v.launched=a;return true;},unlockAudio(){},syncArrivalControls(){},hangarLaunching:false};
  vm.createContext(v);vm.runInContext(g.slice(g.indexOf('function canReplaySupplyFromCockpit('),g.indexOf('const cockpitPlanKind=')),v);
  const render=()=>vm.runInContext('renderCockpitQuests(cockpitSession)',v);
- render();assert.deepEqual(v.cockpitQuestList.rows.map(r=>r.children.length),[0,0]);
+ render();assert.deepEqual(v.cockpitQuestList.rows.map(r=>r.children.length),[0,0,2,2]);
  v.saved={acceptedAt:111,victoryAt:222,lodgedAt:333};render();
  const row=v.cockpitQuestList.rows[0],btn=row.children[1];
  assert.equal(row.children[0].textContent,'Supply Run · Completed');
  assert.equal(btn.textContent,'Do Mission Again');
  assert.equal(v.cockpitQuestList.rows[1].children.length,0);
+ v.cockpitQuestList.rows[2].children[1].click({isTrusted:true});assert.equal(v.selected,'vandul-scout-replay');
+ v.cockpitQuestList.rows[3].children[1].click({isTrusted:true});assert.equal(v.selected,'wingman');
  session.picker='mode';btn.click({isTrusted:true});assert.equal(v.launched,undefined);
  session.picker='mission';v.bifrost=true;btn.click({isTrusted:true});assert.equal(v.launched,undefined);
  v.bifrost=false;btn.click({isTrusted:true});assert.deepEqual(v.launched,[1,111,true]);assert.equal(v.hangarLaunching,true);assert.equal(v.hangarDialog.open,false);
+});
+
+test('completed combat orders cannot be preselected via a direct Hangar or launch URL',()=>{
+ const g=read('game.js'),progress={intercept:{victoryAt:9},wingman:{lodgedAt:12},ace:{acceptedAt:3}};
+ const v={window:{RiftMissions:{getIntercept:()=>progress.intercept,getQualification:id=>progress[id]}}};
+ vm.createContext(v);vm.runInContext(g.slice(g.indexOf('function isCompletedDirectOrder('),g.indexOf('function enterLinkedCarrierRoute(')),v);
+ assert.equal(v.isCompletedDirectOrder('intercept'),true);assert.equal(v.isCompletedDirectOrder('wingman'),true);
+ assert.equal(v.isCompletedDirectOrder('ace'),false);assert.equal(v.isCompletedDirectOrder(null),false);
+ assert.match(g,/preferredHangarOrder=outsideReplay\?null:routeOrder;\s*if\(outsideReplay\)mode=null/);
+ assert.match(g,/orders\.filter\(o=>!o\.replay&&cockpitPlanKind\(o\)===kind/);
+ assert.match(g,/if\(!order\|\|order\.victoryAt\)return null;\s*const id='intercept'/);
+ assert.match(read('carrier-bridge.js'),/launch\.hidden=isWing\?!mission\?\.completedAt:!combat\|\|!mission\|\|!!mission\.victoryAt/);
 });

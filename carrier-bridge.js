@@ -71,7 +71,7 @@
     to(state==='shop'?'Go to Shop':'Go to Hangar',state==='shop'?shop:hangar);return;
    }
    const supply=id==='supply',order=supply?log.getSupply():log.getIntercept();
-   if(order?.lodgedAt){say('Mission complete.');if(!supply)to('Go to Hangar for Replay',hangar);return;}
+   if(order?.lodgedAt){say('Mission complete. Replays are in Cockpit → Add mission.');return;}
    if(order?.victoryAt){
     say('Ready to turn in to Admiral Adaline.');
     on('Turn in mission',()=>supply?log.lodgeSupply(g):
@@ -329,7 +329,7 @@
   if(supplyChart)supplyChart.hidden=true;
   if(crew)crew.hidden=!isWing||!mission||!!mission.completedAt;
   if(launch){
-   launch.hidden=isWing?!mission?.completedAt:!combat||!mission||!!mission.victoryAt&&!mission.lodgedAt;
+   launch.hidden=isWing?!mission?.completedAt:!combat||!mission||!!mission.victoryAt;
    launch.textContent='Go to Hangar';
    const path='./index.html?hangar=carrier&order='+encodeURIComponent(stage);
    launch.setAttribute('href',vessel?.href(path)??path);
@@ -358,7 +358,7 @@
   if(stage==='none')return;
   if(combat){
    status.textContent=mission?.lodgedAt?card.rank+' badge earned':mission?.victoryAt?'Ready to turn in':mission?'Mission accepted':'Mission available';
-   next.textContent=mission?.lodgedAt?'You can fly this sortie again any time.':mission?.victoryAt?(stage==='intercept'?'Repillian scouts destroyed. Report your victory to Admiral Bishop.':'All six waves cleared. Report your victory to Admiral Bishop.'):
+   next.textContent=mission?.lodgedAt?'Replay this sortie from Cockpit → Add mission.':mission?.victoryAt?(stage==='intercept'?'Repillian scouts destroyed. Report your victory to Admiral Bishop.':'All six waves cleared. Report your victory to Admiral Bishop.'):
     mission?'Board your fighter in the Hangar to launch. If it was destroyed, repair it there first.':'Accept the mission before launching. Practice or an earlier victory does not count.';
    if(mission?.victoryAt&&!mission.lodgedAt&&lodge&&stage!=='intercept')lodge.hidden=generation===undefined;
    syncHangarCue();

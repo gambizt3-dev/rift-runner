@@ -5959,8 +5959,8 @@ function formationInterceptOrder(){
  const generation=currentCharacterGeneration(),missions=window.RiftMissions;
  if(generation===undefined||missions?.generation?.()!==generation)return null;
  const order=missions.getIntercept?.();
- if(!order)return null;
- const id=order.victoryAt?'vandul-scout-replay':'intercept';
+ if(!order||order.victoryAt)return null;
+ const id='intercept';
  return {id,...missionWingPolicy(id)};
 }
 const showingMissionWing=()=>formationStage==='ready'&&!showPersonalWing&&!!formationInterceptOrder();
@@ -6056,7 +6056,7 @@ function syncCorsairWingSetup(repaired){
  const intercept=formationStage==='ready'?formationInterceptOrder():null;
  const plan=showPersonalWing?null:intercept?.plan,selected=plan?plan.map(pilot=>pilot.slot):savedWingPads();
  const interceptSelected=!!intercept&&preferredHangarOrder===intercept.id;
- if(hangarBoard)hangarBoard.textContent=interceptSelected?(intercept.id==='vandul-scout-replay'?'Board for Replay':'Board for Intercept'):'Get in cockpit';
+ if(hangarBoard)hangarBoard.textContent=interceptSelected?'Board for Intercept':'Get in cockpit';
  if(formationRosterView)formationRosterView.setAttribute('aria-pressed',String(!plan));
  if(formationMissionView){
   formationMissionView.disabled=!intercept;
@@ -8634,18 +8634,22 @@ function cockpitOrders(generation,origin=cockpitOrigin(),loanerOnly=false,testHu
    stamp:origin||'pegasus',detail:'Recover three drifting cargo pods, then return to the beacon before the signal expires. No career progress is saved.'});
  };
  if(loanerOnly){addCargoRecovery();addLoaners();return offers;}
- const add=(id,title,stage)=>{
+ const add=(id,title,stage,replay=false)=>{
   const mode=hangarOrderModes.get(id);if(!mode)return;
   const stamp=[stage.acceptedAt,stage.victoryAt,stage.lodgedAt,stage.completedAt].join(':');
-  offers.push({id,title,mode:bifrost?atBifrost(mode):explicitPegasus?atPegasus(mode):mode,stamp,order:true});
+  offers.push({id,title,mode:bifrost?atBifrost(mode):explicitPegasus?atPegasus(mode):mode,stamp,order:true,replay});
  };
  if(missions?.generation?.()===generation){
   const intercept=missions.getIntercept?.();
   if(intercept&&!intercept.victoryAt)add('intercept','Repillian Intercept',intercept);
+  else if(intercept?.victoryAt)offers.push({id:scoutReplayFlight.id,title:'Repillian Intercept · Replay',
+   mode:bifrost?atBifrost(scoutReplayFlight):explicitPegasus?atPegasus(scoutReplayFlight):scoutReplayFlight,
+   stamp:[intercept.acceptedAt,intercept.victoryAt,intercept.lodgedAt].join(':'),order:true,replay:true,
+   detail:'Search the asteroid field again. Normal kill credits; no repeat story bonus.'});
   for(const {id,rank} of bifrost?[]:qualificationSpecs){
    const qualification=missions.getQualification?.(id);
    if(qualification&&(!qualification.victoryAt||qualification.lodgedAt))
-    add(id,rank+' Qualification'+(qualification.lodgedAt?' · Re-fly':''),qualification);
+    add(id,rank+' Qualification'+(qualification.lodgedAt?' · Replay':''),qualification,!!qualification.lodgedAt);
   }
  }
  if(!bifrost&&rendezvous?.generation?.()===generation){
@@ -8655,7 +8659,6 @@ function cockpitOrders(generation,origin=cockpitOrigin(),loanerOnly=false,testHu
  const mode=(id,title,flight,detail)=>offers.push({id,title,mode:bifrost&&flight.capitalVessel!==bifrostCapital?atBifrost(flight):explicitPegasus?atPegasus(flight):flight,stamp:origin||'pegasus',detail});
  mode('free-flight','Free Flight',bifrost?bifrostFreeFlight:freeFlight,'Launch solo from '+(bifrost?'Bifrost':'Pegasus')+'. No combat payouts in Free Flight.');
  if(window.RiftSoloCrossMap)mode(privateCrossHome.id,'Cross-map Battle',privateCrossHome,'Solo Private · Three connected maps. Fly north to battle; retreat home for repairs. Earn 2.5 credits per personal kill.');
- if(missions?.generation?.()===generation&&missions.getIntercept?.()?.victoryAt)mode('vandul-scout-replay','Repillian Intercept · Replay',scoutReplayFlight,'Search the asteroid field again. Normal kill credits; no repeat story bonus.');
  // Keep this picker focused on the current simulator lineup. Retired
  // scenarios remain in code for reference and regression coverage.
  if(window.RiftFrigateHulls?.crosswind){
@@ -8676,19 +8679,20 @@ function cockpitQuestEntries(generation){
  const missions=window.RiftMissions,rendezvous=window.RiftRendezvous,quests=[];
  if(generation===undefined||currentCharacterGeneration()!==generation)return quests;
  const bifrost=cockpitIsBifrost(),admiral=bifrost?'Adaline':'Bishop';
- const add=(title,status)=>quests.push([title,status]);
- const combat=(title,mission,replay=false)=>add(title,mission?.lodgedAt?(replay?'Completed · Can re-fly':'Completed'):
-  mission?.victoryAt?'Report to '+admiral:mission?'Ready to launch':'Accept on Bridge');
+ const add=(title,status,replayId=null)=>quests.push([title,status,replayId]);
+ const combat=(title,mission,replayId=null)=>add(title,mission?.lodgedAt?'Completed':
+  mission?.victoryAt?'Report to '+admiral:mission?'Ready to launch':'Accept on Bridge',replayId);
  if(missions?.generation?.()===generation){
   const starter=missions.getStarter?.();
   add('Mission 1 · Earn Your Rift-3',starter?'Completed':(missions.starterObjective?.().label??'Meet Admiral Bishop').replaceAll('Bishop',admiral).replaceAll('Pegasus',bifrost?'Bifrost':'Pegasus'));
   if(starter){
-   combat('Repillian Intercept',missions.getIntercept?.());
+   const intercept=missions.getIntercept?.();
+   combat('Repillian Intercept',intercept,intercept?.victoryAt?scoutReplayFlight.id:null);
    const supply=missions.getSupply?.();
    add('Supply Run',supply?.lodgedAt?'Completed':supply?.victoryAt?'Report to '+admiral:supply?.cargoAt?'Cargo aboard':supply?.equippedAt?'Equipped':supply?.queuedAt?'Board the Civ-Freighter':supply?'Plot on Galaxy Map':'Accept on Bridge');
    for(const {id,rank} of bifrost?[]:qualificationSpecs){
     const mission=missions.getQualification?.(id);
-    if(mission||missions.qualificationEligible?.(id))combat(rank+' Qualification',mission,true);
+    if(mission||missions.qualificationEligible?.(id))combat(rank+' Qualification',mission,mission?.lodgedAt?id:null);
    }
   }
  }
@@ -8714,18 +8718,22 @@ function launchCockpitSupplyReplay(event,session){
 }
 function renderCockpitQuests(session){
  if(!cockpitQuestList)return;
- const entries=cockpitQuestEntries(session.generation),canReplay=canReplaySupplyFromCockpit(session),signature=JSON.stringify([entries,canReplay]);
+ const entries=cockpitQuestEntries(session.generation),canReplay=canReplaySupplyFromCockpit(session),replays=new Set(session.orders.filter(o=>o.replay).map(o=>o.id)),signature=JSON.stringify([entries,canReplay,[...replays]]);
  if(session.questSignature===signature)return;
  session.questSignature=signature;
- const rows=(entries.length?entries:[['',cockpitIsBifrost()?'No Bifrost flight orders available.':'No Bishop quests available.']]).map(([title,status])=>{
+ const rows=(entries.length?entries:[['',cockpitIsBifrost()?'No Bifrost flight orders available.':'No Bishop quests available.']]).map(([title,status,replayId])=>{
   const row=document.createElement('li');
   const text=title?title+' · '+status:status;
-  if(canReplay&&title==='Supply Run'&&status==='Completed'){
+  const supplyReplay=canReplay&&title==='Supply Run'&&status==='Completed';
+  if(supplyReplay||replays.has(replayId)){
    row.className='cockpit-replay-row';
    const label=document.createElement('span'),button=document.createElement('button');
    label.textContent=text;button.type='button';button.className='hangar-back cockpit-replay-button';
-   button.textContent='Do Mission Again';button.setAttribute('aria-label','Do Mission Again: Serein Supply Run');
-   button.addEventListener('click',event=>launchCockpitSupplyReplay(event,session));
+   button.textContent='Do Mission Again';button.setAttribute('aria-label','Do Mission Again: '+(supplyReplay?'Serein Supply Run':title));
+   button.addEventListener('click',event=>{
+    if(supplyReplay)launchCockpitSupplyReplay(event,session);
+    else if(event.isTrusted&&cockpitSession===session&&state==='menu'&&!document.hidden&&!routeParked&&hangarDialog?.open)selectCockpitPlan(replayId,'mission');
+   });
    row.append(label,button);
   }else row.textContent=text;
   return row;
@@ -8822,7 +8830,7 @@ function refreshCockpit(message){
   };
   for(const [kind,{select}] of Object.entries(cockpitPickers)){
    if(!select)continue;
-   const choices=orders.filter(o=>cockpitPlanKind(o)===kind&&(kind==='mission'||!hasCockpitTabs||cockpitModeCategory(o)===category));
+   const choices=orders.filter(o=>!o.replay&&cockpitPlanKind(o)===kind&&(kind==='mission'||!hasCockpitTabs||cockpitModeCategory(o)===category));
    const prompt=kind==='mission'?(choices.length?'Select a mission':'No accepted flight missions'):'Select a flight mode';
    const label=title=>category==='simulator'?title.replace(/^Simulator: /,''):title;
    const list=document.getElementById('cockpit-'+kind+'-choices'),useList=!!list&&choices.some(o=>cockpitWingPadLocked(session,o.id));
@@ -8850,7 +8858,7 @@ function refreshCockpit(message){
  const intercept=orders.find(o=>interceptOrder(o.id));
  if(cockpitInterceptPick){
   const hintActive=!session.fromFormation&&!!intercept&&session.interceptHint===intercept.id;
-  cockpitInterceptPick.hidden=session.fromFormation?(!intercept||session.selected===intercept.id):!hintActive;
+  cockpitInterceptPick.hidden=session.fromFormation?(!intercept||intercept.replay||session.selected===intercept.id):!hintActive;
   cockpitInterceptPick.textContent=hintActive?'Go to Formation Bay':'Select '+(intercept?.title??'Repillian Intercept');
  }
  const selected=orders.find(o=>o.id===session.selected);
@@ -9086,6 +9094,7 @@ cockpitInterceptPick?.addEventListener('click',event=>{
   if(cockpitSession.interceptHint!==order.id)return;
   leaveCockpit();moveHangarFormation(true,event);return;
  }
+ if(order.replay)return;
  const kind=cockpitPlanKind(order);
  if(kind==='mode')cockpitSession.modeCategory='solo';
  setCockpitPicker(kind,false);selectCockpitPlan(order.id,kind);
@@ -9249,6 +9258,10 @@ async function prepareLinkedCrossBattle(role){
  returnFlightToCarrier=true;
  if(!stageCarrierSortie(mode,'Blackwake · '+(role==='reinforce'?'Reinforcement':'Intercept'),check))returnFlightToCarrier=false;
 }
+function isCompletedDirectOrder(id){
+ const missions=window.RiftMissions;
+ return id==='intercept'?!!missions?.getIntercept?.()?.victoryAt:!!id&&!!missions?.getQualification?.(id)?.lodgedAt;
+}
 function enterLinkedCarrierRoute(){
  if(!carrierLinkedRoute||routeParked||document.hidden||state!=='menu'||hangarDialog?.open)return;
  const route=carrierLinkedRoute;
@@ -9290,8 +9303,11 @@ function enterLinkedCarrierRoute(){
  const staged=stagedCarrierRoutes.get(route);
  let mode=staged??carrierFlightRoutes.get(route);
  const onBifrost=bifrostHangarRoutes.has(route)||mode?.capitalVessel===bifrostCapital;
- preferredHangarOrder=hangarOrderFromRoute(route);
- const storyOrder=preferredHangarOrder&&preferredHangarOrder!=='escort-drill';
+ const routeOrder=hangarOrderFromRoute(route);
+ const storyOrder=routeOrder&&routeOrder!=='escort-drill';
+ const outsideReplay=isCompletedDirectOrder(routeOrder)||isCompletedDirectOrder(mode?.quest);
+ preferredHangarOrder=outsideReplay?null:routeOrder;
+ if(outsideReplay)mode=null;
  const pegasusRoute=route===pegasusHangar||pegasusHangarOrder(route)||mode?.explicitPegasus||/[?&]vessel=pegasus(?:&|$)/.test(route);
  const onPegasus=storyOrder||!!(staged&&mode?.quest)||pegasusRoute;
  const vessel=onBifrost?'bifrost':onPegasus?'rift-carrier':hangarHomeVessel();

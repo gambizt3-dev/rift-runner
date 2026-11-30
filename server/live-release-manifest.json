@@ -1398,6 +1398,11 @@
       "encoding": "raw",
       "sha256": "ace1e8108c74c78ec1be5bf4323987c0a6da0915fc0f4b7a9ba3b55fa4c94c9f"
     },
+    "/serein-bay-worker-call.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "70f608c63a90752964c214190bcfe086f5b6a4ff871b84f0b20f97954d787bdb"
+    },
     "/serein-bay-worker.webp": {
       "type": "image/webp",
       "encoding": "raw",
@@ -1517,6 +1522,16 @@
       "type": "audio/mpeg",
       "encoding": "raw",
       "sha256": "8659292591428a88d0ff1f9e0596aa8e977a179237d452fc0d4269331ef7e961"
+    },
+    "/serein-escort-parked-tag.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "d5bc7580b215426eb7cd038d074dbcfef12f3472d168afc3c299d9d4aa64d481"
+    },
+    "/serein-escort-rendezvous-ack.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "7fc6cdd38174a91efabb3c2f2586d8a7280c9ec42120caf3f5f11ccb2533db35"
     },
     "/serein-escort-radio.mp3": {
       "type": "audio/mpeg",

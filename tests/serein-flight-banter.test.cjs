@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),test=require('node:test'),fs=require('fs'),vm=require('vm'),p=require('path');
+const src=fs.readFileSync(p.join(__dirname,'../game.js'),'utf8'),book=fs.readFileSync(p.join(__dirname,'../story-book.js'),'utf8');
+const slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+test('new captions and escort recordings alternate once per phase without replaying the original cues',()=>{
+ const indicator={hidden:true},speaker={},copy={},pface={hidden:true,src:'',getAttribute(){return this.src}},plays=[];
+ const cap={createBufferSource(){return {connect(){},disconnect(){},stop(){},start(t,offset,duration){plays.push([this.buffer.id,offset,duration]);}}},createGain(){return{gain:{value:0},connect(){},disconnect(){}}},currentTime:12};
+ const g={window:{},globalThis:null,document:{hidden:false},state:'play',routeParked:false,
+  sereinRadio:indicator,sereinRadioCopy:copy,sereinRadioSpeaker:speaker,sereinPlayerPortrait:pface,sereinRadioPortrait:{},sereinCockpitExterior:{naturalWidth:500},
+  pendingCarrierSortie:null,audio:cap,master:{},sereinRadioPlayback:null,sereinRevealFx:null,supplyApproachVoice:null,supplyTrafficVoice:null,supplyDockVoice:null,
+  supplyZone:null,arenaMusic:null,battleAudioOpen:()=>true,prepareSereinEscort(){},playWingRadioStatic(){},
+  sereinExteriorAt:.16,sereinExteriorHold:5,sereinExteriorFadeOut:1.35,sereinCinema:()=>g.scene,sereinFlightCue:()=>g.scene,
+  syncSereinCockpit(shot){g.shot=shot},paintStoryVoicePortrait(){},sereinStoryStation:()=>true};
+ g.globalThis=g.window;const ctx=vm.createContext(g);vm.runInContext(book,ctx);
+ vm.runInContext(slice('const sereinEscortScenes=','const sereinPilotFraction=')+
+  'const sereinRadioAssets=new Map(sereinBanterFrames.filter(x=>x.recording).map(x=>[x.recording,{context:audio,buffer:{id:x.id,duration:x.end+.02}}]));'+
+  slice('function syncSereinCinemaAudio()','function warmSereinCinema()'),ctx);
+ const run=()=>vm.runInContext('syncSereinCinemaAudio()',ctx);
+ g.pendingCarrierSortie={sereinGreeting:{radioClock:5.80},sereinRendezvous:{clock:.4},sereinBanterPilot:{callsign:'Aya',src:'pilot.png'}};
+ run();assert.match(copy.textContent,/Coming up on your wing/);assert.equal(speaker.textContent,'COMMS · Aya');assert.equal(pface.hidden,false);assert.equal(plays.length,0);
+ g.pendingCarrierSortie.sereinRendezvous.clock=2.72;run();assert.match(copy.textContent,/plenty of room/);assert.equal(pface.hidden,true);assert.equal(plays.at(-1)[0],'serein-escort-rendezvous-ack');
+ run();assert.equal(plays.length,1);
+ g.scene={departing:true,clock:0,radioClock:23.7,exteriorShot:{clock:23.54}};
+ run();assert.match(copy.textContent,/Piece of cake/);assert.equal(speaker.textContent,'COMMS · Aya');assert.equal(plays.length,1);
+ g.scene.radioClock=27.02;run();assert.match(copy.textContent,/once you’re parked/);assert.equal(plays.at(-1)[0],'serein-escort-parked-tag');assert.equal(plays.length,2);
+ g.scene.radioClock=29.00;run();assert.equal(indicator.hidden,true);assert.equal(plays.length,2);
+});

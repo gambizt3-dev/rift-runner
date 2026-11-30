@@ -3595,7 +3595,8 @@ function stageSupplyRun(gen,stamp,replay=false){
   approach:{exitEdge,entryEdge:supplyOpposite[exitEdge],heading:Math.atan2(v[1],v[0])}};
  if(sereinStoryStation(pendingCarrierSortie)){
   pendingCarrierSortie.sereinEscort=makeSereinEscort();
-  pendingCarrierSortie.sereinGreeting={radioClock:0};warmSereinCinema();
+  pendingCarrierSortie.sereinGreeting={radioClock:0};
+  pendingCarrierSortie.sereinBanterPilot=window.RiftPlayerRoster?.selected?.()??null;warmSereinCinema();
  }
  syncArrivalControls();updateDuelReadout();return true;
 }
@@ -3723,7 +3724,7 @@ function warmStoryVoiceArt(actor){
  const image=new Image();storyVoiceImages.set(actor,image);image.src=url;
 }
 function storyVoiceFrame(actor,clip,at,reduced=false){
- const timing=storyVoiceWindows[clip]??Object.values(sereinEscortScenes??{}).find(cue=>cue.recording===clip)?.voiceWindows;if(!timing||!Number.isFinite(at)||at<0)return null;
+ const timing=storyVoiceWindows[clip]??[...Object.values(sereinEscortScenes??{}),...sereinBanterFrames].find(cue=>cue.recording===clip)?.voiceWindows;if(!timing||!Number.isFinite(at)||at<0)return null;
  const speaking=timing[Math.floor(at*10)]==='1';
  if(actor==='escort'){
   if(clip==='Serein-Escort-Radio.mp3'&&at>=4.78)return 3;
@@ -3751,11 +3752,28 @@ function paintStoryVoicePortrait(el,actor,clip,at){
 }
 
 const sereinEscortScenes=window.RiftStoryBook?.chapters?.supply?.escortScenes;
+const sereinEscortBanter=window.RiftStoryBook?.chapters?.supply?.escortBanter;
+const sereinBanterLength=lines=>(lines??[]).reduce((sum,line)=>sum+line.hold,0);
+const sereinRendezvousSeconds=sereinBanterLength(sereinEscortBanter?.rendezvous),sereinClosingBanterSeconds=sereinBanterLength(sereinEscortBanter?.approach);
+const sereinBanterFrames=Object.values(sereinEscortBanter??{}).flat();
+function sereinBanterLine(cue,lines,clock){
+ if(!cue||clock<0)return null;
+ for(const script of lines??[]){
+  if(clock<script.hold){
+   cue.banterLines??=new Map();
+   if(!cue.banterLines.has(script.id))cue.banterLines.set(script.id,{});
+   return {cue:cue.banterLines.get(script.id),script,age:clock+.16,limit:script.hold+.16};
+  }
+  clock-=script.hold;
+ }
+ return null;
+}
 const sereinGreetingLead=sereinEscortScenes?.greeting?.hold??2.18,sereinRadioLead=sereinEscortScenes?.reveal?.hold??3.24,sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45;
 const sereinPilotFraction=sereinEscortScenes?.reveal?.pilotLegFraction??.25,sereinDepartureAfterVoice=sereinEscortScenes?.reveal?.departureAfterVoice??1.7;
 const sereinRadioAssets=new Map();
 let sereinRadioPlayback=null,sereinRevealFx=null,sereinCockpitAsset=null,sereinCockpitPlayback=null;
 const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPortrait=document.getElementById('serein-escort-portrait'),sereinRadioCopy=document.getElementById('serein-escort-copy');
+const sereinPlayerPortrait=document.getElementById('serein-player-portrait'),sereinRadioSpeaker=document.getElementById('serein-radio-speaker');
 const sereinCockpit=document.getElementById('serein-cockpit-cinema');
 const sereinCockpitArt=document.getElementById('serein-cockpit-art');
 const sereinCockpitExterior=document.getElementById('serein-cockpit-exterior');
@@ -3770,7 +3788,7 @@ const sereinFlightCue=()=>pendingCarrierSortie?.sereinDeparture??null;
 const sereinCinema=()=>sereinFlightCue()??supplyZone?.sereinArrival??supplyZone?.sereinCockpit??null;
 function prepareSereinEscort(context){
  if(!context)return;
- for(const cue of Object.values(sereinEscortScenes??{})){
+ for(const cue of [...Object.values(sereinEscortScenes??{}),...sereinBanterFrames]){
   const key=cue.recording;if(!key||sereinRadioAssets.get(key)?.context===context)continue;
   const token={context,buffer:null};sereinRadioAssets.set(key,token);
   fetch('./'+key).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?context.decodeAudioData(b):null).then(buffer=>{
@@ -3845,14 +3863,26 @@ function syncSereinCockpit(cue){
 }
 function syncSereinCinemaAudio(){
  const cue=sereinCinema(),age=cue?.clock??Infinity,greeting=!cue&&pendingCarrierSortie?.sereinGreeting;
- const radioCue=cue?.departing?cue:greeting,radioAge=radioCue?.radioClock??Infinity,limit=greeting?sereinGreetingLead:sereinRadioLead;
- const script=sereinEscortScenes?.[greeting?'greeting':'reveal'];
+ const rendezvous=pendingCarrierSortie?.sereinRendezvous;
+ const incoming=cue?.departing?sereinBanterLine(cue,sereinEscortBanter?.approach,(cue.radioClock??0)-sereinRadioLead):
+  greeting&&greeting.radioClock>=sereinGreetingLead?sereinBanterLine(rendezvous,sereinEscortBanter?.rendezvous,rendezvous?.clock??-1):null;
+ const radioCue=incoming?.cue??(cue?.departing?cue:greeting),radioAge=incoming?.age??radioCue?.radioClock??Infinity,limit=incoming?.limit??(greeting?sereinGreetingLead:sereinRadioLead);
+ const script=incoming?.script??sereinEscortScenes?.[greeting?'greeting':'reveal'];
  const radioOpen=!!radioCue&&radioAge>=.16&&radioAge<limit&&state==='play'&&!document.hidden&&!routeParked;
+ const playerSpeaking=radioOpen&&script?.actor==='player',pilot=pendingCarrierSortie?.sereinBanterPilot;
+ if(sereinPlayerPortrait){
+  if(playerSpeaking&&pilot?.src&&sereinPlayerPortrait.getAttribute('src')!==pilot.src)sereinPlayerPortrait.src=pilot.src;
+  sereinPlayerPortrait.hidden=!(playerSpeaking&&pilot?.src);
+ }
+ if(radioOpen&&sereinRadioSpeaker){
+  const label=playerSpeaking?'COMMS · '+(pilot?.callsign||'YOUR PILOT'):'COMMS · NAVY ESCORT';
+  if(sereinRadioSpeaker.textContent!==label)sereinRadioSpeaker.textContent=label;
+ }
  const shot=cue?.departing&&cue.radioClock>=sereinExteriorAt&&cue.exteriorShot.clock<sereinExteriorHold+sereinExteriorFadeOut&&sereinCockpitExterior?.naturalWidth?cue.exteriorShot:null;
  syncSereinCockpit(shot??cue);
  if(sereinRadio)sereinRadio.hidden=!radioOpen;
  if(radioOpen&&sereinRadioCopy){
-  const line=script?.captions?.findLast(([at])=>at<=radioAge-.16)?.[1]??script?.recordedText??(greeting?'Freighter, escort here. Stay with me.':'Look ahead. That is Serein.');
+  const line=script?.captions?.findLast(([at])=>at<=radioAge-.16)?.[1]??script?.recordedText??script?.text??(greeting?'Freighter, escort here. Stay with me.':'Look ahead. That is Serein.');
   if(sereinRadioCopy.textContent!==line)sereinRadioCopy.textContent=line;
  }
  const audioOpen=radioOpen&&battleAudioOpen(),playing=sereinRadioPlayback;
@@ -3861,7 +3891,7 @@ function syncSereinCinemaAudio(){
  }
  if((radioCue||cue&&!cue.cockpit)&&battleAudioOpen()){
   prepareSereinEscort(audio);
-  if(audioOpen&&!radioCue.sounded){radioCue.sounded=true;playWingRadioStatic();}
+  if(audioOpen&&!playerSpeaking&&!radioCue.sounded){radioCue.sounded=true;playWingRadioStatic();}
   if(cue&&!cue.departing&&!cue.revealPlayed&&age>=sereinDepartureSeconds+.12&&battleAudioOpen()&&pegasusRevealAsset?.context===audio&&pegasusRevealAsset.buffer){
    cue.revealPlayed=true;const source=audio.createBufferSource(),level=audio.createGain();
    source.buffer=pegasusRevealAsset.buffer;level.gain.value=.15;source.connect(level);level.connect(master);
@@ -3921,11 +3951,14 @@ function updateSereinFleetEscort(dt){
   const slot=berthWorld(c,-99,150);e.x=slot.x;e.y=slot.y;e.aim=c.aim;
   if(c.phase==='flight'&&Math.hypot(p.x-e.x,p.y-e.y)<103){
    sortie.sereinEscortJoined=true;
+   if(sereinRendezvousSeconds>0)sortie.sereinRendezvous={clock:0};
    updateCapitalHud();
   }
   return;
  }
  if(c.phase!=='flight')return;
+ if(sortie.sereinRendezvous&&call?.radioClock>=sereinGreetingLead)
+  sortie.sereinRendezvous.clock=Math.min(sereinRendezvousSeconds,sortie.sereinRendezvous.clock+dt);
  // Once the freighter has joined, keep a steady lead off its starboard bow.
  const [dx,dy]=tileDirections[sortie.approach.exitEdge],gate=tileGate(sortie.approach.exitEdge);
  const lead=Math.hypot(p.vx,p.vy)<10?66:104,flank=104;
@@ -3968,7 +4001,7 @@ function advanceSereinCinema(dt){
 function sereinSceneCamera(camera){
  const cue=sereinCinema();if(!cue||cue.cockpit||motion?.matches)return camera;
  if(cue.departing){
-  if(cue.radioClock<sereinRadioLead)return camera;
+  if(cue.radioClock<sereinRadioLead+sereinClosingBanterSeconds)return camera;
   const u=cue.leadBlend,shift=Math.pow(u,1.85)*((cue.dx?camera.w:camera.h)*.61);
   return {...camera,x:camera.x-cue.dx*shift,y:camera.y-cue.dy*shift};
  }
@@ -3979,7 +4012,7 @@ function sereinSceneCamera(camera){
  return {x:cx*(1-settle)+(camera.x+camera.w/2)*settle-w/2,y:cy*(1-settle)+(camera.y+camera.h/2)*settle-h/2,w,h,zoom};
 }
 function paintSereinTitle(camera){
- const cue=sereinCinema();if(!cue||cue.cockpit||cue.departing&&cue.radioClock<sereinRadioLead)return;
+ const cue=sereinCinema();if(!cue||cue.cockpit||cue.departing&&cue.radioClock<sereinRadioLead+sereinClosingBanterSeconds)return;
  const u=cue.departing?cue.leadBlend:(cue.clock-sereinDepartureSeconds)/sereinArrivalSeconds;
  const bar=Math.max(15,Math.round(viewH*.055));
  g.save();g.setTransform(1,0,0,1,0,0);
@@ -4014,7 +4047,7 @@ function openSereinCargoBay(z){
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Serein cargo bay');
   panel.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0a1420;';
   iframe.title='Serein cargo bay';iframe.style.cssText='width:100%;height:100%;border:0;display:block';
-  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=cargo-guide-2#'+token;
+  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=worker-profile-2#'+token;
   notice.style.cssText='position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#e8f6ff;background:#0a1420;font:16px system-ui';
   const readout=document.createElement('output');readout.textContent='Opening Serein cargo bay…';notice.setAttribute('role','status');
   back.type='button';back.textContent='Back to cockpit';back.onclick=()=>{if(sereinCargoScene?.token===token){closeSereinCargoBay(true);}};
@@ -7315,7 +7348,8 @@ function tryMissionBorder(sortie,gate,steeringOut,movingOut){
  const remaining=(gate.line-p[gate.axis])*gate.sign;
  // Never capture a fly-by or let a moving fleet edge sweep the player into a mission.
  const cinematic=sortie.mode.supplyRun&&sereinStoryStation(sortie)&&!sortie.sereinIntroSeen;
- if(cinematic&&sortie.sereinGreeting?.radioClock<sereinGreetingLead)return false;
+ if(cinematic&&(sortie.sereinGreeting?.radioClock<sereinGreetingLead||
+   sortie.sereinRendezvous&&sortie.sereinRendezvous.clock<sereinRendezvousSeconds))return false;
  const total=(gate.line-sortie.sereinRouteStart)*gate.sign;
  const quarter=cinematic&&total>150&&remaining<=total*(1-sereinPilotFraction);
  if(cinematic&&total>150?!(steeringOut&&quarter&&remaining>=-40)&&!(remaining<=0&&gate.crossed):!nearFleetBoundary(remaining,steeringOut,gate.crossed))return false;
@@ -7327,7 +7361,7 @@ function tryMissionBorder(sortie,gate,steeringOut,movingOut){
   const lead=clearance/pace;
   leg.range=Math.max(10,remaining+20);leg.cinematic=true;
   leg.leadDistance=clearance;leg.leadSeconds=lead;leg.leadPace=pace;
-  leg.duration=lead+Math.max(sereinRadioLead+sereinDepartureAfterVoice,(leg.range-clearance)/Math.max(100,p.speed??100));
+  leg.duration=lead+Math.max(sereinRadioLead+sereinClosingBanterSeconds+sereinDepartureAfterVoice,(leg.range-clearance)/Math.max(100,p.speed??100));
  }
  clearInput();if(cinematic)beginSereinDeparture(sortie,leg);
  return true;
@@ -7356,10 +7390,10 @@ function updateMissionBorder(dt){
   const tangent=6*t*(1-t)+slope*(1-4*t+3*t*t)+end*(3*t*t-2*t);
   travel=leg.clock<leg.leadSeconds?leg.clock*leg.leadPace:leg.leadDistance+along*shaped;
   pace=leg.clock<leg.leadSeconds?leg.leadPace:along*tangent/duration;
-  serein.radioClock=Math.min(sereinRadioLead,spoken);
+  serein.radioClock=Math.min(sereinRadioLead+sereinClosingBanterSeconds,spoken);
   serein.exteriorShot.clock=Math.max(0,spoken-sereinExteriorAt);
   serein.flightTime=leg.clock;
-  serein.leadBlend=clamp((spoken-sereinRadioLead)/(duration-sereinRadioLead),0,1);
+  serein.leadBlend=clamp((spoken-sereinRadioLead-sereinClosingBanterSeconds)/(duration-sereinRadioLead-sereinClosingBanterSeconds),0,1);
   serein.clock=sereinDepartureSeconds*serein.leadBlend;
  }else{
   const poweredDistance=leg.range-leg.initialSpeed*leg.duration;

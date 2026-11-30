@@ -2,6 +2,7 @@
 (() => {
 const W=1174,H=1339,R=7,STEP=8,SPEED=127,SCENE_ZOOM=1.21,PLATFORM_SCALE=1.10;
 const cargoMission=window.parent!==window&&new URLSearchParams(location.search).get('cargo-bay')==='1'&&/^[0-9a-f-]{36}$/.test(location.hash.slice(1));
+if(cargoMission)document.body?.setAttribute("data-worker-scene","");
 const cargoSignal=(serein,extra={})=>{if(cargoMission)window.parent.postMessage({serein,token:location.hash.slice(1),...extra},location.origin);};
 let cargoSceneSuspended=false,awaitingCargoApproval=false;
 const canvas=document.querySelector('#deck'),ctx=canvas.getContext('2d'),status=document.querySelector('#status');
@@ -585,7 +586,29 @@ const boardCue=document.querySelector('#board-cue');
 let cueKind='';
 const pointingWorker=asset("./serein-bay-worker-point.webp"),smokingWorker=asset("./serein-bay-worker-smoking-matched.png"),cigaretteOutWorker=asset("./serein-bay-worker-cigarette-out.png"),blinkWorker=asset("./serein-bay-worker-blink.png"),southWorker=asset("./serein-bay-worker-look-south.png");
 const bayWorker=props.find(p=>p.id==='bay-worker'),workerMessage=document.querySelector('#worker-message');
-let workerPending=false,workerUntil=0;
+const workerCall=document.querySelector('#worker-call'),workerGuide=document.querySelector('#worker-guide');
+let workerPending=false,workerUntil=0,workerCallShown=false,workerCallUntil=0,workerMet=false;
+function updateWorkerArrival(t){
+ if(!cargoMission||!bayWorker||!workerCall||!workerGuide)return;
+ const onDeck=!inCockpit&&!cockpitPhase&&!launchState&&!bare&&!document.hidden&&!document.querySelector('dialog.rift-story-wake[open]');
+ if(onDeck&&!workerCallShown&&!workerMet&&view.w>0&&view.h>0){
+  workerCallShown=true;workerCallUntil=t+4200;
+ }
+ workerCall.hidden=!onDeck||workerMet||t>=workerCallUntil;
+ workerCall.style.top=(canvas.offsetTop+view.h-7)+'px';
+ const show=onDeck&&workerCallShown&&!workerMet;
+ workerGuide.hidden=!show;
+ if(!show)return;
+ const [px,py]=projectDockPoint(bayWorker.feet[0],artRect(bayWorker)[1]);
+ const edge=px<40||px>view.w-40||py<64||py>view.h;
+ const gx=Math.max(34,Math.min(view.w-34,px));
+ const gy=Math.max(76,Math.min(view.h-22,py-37));
+ workerGuide.style.left=(canvas.offsetLeft+gx)+'px';
+ workerGuide.style.top=(canvas.offsetTop+gy)+'px';
+ // Point toward the actual worker if the camera has clipped the marker.
+ const angle=edge?Math.atan2(py-gy,px-gx)+Math.PI/2:Math.PI;
+ workerGuide.style.setProperty('--guide-angle',angle+'rad');
+}
 const workerCue=(()=>{
  if(!cargoMission)return null;
  try{return window.parent.RiftStoryBook?.chapters?.supply?.cargoBriefing?.events?.[0]??null;}catch{return null;}
@@ -637,7 +660,7 @@ const workerNear=()=>!!bayWorker&&Math.hypot(x-bayWorker.feet[0],y-bayWorker.fee
 function talkToBayWorker(){
  if(!bayWorker||bare||driving||held||feed||inCockpit)return;
  if(workerNear()){
-  workerPending=false;path=[];
+  workerMet=true;workerPending=false;path=[];
   workerClock=workerCue?{started:null,deadline:last+2500,audio:null,audioStart:0}:null;
   workerUntil=workerClock?workerClock.deadline:last+workerLineMs;
   void playWorkerVoice(workerClock);
@@ -1113,7 +1136,7 @@ function draw(t){
  paintLaunchedShip(t);paintCargoTarget(t,true);
  if(!bare&&t-strutVaporAt<strutVaporMs)paintStrutAir(t,artRect(props[0]));
  canvas.dataset.feet=Math.round(x)+','+Math.round(y);canvas.dataset.shipOccludes=String(!bare&&y<feet(props[0])&&x>props[0].x&&x<props[0].x+props[0].rect[2]&&y>props[0].y);
- updateWorkerMessage(t);updateBoardCue();requestAnimationFrame(draw);
+ updateWorkerMessage(t);updateWorkerArrival(t);updateBoardCue();requestAnimationFrame(draw);
 }
 canvas.addEventListener('pointerdown',e=>{if(!ready||feed||e.button!==0)return;const b=canvas.getBoundingClientRect(),[tx,ty]=unprojectDockPoint(e.clientX-b.left,e.clientY-b.top);
  if(driving){

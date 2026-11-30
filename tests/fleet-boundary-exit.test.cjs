@@ -17,7 +17,7 @@ function fixture(mode,edge,remaining=80){
   motion:{matches:false},flightCamera:()=>view,hasBattleFleetCamera:()=>true,capitalCourse:{height:80},
   advanceResoluteDeparture(){},sereinStoryStation:s=>!!s.mode.serein,waitingMissionRally:()=>null,clamp,
   elapsed:10,clearInput(){box.captures++;},beginSereinDeparture(s){s.sereinDeparture={clock:0,radioClock:0,exteriorShot:{clock:0}};},
-  sereinGreetingLead:5.8,sereinPilotFraction:.25,sereinRadioLead:23.4,sereinDepartureAfterVoice:1.7,sereinDepartureSeconds:3.05,sereinExteriorAt:.16,TAU:Math.PI*2,
+  sereinGreetingLead:5.8,sereinClosingBanterSeconds:5.41,sereinPilotFraction:.25,sereinRadioLead:23.4,sereinDepartureAfterVoice:1.7,sereinDepartureSeconds:3.05,sereinExteriorAt:.16,TAU:Math.PI*2,
   positionSereinEscort(s){s.escort={aim:0};},headingDelta:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),
   carrierSortieCurrent:()=>true,failCarrierSortie(){throw Error('Unexpected route failure');},syncArenaMusic(){},updateFlightVisual(){},
   transferCarrierSortie(s){assert.equal(s,sortie);box.transfers++;},privateCrossTransition(route){box.transfers++;box.destination=route[1];},

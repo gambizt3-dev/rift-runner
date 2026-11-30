@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-fleet-exit-4" defer></script>
+<script src="game.js?v=serein-replay-audio-6" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -887,6 +887,11 @@
  <strong>Visit Serein Port</strong> <span id="serein-visit-note">Take a Pegasus freighter to the public dock. No mission required.</span>
  <button id="serein-visit-launch" class="fit-shop-link cockpit-board" type="button">Prepare freighter</button>
 </section>
+<details id="mission-replay-tab" style="margin:9px 12px;padding:8px 12px;background:#14353d;border:1px solid #67aeb3;border-radius:8px;color:#e6f7f7" hidden>
+ <summary style="min-height:44px;align-content:center;cursor:pointer;font-weight:700">Mission Replay</summary>
+ <p id="mission-replay-note" role="status">Complete the Supply Run and report back to unlock its replay.</p>
+ <button id="serein-replay-launch" class="fit-shop-link cockpit-board" type="button" style="min-height:44px" hidden>Replay Serein Supply Run</button>
+</details>
 <section id="supply-hangar-start" aria-label="Supply Run" hidden>
  <div><strong>Supply Run</strong><small id="supply-hangar-step"></small></div>
  <a class="fit-shop-link" id="supply-hangar-plot" href="./galaxy-map.html?vessel=rift-carrier&amp;mission=supply" hidden>Plot course</a>

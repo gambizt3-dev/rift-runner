@@ -1885,7 +1885,8 @@ function syncArenaMusic(){
  const inFormation=!boss&&!zone&&smoothFleetMusicFormation();
  if(inFormation)prepareFleetMusic(context);
  const fleetReady=!!(inFormation&&fleetMusicAsset?.context===context&&fleetMusicAsset.buffer);
- const target=bossReady ? .28 : custom ? .32 : flightMode.id==='free-flight'&&capitalShip ? freeFlightMusicGain : arenaMusicGain;
+ const supplyFleet=flightMode.supplyRun&&capitalShip&&!supplyZone;
+ const target=bossReady ? .28 : custom ? .32 : supplyFleet ? .49 : flightMode.id==='free-flight'&&capitalShip ? freeFlightMusicGain : arenaMusicGain;
  if(arenaMusic&&arenaMusic.baseGain===target&&(bossReady?arenaMusic.boss===boss:!arenaMusic.boss&&(custom?arenaMusic.zone===zone:!arenaMusic.zone&&!!arenaMusic.formation===fleetReady)))return;
  let token=bossReady?bossMusicAsset:custom?supplyStationMusicAsset:fleetReady?fleetMusicAsset:arenaMusicAsset;
  if(!custom&&!bossReady&&!fleetReady){prepareArenaMusic(context);token=arenaMusicAsset;}
@@ -2696,7 +2697,12 @@ function updateThruster(){
  }
  const input=movePtr??moveKey;
  const flight=state==='play'&&!supplyZone?.docked&&(surgeActive()||freighterBoostHeld()||thrustPtr||shiftThrustHeld()||(input?(input.thrust||input.x!==0||input.y!==0):has('KeyA')!==has('KeyD')||has('KeyW')!==has('KeyS')));
- if(flight){startThruster();return;}
+ if(flight){
+  // The freighter's loud engine can mask the score; mix its thrust into the
+  // scene without touching the music source, playhead or master output.
+  const supplyMix=flightMode.supplyRun&&capitalShip&&!supplyZone&&arenaMusic;
+  startThruster(supplyMix?(sereinRadioPlayback?.cue?.sounded ? .048:.070):null);return;
+ }
  if(enginePress?.sound){startThruster(enginePress.insideHangar?hangarGain(hangarPower(enginePress)):null);return;}
  if(hangarFormationEngine?.ready&&hangarDialog?.open){
   const age=audioClock()-hangarFormationEngine.at;
@@ -3534,9 +3540,30 @@ function refreshSupplyBoard(){
  for(const link of [plot,supplyPreviewPlot])if(link)link.href='./galaxy-map.html?vessel='+supplyCarrier()+'&mission=supply';
  if(supplyBoard)supplyBoard.hidden=!available||!supplyCanBoard()||supplyPadIsActive();
  if(plot)plot.hidden=!available||supplyCanBoard();
- refreshFreighterPreview();
+ refreshFreighterPreview();refreshMissionReplay();
  if(step&&available){const text=supplyPadIsActive()?supplyCarrierName()+'’s Civ-Freighter is on your pad. Select Get in cockpit.':!order.queuedAt?'Plot your route to the resupply station.':supplyArrived()?supplyCarrierName()+' has arrived. Board the mission freighter.':'Board the mission freighter while '+supplyCarrierName()+' is en route.';if(step.textContent!==text)step.textContent=text;}
 }
+const missionReplayTab=document.getElementById('mission-replay-tab'),sereinReplayLaunch=document.getElementById('serein-replay-launch'),missionReplayNote=document.getElementById('mission-replay-note');
+function sereinReplayUnlocked(){
+ const saved=supplyOrder();return !!(saved?.acceptedAt&&saved.victoryAt&&saved.lodgedAt);
+}
+function refreshMissionReplay(){
+ if(!missionReplayTab)return;
+ missionReplayTab.hidden=!hangarDialog?.open||state!=='menu'||!!cockpitSession||!!boarding||hangarVessel!=='rift-carrier';
+ const unlocked=sereinReplayUnlocked();
+ if(sereinReplayLaunch)sereinReplayLaunch.hidden=!unlocked;
+ const line=unlocked?'Fly the escort and cargo run again. Your save and rewards stay unchanged.':'Complete the Supply Run and report back to unlock its replay.';
+ if(missionReplayNote?.textContent!==line)missionReplayNote.textContent=line;
+}
+sereinReplayLaunch?.addEventListener('click',event=>{
+ if(!event.isTrusted||document.hidden||routeParked||!hangarDialog?.open||state!=='menu'||cockpitSession||boarding||
+   hangarVessel!=='rift-carrier'||!sereinReplayUnlocked())return;
+ const gen=currentCharacterGeneration(),stamp=supplyOrder()?.acceptedAt;
+ if(gen===undefined||!stamp)return;
+ const returning=returnFlightToCarrier;returnFlightToCarrier=true;
+ if(!stageSupplyRun(gen,stamp,true)){returnFlightToCarrier=returning;missionReplayNote.textContent='Could not prepare the replay. Try again.';return;}
+ hangarLaunching=true;unlockAudio(undefined,event);hangarDialog.close();syncArrivalControls();
+});
 const supplyArrived=()=>window.RiftGalaxyState?.supplyVoyage?.(supplyOrder())?.arrived===true;
 function prepareSereinVisit(event){
  const station=window.RiftGalaxyCatalog?.worlds.find(w=>w.id==='serein-resupply'&&w.resupplyFor);
@@ -3552,16 +3579,19 @@ function prepareSereinVisit(event){
   approach:{exitEdge:'north',entryEdge:'south',heading:-Math.PI/2}};
  hangarLaunching=true;unlockAudio(undefined,event);hangarDialog.close();syncArrivalControls();updateDuelReadout();
 }
-function stageSupplyRun(gen,stamp){
- const m=supplyOrder(),station=supplyPort(m);
- const check=()=>{const now=supplyOrder();return currentCharacterGeneration()===gen&&now?.acceptedAt===stamp&&!!now.equippedAt&&!now.victoryAt&&now.stationId===station?.id&&supplyArrived();};
- const exitEdge=station?.id==='serein-resupply'&&!supplyFromBifrost()?'north':m?.edge;
+function stageSupplyRun(gen,stamp,replay=false){
+ const m=supplyOrder(),station=supplyPort(replay?{stationId:'serein-resupply'}:m);
+ const fromBifrost=!replay&&supplyFromBifrost();
+ const check=()=>{const now=supplyOrder();return currentCharacterGeneration()===gen&&now?.acceptedAt===stamp&&
+  (replay?!!now.victoryAt&&!!now.lodgedAt:!!now.equippedAt&&!now.victoryAt&&now.stationId===station?.id&&supplyArrived());};
+ const exitEdge=station?.id==='serein-resupply'&&!fromBifrost?'north':m?.edge;
  const v=tileDirections[exitEdge];if(!station||!v||!check())return false;
- const departure={...(supplyFromBifrost()?bifrostDepartureFlight:atPegasus(carrierDepartureFlight)),loaner:supplyHull,supplyRun:true};
+ const departure={...(fromBifrost?bifrostDepartureFlight:atPegasus(carrierDepartureFlight)),loaner:supplyHull,supplyRun:true,supplyReplay:replay};
  if(!start(departure,false,check,'solo'))return false;
- supplyAttempt={generation:gen,acceptedAt:stamp};
- window.RiftMissions?.recordStoryAttempt?.('supply',gen,stamp,'ongoing');
- pendingCarrierSortie={mode:supplyFromBifrost()?atBifrost(supplyFlight):supplyFlight,title:station.name,check,failed:false,piloted:false,station,
+ supplyAttempt=replay?null:{generation:gen,acceptedAt:stamp};
+ if(!replay)window.RiftMissions?.recordStoryAttempt?.('supply',gen,stamp,'ongoing');
+ const mode=fromBifrost?atBifrost(supplyFlight):supplyFlight;
+ pendingCarrierSortie={mode:replay?{...mode,supplyReplay:true}:mode,title:replay?'Serein Supply Run · Replay':station.name,check,failed:false,piloted:false,station,replay,
   approach:{exitEdge,entryEdge:supplyOpposite[exitEdge],heading:Math.atan2(v[1],v[0])}};
  if(sereinStoryStation(pendingCarrierSortie)){
   pendingCarrierSortie.sereinEscort=makeSereinEscort();
@@ -3655,7 +3685,7 @@ function enterSupplyZone(sortie){
  cones=[];asteroids=[];sceneryDebris=[];
  // A station is a Galaxy destination, not a second ship physics implementation.
  supplyZone={x,y,unit,entryReach:1032*mapUnit,inner:246*unit,outer:442*unit,gateHalf:110*unit,angle:0,exitReach:550*unit,berth:{x:330*unit,y:0,halfLength:65*unit,halfWidth:120*unit},station:sortie.station,sortie,ship,mode,bounds,
-  trafficVessel:ship.vessel===bifrostCapital?'Bifrost':'Pegasus',visit:!!sortie.mode.visitSerein,cargo:!sortie.mode.visitSerein&&!!supplyOrder()?.cargoAt,docked:false,cleared:false,visitedInterior:false,exitArmed:false,trafficAt:elapsed};
+  trafficVessel:ship.vessel===bifrostCapital?'Bifrost':'Pegasus',visit:!!sortie.mode.visitSerein,cargo:!sortie.mode.visitSerein&&!sortie.replay&&!!supplyOrder()?.cargoAt,docked:false,cleared:false,visitedInterior:false,exitArmed:false,trafficAt:elapsed};
  if(cinema){
   delete sortie.sereinDeparture;sortie.sereinIntroSeen=true;
   const [dx,dy]=tileDirections[sortie.approach.exitEdge],angle=Math.atan2(dy,dx);
@@ -3881,7 +3911,7 @@ function updateSereinFleetEscort(dt){
  if(c.phase==='flight'&&!Number.isFinite(sortie.sereinRouteStart)){
   const gate=tileGate(sortie.approach.exitEdge);if(gate)sortie.sereinRouteStart=p[gate.axis];
  }
- if(call&&call.radioClock<sereinGreetingLead&&['launching','flight'].includes(c.phase))
+ if(call&&call.radioClock<sereinGreetingLead&&c.phase==='flight')
   call.radioClock=Math.min(sereinGreetingLead,call.radioClock+dt);
  if(c.phase==='docked'||c.phase==='launching'||c.phase==='flight'&&!sortie.sereinEscortJoined){
   const slot=berthWorld(c,-99,150);e.x=slot.x;e.y=slot.y;e.aim=c.aim;
@@ -4009,10 +4039,10 @@ window.addEventListener('message',event=>{
  if(msg.serein==='count'||msg.serein==='takeoff'){
   if(room.count<sereinCargoTarget){if(msg.serein==='takeoff')respond('not-saved');return;}
   const order=supplyOrder(),attempt=supplyAttempt,gen=currentCharacterGeneration();
-  const valid=!!attempt&&attempt.generation===gen&&order?.acceptedAt===attempt.acceptedAt&&order.stationId===z.station.id&&!order.victoryAt&&z.sortie.check();
+  const valid=z.sortie.replay?z.sortie.check():(!!attempt&&attempt.generation===gen&&order?.acceptedAt===attempt.acceptedAt&&order.stationId===z.station.id&&!order.victoryAt&&z.sortie.check());
   if(!valid){respond('not-saved');return;}
   if(!z.cargo){
-   const ok=window.RiftMissions?.loadSupply?.(gen,z.station.id);
+   const ok=z.sortie.replay||window.RiftMissions?.loadSupply?.(gen,z.station.id);
    if(!ok){respond('not-saved');return;}
    z.cargo=true;supplyLoadMass();
   }
@@ -4111,8 +4141,8 @@ function leaveSupplyZone(z){
  ship.supplyDepartureRadio=z.departedCargoBerth&&z.farewell?{departedCargoBerth:true,farewell:z.farewell,trafficVessel:z.trafficVessel}:null;
  if(!ship.supplyDepartureRadio)stopSupplyDockVoice();
  supplyZone=null;arenaScreen?.removeAttribute('data-supply-zone');flightMode=mode;capitalShip=ship;Object.assign(arena,bounds);captureFleetBackdropOnEntry(ship);layout();syncArenaMusic();
- ship.phase='flight';ship.berthMove=null;ship.pilotLanded=false;ship.commsUntil=0;ship.supplyReturned=z.cargo;
- if(z.cargo)fetchSupplyStock(ship);
+ ship.phase='flight';ship.berthMove=null;ship.pilotLanded=false;ship.commsUntil=0;ship.supplyReturned=z.cargo;ship.supplyReplay=!!sortie.replay;
+ if(z.cargo&&!ship.supplyReplay)fetchSupplyStock(ship);
  // Leaving without cargo keeps the same plotted gate available for another approach.
  pendingCarrierSortie=z.cargo?null:sortie;
  const side=sortie.approach.exitEdge,[dx,dy]=tileDirections[side],pace=Math.min(54,p.speed*.45);
@@ -4409,6 +4439,7 @@ let supplyUnloadDisplay=null;
 function syncSupplyUnloadDisplay(){
  const c=capitalShip,cockpit=!supplyZone&&state==='play'&&flightMode.supplyRun&&c?.supplyReturned&&c.phase==='docked'&&!c.berthMove&&!routeParked;
  const inHangar=hangarDialog?.open&&supplyHere();
+ if(c?.supplyReplay||flightMode.supplyReplay){if(supplyTally)supplyTally.hidden=true;return cockpit?'replay-done':null;}
  const host=inHangar?document.getElementById('hangar-unload-slot'):supplyHud;
  if(supplyTally&&host&&supplyTally.parentElement!==host)host.append(supplyTally);
  if((!cockpit&&!inHangar)||document.hidden){if(supplyTally)supplyTally.hidden=true;return null;}
@@ -4522,6 +4553,9 @@ function updateSupplyHud(){
   else if(pad){const ready=zone.padClearance===pad.id&&supplyPadCanLand(zone,pad);copy=pad.name+(ready?' · Ready to land':zone.padClearance===pad.id?' · Slow down over the pad':' · Contact station dock control');label=ready?'Land on Pad':zone.padClearance===pad.id?'':'Call Dockmaster';}
   else if(zone.cargo)copy=supplyManifestLabel()+' aboard · Fly out through the side opening';
   else copy=zone.station.name+' · Approach the side opening or an exterior pad';
+ }else if(c?.supplyReplay){
+  copy=unload==='replay-done'?'Replay complete · Your save is unchanged':'Replay cargo aboard · Dock with Pegasus';
+  if(unload==='replay-done'){label='Return to Hangar';if(supplyCargoIcons)supplyCargoIcons.hidden=true;}
  }else{
   if(unload){
    if(supplyCargoIcons)supplyCargoIcons.hidden=true;
@@ -4540,6 +4574,7 @@ supplyAction?.addEventListener('click',event=>{
  if(event.isTrusted!==true||state!=='play'||document.hidden||routeParked||!p?.hp)return;
  const z=supplyZone;if(!z){
   if(!capitalShip?.supplyReturned||capitalShip.phase!=='docked')return;
+  if(capitalShip.supplyReplay){enterMainMenu(false,true);return;}
   if(supplyOrder()?.victoryAt){enterMainMenu();return;}
   if(supplyUnloadDisplay?.failed){retrySupplyUnload();updateSupplyHud();}
   return;

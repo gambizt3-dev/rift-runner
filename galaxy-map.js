@@ -647,18 +647,18 @@
  if(escortRide){get('galaxy-atlas')?.setAttribute('data-escort-tracking','true');details.hidden=true;}
  const escortDestination=escortOrigin===bifrostId?pegasusId:bifrostId;
  const escortTest=(escortRide||escortParams.get('escort-test')==='1')&&!picker&&!transit&&!supplyStory;
- const escortSpeed=88;
+ const escortSpeed=44; // Galaxy transit only; the same pace drives the ETA.
  let escortRidePing=0;
  const postEscortRide=(phase,seconds)=>{if(escortRide)window.parent.postMessage({type:'rift-resolute-passage',vessel:escortId,origin:escortOrigin,target:escortDestination,phase,seconds},window.location.origin);};
  const escortKey='rift-runner.escort-preview.rn002.v1';
- const escort={id:escortId,mode:'escorting',attachedTo:escortOrigin,x:0,y:0,sector:'reach',target:null};
+ const escort={id:escortId,mode:'escorting',attachedTo:escortOrigin,x:0,y:0,sector:'reach',target:null,heading:0};
  const validEscortPoint=p=>p&&Object.hasOwn(tiles,p.sector)&&Number.isFinite(p.x)&&p.x>=0&&p.x<=worldW&&Number.isFinite(p.y)&&p.y>=north&&p.y<=south;
  function restoreEscort(value){
   try{
    const a=JSON.parse(value);
    if(a?.id!==escortId||!['escorting','independent','returning'].includes(a.mode)||!validEscortPoint(a)||
       !(Date.now()-a.savedAt>=0&&Date.now()-a.savedAt<3600000))return;
-   Object.assign(escort,{mode:a.mode,attachedTo:a.mode==='escorting'?(a.attachedTo===bifrostId?bifrostId:pegasusId):null,sector:a.sector,x:a.x,y:a.y,target:validEscortPoint(a.target)&&typeof a.target.name==='string'?a.target:null});
+   Object.assign(escort,{mode:a.mode,attachedTo:a.mode==='escorting'?(a.attachedTo===bifrostId?bifrostId:pegasusId):null,sector:a.sector,x:a.x,y:a.y,heading:Number.isFinite(a.heading)?a.heading%360:0,target:validEscortPoint(a.target)&&typeof a.target.name==='string'?a.target:null});
   }catch{}
  }
  let escortSavedAt=0;
@@ -681,6 +681,7 @@
    craft.mode='escorting';craft.attachedTo=escortDestination;craft.target=null;return true;
   }
   if(distance>0){
+   craft.heading=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
    const ratio=Math.min(1,dt*escortSpeed/distance),globalX=origin+dx*ratio;
    craft.sector=globalX>=worldW?'frontier':'reach';
    craft.x=globalX-tiles[craft.sector].col*worldW;craft.y+=dy*ratio;
@@ -693,13 +694,13 @@
  const escortPin=escortTest?make('g',{class:'target',display:'none','data-location':escortId,tabindex:0,role:'button',
   'aria-label':escortName+', independent corvette','aria-pressed':'false'},get('galaxy-carrier')):null;
  const escortInk=escortPin&&make('g',{'pointer-events':'none'},escortPin);
- let escortFace=null,escortChibi=null;
+ let escortFace=null,escortChibi=null,escortTag=null;
  if(escortInk){
   make('circle',{class:'world-hit',r:40},escortPin);
   escortFace=make('g',{transform:'scale(.64)'},escortInk);
   admiralMedallion(escortFace,'#dfbd77')({id:'rook',name:'Naomi Rook'});
-  escortChibi=make('image',{x:-19,y:-23,width:38,height:46,href:'./resolute-galaxy-chibi.webp',display:'none','aria-hidden':'true'},escortInk);
-  make('text',{class:'target-name',y:24},escortInk).textContent=escortName;activatePin(escortPin,escortId);
+  escortChibi=make('image',{x:-19,y:-23,width:38,height:46,href:'./resolute-galaxy-chibi.webp?v=pixel-1',display:'none','aria-hidden':'true',style:'image-rendering:pixelated'},escortInk);
+  escortTag=make('text',{class:'target-name',y:24},escortInk);escortTag.textContent=escortName;activatePin(escortPin,escortId);
  }
  const escortCarrier=(id=pegasusId)=>{const a=id===bifrostId?chartBifrost():online?.sample();return livePose(a)?a:null;};
  const escortDetached=()=>escortTest&&escort.mode!=='escorting';
@@ -956,6 +957,7 @@
    changed(carrierArt,'transform',transform);changed(bifrostArt,'transform',transform);
    for(const face of [carrierFace,bifrostFace,escortFace])if(face)changed(face,'display',nearView?'none':'inline');
    for(const sprite of [pegasusChibi,bifrostChibi,escortChibi])if(sprite)changed(sprite,'display',nearView?'inline':'none');
+   if(escortTag)changed(escortTag,'y',nearView?32:24);
   }
   const shownBifrost=chartBifrost();
   if(shownBifrost?.sector===tileId){
@@ -968,7 +970,10 @@
   if(escortPin){
    const visible=escortDetached()&&tileId===escort.sector;
    changed(escortPin,'display',visible?'inline':'none');
-   if(visible){changed(escortPin,'transform',at(escort.x,escort.y));changed(escortInk,'transform','scale('+(1/scale).toFixed(3)+')');}
+   if(visible){
+    changed(escortPin,'transform',at(escort.x,escort.y));changed(escortInk,'transform','scale('+(1/scale).toFixed(3)+')');
+    if(nearView)changed(escortChibi,'transform','rotate('+escort.heading.toFixed(1)+')');
+   }
   }
   paintArmadaStars(overview);
   const next=helmMode?travel:planPoint;

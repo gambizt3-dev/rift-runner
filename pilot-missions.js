@@ -193,6 +193,24 @@
   const voyage=window.RiftGalaxyState?.planSupply('serein-resupply',position);
   return voyage?{...old,stationId:'serein-resupply',edge:'north',voyage,queuedAt:Date.now()}:null;
  });
+ function repairLegacyPegasusVerdanRoute(){
+  const order=supplyGet(),state=window.RiftGalaxyState;
+  if(!state||order?.stationId!=='verdan-resupply'||!order.queuedAt||!canReplotSerein(order))return;
+  const port=window.RiftGalaxyCatalog?.worlds.find(item=>item.id==='serein-resupply');
+  if(!port)return;
+  supplyUpdate(generation(),old=>{
+   if(old?.acceptedAt!==order.acceptedAt||old.stationId!=='verdan-resupply'||!old.queuedAt||!canReplotSerein(old))return null;
+   // Correct the destination of the already-accepted Pegasus story run. The
+   // repaired voyage is at Serein; don't make the pilot repeat carrier travel.
+   const now=Date.now(),origin=state.supplyVoyage(old,now)?.pose??{sector:'reach',x:port.x,y:port.y};
+   const planned=state.planSupply(port.id,origin,now);
+   if(!planned)return null;
+   const voyage={...planned,departAt:now-(planned.arrivesAt-planned.departAt),arrivesAt:now};
+   return {...old,stationId:port.id,edge:'north',voyage};
+  });
+ }
+ document.addEventListener('DOMContentLoaded',repairLegacyPegasusVerdanRoute,{once:true});
+ window.addEventListener('pageshow',repairLegacyPegasusVerdanRoute);
  const supplyEnsureVoyage=()=>{const order=supplyGet();if(order?.stationId&&!order.voyage&&!order.victoryAt)supplyPlot(generation(),order.stationId,order.edge);};
  function supplyEta(order=supplyGet(),now=Date.now()){
   if(!order?.queuedAt||order.victoryAt)return null;

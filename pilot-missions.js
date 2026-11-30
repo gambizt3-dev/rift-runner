@@ -187,6 +187,12 @@
   const voyage=state?.planSupply(id,from);
   return voyage?{...old,stationId:id,edge:old.edge??edge,queuedAt:old.queuedAt??Date.now(),voyage}:null;
  });
+ const canReplotSerein=order=>!!(order?.stationId&&order.stationId!=='serein-resupply'&&supplyVessel(order)==='rift-carrier'&&!order.cargoAt&&!order.unloadStartedAt&&!order.victoryAt&&!order.lodgedAt);
+ const replotSupplySerein=(expected,stamp,position)=>supplyUpdate(expected,old=>{
+  if(old?.acceptedAt!==stamp||!canReplotSerein(old))return null;
+  const voyage=window.RiftGalaxyState?.planSupply('serein-resupply',position);
+  return voyage?{...old,stationId:'serein-resupply',edge:'north',voyage,queuedAt:Date.now()}:null;
+ });
  const supplyEnsureVoyage=()=>{const order=supplyGet();if(order?.stationId&&!order.voyage&&!order.victoryAt)supplyPlot(generation(),order.stationId,order.edge);};
  function supplyEta(order=supplyGet(),now=Date.now()){
   if(!order?.queuedAt||order.victoryAt)return null;
@@ -348,7 +354,7 @@
  const wingman=qualifiers.get('wingman'),ace=qualifiers.get('ace');
  window.RiftMissions=Object.freeze({generation,storyIds,storyMission,recordStoryAttempt,getCombatAssists,recordEnemyAssist,getStarter,lodgeStarter,starterObjective,starterBriefed,starterSummoned,markStarterBriefing,intercomCharacter,intercomEvent,triggerIntercomEvent,followIntercomEvent,getSquadronFormation,setSquadronFormation,getSquadronTestLayout,setSquadronTestLayout,
   getIntercept:intercept.get,acceptIntercept:intercept.accept,winIntercept:winInterceptForTurnIn,lodgeIntercept:intercept.lodge,
-  getSupply:supplyGet,supplyVessel,claimSupplyWaitCall,supplyManifest,getSupplyDelivery,acceptSupply:supplyAccept,plotSupply:supplyPlot,ensureSupplyVoyage:supplyEnsureVoyage,supplyEta,equipSupply:supplyEquip,loadSupply:supplyLoad,startSupplyUnload:supplyStartUnload,supplyUnloadMs,deliverSupply:supplyDeliver,lodgeSupply:supplyLodge,
+  getSupply:supplyGet,supplyVessel,claimSupplyWaitCall,supplyManifest,getSupplyDelivery,acceptSupply:supplyAccept,plotSupply:supplyPlot,canReplotSerein,replotSupplySerein,ensureSupplyVoyage:supplyEnsureVoyage,supplyEta,equipSupply:supplyEquip,loadSupply:supplyLoad,startSupplyUnload:supplyStartUnload,supplyUnloadMs,deliverSupply:supplyDeliver,lodgeSupply:supplyLodge,
   careerRankLadder,getCareerRank,qualifications,getQualification,getNewBriefings,qualificationEligible,acceptQualification,winQualification,lodgeQualification,
   getWingman:wingman.get,wingmanEligible:wingman.eligible,acceptWingman:wingman.accept,winWingman:wingman.win,lodgeWingman:wingman.lodge,
   getAce:ace.get,aceEligible:ace.eligible,acceptAce:ace.accept,winAce:ace.win,lodgeAce:ace.lodge

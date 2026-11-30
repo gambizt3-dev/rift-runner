@@ -9,14 +9,14 @@
 <link rel="stylesheet" href="./galaxy-map.css?v=resolute-navy-bird-1">
 <script src="./pilot-credits.js?v=bishop-turn-in-1" data-read-only defer></script>
 <script src="./story-book.js?v=repillian-1" defer></script>
-<script src="./pilot-missions.js?v=repillian-1" defer></script>
+<script src="./pilot-missions.js?v=serein-escort-1" defer></script>
 <script src="./wing-rendezvous.js?v=story-book-1" defer></script>
 <script src="./galaxy-shared.js?v=adaline-story-1" defer></script>
 <script src="./guild-vessel-identity.js?v=republic-navy-1" defer></script>
 <script src="./fighter-registry.js?v=mid-damage-1" defer></script>
 <script src="./fighter-parking.js?v=2" defer></script>
 <script src="./frigate-hulls.js?v=1" defer></script>
-<script src="./galaxy-map.js?v=story-wake-1" defer></script>
+<script src="./galaxy-map.js?v=serein-escort-1" defer></script>
  <script src="./sound-activation.js?v=story-wake-1" defer></script>
  <style>
  #supply-chart-brief{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .55s ease}
@@ -204,6 +204,7 @@
     <div class="map-scale" aria-hidden="true"><span id="galaxy-scale-label"></span><i id="galaxy-scale-line"></i></div>
     <div id="supply-mission-action" hidden>
      <button class="control" id="supply-go" type="button">Go To</button>
+     <button class="control" id="supply-replot-serein" type="button" hidden>Replot to Serein</button>
      <p id="supply-launch-error" role="status" hidden>Could not save the route. Try again.</p>
     </div>
     <p id="galaxy-transit-status" class="transit-status" role="status" hidden></p>

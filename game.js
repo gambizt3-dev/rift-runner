@@ -3540,14 +3540,17 @@ function prepareSereinVisit(event){
 function stageSupplyRun(gen,stamp){
  const m=supplyOrder(),station=supplyPort(m);
  const check=()=>{const now=supplyOrder();return currentCharacterGeneration()===gen&&now?.acceptedAt===stamp&&!!now.equippedAt&&!now.victoryAt&&now.stationId===station?.id&&supplyArrived();};
- const v=tileDirections[m?.edge];if(!station||!v||!check())return false;
+ const exitEdge=station?.id==='serein-resupply'&&!supplyFromBifrost()?'north':m?.edge;
+ const v=tileDirections[exitEdge];if(!station||!v||!check())return false;
  const departure={...(supplyFromBifrost()?bifrostDepartureFlight:atPegasus(carrierDepartureFlight)),loaner:supplyHull,supplyRun:true};
  if(!start(departure,false,check,'solo'))return false;
  supplyAttempt={generation:gen,acceptedAt:stamp};
  window.RiftMissions?.recordStoryAttempt?.('supply',gen,stamp,'ongoing');
  pendingCarrierSortie={mode:supplyFromBifrost()?atBifrost(supplyFlight):supplyFlight,title:station.name,check,failed:false,piloted:false,station,
-  approach:{exitEdge:m.edge,entryEdge:supplyOpposite[m.edge],heading:Math.atan2(v[1],v[0])}};
- if(sereinStoryStation(pendingCarrierSortie))warmSereinCinema();
+  approach:{exitEdge,entryEdge:supplyOpposite[exitEdge],heading:Math.atan2(v[1],v[0])}};
+ if(sereinStoryStation(pendingCarrierSortie)){
+  pendingCarrierSortie.sereinEscort=makeSereinEscort();warmSereinCinema();
+ }
  syncArrivalControls();updateDuelReadout();return true;
 }
 function supplyLoadMass(){p.weight+=24;p.invMass=contactMassScale/p.weight;p.speed*=.88;}
@@ -3698,7 +3701,7 @@ function paintStoryVoicePortrait(el,actor,clip,at){
  }
 }
 
-const sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45,sereinEscortSrc='./serein-escort-radio.mp3';
+const sereinRadioLead=5.30,sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45,sereinEscortSrc='./serein-escort-radio.mp3';
 let sereinRadioAsset=null,sereinRadioPlayback=null,sereinRevealFx=null,sereinCockpitAsset=null,sereinCockpitPlayback=null;
 const sereinRevealArt=new Image();
 const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPortrait=document.getElementById('serein-escort-portrait');
@@ -3767,7 +3770,8 @@ function syncSereinCockpit(cue){
  }
 }
 function syncSereinCinemaAudio(){
- const cue=sereinCinema(),age=cue?.clock??Infinity,radioOpen=!!cue&&!cue.cockpit&&age>=.16&&age<5.25&&state==='play'&&!document.hidden&&!routeParked;
+ const cue=sereinCinema(),age=cue?.clock??Infinity,radioAge=cue?.radioClock??Infinity;
+ const radioOpen=!!cue?.departing&&radioAge>=.16&&radioAge<sereinRadioLead&&state==='play'&&!document.hidden&&!routeParked;
  syncSereinCockpit(cue);
  if(sereinRadio)sereinRadio.hidden=!radioOpen;
  const audioOpen=radioOpen&&battleAudioOpen(),playing=sereinRadioPlayback;
@@ -3777,12 +3781,12 @@ function syncSereinCinemaAudio(){
  if(cue&&!cue.cockpit&&battleAudioOpen()){
   prepareSereinEscort(audio);
   if(audioOpen&&!cue.sounded){cue.sounded=true;playWingRadioStatic();}
-  if(!cue.departing&&!cue.revealPlayed&&age>=sereinDepartureSeconds+.12&&audioOpen&&pegasusRevealAsset?.context===audio&&pegasusRevealAsset.buffer){
+  if(!cue.departing&&!cue.revealPlayed&&age>=sereinDepartureSeconds+.12&&battleAudioOpen()&&pegasusRevealAsset?.context===audio&&pegasusRevealAsset.buffer){
    cue.revealPlayed=true;const source=audio.createBufferSource(),level=audio.createGain();
    source.buffer=pegasusRevealAsset.buffer;level.gain.value=.15;source.connect(level);level.connect(master);
    sereinRevealFx={source,context:audio};source.onended=()=>{source.disconnect();level.disconnect();if(sereinRevealFx?.source===source)sereinRevealFx=null;};source.start();
   }
-  const buffer=sereinRadioAsset?.context===audio?sereinRadioAsset.buffer:null,offset=age-.16;
+  const buffer=sereinRadioAsset?.context===audio?sereinRadioAsset.buffer:null,offset=radioAge-.16;
   if(audioOpen&&!cue.voiceCompleted&&buffer&&offset>=0&&offset<buffer.duration-.04&&!sereinRadioPlayback){
    const source=audio.createBufferSource(),level=audio.createGain(),voice={cue,context:audio,source,offset,at:audio.currentTime};
    source.buffer=buffer;level.gain.value=.75;source.connect(level);level.connect(master);
@@ -3814,12 +3818,23 @@ function warmSereinCinema(){
  }
  prepareSupplyStationMusic(audio);prepareSereinEscort(audio);preparePegasusReveal(audio);prepareSereinCockpitAudio(audio);prepareSupplyStationArt();
 }
+function makeSereinEscort(){
+ const escort=makeAlliedFighter(p.x+104,p.y-80,null,'escort','Pegasus · Rift-3 Escort',wingTestFit('rift-fighter'));
+ escort.wingExhaust=.50;return escort;
+}
+function updateSereinFleetEscort(dt){
+ const e=pendingCarrierSortie?.sereinEscort;
+ if(!e||sereinCinema()||capitalShip?.phase!=='flight'||state!=='play'||dt<=0)return;
+ const aim=p.aim,dx=Math.cos(aim),dy=Math.sin(aim),f=-Math.expm1(-dt*3.2);
+ e.x+=(p.x+dx*80-dy*104-e.x)*f;e.y+=(p.y+dy*80+dx*104-e.y)*f;
+ e.aim+=headingDelta(e.aim,aim)*f;
+ e.wingExhaust=.35+Math.min(.45,Math.hypot(p.vx,p.vy)*.004);
+}
 function beginSereinDeparture(sortie,gate){
  const {dx,dy,angle}=gate;
- const escort=makeAlliedFighter(p.x,p.y,null,'escort','Navy Escort',wingTestFit('rift-fighter'));
- sortie.sereinDeparture={clock:0,from:{...gate.from},angle,dx,dy,escort,departing:true};
+ const escort=sortie.sereinEscort??makeSereinEscort();
+ sortie.sereinDeparture={clock:0,radioClock:0,from:{...gate.from},angle,dx,dy,escort,departing:true};
  warmSereinCinema();syncArenaMusic();
- positionSereinEscort(sortie.sereinDeparture,0);
 }
 function positionSereinEscort(cue,progress){
  const {dx,dy,angle,escort,departing}=cue;
@@ -3843,6 +3858,7 @@ function advanceSereinCinema(dt){
 function sereinSceneCamera(camera){
  const cue=sereinCinema();if(!cue||cue.cockpit||motion?.matches)return camera;
  if(cue.departing){
+  if(cue.radioClock<sereinRadioLead)return camera;
   const u=cue.clock/sereinDepartureSeconds,shift=Math.pow(u,1.85)*((cue.dx?camera.w:camera.h)*.61);
   return {...camera,x:cue.from.x-camera.w/2-cue.dx*shift,y:cue.from.y-camera.h/2-cue.dy*shift};
  }
@@ -3853,7 +3869,7 @@ function sereinSceneCamera(camera){
  return {x:cx*(1-settle)+(camera.x+camera.w/2)*settle-w/2,y:cy*(1-settle)+(camera.y+camera.h/2)*settle-h/2,w,h,zoom};
 }
 function paintSereinTitle(camera){
- const cue=sereinCinema();if(!cue||cue.cockpit)return;
+ const cue=sereinCinema();if(!cue||cue.cockpit||cue.departing&&cue.radioClock<sereinRadioLead)return;
  const u=cue.departing?cue.clock/sereinDepartureSeconds:(cue.clock-sereinDepartureSeconds)/sereinArrivalSeconds;
  const bar=Math.max(15,Math.round(viewH*.055));
  g.save();g.setTransform(1,0,0,1,0,0);
@@ -7134,11 +7150,24 @@ function updateMissionBorder(dt){
   delete sortie.borderFlight;delete sortie.sereinDeparture;
   p.vx=p.vy=0;if(!carrierSortieCurrent(sortie))failCarrierSortie(sortie);syncArenaMusic();return;
  }
+ const serein=sortie.sereinDeparture,leadShare=serein?.leadShare??0;
+ if(serein&&serein.radioClock<sereinRadioLead){
+  serein.radioClock=Math.min(sereinRadioLead,serein.radioClock+dt);
+  serein.leadShare=.21;
+  const lead=serein.radioClock/sereinRadioLead,travel=leg.range*serein.leadShare*lead;
+  p.prevX=p.x;p.prevY=p.y;p.x=leg.from.x+leg.dx*travel;p.y=leg.from.y+leg.dy*travel;
+  const pace=leg.range*serein.leadShare/sereinRadioLead;
+  p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.angle;p.mainMomentum=true;
+  updateFlightVisual(p,dt,p.speed);
+  positionSereinEscort(serein,0);
+  serein.escort.aim+=Math.sin(clamp((lead-.50)/.45,0,1)*TAU)*.29;
+  return;
+ }
  advanceResoluteDeparture(sortie,dt);
  leg.clock=Math.min(leg.duration,leg.clock+dt);
  const u=leg.clock/leg.duration;
  // Keep moving at low power through the hold, then commit with a visible throttle-up.
- const f=.30*u+.70*u*u*u*u,pace=leg.range*(.30+2.80*u*u*u)/leg.duration;
+ const f=leadShare+(1-leadShare)*(.30*u+.70*u*u*u*u),pace=(1-leadShare)*leg.range*(.30+2.80*u*u*u)/leg.duration;
  p.prevX=p.x;p.prevY=p.y;p.x=leg.from.x+leg.dx*leg.range*f;p.y=leg.from.y+leg.dy*leg.range*f;
  p.vx=leg.dx*pace;p.vy=leg.dy*pace;p.aim=leg.aim+headingDelta(leg.aim,leg.angle)*Math.min(1,u*5);
  p.mainMomentum=true;
@@ -15888,7 +15917,7 @@ function draw(t){
  }
  if(onlineBattle)paintOnlineBattle(camera);
  paintWingman(testLead);paintWingman(wingman);for(const escort of formationEscorts)paintWingman(escort);
- paintWingman(sereinCinema()?.escort);
+ paintWingman(sereinCinema()?.escort??(capitalShip?.phase==='flight'?pendingCarrierSortie?.sereinEscort:null));
  if(!isCrossWatch()&&!(flightMode.simWatch&&fighterBattle)&&p&&!riftBroken.has(p)&&(!scaleFlyShips||scaleFlyShips.fighterSector===scaleFlyShips.sector)){const q=supplyZone?supplyLocal(supplyZone,p.x,p.y):null;
   const under=q&&q.x>supplyZone.inner&&q.x<supplyZone.outer&&Math.abs(q.y)<supplyZone.gateHalf;
   g.save();if(under)g.globalAlpha=.30;paintHover(missionDeparture?.craft??p,t);paintPlayerShield(t);g.restore();}
@@ -16298,6 +16327,7 @@ function tick(now){
   for(const r of rings)r.life-=dt;rings=rings.filter(visibleLife);
   for(const fx of clashBursts)fx.life-=dt;clashBursts=clashBursts.filter(visibleLife);
  }
+ updateSereinFleetEscort(dt);
  syncSereinCinemaAudio();
  if(cargoRecoverySession)updateCargoRecoveryHud();
  updateFlightPopulation();updateFleetReturnHud();updateSupplyHud();syncBattleTally();updateHangarEngineVisual();updateThruster();showShieldControl();syncWingmanCommands();updateCapitalHud();updateEscortHud();updateCustomRange();updateSurgeHud();updateWingRadio(dt);syncFlightView();updateResoluteDockHud();updateBlackwaterLandingHud();

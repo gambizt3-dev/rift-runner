@@ -40,7 +40,7 @@
  const at=(x,y)=>'translate('+point(x,y)+')';
  const data=window.RiftGalaxyCatalog.worlds;
  const supplyStory=new URLSearchParams(search).get('mission')==='supply'&&!picker&&!transit;
- const supplyGo=get('supply-go'),supplyCourse=get('supply-course'),supplyBrief=get('supply-chart-brief'),supplyAction=get('supply-mission-action'),supplyError=get('supply-launch-error');
+ const supplyGo=get('supply-go'),sereinReplot=get('supply-replot-serein'),supplyCourse=get('supply-course'),supplyBrief=get('supply-chart-brief'),supplyAction=get('supply-mission-action'),supplyError=get('supply-launch-error');
  const supplyOrder=()=>supplyStory?window.RiftMissions?.getSupply():null;
  const adalineSupply=()=>supplyOrder()?.vessel==='bifrost';
  const supplyPose=()=>adalineSupply()?bifrostSnapshot:online?.sample();
@@ -1315,6 +1315,7 @@
   if(supplyAction.parentElement!==host)host.append(supplyAction);
   supplyAction.toggleAttribute('data-in-card',inCard&&forMission);
   supplyAction.hidden=inCard&&!forMission;
+  if(sereinReplot)sereinReplot.hidden=!window.RiftMissions?.canReplotSerein?.(supplyOrder());
  }
  function advanceSupply(now,mission){
   if(!mission||mission.victoryAt){
@@ -1326,6 +1327,7 @@
   if(!supplyScene&&hasFitted){
    const ports=data.filter(w=>w.resupplyFor);
    supplyTarget=mission.stationId?ports.find(w=>w.id===mission.stationId):
+    !adalineSupply()?ports.find(w=>w.id==='serein-resupply'):
     ports.sort((a,b)=>Math.hypot(a.x-origin.x-tiles[origin.sector].col*worldW,a.y-origin.y)-Math.hypot(b.x-origin.x-tiles[origin.sector].col*worldW,b.y-origin.y))[0];
    if(!supplyTarget)return;
    details.hidden=true;
@@ -1387,13 +1389,22 @@
   if(supplyRead)supplyRead.hidden=false;
   if(supplySkip)supplySkip.hidden=false;
  });
+ sereinReplot?.addEventListener('click',event=>{
+  if(!event.isTrusted||supplyScene?.phase!=='ready')return;
+  const mission=supplyOrder(),origin=supplyPose(),api=window.RiftMissions;
+  if(!mission||!origin||!api?.replotSupplySerein?.(api.generation(),mission.acceptedAt,origin)){
+   if(supplyError)supplyError.hidden=false;return;
+  }
+  stopSupplyCall();
+  supplyScene=null;supplyAction.hidden=true;
+ });
  supplyGo?.addEventListener('click',()=>{
   const mission=supplyOrder(),target=supplyTarget;
   const origin=supplyPose();
   if(!mission||mission.victoryAt||!target||supplyScene?.phase!=='ready'||!origin?.sector)return;
   if(supplyError)supplyError.hidden=true;
   const dx=target.x-origin.x-tiles[origin.sector].col*worldW,dy=target.y-origin.y;
-  const edge=Math.abs(dx)>=Math.abs(dy)?(dx>=0?'east':'west'):(dy>=0?'south':'north');
+  const edge=!adalineSupply()&&target.id==='serein-resupply'?'north':Math.abs(dx)>=Math.abs(dy)?(dx>=0?'east':'west'):(dy>=0?'south':'north');
   if(!window.RiftMissions.plotSupply(window.RiftMissions.generation(),target.id,edge,origin)){
    if(supplyError)supplyError.hidden=false;return;
   }

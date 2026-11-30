@@ -3922,7 +3922,12 @@ function syncSereinCinemaAudio(){
   }
  }
 }
+function warmSupplyDepartureRadio(context=audio){
+ if(leenaTrafficClip)readySupplyRadio(leenaTrafficClip,context);
+ for(const src of ['./Serein-Farewell.mp3','./Serein-Hot-Mic-Angry-Man.mp3','./Tessa-Serein-Hot-Mic-Apology.mp3'])readySupplyRadio(src,context);
+}
 function warmSereinCinema(){
+ warmSupplyDepartureRadio();
  warmStoryVoiceArt('escort');warmStoryVoiceArt('tessa');
  if(sereinCockpitArt&&!sereinCockpitArt.getAttribute('src')){
   if(sereinCockpitPhone)sereinCockpitPhone.srcset='./serein-cockpit-portrait.webp';
@@ -3971,6 +3976,84 @@ function updateSereinFleetEscort(dt){
  const heading=speed>8?Math.atan2(vy,vx):Math.atan2(dy,dx);
  e.aim+=headingDelta(e.aim,heading)*(-Math.expm1(-dt*3.2));
  e.wingExhaust=clamp(.30+speed*.003,.30,.86);
+}
+// Reuse the outbound actor for the return, without starting an escort radio cue.
+function stageSereinReturnEscort(zone){
+ const fighter=zone.sortie?.sereinEscort;
+ if(!fighter||zone.returnEscort)return;
+ const hold=supplyWorld(zone,zone.outer+73*zone.unit,-59*zone.unit);
+ Object.assign(fighter,hold,{aim:zone.angle,wingExhaust:.26});
+ zone.returnEscort={fighter,joined:false};
+}
+function stepSereinReturnWing(fighter,x,y,aim,dt){
+ const dx=x-fighter.x,dy=y-fighter.y,blend=-Math.expm1(-2.65*dt);
+ const k=Math.min(blend,Math.max(115,p.speed*1.36)*dt/Math.max(1,Math.hypot(dx,dy)));
+ fighter.x+=dx*k;fighter.y+=dy*k;
+ fighter.aim+=headingDelta(fighter.aim,aim)*(-Math.expm1(-3.4*dt));
+ fighter.wingExhaust=clamp(.30+Math.hypot(dx,dy)*.005,.30,.80);
+}
+function updateSereinReturnEscort(dt){
+ if(state!=='play'||dt<=0||document.hidden)return;
+ const zone=supplyZone;
+ if(zone){
+  const actor=zone.returnEscort;
+  if(!actor||zone.docked||zone.lifting)return;
+  const e=actor.fighter,q=supplyLocal(zone,p.x,p.y);
+  if(!actor.joined&&q.x>=zone.outer+30*zone.unit&&Math.abs(q.y)<zone.gateHalf&&Math.hypot(p.x-e.x,p.y-e.y)<114)actor.joined=true;
+  if(!actor.joined){
+   Object.assign(e,supplyWorld(zone,zone.outer+73*zone.unit,-59*zone.unit),{aim:zone.angle,wingExhaust:.26});
+   return;
+  }
+  const aim=zone.angle,target=supplyWorld(zone,Math.max(zone.outer+44*zone.unit,q.x+36),q.y-102);
+  stepSereinReturnWing(e,target.x,target.y,aim,dt);
+  return;
+ }
+ const carrier=capitalShip,actor=carrier?.sereinReturnEscort;
+ if(!actor)return;
+ if(carrier.phase==='docked'){actor.leena?.audio?.pause();delete carrier.sereinReturnEscort;return;}
+ if(carrier.phase!=='flight')return;
+ const {fighter,dx,dy}=actor,aim=Math.atan2(dy,dx);
+ stepSereinReturnWing(fighter,clamp(p.x+dx*64+dy*94,arena.left+34,arena.right-34),
+  clamp(p.y+dy*64-dx*94,arena.top+34,arena.bottom-34),aim,dt);
+}
+const leenaTrafficCard=document.getElementById('serein-leena-traffic');
+const leenaTrafficLine='Freighter, this is Leena. Give me a little room on your port side. I’m headed to Serein for the next Pegasus load.';
+const leenaTrafficClip=null; // Set to the matching recorded line when available.
+function updateSereinLeenaTraffic(){
+ const z=flightMode.supplyRun&&!supplyZone&&capitalShip?.phase==='flight'?capitalShip.sereinReturnEscort:null;
+ const active=state==='play'&&z&&elapsed>=z.leenaReadyAt&&!document.hidden;
+ if(active&&!z.leena&&Math.hypot(p.vx,p.vy)>=16&&!landingRequest&&elapsed>=(capitalShip.commsUntil??0)&&!supplyDockVoice){
+  const farewell=capitalShip.supplyDepartureRadio?.farewell;
+  const tessaHasTheChannel=farewell&&!farewell.closed&&(elapsed<farewell.replyAt||farewell.resumeOffset!==undefined);
+  const speed=Math.hypot(p.vx,p.vy),dx=p.vx/speed,dy=p.vy/speed;
+  const x=p.x+dx*180+dy*91,y=p.y+dy*180-dx*91;
+  if(!tessaHasTheChannel&&x>=arena.left+22&&x<=arena.right-22&&y>=arena.top+22&&y<=arena.bottom-22){
+   const pass=z.leena={x,y,dx,dy,at:elapsed,warnUntil:elapsed+4.8,until:elapsed+13,audio:null};
+   if(leenaTrafficClip){
+    const voice=playPreparedSupplyRadio(leenaTrafficClip,()=>{pass.audio=null;});
+    if(voice){pass.audio=voice;pass.warnUntil=elapsed+Math.max(4.8,voice.duration+.15);window.RiftRadioCodec?.lead(voice.context,master);}
+   }
+  }
+ }
+ if(leenaTrafficCard){
+  leenaTrafficCard.hidden=!active||!z.leena||z.leena.done||elapsed>=z.leena.warnUntil;
+  if(!leenaTrafficCard.hidden&&leenaTrafficCard.querySelector('#serein-leena-copy').textContent!==leenaTrafficLine)leenaTrafficCard.querySelector('#serein-leena-copy').textContent=leenaTrafficLine;
+ }
+ // Local, decorative traffic only: no roster, collision body, or saved ship ID.
+ if(z?.leena&&elapsed>=z.leena.until){z.leena.audio?.pause();z.leena={done:true};}
+}
+function sereinLeenaTrafficCraft(actor,time){
+ const pass=actor?.leena;
+ if(!pass||pass.done||time>=pass.until)return null;
+ const age=Math.max(0,time-pass.at),travel=Math.max(0,age-.55)*34;
+ return {x:pass.x-pass.dx*travel,y:pass.y-pass.dy*travel,aim:Math.atan2(-pass.dy,-pass.dx),
+  scale:.82,deck:false,lift:1,art:civilianFreighter.id,opacity:smoothBerth(age/.3)*smoothBerth((pass.until-time)/1.6)};
+}
+function activeSereinEscort(){
+ const cinema=sereinCinema();if(cinema?.escort)return cinema.escort;
+ if(supplyZone)return !supplyZone.docked&&!supplyZone.lifting?supplyZone.returnEscort?.fighter:null;
+ return capitalShip?.phase==='flight'&&capitalShip.sereinReturnEscort?.fighter||
+  (['docked','launching','flight'].includes(capitalShip?.phase)?pendingCarrierSortie?.sereinEscort:null);
 }
 function beginSereinDeparture(sortie,gate){
  const {dx,dy,angle}=gate;
@@ -4041,6 +4124,7 @@ function closeSereinCargoBay(discard=false,restore=true){
 }
 function openSereinCargoBay(z){
  if(!cargoBayCurrent(z)||document.hidden)return false;
+ warmSupplyDepartureRadio();
  if(sereinCargoScene?.zone!==z){
   if(sereinCargoScene)closeSereinCargoBay(true,false);
   const token=crypto.randomUUID(),panel=document.createElement('section'),iframe=document.createElement('iframe'),notice=document.createElement('div'),back=document.createElement('button');
@@ -4186,6 +4270,12 @@ function leaveSupplyZone(z){
  Object.assign(p,tileArrivalPoint(side,Math.max(62,p.r+24)));
  p.prevX=p.x;p.prevY=p.y;p.vx=-dx*pace;p.vy=-dy*pace;p.dockingClearance=false;p.dockQueuedUntil=0;
  clearInput();snapAim(Math.atan2(-dy||0,-dx||0));p.mainMomentum=true;
+ if(z.cargo&&z.returnEscort){
+  const {fighter}=z.returnEscort;
+  Object.assign(fighter,{x:clamp(p.x-dx*64-dy*94,arena.left+34,arena.right-34),
+   y:clamp(p.y-dy*64+dx*94,arena.top+34,arena.bottom-34),aim:p.aim,wingExhaust:.34});
+  ship.sereinReturnEscort={fighter,dx:-dx,dy:-dy,leenaReadyAt:elapsed+1.6};
+ }
  syncArrivalControls();updateHud();updateSupplyHud();liveFocus();
 }
 function atSupplyAirlock(z,q=supplyLocal(z,p.x,p.y)){return Math.abs(q.y)+p.r<=z.gateHalf&&q.x>=z.inner+32*z.unit&&q.x<=z.outer+170*z.unit;}
@@ -4228,24 +4318,38 @@ const supplyDockPortrait=document.getElementById('supply-dockmaster-call')?.quer
 const tessaExpression=document.getElementById('serein-tessa-expression');
 const supplyDockPortraitCache=new Image();supplyDockPortraitCache.src=supplyDockOffMicPortrait;
 let supplyDockVoice=null;
-function stopSupplyDockVoice(){
+function stopSupplyDockVoice(remember=false){
  if(!supplyDockVoice)return;
- const voice=supplyDockVoice.audio;supplyDockVoice=null;
+ const {audio:voice,request}=supplyDockVoice;supplyDockVoice=null;
+ if(remember&&request.departureVoice&&!voice.ended)request.resumeOffset=voice.currentTime||0;
  try{voice.pause();}catch{}
 }
 function playSupplyDockVoice(request,src,fallback,open=true,gain=.92){
- request.started=elapsed;request.replyAt=elapsed+fallback+(open ? .15 : 0);request.hardEnd=request.replyAt+5;
+ const offset=request.resumeOffset??0;delete request.resumeOffset;
+ request.started=elapsed-offset;request.replyAt=elapsed+Math.max(.1,fallback-offset)+(open ? .15 : 0);request.hardEnd=request.replyAt+5;
+ const clip=src?.split('/').at(-1);
+ if(request.departureVoice&&src){if(request.voiceSpec?.src!==src)request.playRetries=0;request.voiceSpec={src,fallback,open,gain};}
  if(!soundOn||document.hidden||!src)return;
  stopSupplyDockVoice();
- const audio=new Audio(src),playback={audio,request,clip:src.split('/').at(-1)};supplyDockVoice=playback;
- audio.volume=gain;
- audio.onended=()=>{if(supplyDockVoice===playback){request.replyAt=elapsed;supplyDockVoice=null;}};
- audio.onerror=()=>{if(supplyDockVoice===playback)supplyDockVoice=null;};
- (open?playValeCodecVoice(audio,()=>supplyDockVoice===playback):audio.play()).catch(()=>{if(supplyDockVoice===playback)supplyDockVoice=null;});
+ if(request.departureVoice){
+  const prepared=playPreparedSupplyRadio(src,voice=>{if(supplyDockVoice?.audio===voice){request.replyAt=elapsed;supplyDockVoice=null;}},gain,offset);
+  if(prepared){
+   if(open&&!offset)window.RiftRadioCodec?.lead(prepared.context,master);
+   supplyDockVoice={audio:prepared,request,clip};return;
+  }
+ }
+ const audioClip=new Audio(src),playback={audio:audioClip,request,clip};supplyDockVoice=playback;
+ if(offset){try{audioClip.currentTime=offset;}catch{}}
+
+ audioClip.volume=gain;
+ audioClip.onended=()=>{if(supplyDockVoice===playback){request.replyAt=elapsed;supplyDockVoice=null;}};
+ const failed=()=>{if(supplyDockVoice!==playback)return;supplyDockVoice=null;if(request.departureVoice&&request.playRetries++<1)request.resumeOffset=audioClip.currentTime||offset;};
+ audioClip.onerror=failed;
+ (open?playValeCodecVoice(audioClip,()=>supplyDockVoice===playback):audioClip.play()).catch(failed);
 }
 function beginSupplyFarewell(zone){
  if(zone.farewell)return;
- const farewell={};zone.farewell=farewell;
+ const farewell={departureVoice:true,playRetries:0};zone.farewell=farewell;
  playSupplyRadioCue(farewell,'farewell',zone);
 }
 const supplyApologyPortrait='./tessa-calder-hot-mic-smile.webp';
@@ -4253,7 +4357,12 @@ const supplyApologyPortraitCache=new Image();supplyApologyPortraitCache.src=supp
 const supplyMicDropouts=Object.freeze([.65,2.15,3.85]);
 function advanceSupplyHotMic(zone){
  const farewell=zone?.farewell;
- if(!zone?.departedCargoBerth||!farewell||zone.call||document.hidden||farewell.closed||elapsed<farewell.replyAt)return;
+ if(!zone?.departedCargoBerth||!farewell||zone.call||document.hidden||farewell.closed)return;
+ if(farewell.resumeOffset!==undefined&&farewell.voiceSpec&&battleAudioOpen()){
+  const {src,fallback,open,gain}=farewell.voiceSpec;
+  playSupplyDockVoice(farewell,src,fallback,open,gain);return;
+ }
+ if(elapsed<farewell.replyAt||elapsed<(capitalShip?.sereinReturnEscort?.leena?.warnUntil??0)||capitalShip?.sereinReturnEscort?.leena?.audio)return;
  if(supplyDockVoice?.request===farewell&&elapsed<farewell.hardEnd)return;
  if(farewell.apology){
   farewell.closed=true;
@@ -4262,7 +4371,7 @@ function advanceSupplyHotMic(zone){
  }
  if(farewell.hotMic){
   if(farewell.apologyAt===undefined){
-   farewell.apologyAt=elapsed+20;
+   farewell.apologyAt=elapsed+(zone.trafficVessel==='Bifrost'?20:2.75);
    if(soundOn)window.RiftRadioCodec?.lead(audio,master);
    return;
   }
@@ -4348,6 +4457,7 @@ function releaseSupplyCraft(z){
  const pad=pose??z.dockedPad??z.berth,heading=pose?.heading??z.angle+(pad.outward??0);
  if(!z.dockedPad&&z.cargo&&!z.visit){
   z.departedCargoBerth=true;
+  stageSereinReturnEscort(z);
   beginSupplyFarewell(z);
  }
  z.docked=false;z.dockedPad=null;z.dockInterior=false;z.cockpitOnly=false;
@@ -4380,19 +4490,19 @@ function readySupplyRadio(src,context=audio){
  }).catch(()=>{});
  return item;
 }
-function playPreparedSupplyRadio(src,onEnd){
+function playPreparedSupplyRadio(src,onEnd,gain=.88,offset=0){
  if(!battleAudioOpen())return null;
  const item=readySupplyRadio(src),buffer=item?.buffer;
  if(!buffer)return null;
- const context=item.context,start=context.currentTime;
+ const context=item.context,seek=clamp(offset,0,Math.max(0,buffer.duration-.03)),start=context.currentTime-seek;
  const source=context.createBufferSource(),level=context.createGain();
- source.buffer=buffer;level.gain.value=.88;source.connect(level);level.connect(master);
- const voice={paused:false,ended:false,duration:buffer.duration,
+ source.buffer=buffer;level.gain.value=gain;source.connect(level);level.connect(master);
+ const voice={context,paused:false,ended:false,duration:buffer.duration,
   get currentTime(){return clamp(context.currentTime-start,0,buffer.duration);},
   pause(){if(voice.paused||voice.ended)return;voice.paused=true;try{source.stop();}catch{}}
  };
  source.onended=()=>{voice.ended=true;source.disconnect();level.disconnect();if(!voice.paused)onEnd(voice);};
- try{source.start();return voice;}catch{source.disconnect();level.disconnect();return null;}
+ try{source.start(0,seek);return voice;}catch{source.disconnect();level.disconnect();return null;}
 }
 function stopSupplyTrafficVoice(){
  const a=supplyTrafficVoice;if(!a)return;supplyTrafficVoice=null;
@@ -4580,7 +4690,7 @@ function updateSupplyHud(){
  if(active)advanceSupplyHotMic(radioZone);
  const farewell=radioZone?.farewell,playingFarewell=!!(farewell&&supplyDockVoice?.request===farewell);
  const farewellVisible=!!(active&&farewell&&!radioZone.call&&(elapsed<farewell.replyAt||playingFarewell&&elapsed<farewell.hardEnd));
- if(supplyDockVoice&&(!active||!soundOn||document.hidden||zone?.call!==supplyDockVoice.request&&!(farewellVisible&&playingFarewell)))stopSupplyDockVoice();
+ if(supplyDockVoice&&(!active||!soundOn||document.hidden||zone?.call!==supplyDockVoice.request&&!(farewellVisible&&playingFarewell)))stopSupplyDockVoice(active&&soundOn&&document.hidden&&playingFarewell);
  if(supplyComms){
   const reply=active&&zone?.call?.phase==='station'?zone.call:null;
   const inboundDropout=zone&&!zone.call&&!zone.trafficReplySent&&elapsed<(zone.trafficDropoutAt??0);
@@ -16160,7 +16270,9 @@ function draw(t){
  }
  if(onlineBattle)paintOnlineBattle(camera);
  paintWingman(testLead);paintWingman(wingman);for(const escort of formationEscorts)paintWingman(escort);
- paintWingman(sereinCinema()?.escort??(['docked','launching','flight'].includes(capitalShip?.phase)?pendingCarrierSortie?.sereinEscort:null));
+ const leena=sereinLeenaTrafficCraft(!supplyZone&&capitalShip?.sereinReturnEscort,t);
+ if(leena)paintSupplyCivilianTraffic([leena],camera,false);
+ paintWingman(activeSereinEscort());
  if(!isCrossWatch()&&!(flightMode.simWatch&&fighterBattle)&&p&&!riftBroken.has(p)&&(!scaleFlyShips||scaleFlyShips.fighterSector===scaleFlyShips.sector)){const q=supplyZone?supplyLocal(supplyZone,p.x,p.y):null;
   const under=q&&q.x>supplyZone.inner&&q.x<supplyZone.outer&&Math.abs(q.y)<supplyZone.gateHalf;
   g.save();if(under)g.globalAlpha=.30;paintHover(missionDeparture?.craft??p,t);paintPlayerShield(t);g.restore();}
@@ -16611,7 +16723,7 @@ function tick(now){
   for(const r of rings)r.life-=dt;rings=rings.filter(visibleLife);
   for(const fx of clashBursts)fx.life-=dt;clashBursts=clashBursts.filter(visibleLife);
  }
- updateSereinFleetEscort(dt);
+ updateSereinFleetEscort(dt);updateSereinReturnEscort(dt);updateSereinLeenaTraffic();
  syncSereinCinemaAudio();
  if(cargoRecoverySession)updateCargoRecoveryHud();
  updateFlightPopulation();updateFleetReturnHud();updateSupplyHud();syncBattleTally();updateHangarEngineVisual();updateThruster();showShieldControl();syncWingmanCommands();updateCapitalHud();updateEscortHud();updateCustomRange();updateSurgeHud();updateWingRadio(dt);syncFlightView();updateResoluteDockHud();updateBlackwaterLandingHud();

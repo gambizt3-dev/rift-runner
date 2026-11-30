@@ -13,3 +13,17 @@ window.SereinAssets.makeFreighterLayers=image=>{
  });
  return {w,h,body,gear};
 };
+// One stable collection identifier without renaming the assets the game already consumes.
+{
+ const registry=window.SereinAssets;
+ const id='mission-1.serein-cargo-run';
+ const props=Object.freeze([...registry.props]);
+ const art=Object.freeze([...registry.art]);
+ const variants=Object.freeze([...registry.forkViews]);
+ const landingGear=Object.freeze({assetId:'serein.freighter.landing-gear',name:'Civ-Freighter · Landing gear',fromAssetId:'serein.freighter',behavior:'Separate retractable sprite layer'});
+ const generated=Object.freeze([landingGear]);
+ const assets=Object.freeze([...props,...art,...variants,...generated]);
+ registry.collections=Object.freeze({
+  [id]:Object.freeze({id,title:'Mission 1 · Serein Cargo Run',props,art,variants,generated,assets})
+ });
+}

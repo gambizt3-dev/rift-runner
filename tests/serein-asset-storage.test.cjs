@@ -21,3 +21,18 @@ test('cargo assets are grouped under Mission 1 and tab links and keys preserve t
  assert.match(js,/props\.forEach[\s\S]*art\.forEach/);
  assert.match(read('serein-assets.js'),/"id":"bay-worker","npcId":"npc22"/);
 });
+test('one collection contains all dock assets without changing existing asset IDs',()=>{
+ const box=vm.createContext({window:{}});vm.runInContext(read('serein-assets.js'),box);
+ const r=box.window.SereinAssets,id='mission-1.serein-cargo-run';
+ const c=r.collections[id];
+ assert.equal(Object.keys(r.collections).length,1);
+ assert.equal(c.id,id);
+ assert.deepEqual([...c.assets.slice(0,r.props.length)],[...r.props]);
+ const ids=new Set(c.assets.map(asset=>asset.assetId));
+ for(const group of [r.props,r.forkViews,r.art,c.generated])
+  for(const asset of group)assert.ok(ids.has(asset.assetId),asset.assetId);
+ assert.ok(c.assets.includes(r.props.find(a=>a.npcId==='npc22')));
+ assert.equal(c.generated[0].fromAssetId,'serein.freighter');
+ assert.match(read('serein-asset-storage.html'),/data-collection-id="mission-1\.serein-cargo-run"/);
+ assert.match(read('serein-asset-storage.js'),/collections\[missionPanel\.dataset\.collectionId\]/);
+});

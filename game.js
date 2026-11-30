@@ -3590,7 +3590,8 @@ function stageSupplyRun(gen,stamp){
  pendingCarrierSortie={mode:supplyFromBifrost()?atBifrost(supplyFlight):supplyFlight,title:station.name,check,failed:false,piloted:false,station,
   approach:{exitEdge,entryEdge:supplyOpposite[exitEdge],heading:Math.atan2(v[1],v[0])}};
  if(sereinStoryStation(pendingCarrierSortie)){
-  pendingCarrierSortie.sereinEscort=makeSereinEscort();warmSereinCinema();
+  pendingCarrierSortie.sereinEscort=makeSereinEscort();
+  pendingCarrierSortie.sereinGreeting={radioClock:0};warmSereinCinema();
  }
  syncArrivalControls();updateDuelReadout();return true;
 }
@@ -3741,10 +3742,11 @@ function paintStoryVoicePortrait(el,actor,clip,at){
  }
 }
 
-const sereinRadioLead=5.30,sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45,sereinEscortSrc='./serein-escort-radio.mp3';
+const sereinEscortScenes=window.RiftStoryBook?.chapters?.supply?.escortScenes;
+const sereinRadioSplit=sereinEscortScenes?.reveal.offset??1.96,sereinGreetingLead=sereinEscortScenes?.greeting.hold??2.18,sereinRadioLead=sereinEscortScenes?.reveal.hold??3.24,sereinDepartureSeconds=3.05,sereinArrivalSeconds=2.45,sereinEscortSrc='./serein-escort-radio.mp3';
 let sereinRadioAsset=null,sereinRadioPlayback=null,sereinRevealFx=null,sereinCockpitAsset=null,sereinCockpitPlayback=null;
 const sereinRevealArt=new Image();
-const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPortrait=document.getElementById('serein-escort-portrait');
+const sereinRadio=document.getElementById('serein-escort-radio'),sereinRadioPortrait=document.getElementById('serein-escort-portrait'),sereinRadioCopy=document.getElementById('serein-escort-copy');
 const sereinCockpit=document.getElementById('serein-cockpit-cinema');
 const sereinCockpitArt=document.getElementById('serein-cockpit-art');
 const sereinCockpitExterior=document.getElementById('serein-cockpit-exterior');
@@ -3794,7 +3796,7 @@ function syncSereinCockpit(cue){
  if(sereinCockpit&&sereinCockpit.hidden===visible)sereinCockpit.hidden=!visible;
  if(visible){
   const u=clamp(cue.clock/4.7,0,1);
-  sereinCockpit.style.setProperty('--serein-veil',String(Math.max(1-u*9,(u-.84)/.16,0)));
+  sereinCockpit.style.setProperty('--serein-veil',String(Math.max(1-u*9,cue.hold?0:(u-.84)/.16,0)));
   const v=motion?.matches?0:u;
   sereinCockpit.style.setProperty('--serein-out-x',(-5+17*v)+'px');
   sereinCockpit.style.setProperty('--serein-out-y',(-12*v)+'px');
@@ -3819,32 +3821,38 @@ function syncSereinCockpit(cue){
  }
 }
 function syncSereinCinemaAudio(){
- const cue=sereinCinema(),age=cue?.clock??Infinity,radioAge=cue?.radioClock??Infinity;
- const radioOpen=!!cue?.departing&&radioAge>=.16&&radioAge<sereinRadioLead&&state==='play'&&!document.hidden&&!routeParked;
+ const cue=sereinCinema(),age=cue?.clock??Infinity,greeting=!cue&&pendingCarrierSortie?.sereinGreeting;
+ const radioCue=cue?.departing?cue:greeting,radioAge=radioCue?.radioClock??Infinity,limit=greeting?sereinGreetingLead:sereinRadioLead;
+ const radioOpen=!!radioCue&&radioAge>=.16&&radioAge<limit&&state==='play'&&!document.hidden&&!routeParked;
  syncSereinCockpit(cue);
  if(sereinRadio)sereinRadio.hidden=!radioOpen;
+ if(radioOpen&&sereinRadioCopy){
+  const line=greeting?(sereinEscortScenes?.greeting.recordedText??'Freighter, escort here. Stay with me.'):(sereinEscortScenes?.reveal.recordedText??'Look ahead. That is Serein.');
+  if(sereinRadioCopy.textContent!==line)sereinRadioCopy.textContent=line;
+ }
  const audioOpen=radioOpen&&battleAudioOpen(),playing=sereinRadioPlayback;
- if(playing&&(!audioOpen||playing.cue!==cue||playing.context!==audio)){
+ if(playing&&(!audioOpen||playing.cue!==radioCue||playing.context!==audio)){
   sereinRadioPlayback=null;try{playing.source.stop();}catch{}
  }
- if(cue&&!cue.cockpit&&battleAudioOpen()){
+ if((radioCue||cue&&!cue.cockpit)&&battleAudioOpen()){
   prepareSereinEscort(audio);
-  if(audioOpen&&!cue.sounded){cue.sounded=true;playWingRadioStatic();}
-  if(!cue.departing&&!cue.revealPlayed&&age>=sereinDepartureSeconds+.12&&battleAudioOpen()&&pegasusRevealAsset?.context===audio&&pegasusRevealAsset.buffer){
+  if(audioOpen&&!radioCue.sounded){radioCue.sounded=true;playWingRadioStatic();}
+  if(cue&&!cue.departing&&!cue.revealPlayed&&age>=sereinDepartureSeconds+.12&&battleAudioOpen()&&pegasusRevealAsset?.context===audio&&pegasusRevealAsset.buffer){
    cue.revealPlayed=true;const source=audio.createBufferSource(),level=audio.createGain();
    source.buffer=pegasusRevealAsset.buffer;level.gain.value=.15;source.connect(level);level.connect(master);
    sereinRevealFx={source,context:audio};source.onended=()=>{source.disconnect();level.disconnect();if(sereinRevealFx?.source===source)sereinRevealFx=null;};source.start();
   }
-  const buffer=sereinRadioAsset?.context===audio?sereinRadioAsset.buffer:null,offset=radioAge-.16;
-  if(audioOpen&&!cue.voiceCompleted&&buffer&&offset>=0&&offset<buffer.duration-.04&&!sereinRadioPlayback){
-   const source=audio.createBufferSource(),level=audio.createGain(),voice={cue,context:audio,source,offset,at:audio.currentTime};
+  const buffer=sereinRadioAsset?.context===audio?sereinRadioAsset.buffer:null,offset=(greeting?0:sereinRadioSplit)+radioAge-.16;
+  const stopAt=greeting?sereinRadioSplit:buffer?.duration??0;
+  if(audioOpen&&!radioCue.voiceCompleted&&buffer&&offset>=0&&offset<stopAt-.04&&!sereinRadioPlayback){
+   const source=audio.createBufferSource(),level=audio.createGain(),voice={cue:radioCue,context:audio,source,offset,at:audio.currentTime};
    source.buffer=buffer;level.gain.value=.75;source.connect(level);level.connect(master);
-   source.onended=()=>{source.disconnect();level.disconnect();if(sereinRadioPlayback===voice){sereinRadioPlayback=null;cue.voiceCompleted=true;}};
-   sereinRadioPlayback=voice;source.start(0,offset);
+   source.onended=()=>{source.disconnect();level.disconnect();if(sereinRadioPlayback===voice){sereinRadioPlayback=null;radioCue.voiceCompleted=true;}};
+   sereinRadioPlayback=voice;source.start(0,offset,stopAt-offset);
   }
  }
  const escortVoice=sereinRadioPlayback;
- paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&escortVoice?.cue===cue&&escortVoice?'Serein-Escort-Radio.mp3':null,
+ paintStoryVoicePortrait(sereinRadioPortrait,'escort',radioOpen&&escortVoice?.cue===radioCue&&escortVoice?'Serein-Escort-Radio.mp3':null,
   escortVoice?escortVoice.offset+Math.max(0,escortVoice.context.currentTime-escortVoice.at):0);
  if(sereinRevealFx&&(!battleAudioOpen()||!supplyZone||sereinRevealFx.context!==audio)){const fx=sereinRevealFx;sereinRevealFx=null;try{fx.source.stop();}catch{}}
  const zone=supplyZone;
@@ -3863,17 +3871,26 @@ function warmSereinCinema(){
  if(sereinCockpitArt&&!sereinCockpitArt.getAttribute('src')){
   if(sereinCockpitPhone)sereinCockpitPhone.srcset='./serein-cockpit-portrait.webp';
   sereinCockpitArt.src='./serein-cockpit-wide.webp';
-  sereinCockpitExterior.src='./serein-cockpit-exterior.webp';
+  sereinCockpitExterior.src='./serein-donut-horizontal.webp';
  }
  prepareSupplyStationMusic(audio);prepareSereinEscort(audio);preparePegasusReveal(audio);prepareSereinCockpitAudio(audio);prepareSupplyStationArt();
 }
 function makeSereinEscort(){
- const escort=makeAlliedFighter(p.x+104,p.y-80,null,'escort','Pegasus · Rift-3 Escort',{...wingTestFit('rift-fighter'),hull:'rift-fighter'});
+ const spawn=capitalShip?berthWorld(capitalShip,-150,172):{x:p.x+104,y:p.y-80};
+ const escort=makeAlliedFighter(spawn.x,spawn.y,null,'escort','Pegasus · Rift-3 Escort',{...wingTestFit('rift-fighter'),hull:'rift-fighter'});
+ escort.aim=capitalShip?.aim??p.aim;
  escort.wingExhaust=.50;return escort;
 }
 function updateSereinFleetEscort(dt){
- const e=pendingCarrierSortie?.sereinEscort;
- if(!e||sereinCinema()||capitalShip?.phase!=='flight'||state!=='play'||dt<=0)return;
+ const sortie=pendingCarrierSortie,e=sortie?.sereinEscort,c=capitalShip;
+ if(!e||sereinCinema()||!c||state!=='play'||dt<=0||document.hidden)return;
+ const call=sortie.sereinGreeting;
+ if(call&&call.radioClock<sereinGreetingLead&&['docked','launching','flight'].includes(c.phase))
+  call.radioClock=Math.min(sereinGreetingLead,call.radioClock+dt);
+ if(c.phase==='docked'||c.phase==='launching'){
+  const slot=berthWorld(c,-150,172);e.x=slot.x;e.y=slot.y;e.aim=c.aim;return;
+ }
+ if(c.phase!=='flight')return;
  const aim=p.aim,dx=Math.cos(aim),dy=Math.sin(aim),f=-Math.expm1(-dt*3.2);
  e.x+=(p.x+dx*80-dy*104-e.x)*f;e.y+=(p.y+dy*80+dx*104-e.y)*f;
  e.aim+=headingDelta(e.aim,aim)*f;
@@ -7203,8 +7220,7 @@ function updateMissionBorder(dt){
  }
  if(sortie.sereinTransitCockpit){
   const cockpit=sortie.sereinTransitCockpit;
-  cockpit.clock+=dt;
-  if(cockpit.clock>=4.7)finishSereinTransitCockpit(sortie);
+  cockpit.clock=Math.min(3.8,cockpit.clock+dt);
   return;
  }
  const serein=sortie.sereinDeparture,leadShare=serein?.leadShare??0;
@@ -7234,7 +7250,7 @@ function updateMissionBorder(dt){
   if(serein&&sereinCockpitArt?.naturalWidth&&sereinCockpitExterior?.naturalWidth){
    // Show the existing full-screen parallax reveal before opening the destination map.
    sortie.sereinCockpitSeen=true;
-   sortie.sereinTransitCockpit={clock:0,cockpit:true};
+   sortie.sereinTransitCockpit={clock:0,cockpit:true,hold:true};
    stopThruster(true);
   }else{
    delete sortie.borderFlight;transferCarrierSortie(sortie);
@@ -15981,7 +15997,7 @@ function draw(t){
  }
  if(onlineBattle)paintOnlineBattle(camera);
  paintWingman(testLead);paintWingman(wingman);for(const escort of formationEscorts)paintWingman(escort);
- paintWingman(sereinCinema()?.escort??(capitalShip?.phase==='flight'?pendingCarrierSortie?.sereinEscort:null));
+ paintWingman(sereinCinema()?.escort??(['docked','launching','flight'].includes(capitalShip?.phase)?pendingCarrierSortie?.sereinEscort:null));
  if(!isCrossWatch()&&!(flightMode.simWatch&&fighterBattle)&&p&&!riftBroken.has(p)&&(!scaleFlyShips||scaleFlyShips.fighterSector===scaleFlyShips.sector)){const q=supplyZone?supplyLocal(supplyZone,p.x,p.y):null;
   const under=q&&q.x>supplyZone.inner&&q.x<supplyZone.outer&&Math.abs(q.y)<supplyZone.gateHalf;
   g.save();if(under)g.globalAlpha=.30;paintHover(missionDeparture?.craft??p,t);paintPlayerShield(t);g.restore();}

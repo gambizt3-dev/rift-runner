@@ -17,7 +17,7 @@
 <script src="blaster-sfx.js" defer></script>
 <script src="ballistic-sfx.js?v=13" defer></script>
 <script src="ballistic-burst-echo-sfx.js?v=2" defer></script>
-<script src="./story-book.js?v=serein-cargo-briefing-1" defer></script>
+<script src="./story-book.js?v=serein-escort-scenes-1" defer></script>
 <script src="./director-scenes.js?v=serein-shared-radio-1" defer></script>
 <script src="./pilot-missions.js?v=repair-pegasus-route-1" defer></script>
 <script src="wing-rendezvous.js?v=story-book-1" defer></script>
@@ -38,7 +38,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=3" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=foreground-audio-1" defer></script>
+<script src="game.js?v=serein-donut-hold-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -691,7 +691,7 @@
 #serein-escort-portrait{float:left;width:52px;height:52px;margin:0 10px 0 0;border:1px solid #527e93;border-radius:4px}
 #serein-escort-radio strong{display:block;color:#9be2ed;font-size:10px;letter-spacing:.14em;margin-bottom:4px}
 </style>
-<aside id="serein-escort-radio" role="status" aria-label="Escort communications" hidden><span class="story-voice-face" id="serein-escort-portrait" aria-hidden="true" hidden></span><strong>COMMS · NAVY ESCORT</strong>Freighter, escort here. Stay with me. Look ahead. That is Serein.</aside>
+<aside id="serein-escort-radio" role="status" aria-label="Escort communications" hidden><span class="story-voice-face" id="serein-escort-portrait" aria-hidden="true" hidden></span><strong>COMMS · NAVY ESCORT</strong><span id="serein-escort-copy"></span></aside>
 <aside class="docking-comms wing-radio" id="wing-radio" aria-label="Wing radio" hidden>
  <span class="docking-comms-portrait" aria-hidden="true"><img id="wing-radio-leena" data-src="./wing-comms-leena.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-tomas" data-src="./wing-comms-tomas.webp?v=193" alt="" width="256" height="256" decoding="async" hidden></span>
  <span id="wing-radio-caption" role="status" aria-atomic="true"></span>
@@ -1236,12 +1236,12 @@
 #serein-cockpit-art{display:block;width:100%;height:100%;object-fit:fill;clip-path:url(#serein-cockpit-window)}
 @media(max-aspect-ratio:4/5){
  #serein-cockpit-art{clip-path:none}
- #serein-cockpit-exterior{top:17%;height:49%;object-position:53% 48%;mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent)}
+ #serein-cockpit-exterior{top:27%;height:auto;aspect-ratio:20/9;object-fit:contain;object-position:center;mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent)}
 }
 #serein-cockpit-cinema::after{content:"";position:absolute;z-index:1;inset:0;background:#071015;opacity:var(--serein-veil,1);pointer-events:none}
 #serein-cockpit-caption{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 24px);font:600 11px system-ui;letter-spacing:.17em;color:#d6f1f5;text-shadow:0 1px 8px black}
-#serein-cockpit-skip{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 12px);min-height:44px;background:#07151ee8;border:1px solid #86bdcb;border-radius:8px;padding:0 13px;color:#effaff;font:600 13px system-ui}
+#serein-cockpit-skip{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);min-height:44px;background:#07151ee8;border:1px solid #86bdcb;border-radius:8px;padding:0 13px;color:#effaff;font:600 13px system-ui}
 </style>
-<section id="serein-cockpit-cinema" aria-label="Serein approach from inside the cockpit" role="dialog" aria-modal="true" hidden><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="serein-cockpit-window" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" d="M0 0H1V1H0Z M.161 .078 Q.271 .045 .546 .061 L.810 .088 Q.898 .118 .915 .181 L.839 .596 Q.796 .706 .696 .693 Q.541 .699 .408 .709 Q.305 .756 .244 .722 Q.154 .678 .087 .180 Q.106 .106 .161 .078 Z"/></clipPath></defs></svg><img id="serein-cockpit-exterior" alt="The Serein spaceport fills the freighter’s front windows"><picture id="serein-cockpit-layer"><source id="serein-cockpit-phone" media="(max-aspect-ratio:4/5)"><img id="serein-cockpit-art" alt=""></picture><span id="serein-cockpit-caption">SEREIN SPACEPORT</span><button type="button" id="serein-cockpit-skip">Skip</button></section>
+<section id="serein-cockpit-cinema" aria-label="Serein approach from inside the cockpit" role="dialog" aria-modal="true" hidden><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="serein-cockpit-window" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" d="M0 0H1V1H0Z M.161 .078 Q.271 .045 .546 .061 L.810 .088 Q.898 .118 .915 .181 L.839 .596 Q.796 .706 .696 .693 Q.541 .699 .408 .709 Q.305 .756 .244 .722 Q.154 .678 .087 .180 Q.106 .106 .161 .078 Z"/></clipPath></defs></svg><img id="serein-cockpit-exterior" alt="The Serein spaceport fills the freighter’s front windows"><picture id="serein-cockpit-layer"><source id="serein-cockpit-phone" media="(max-aspect-ratio:4/5)"><img id="serein-cockpit-art" alt=""></picture><span id="serein-cockpit-caption">SEREIN SPACEPORT</span><button type="button" id="serein-cockpit-skip">Continue</button></section>
 </body>
 </html>

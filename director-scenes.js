@@ -183,7 +183,15 @@ function cargoBriefingScene(source=root.RiftStoryBook?.chapters?.supply?.cargoBr
      cue.when||cue.after?.length||cue.at!==undefined&&cue.at!==0)throw Error('Invalid cargo worker briefing.');
  return scene;
 }
-const api={cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues,
+const escortSceneIds=new Set(['serein-escort-greeting','serein-escort-reveal']);
+function escortScene(which,book=root.RiftStoryBook){
+ const cue=book?.chapters?.supply?.escortScenes?.[which];
+ if(!cue||!escortSceneIds.has(cue.id))throw Error('Escort scene not available');
+ return validate({id:cue.id,title:cue.title,kind:'intercom',revision:1,recordingScript:cue.text,escortBackdrop:cue.art,
+  cast:{'navy-escort':{name:'Pegasus Rift-3 Escort',voice:'Navy Escort'}},
+  events:[{id:'escort-line',type:'dialogue',speaker:'navy-escort',text:cue.recordedText,recording:cue.recording,recordingOffset:cue.offset,duration:cue.end-cue.offset}]});
+}
+const api={escortScene,escortSceneIds,cast,templates,audioCues,author,validate,runner,receiver,lines,actor,rallyId,rallyScene,rallyCues,
  sereinId,sereinCue,sereinBeat,sereinScene,cargoBriefingId,cargoBriefingScene};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.RiftDirector=api;
 })(globalThis);

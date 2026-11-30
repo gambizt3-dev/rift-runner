@@ -115,6 +115,10 @@
     },
     "supply": {
       "title": "Supply Run",
+      "escortScenes": {
+        "greeting": {"id":"serein-escort-greeting","title":"Pegasus · Escort check-in","text":"Freighter, escort here. Stay with me. I’ll be escorting you to Serein Resupply Station.","recordedText":"Freighter, escort here. Stay with me.","recording":"serein-escort-radio.mp3","offset":0,"end":1.96,"hold":2.18},
+        "reveal": {"id":"serein-escort-reveal","title":"Serein · Look ahead","text":"Look ahead. That’s Serein.","recordedText":"Look ahead. That is Serein.","recording":"serein-escort-radio.mp3","offset":1.96,"end":4.937,"hold":3.24,"art":"serein-donut-horizontal.webp"}
+      },
       "cargoBriefing": {
         "id": "serein-cargo-briefing",
         "revision": 1,

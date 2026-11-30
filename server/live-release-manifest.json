@@ -1493,6 +1493,11 @@
       "encoding": "raw",
       "sha256": "42f3396895daa6469dd49e1249f8b6b1a290b27cab96f73025a659ea0c729742"
     },
+    "/serein-donut-horizontal.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1ff2632c989179d29cb7f12d96cfc547818ef5dfba76f621c18243114f552286"
+    },
     "/serein-dock-platform-layer.webp": {
       "type": "image/webp",
       "encoding": "raw",

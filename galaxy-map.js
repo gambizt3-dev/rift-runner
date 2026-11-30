@@ -1248,7 +1248,7 @@
  const supplyRead=get('supply-chart-listen'),supplyReadControls=get('supply-chart-controls'),supplySkip=get('supply-chart-continue'),speech=window.speechSynthesis;
  const chapter=window.RiftStoryBook?.chapters?.supply;
  const canSpeak=!!speech&&typeof SpeechSynthesisUtterance==='function';
- let callAudio=null,callSpeech=null;
+ let callAudio=null,callSpeech=null,closeSupplyWake=null;
  function stopSupplyCall(){
   if(callAudio){callAudio.pause();callAudio=null;}
   if(callSpeech){callSpeech=null;speech.cancel();}
@@ -1318,7 +1318,7 @@
  }
  function advanceSupply(now,mission){
   if(!mission||mission.victoryAt){
-   if(supplyScene){stopSupplyCall();supplyScene=null;supplyTarget=null;supplyBrief.hidden=true;supplyAction.hidden=true;}
+   if(supplyScene){closeSupplyWake?.();closeSupplyWake=null;stopSupplyCall();supplyScene=null;supplyTarget=null;supplyBrief.hidden=true;supplyAction.hidden=true;}
    return;
   }
   const origin=supplyPose();
@@ -1347,7 +1347,14 @@
      supplyChartText.textContent=bishop?'Bishop: Plot a course for '+supplyTarget.name+'. Once Pegasus arrives, take the Civ-Freighter in for metal and He-3.':
       'Admiral Adaline: Set course for '+supplyTarget.name+'. Once Bifrost is on station, take the freighter in and bring our supplies home.';
     }
-    if(bishop)speakSupply();
+    if(bishop){
+     const proceed=()=>{if(supplyScene===scene){scene.skipAudio=true;stopSupplyCall();}};
+     closeSupplyWake=window.RiftStoryWake?.({
+      title:'Briefing from Admiral Bishop',detail:'Tap once to start the Galaxy Map briefing.',
+      wake:()=>{if(supplyScene===scene)speakSupply();},skip:proceed
+     });
+     if(!closeSupplyWake){scene.voiceState='blocked';supplyRead.hidden=false;supplySkip.hidden=false;}
+    }
    }else if(scene.phase==='call'&&supplyPanDue(scene,now)){
     const x=cameraX,y=cameraY;
     scene.phase='pan';scene.at=now;
@@ -1373,7 +1380,13 @@
   if(supplyScene?.phase!=='call')return;
   supplyScene.skipAudio=true;stopSupplyCall();supplySkip.hidden=true;
  });
- window.addEventListener('pagehide',()=>{if(supplyStory)stopSupplyCall();});
+ window.addEventListener('pagehide',()=>{if(supplyStory){closeSupplyWake?.();closeSupplyWake=null;stopSupplyCall();}});
+ window.addEventListener('pageshow',event=>{
+  if(!event.persisted||supplyScene?.phase!=='call'||adalineSupply())return;
+  supplyScene.voiceState='blocked';
+  if(supplyRead)supplyRead.hidden=false;
+  if(supplySkip)supplySkip.hidden=false;
+ });
  supplyGo?.addEventListener('click',()=>{
   const mission=supplyOrder(),target=supplyTarget;
   const origin=supplyPose();

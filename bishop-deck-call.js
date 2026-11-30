@@ -4,7 +4,7 @@
  if(!card||!message)return;
  const call=window.RiftStoryBook?.chapters?.starter?.call;
  if(!call)return;
- const {eventId,cueOffsetMs:cueMs,ringAtMs:ringCues}=call;
+ const {eventId,cueOffsetMs:cueMs}=call;
  card.setAttribute('aria-label','Mission intercom: '+call.caller);
  const photo=card.querySelector('img'),name=card.querySelector('.mission-intercom-name');
  if(photo)photo.src=call.portrait;
@@ -22,8 +22,8 @@
  });
  window.addEventListener('rift:intercomevent',refreshGuide);
  window.addEventListener('focus',refreshGuide);
- let audio=null,voiceBuffer=null,voiceNode=null,voiceToken=0,voicePending=false,played=false;
- let shown=null,timer=null,ringTimers=[],signoffTimer=null,hideTimer=null;
+ let audio=null,voiceBuffer=null,voiceNode=null,voiceToken=0,voicePending=false,played=false,voiceArmed=false;
+ let shown=null,timer=null,signoffTimer=null,hideTimer=null,closeWake=null;
  const introText=call.text;
  function soundOn(){
   try{return localStorage.getItem('rift-runner.sound.v1')!=='off';}catch{return true;}
@@ -48,17 +48,6 @@
    return audio;
   }catch{return null;}
  }
- function playRing(){
-  const ctx=unmuteComms();if(!ctx||ctx.state!=='running')return;
-  const start=ctx.currentTime+.012;
-  for(const [offset,hz,duration] of [[0,702,.115],[.07,880,.12],[.245,702,.115],[.315,932,.14]]){
-   const at=start+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='sine';osc.frequency.setValueAtTime(hz,at);
-   gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(.11,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-   osc.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();};
-   osc.start(at);osc.stop(at+duration+.005);
-  }
- }
  function eligible(){
   const requested=new URLSearchParams(location.search).get('vessel');
   if((requested&&requested!==call.vessel)||(window.RiftVessel?.id&&window.RiftVessel.id!==call.vessel))return null;
@@ -74,17 +63,18 @@
 
  function cancelCues(){
   clearTimeout(timer);timer=null;
-  for(const id of ringTimers)clearTimeout(id);
-  ringTimers=[];
+
  }
  function stopVoice(){
   voiceToken++;voicePending=false;
   if(voiceNode){const node=voiceNode;voiceNode=null;node.onended=null;try{node.stop();}catch{}node.disconnect();}
  }
  function hideCall(){
+  if(closeWake?.())shown=null;
+  closeWake=null;
   clearTimeout(signoffTimer);clearTimeout(hideTimer);
   if(eventTimer!==null){clearTimeout(eventTimer);eventTimer=null;if(!window.RiftMissions?.intercomEvent?.(eventId))shown=null;}
-  stopVoice();card.hidden=true;card.removeAttribute('data-phase');message.textContent='';
+  voiceArmed=false;stopVoice();card.hidden=true;card.removeAttribute('data-phase');message.textContent='';
  }
  function signOffAfter(ms){
   clearTimeout(signoffTimer);
@@ -114,7 +104,7 @@
   if(!ev.isTrusted)return;
   const key=eligible();if(!key)return;
   if(shown!==key)unmuteComms();
-  else if(!card.hidden&&!played&&card.dataset.phase==='receive'&&!window.RiftMissions.starterBriefed?.())void playVoice(unmuteComms(),true);
+  else if(voiceArmed&&!card.hidden&&!played&&card.dataset.phase==='receive'&&!window.RiftMissions.starterBriefed?.())void playVoice(unmuteComms(),true);
  }
  window.addEventListener('pointerdown',unlockFromInput,{passive:true});
  window.addEventListener('pointerup',unlockFromInput,{passive:true});
@@ -127,12 +117,6 @@
   if(!card.hidden&&key!==shown)hideCall();
   if(!soundOn()||window.RiftMissions.starterBriefed?.())stopVoice();
   if(shown===key)return;
-  for(const delay of ringCues)ringTimers.push(setTimeout(()=>{
-   if(!document.hidden&&eligible()===key&&shown!==key){
-    playRing();
-    if(audio&&soundOn()&&!window.RiftMissions.starterBriefed?.())loadVoice(audio).catch(()=>{});
-   }
-  },delay));
   timer=setTimeout(()=>{
    timer=null;if(document.hidden||eligible()!==key||shown===key)return;
    shown=key;played=false;
@@ -140,16 +124,26 @@
    const objective=briefed?missions.starterObjective?.():null;
    card.dataset.phase='receive';card.hidden=false;
    message.textContent=briefed?('Admiral Bishop: '+(objective?.label??'Your assignment is still open.')):introText;
-   signOffAfter(call.noVoiceHoldMs);
-   if(!briefed&&!missions.intercomEvent?.(eventId)){
-    const character=missions.intercomCharacter?.();
-    if(character)eventTimer=setTimeout(()=>{
-     eventTimer=null;
-     if(!document.hidden&&eligible()===key&&shown===key)missions.triggerIntercomEvent?.(eventId,character);
-     refreshGuide();
-    },cueMs);
-   }
-   if(!briefed&&soundOn())void playVoice(unmuteComms());
+   let begun=false;
+   const begin=voiced=>{
+    if(begun||shown!==key||document.hidden||eligible()!==key)return;
+    begun=true;voiceArmed=voiced;
+    signOffAfter(call.noVoiceHoldMs);
+    if(!briefed&&!missions.intercomEvent?.(eventId)){
+     const character=missions.intercomCharacter?.();
+     if(character)eventTimer=setTimeout(()=>{
+      eventTimer=null;
+      if(!document.hidden&&eligible()===key&&shown===key)missions.triggerIntercomEvent?.(eventId,character);
+      refreshGuide();
+     },cueMs);
+    }
+    if(voiced&&!briefed&&soundOn())void playVoice(unmuteComms(),true);
+   };
+   if(!briefed)closeWake=window.RiftStoryWake?.({
+    title:'Incoming call from Admiral Bishop',detail:'Tap once to answer the intercom.',
+    wake:()=>begin(true),skip:()=>begin(false)
+   });
+   if(!closeWake)begin(false);
   },call.openAtMs);
  }
  window.addEventListener('storage',e=>{if(e.key?.startsWith('rift-runner.intercom-event.v1.')){refreshGuide();return;}if(!e.key||['rift-runner.pilot-profile.v1','rift-runner.character-generation.v1','rift-runner.starter-briefing.v1','rift-runner.mission-log.v1','rift-runner.hull-owned.v1','rift-runner.ship-build.v1','rift-runner.sound.v1'].includes(e.key))schedule();});

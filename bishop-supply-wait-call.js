@@ -4,7 +4,7 @@
  const query=new URLSearchParams(location.search),vessel=query.get('vessel');
  const isHangar=location.pathname.endsWith('/index.html')||location.pathname.endsWith('/');
  if(!mission?.claimSupplyWaitCall||!config||(vessel&&vessel!=='rift-carrier')||(isHangar&&query.get('hangar')!=='carrier'))return;
- let card=null,button=null,audio=null,ctx=null,phase='idle',token=0,cleanup=null,shownOrder=null;
+ let card=null,button=null,audio=null,ctx=null,phase='idle',token=0,cleanup=null,shownOrder=null,closeWake=null;
  const speech=window.speechSynthesis,canSpeak=!!speech&&typeof SpeechSynthesisUtterance==='function';
  const soundOn=()=>{try{return localStorage.getItem('rift-runner.sound.v1')!=='off';}catch{return true;}};
  if(config.audio){audio=new Audio(config.audio);audio.preload='none';}
@@ -12,20 +12,12 @@
   if(document.hidden||!soundOn()||!mission.getSupply()?.queuedAt)return;
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){ctx??=new C();if(ctx.state!=='running')ctx.resume().catch(()=>{});}}catch{}
  }
- function ring(){
-  if(!soundOn()||ctx?.state!=='running')return;
-  for(const offset of [0,.46])for(const [delta,hz] of [[0,702],[.08,880]]){
-   const at=ctx.currentTime+offset+delta+.015,osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.frequency.value=hz;gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.10,at+.013);
-   gain.gain.exponentialRampToValueAtTime(.001,at+.13);osc.connect(gain);gain.connect(ctx.destination);
-   osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+.14);
-  }
- }
  function mount(){
   const host=document.querySelector('#hangar-loadout-screen[open],#freighter-cockpit-view[open]')??document.querySelector('#hangar[open]')??document.body;
   if(card?.parentElement!==host)host.append(card);
  }
  function stop(){
+  closeWake?.();closeWake=null;
   token++;clearTimeout(cleanup);cleanup=null;
   if(audio){audio.pause();audio.onended=null;audio.onerror=null;}else if(phase==='playing')speech?.cancel();
   card?.remove();card=null;button=null;phase='idle';shownOrder=null;
@@ -57,18 +49,28 @@
   const name=document.createElement('strong');name.textContent='Admiral Bishop';
   button=document.createElement('button');button.type='button';button.textContent='🔊';button.title='Play intercom';button.setAttribute('aria-label','Play Bishop’s intercom');button.hidden=true;
   const frame=document.createElement('span');frame.className='radio-signal-portrait';frame.append(photo);
-  button.addEventListener('click',()=>{unlock();voice();});card.append(frame,name,button);mount();ring();
-  setTimeout(()=>{if(token!==id||!card)return;phase='ready';button.hidden=!soundOn()||(!audio&&!canSpeak);fadeAfter(10000);voice();},980);
+  const begin=voiced=>{
+   if(token!==id||!card)return;
+   if(!mission.claimSupplyWaitCall(mission.generation(),order.acceptedAt,Date.now())){stop();return;}
+   phase='ready';button.hidden=!soundOn()||(!audio&&!canSpeak);
+   if(voiced){unlock();voice();}else stop();
+  };
+  button.addEventListener('click',()=>{unlock();voice();});card.append(frame,name,button);mount();
+  closeWake=window.RiftStoryWake?.({
+   title:'Incoming call from Admiral Bishop',detail:'Tap once to hear the Supply Run update.',
+   wake:()=>begin(true),skip:()=>begin(false)
+  });
+  if(!closeWake)begin(false);
  }
  function tick(){
   const m=mission.getSupply(),now=Date.now(),eta=mission.supplyEta(m,now);
   if(card){
-   if(document.hidden||m?.acceptedAt!==shownOrder){stop();return;}
+   if(document.hidden||m?.acceptedAt!==shownOrder||phase==='ring'&&eta?.arrived){stop();return;}
    mount();return;
   }
   if(!m||document.hidden||!eta||eta.arrived||!m.voyage||m.waitCallAt||now-m.queuedAt<config.waitMs||
    (isHangar&&!document.querySelector('#hangar[open],#hangar-loadout-screen[open],#freighter-cockpit-view[open]')))return;
-  if(mission.claimSupplyWaitCall(mission.generation(),m.acceptedAt,now))openCall(m);
+  openCall(m);
  }
  window.addEventListener('pointerdown',unlock,{passive:true});window.addEventListener('keydown',unlock);
  window.addEventListener('pagehide',stop);window.addEventListener('pageshow',tick);

@@ -47,13 +47,16 @@ test('Leena warns on the return flight before a temporary port-side spawn passes
  const cx=vm.createContext({flightMode:{supplyRun:true},capitalShip:ship,supplyZone:{},elapsed:15,state:'play',
   p:{x:450,y:450,vx:71,vy:45},arena:{left:0,right:1200,top:0,bottom:1200},cargoBayOn:()=>false,
   document:{hidden:false,getElementById:()=>card},civilianFreighter:{id:'civ'},smoothBerth:x=>Math.min(1,Math.max(0,x)),
-  landingRequest:null,supplyDockVoice:null
+  landingRequest:null,supplyDockVoice:null,battleAudioOpen:()=>true,
+  readySupplyRadio:()=>({buffer:cx.audioReady?{}:null}),window:{},master:{},
+  playPreparedSupplyRadio:(src,finish)=>{a.equal(src,'./serein-leena-pegasus-load.mp3');cx.voiceEnd=finish;return {duration:5.799125,pause(){}};}
  });
  const run=s=>vm.runInContext(s,cx);
  run(slice('const leenaTrafficCard=','function activeSereinEscort'));
  run('updateSereinLeenaTraffic()');a.equal(actor.leena,undefined);
  run('supplyZone=null;updateSereinLeenaTraffic()');a.equal(actor.leena,undefined,'Tessa still on the channel');
- run('elapsed=20;updateSereinLeenaTraffic()');a.equal(card.hidden,false);a.match(copy.textContent,/Heads up, freighter/);
+ run('elapsed=20;updateSereinLeenaTraffic()');a.equal(card.hidden,true,'wait briefly for voice');a.equal(actor.leena,undefined);
+ cx.audioReady=true;run('updateSereinLeenaTraffic()');a.equal(card.hidden,false);a.ok(actor.leena.audio);a.ok(actor.leena.warnUntil>25.79);a.match(copy.textContent,/Heads up, freighter/);
  a.doesNotMatch(copy.textContent,/Leena/); const {x,y,dx,dy}=actor.leena;const px=x-cx.p.x,py=y-cx.p.y;
  a.ok(Math.abs(px*dx+py*dy-180)<1e-8);a.ok(Math.abs(px*dy-py*dx-91)<1e-8);
  const early=run('sereinLeenaTrafficCraft(capitalShip.sereinReturnEscort,20.4)'),late=run('sereinLeenaTrafficCraft(capitalShip.sereinReturnEscort,23)');

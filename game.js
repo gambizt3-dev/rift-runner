@@ -4018,7 +4018,13 @@ function updateSereinReturnEscort(dt){
 }
 const leenaTrafficCard=document.getElementById('serein-leena-traffic');
 const leenaTrafficLine='Heads up, freighter. Give me a little room on your port side. I’m headed to Serein for the next Pegasus load.';
-const leenaTrafficClip=null; // Set to the matching recorded line when available.
+const leenaTrafficClip='./serein-leena-pegasus-load.mp3';
+function leenaTrafficVoiceReady(actor){
+ if(!battleAudioOpen())return true;
+ if(readySupplyRadio(leenaTrafficClip)?.buffer)return true;
+ actor.leenaVoiceDeadline??=elapsed+1.4;
+ return elapsed>=actor.leenaVoiceDeadline;
+}
 function updateSereinLeenaTraffic(){
  const z=flightMode.supplyRun&&!supplyZone&&capitalShip?.phase==='flight'?capitalShip.sereinReturnEscort:null;
  const active=state==='play'&&z&&elapsed>=z.leenaReadyAt&&!document.hidden;
@@ -4027,7 +4033,7 @@ function updateSereinLeenaTraffic(){
   const tessaHasTheChannel=farewell&&!farewell.closed&&(elapsed<farewell.replyAt||farewell.resumeOffset!==undefined);
   const speed=Math.hypot(p.vx,p.vy),dx=p.vx/speed,dy=p.vy/speed;
   const x=p.x+dx*180+dy*91,y=p.y+dy*180-dx*91;
-  if(!tessaHasTheChannel&&x>=arena.left+22&&x<=arena.right-22&&y>=arena.top+22&&y<=arena.bottom-22){
+  if(!tessaHasTheChannel&&x>=arena.left+22&&x<=arena.right-22&&y>=arena.top+22&&y<=arena.bottom-22&&leenaTrafficVoiceReady(z)){
    const pass=z.leena={x,y,dx,dy,at:elapsed,warnUntil:elapsed+4.8,until:elapsed+13,audio:null};
    if(leenaTrafficClip){
     const voice=playPreparedSupplyRadio(leenaTrafficClip,()=>{pass.audio=null;});

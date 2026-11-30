@@ -12,7 +12,7 @@ for(const voice of ['male','female',undefined])test('Serein flight radio respect
   syncSereinCockpit(shot){g.shot=shot},paintStoryVoicePortrait(){},sereinStoryStation:()=>true};
  g.globalThis=g.window;const ctx=vm.createContext(g);vm.runInContext(book,ctx);
  vm.runInContext(slice('const sereinEscortScenes=','const sereinPilotFraction=')+
-  'const sereinRadioAssets=new Map(sereinBanterFrames.flatMap(x=>x.recordings?Object.values(x.recordings).map(id=>[id,{context:audio,buffer:{id,duration:2.43}}]):x.recording?[[x.recording,{context:audio,buffer:{id:x.id,duration:x.end+.02}}]]:[]));'+
+  'const sereinRadioAssets=new Map(sereinBanterFrames.flatMap(x=>x.recordings?Object.values(x.recordings).map(id=>[id,{context:audio,buffer:{id,duration:id.includes("piece-of-cake")?1.49:2.43}}]):x.recording?[[x.recording,{context:audio,buffer:{id:x.id,duration:x.end+.02}}]]:[]));'+
   slice('function syncSereinCinemaAudio()','function warmSereinCinema()'),ctx);
  const run=()=>vm.runInContext('syncSereinCinemaAudio()',ctx);
  g.pendingCarrierSortie={sereinGreeting:{radioClock:5.80},sereinRendezvous:{clock:.4},sereinBanterPilot:{callsign:'Aya',src:'pilot.png',voice}};
@@ -20,7 +20,8 @@ for(const voice of ['male','female',undefined])test('Serein flight radio respect
  g.pendingCarrierSortie.sereinRendezvous.clock=2.72;run();assert.match(copy.textContent,/plenty of room/);assert.equal(pface.hidden,true);assert.equal(plays.at(-1)[0],'serein-escort-rendezvous-ack');
  run();assert.equal(plays.length,voice?2:1);
  g.scene={departing:true,clock:0,radioClock:23.7,exteriorShot:{clock:23.54}};
- run();assert.equal(copy.textContent,'Piece of cake.');assert.equal(copy.hidden,false);assert.equal(speaker.textContent,'COMMS · Aya');assert.equal(plays.length,voice?2:1);
- g.scene.radioClock=27.02;run();assert.match(copy.textContent,/once you’re parked/);assert.equal(plays.at(-1)[0],'serein-escort-parked-tag');assert.equal(plays.length,voice?3:2);
- g.scene.radioClock=29.00;run();assert.equal(indicator.hidden,true);assert.equal(plays.length,voice?3:2);
+ run();assert.equal(copy.textContent,'Piece of cake.');assert.equal(copy.hidden,voice==='female');assert.equal(speaker.textContent,'COMMS · Aya');
+ assert.deepEqual(plays.slice(voice?2:1).map(x=>x[0]),voice==='female'?['serein-player-piece-of-cake-female.mp3']:[]);
+ g.scene.radioClock=26;run();assert.equal(indicator.hidden,true);assert.equal(plays.length,voice==='female'?3:voice?2:1);
+ g.scene.radioClock=29;run();assert.equal(indicator.hidden,true);assert.ok(!plays.some(x=>x[0]==='serein-escort-parked-tag'));
 });

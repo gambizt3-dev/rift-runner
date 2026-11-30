@@ -252,6 +252,14 @@ const GALAXY_RESUPPLY_PORTS=[GALAXY_PORT,{id:'lyren-resupply',name:'Lyren Resupp
 const galaxyPortOrderRead="SELECT json_extract(model,'$.portOrders') AS orders FROM rift_shared_flight WHERE battle_id='blackwake'";
 const galaxyPortOrdersRead="SELECT revision,model FROM rift_shared_flight WHERE battle_id='blackwake'";
 const galaxyPortOrdersSave="UPDATE rift_shared_flight SET revision=revision+1,model=?1 WHERE battle_id='blackwake' AND revision=?2 RETURNING revision";
+// These are Pegasus's original full stocks in migration 011, not inferred from
+// its current balance. Other carriers need explicitly designed capacities.
+const GALAXY_CARRIER_STOCK_CAPACITY={'rift-carrier':{he3:300,metals:400}};
+const galaxyReadCapitalStock="SELECT he3,metals FROM rift_capital_resources WHERE vessel_id=?1";
+const galaxyRefillCapitalStock=`UPDATE rift_capital_resources
+ SET he3=max(he3,?2),metals=max(metals,?3)
+ WHERE vessel_id=?1 AND EXISTS
+ (SELECT 1 FROM rift_shared_flight WHERE battle_id='blackwake' AND revision=?4)`;
 function galaxyReactivePortOrder(sample,now,offset=0){
  const threshold=now+100000;
  let t=threshold-1;
@@ -311,25 +319,49 @@ async function tickGalaxyPortOrders(env,now,rosterSummary){
    const model=JSON.parse(row.model),health=rosterSummary(model,now);
    const orders=model.portOrders??={};
    let changed=false;
+   const refills=[];
    for(const id of [GALAXY_ID,BIFROST_ID]){
     const current=orders[id]??{offset:0};
     if(current.turn){
      const end=current.turn.entry+galaxyReactiveDelay(current.turn);
+     const readyAt=current.turn.entry+current.turn.travel+GALAXY_PORT_MIN;
+     if(current.turn.refillStocks&&!current.stockRefilled&&now>=readyAt){
+      const cap=GALAXY_CARRIER_STOCK_CAPACITY[id];
+      if(!cap||typeof db.batch!=='function')continue;
+      refills.push(db.prepare(galaxyRefillCapitalStock).bind(id,cap.he3,cap.metals,row.revision));
+      orders[id]={...current,stockRefilled:true};
+      changed=true;
+     }
      if(now<end)continue;
      orders[id]={offset:current.offset+galaxyReactiveDelay(current.turn)};
      changed=true;continue; // don't queue another visit in the same tick
     }
     const h=health[id];
-    if(!h||h.available>Math.floor(h.capacity/4)||h.deployed>0||
+    if(!h||h.deployed>0||
        model.status==='running'&&now<model.end&&model.players?.some(p=>p.ship.vessel===id&&p.ship.hp>0&&now-p.touchedAt<30000))continue;
+    const cap=GALAXY_CARRIER_STOCK_CAPACITY[id];
+    let lowStock=false;
+    if(cap&&typeof db.batch==='function'){
+     try{
+      const stock=await db.prepare(galaxyReadCapitalStock).bind(id).first();
+      lowStock=!!(stock&&stock.he3<=cap.he3/4&&stock.metals<=cap.metals/4);
+     }catch{/* Preserve fleet readiness routing on deployments without migration 011. */}
+    }
+    if(!lowStock&&h.available>Math.floor(h.capacity/4))continue;
     const anchor=await db.prepare(galaxyRead).bind(id).first();
     if(!anchor||anchor.model_version!==GALAXY_VERSION)continue;
     const plan=galaxyPlan(anchor.seed,id),sample=t=>galaxyPortSample(plan,anchor.epoch_ms,t,id);
     const turn=galaxyReactivePortOrder(sample,now,current.offset);
-    if(turn){orders[id]={offset:current.offset,turn};changed=true;}
+    if(turn){orders[id]={offset:current.offset,turn:lowStock?{...turn,refillStocks:true}:turn};changed=true;}
    }
    if(!changed)return false;
-   if(await db.prepare(galaxyPortOrdersSave).bind(JSON.stringify(model),row.revision).first())return true;
+   const save=db.prepare(galaxyPortOrdersSave).bind(JSON.stringify(model),row.revision);
+   if(refills.length){
+    // D1 executes batches transactionally. A stale revision changes neither
+    // the stock nor the completion flag; a retry cannot grant a second refill.
+    const results=await db.batch([...refills,save]);
+    if(results.at(-1)?.results?.length)return true;
+   }else if(await save.first())return true;
   }
  }catch{}
  return false;

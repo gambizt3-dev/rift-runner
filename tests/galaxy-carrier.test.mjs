@@ -10,9 +10,17 @@ const endpoint=(method='GET',path=GALAXY_PATH)=>new Request('https://rift-runner
 const epoch=1795449600000;
 function setup(t,filename=':memory:',initialize=true){
  const db=new DatabaseSync(filename);
- const binding={reads:0,attempts:0,writes:0,prepare(query){
+ const binding={reads:0,attempts:0,writes:0,async batch(statements){
+  db.exec('BEGIN');
+  try{
+   const result=statements.map(stmt=>stmt.batchExecute());
+   db.exec('COMMIT');
+   return result;
+  }catch(e){db.exec('ROLLBACK');throw e;}
+ },prepare(query){
   const statement=db.prepare(query);
   return {async first(){binding.reads++;return statement.get()??null;},bind(...args){return {
+   batchExecute(){return {results:statement.all(Object.fromEntries(args.map((arg,i)=>[String(i+1),arg])))};},
    async first(){binding.reads++;return statement.get(Object.fromEntries(args.map((arg,i)=>[String(i+1),arg])))??null;},
    async run(){
     binding.attempts++;
@@ -195,4 +203,44 @@ test('low pilots dispatch only the affected carrier to the closest station and p
  const compact=read().portOrders['rift-carrier'];
  assert.equal(compact.turn,undefined);
  assert.deepEqual(galaxyOrderedSample(base,end,compact),galaxyOrderedSample(base,end,order));
+});
+
+test('Pegasus needs both stocks at or below 25%; its guarded detour restocks only once',async t=>{
+ const {tickGalaxyPortOrders,galaxyPortSample,galaxyReactivePortOrder}=await import('../server/galaxy-carrier.mjs');
+ const s=setup(t);
+ for(const name of ['008_shared_flight','011_capital_resources']){
+  s.db.exec(readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8'));
+ }
+ s.db.prepare("INSERT INTO rift_shared_flight(battle_id,revision,model) VALUES('blackwake',1,'{}')").run();
+ const seed=s.row(),plan=galaxyPlan(seed.seed),base=t=>galaxyPortSample(plan,seed.epoch_ms,t);
+ let now=Date.parse('2026-11-25T12:20:00Z');
+ while(!galaxyReactivePortOrder(base,now))now+=60000;
+ const roster=(deployed=0)=>()=>({'rift-carrier':{available:15,deployed,capacity:15},bifrost:{available:15,deployed:0,capacity:15}});
+ const set=s.db.prepare('UPDATE rift_capital_resources SET he3=?,metals=?');
+ const stock=()=>({...s.db.prepare('SELECT he3,metals,credits FROM rift_capital_resources').get()});
+ set.run(75,101);
+ assert.equal(await tickGalaxyPortOrders(s.env,now,roster()),false);
+ set.run(76,100);
+ assert.equal(await tickGalaxyPortOrders(s.env,now,roster()),false);
+ set.run(75,100);
+ assert.equal(await tickGalaxyPortOrders(s.env,now,roster(1)),false);
+ s.db.prepare('UPDATE rift_shared_flight SET model=?').run(JSON.stringify({status:'running',end:now+10000,
+  players:[{touchedAt:now,ship:{vessel:'rift-carrier',hp:1}}]}));
+ assert.equal(await tickGalaxyPortOrders(s.env,now,roster()),false);
+ s.db.exec("UPDATE rift_shared_flight SET model='{}'");
+ assert.equal(await tickGalaxyPortOrders(s.env,now,roster()),true);
+ const read=()=>JSON.parse(s.db.prepare('SELECT model FROM rift_shared_flight').get().model).portOrders;
+ const order=read()['rift-carrier'],turn=order.turn;
+ assert.equal(read().bifrost,undefined);
+ assert.equal(turn.refillStocks,true);
+ const arrival=turn.entry+turn.travel,readyAt=arrival+300000,end=arrival+600000+turn.travel;
+ assert.equal(await tickGalaxyPortOrders(s.env,readyAt-1,roster()),false);
+ assert.deepEqual(stock(),{he3:75,metals:100,credits:5000});
+ assert.equal(await tickGalaxyPortOrders(s.env,readyAt,roster()),true);
+ assert.deepEqual(stock(),{he3:300,metals:400,credits:5000});
+ set.run(200,250);
+ assert.equal(await tickGalaxyPortOrders(s.env,readyAt+60000,roster()),false);
+ assert.equal(await tickGalaxyPortOrders(s.env,end,roster()),true);
+ assert.deepEqual(stock(),{he3:200,metals:250,credits:5000});
+ assert.equal(read()['rift-carrier'].turn,undefined);
 });

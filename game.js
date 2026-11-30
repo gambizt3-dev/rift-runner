@@ -1933,13 +1933,7 @@ function retireAudio(keepEnginePress=null){
  if(sereinRadioPlayback){try{sereinRadioPlayback.source.stop();}catch{}sereinRadioPlayback=null;}
  if(old?.state!=='closed'&&old?.close){try{Promise.resolve(old.close()).catch(()=>{});}catch{}}
 }
-let returnAudioEpoch=0,returnAudioWake=null,restoreFlightOnSound=false,blurPausedAt=-Infinity;
 function parkAudio(){
- returnAudioEpoch++;
- returnAudioWake?.();returnAudioWake=null;
- const pausedByVisibility=state==='play'||state==='arrive'||state==='pause'&&audioClock()-blurPausedAt<1500;
- if(!audioParked)restoreFlightOnSound=pausedByVisibility;
- blurPausedAt=-Infinity;
  stopPegasusReveal();
  resumeAfterHangar=false;
  audioParked=true;watchSound=false;syncWatchSound();stopNativePreview();releasePhoneAudio();cancelHangarPress();cancelCanopyAudio();retireAudio();
@@ -1953,36 +1947,11 @@ function showAudioReady(){
 function restoreForegroundAudio(){
  const wasParked=audioParked;
  showAudioReady();
- if(!wasParked||!soundOn||cargoBayOn()||supplyZone?.approachWake||routeParked||
-    !['play','arrive','pause'].includes(state))return;
- const epoch=returnAudioEpoch;
- const current=()=>epoch===returnAudioEpoch&&!document.hidden&&!routeParked&&!cargoBayOn()&&!supplyZone?.approachWake&&soundOn&&['play','arrive','pause'].includes(state);
- const finish=()=>{
-  if(!current())return;
-  returnAudioWake?.();returnAudioWake=null;
-  if(restoreFlightOnSound&&state==='pause')pause();
-  restoreFlightOnSound=false;
- };
- const prompt=()=>{
-  if(!current())return;
-  if(audio?.state==='running'&&audio.currentTime>.015){finish();return;}
-  if(returnAudioWake)return;
-  returnAudioWake=window.RiftStoryWake?.({
-   title:'Resume game sound',detail:'Continue to restore sound after switching apps.',
-   wake:event=>{
-    returnAudioWake=null;
-    if(audio?.state==='running'&&audio.currentTime<=.015)retireAudio();
-    unlockAudio(()=>setTimeout(prompt,80),event);
-    setTimeout(prompt,750);
-   },
-   skip:()=>{returnAudioWake=null;finish();}
-  });
- };
- if(navigator.userActivation?.hasBeenActive&&!phoneAudioOn){
-  // Resume automatically where the browser still honors the earlier tap.
-  unlockAudio(()=>setTimeout(prompt,80));
-  setTimeout(prompt,450);
- }else prompt(); // A real tap also restores the optional iPhone media session.
+ if(!wasParked||!soundOn||cargoBayOn()||supplyZone?.approachWake||routeParked)return;
+ // Resume Flight already unlocks audio in its own click. Don't stack a second
+ // dialogue over it; if still flying, the non-blocking audio hint can help.
+ refreshSoundActivation?.();
+ if(state==='play'&&navigator.userActivation?.hasBeenActive&&!phoneAudioOn)unlockAudio();
 }
 function unlockAudio(onReady,event,keepEnginePress=null){
  if(event?.isTrusted===false||document.hidden)return;
@@ -3876,7 +3845,7 @@ function warmSereinCinema(){
  prepareSupplyStationMusic(audio);prepareSereinEscort(audio);preparePegasusReveal(audio);prepareSereinCockpitAudio(audio);prepareSupplyStationArt();
 }
 function makeSereinEscort(){
- const spawn=capitalShip?berthWorld(capitalShip,-150,172):{x:p.x+104,y:p.y-80};
+ const spawn=capitalShip?berthWorld(capitalShip,-99,150):{x:p.x+104,y:p.y-80};
  const escort=makeAlliedFighter(spawn.x,spawn.y,null,'escort','Pegasus · Rift-3 Escort',{...wingTestFit('rift-fighter'),hull:'rift-fighter'});
  escort.aim=capitalShip?.aim??p.aim;
  escort.wingExhaust=.50;return escort;
@@ -3887,14 +3856,25 @@ function updateSereinFleetEscort(dt){
  const call=sortie.sereinGreeting;
  if(call&&call.radioClock<sereinGreetingLead&&['docked','launching','flight'].includes(c.phase))
   call.radioClock=Math.min(sereinGreetingLead,call.radioClock+dt);
- if(c.phase==='docked'||c.phase==='launching'){
-  const slot=berthWorld(c,-150,172);e.x=slot.x;e.y=slot.y;e.aim=c.aim;return;
+ if(c.phase==='docked'||c.phase==='launching'||c.phase==='flight'&&!sortie.sereinEscortJoined){
+  const slot=berthWorld(c,-99,150);e.x=slot.x;e.y=slot.y;e.aim=c.aim;
+  if(c.phase==='flight'&&Math.hypot(p.x-e.x,p.y-e.y)<103){
+   sortie.sereinEscortJoined=true;
+   updateCapitalHud();
+  }
+  return;
  }
  if(c.phase!=='flight')return;
- const aim=p.aim,dx=Math.cos(aim),dy=Math.sin(aim),f=-Math.expm1(-dt*3.2);
- e.x+=(p.x+dx*80-dy*104-e.x)*f;e.y+=(p.y+dy*80+dx*104-e.y)*f;
- e.aim+=headingDelta(e.aim,aim)*f;
- e.wingExhaust=.35+Math.min(.45,Math.hypot(p.vx,p.vy)*.004);
+ // The escort leads north only after the freighter comes to its position.
+ // Slow at the edge and when the freighter drops back.
+ const [dx,dy]=tileDirections[sortie.approach.exitEdge],gate=tileGate(sortie.approach.exitEdge);
+ const gap=(e.x-p.x)*dx+(e.y-p.y)*dy;
+ const room=gate?(gate.line-e[gate.axis])*gate.sign:Infinity;
+ const pace=clamp(78-(gap-65)*.93,0,88);
+ const advance=Math.min(pace*dt,Math.max(0,room-34));
+ e.x+=dx*advance;e.y+=dy*advance;
+ e.aim+=headingDelta(e.aim,Math.atan2(dy,dx))*(-Math.expm1(-dt*3.2));
+ e.wingExhaust=.32+pace*.005;
 }
 function beginSereinDeparture(sortie,gate){
  const {dx,dy,angle}=gate;
@@ -5074,6 +5054,7 @@ async function authorizeCrossLaunch(sortie,event){
  requestCapitalManeuver(event);
 }
 function tileExitStatus(sortie){
+ if(sortie.sereinEscort&&!sortie.sereinEscortJoined)return 'Join the Rift-3 escort beside Pegasus';
  if(sortie.deckWing&&!sortie.deckWing.deployed)return 'Wing Two launching · Exit '+sortie.approach.exitEdge;
  return 'Fly '+sortie.approach.exitEdge+(sortie.resume?' to rejoin Corsair Cluster':' to '+sortie.title);
 }
@@ -5567,7 +5548,7 @@ escortAction?.addEventListener('click',event=>{
 let returnFlightToCarrier=false;
 let state='menu',p,playerIngress=null,missionDeparture=null,battleDebrief='',elapsed=0,last=0,shake=0,frame=0,movePtr=null,thrustPtr=null,moveKey=null,movePulse=null,heldMove=null,aimPtr=null,scale=1,viewW=1,viewH=1,hiDpi=1,frameW=VIEW_W,frameH=VIEW_H;
 const refreshSoundActivation=window.RiftSoundActivation?.({
- needed:()=>soundOn&&!routeParked&&!galaxyOverlayActive()&&state!=='watch'&&audio?.state!=='running'&&
+ needed:()=>soundOn&&!routeParked&&!galaxyOverlayActive()&&state!=='watch'&&state!=='pause'&&audio?.state!=='running'&&
   !!(window.AudioContext||window.webkitAudioContext),
  host:()=>hangarDialog?.open?hangarDialog:document.querySelector('dialog[open]')??document.body,
  skip:target=>!!(target?.closest?.('a[href], .rift-story-wake, #sound-on, #test-sound, #test-engine, #test-phone-audio')||target?.closest?.('label')?.querySelector?.('#sound-on')),
@@ -7197,7 +7178,7 @@ const missionBorderOn=()=>pendingCarrierSortie?.borderFlight??null;
 const storyMissionBorder=sortie=>!!(sortie?.mode&&(sortie.mode.supplyRun?sereinStoryStation(sortie):sortie.mode.quest&&!sortie.mode.loaner&&!sortie.mode.scoutReplay));
 function missionBorderReady(sortie){
  return !!(sortie?.piloted&&!sortie.failed&&capitalShip?.phase==='flight'&&!capitalShip.playerEscort&&
-    (!sortie.deckWing||sortie.deckWing.deployed)&&(!sortie.rally||sortie.rally.joined)&&!waitingMissionRally());
+    (!sortie.sereinEscort||sortie.sereinEscortJoined)&&(!sortie.deckWing||sortie.deckWing.deployed)&&(!sortie.rally||sortie.rally.joined)&&!waitingMissionRally());
 }
 function tryMissionBorder(sortie,gate,steeringOut,movingOut){
  if(!storyMissionBorder(sortie)||!missionBorderReady(sortie)||!gate||!movingOut||missionBorderOn())return false;
@@ -9120,7 +9101,7 @@ window.addEventListener('blur',()=>{
  // Free Fly is a no-save test. Safari can drop window focus during normal
  // touch interaction; release the controls without throwing up a pause menu.
  if(flightMode.scaleFly){last=0;return;}
- if(state==='play'||state==='arrive'){blurPausedAt=audioClock();pause();}
+ if(state==='play'||state==='arrive')pause();
 });
 document.addEventListener('visibilitychange',()=>{
  if(flightMode.scaleFly){last=0;if(document.hidden)clearInput();}
@@ -12277,7 +12258,7 @@ function simulate(dt){
       const outbound=(p[gate.axis]-prior)*gate.sign>1e-4;
       const crossed=(prior-oldTileGate.line)*gate.sign<0||input;
       if(tryMissionBorder(sortie,{...gate,crossed},input,outbound))return;
-      if(sortie.piloted&&outbound&&(p[gate.axis]-gate.line)*gate.sign>=0&&crossed){
+      if(!sereinStoryStation(sortie)&&sortie.piloted&&outbound&&(p[gate.axis]-gate.line)*gate.sign>=0&&crossed){
        transferCarrierSortie(sortie);break;
       }
      }

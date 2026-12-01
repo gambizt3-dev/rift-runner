@@ -1061,7 +1061,7 @@ const shieldProfiles={'aegis-s3':{name:'Aegis S-3 Shield Generator',weight:12,ca
 // A disposable Arcade fit, intentionally absent from the campaign shop and saves.
 const rifterFit=Object.freeze({engine:'rifter-engine',power:'rifter-regenerator',battery:'rifter-cell',shield:'rifter-shield'});
 const rifterSpecs=Object.freeze({
- engine:Object.freeze({...engineProfiles['stock-thruster'],name:'Rifter Engine'}),
+ engine:Object.freeze({...engineProfiles['stock-thruster'],name:'Rifter Engine',sideCoast:.28,sideCounterThrust:.48}),
  power:Object.freeze({...powerProfiles['weifer-he3-core'],name:'Rifter Regenerator'}),
  battery:Object.freeze({...batteryProfiles['kestrel-h20-reserve-cell'],name:'Rifter Cell'}),
  shield:Object.freeze({...shieldProfiles['aegis-s3'],name:'Rifter Shield'}),
@@ -1487,7 +1487,7 @@ function syncFlightFit(){
  renderFlightModuleReadout(modules);
  const hull=fittedFighter(),thrustFactor=((engine?.strength??0)/stockEngineStrength)*ratios.handling*(hull.thrustMultiplier??1);
  Object.assign(p,{fighter:fighterLoadout.fighter,r:hull.radius??17,turnMultiplier:hull.turnMultiplier??1,weight,recoilFactor:ratios.impulse,speed:(engine?.speedRating??0)*speedPerRating*ratios.speed,
-  acceleration:(engine?.acceleration??0)*thrustFactor,brakeDamping:stockBrakeDamping*thrustFactor,invMass:contactMassScale/weight});
+  acceleration:(engine?.acceleration??0)*thrustFactor,brakeDamping:stockBrakeDamping*thrustFactor,sideCoast:engine?.sideCoast??1,sideCounterThrust:engine?.sideCounterThrust??1,invMass:contactMassScale/weight});
  const label=document.getElementById('flight-fighter-id'),display=fighterDisplayCode();
  if(label&&label.textContent!==display)label.textContent=display;
  const art=cockpitArtFor(fighterLoadout.fighter);
@@ -2743,7 +2743,8 @@ function updateThruster(){
   startThruster(.08+.10*u*u);return;
  }
  const input=movePtr??moveKey;
- const flight=state==='play'&&!supplyZone?.docked&&(surgeActive()||freighterBoostHeld()||thrustPtr||shiftThrustHeld()||(input?(input.thrust||input.x!==0||input.y!==0):has('KeyA')!==has('KeyD')||has('KeyW')!==has('KeyS')));
+ const directed=arcadeRun?!!arcadeStrafe():input?(input.thrust||input.x!==0||input.y!==0):has('KeyA')!==has('KeyD')||has('KeyW')!==has('KeyS');
+ const flight=state==='play'&&!supplyZone?.docked&&(surgeActive()||freighterBoostHeld()||(arcadeRun?holdsMainThrust():thrustPtr||shiftThrustHeld())||directed);
  if(flight){
   // The freighter's loud engine can mask the score; mix its thrust into the
   // scene without touching the music source, playhead or master output.
@@ -7004,7 +7005,12 @@ function resetField(delayOpeningWave=false){
 }
 function showGameScreen(active){
  refreshSoundActivation?.();
- const simWatch=active&&!!flightMode.simWatch;
+ const simWatch=active&&!!flightMode.simWatch,arcade=active&&!!arcadeRun;
+ if(movePad){
+  if(arcade)movePad.dataset.arcade='true';else delete movePad.dataset.arcade;
+  movePad.setAttribute('aria-label',arcade?'Forward thrust and left/right strafe':'Main thruster and eight-way trim');
+  movePad.setAttribute('aria-describedby',arcade?'arcade-move-guide':'move-guide');
+ }
  for(const surface of [arenaScreen,gameCabinet])if(surface){
   if(simWatch){surface.dataset.simWatch='true';surface.dataset.watch='true';}
   else if(surface.dataset.simWatch){delete surface.dataset.simWatch;delete surface.dataset.watch;}
@@ -9747,6 +9753,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat){unlockAudio(undefined,e);if(!holdsPhysicalThrust())pressSurge(e,'shift');}keys.add(e.code);inputSource(false);paintMove();return;
  }
  if(state!=='play'||capitalLocked()||!flightKeys.has(e.code)||e.code==='Space'&&document.activeElement!==canvas)return;
+ if(arcadeRun&&(e.code==='KeyW'||e.code==='KeyS'))return;
  e.preventDefault();inputSource(false);if(!e.repeat)unlockAudio(undefined,e);keys.add(e.code);
  if(!aimPtr&&e.code.startsWith('Arrow')){const [x,y]=keyAim();if(x||y)commandPilotAim(Math.atan2(y,x));}
  if(!e.repeat&&e.code==='Space')pressFire();
@@ -9821,7 +9828,8 @@ const directions={n:[0,-1],ne:[Math.SQRT1_2,-Math.SQRT1_2],e:[1,0],se:[Math.SQRT
 function moveButton(target){
  if(mainThrustButton&&(target===mainThrustButton||mainThrustButton.contains?.(target)))return mainThrustButton;
  const button=target?.closest?.('[data-move]');
- return button&&movePad?.contains(button)&&Object.hasOwn(directions,button.dataset.move)?button:null;
+ return button&&movePad?.contains(button)&&Object.hasOwn(directions,button.dataset.move)&&
+  (!arcadeRun||button.dataset.move==='w'||button.dataset.move==='e')?button:null;
 }
 function moveValue(button){
  const thrust=!!button&&button===mainThrustButton,[x,y]=thrust||!button?[0,0]:directions[button.dataset.move];
@@ -9831,6 +9839,7 @@ const holdsPhysicalThrust=()=>!!(thrustPtr||shiftThrustHeld()||moveKey?.thrust);
 const holdsMainThrust=()=>holdsPhysicalThrust()||movePulse?.thrust===true;
 function resetReleasedThrust(){if(!holdsPhysicalThrust()){testThrustHeld=0;testThrustLatched=false;}}
 const liveTrim=()=>movePtr??(moveKey?.thrust?null:moveKey)??(movePulse?.thrust?null:movePulse);
+const arcadeStrafe=()=>liveTrim()?.x??(Number(has('KeyD'))-Number(has('KeyA')));
 const ownsMovementPointer=id=>id!=null&&(movePtr?.id===id||thrustPtr?.id===id);
 function paintMove(){
  const button=liveTrim()?.button??null,thrust=holdsMainThrust();
@@ -9844,13 +9853,16 @@ if(movePad){
   const {left,top,width,height}=movePad.getBoundingClientRect();
   if(!width||!height||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return null;
   const x=(e.clientX-left)/width-.5,y=(e.clientY-top)/height-.5;
+  if(arcadeRun)return Math.abs(x)<1/6?(allowThrust?mainThrustButton:null):movePad.querySelector('[data-move="'+(x<0?'w':'e')+'"]');
   if(Math.hypot(x,y)<.12)return allowThrust?mainThrustButton:null;
   const sector=sectors[(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8];
   return movePad.querySelector('[data-move="'+sector+'"]');
  }
  movePad.addEventListener('pointerdown',e=>{
   if(state!=='play'||capitalLocked()||e.button>0||ownsMovementPointer(e.pointerId)||aimPtr?.id===e.pointerId||heldFirePointer(e.pointerId))return;
-  const button=moveButton(e.target)??moveAt(e,true),thrust=!!button&&button===mainThrustButton;
+  const button=moveButton(e.target)??(!arcadeRun||e.target===movePad?moveAt(e,true):null);
+  if(arcadeRun&&!button)return;
+  const thrust=!!button&&button===mainThrustButton;
   if(thrust?thrustPtr:movePtr)return;
   e.preventDefault();inputSource(true);unlockAudio(undefined,e);movePulse=null;
   const press={id:e.pointerId,held:0,touch:e.pointerType==='touch',...moveValue(button)};
@@ -12601,9 +12613,11 @@ function applyDirectionalThrust(dt,moveX,moveY,length,mainDrive=false){
  const ux=Math.cos(p.aim),uy=Math.sin(p.aim),sx=-uy,sy=ux;
  const forward=clamp((moveX*ux+moveY*uy)/length,-1,1),side=clamp((moveX*sx+moveY*sy)/length,-1,1);
  const throttle=Math.min(1,length);
+ const sideSpeed=p.vx*sx+p.vy*sy;
+ const counter=side*sideSpeed<0?(p.sideCounterThrust??1):1;
  if(mainDrive){
   const push=p.acceleration*dt*throttle;
-  const n=forward*(forward<0?flightEnvelope.reverseThrust:1)*push,s=side*flightEnvelope.strafeThrust*push;
+  const n=forward*(forward<0?flightEnvelope.reverseThrust:1)*push,s=side*flightEnvelope.strafeThrust*push*counter;
   const ceiling=Math.max(p.speed,Math.hypot(p.vx,p.vy));
   applySteeringCorrection(p,n*ux+s*sx,n*uy+s*sy,p.speed,true);
   capVelocity(p,ceiling);
@@ -12611,7 +12625,7 @@ function applyDirectionalThrust(dt,moveX,moveY,length,mainDrive=false){
  }
  const top=p.speed*Math.hypot(forward*(forward<0?flightEnvelope.reverse:1),side*flightEnvelope.strafe);
  const previousSpeed=Math.hypot(p.vx,p.vy);
- const noseSpeed=p.vx*ux+p.vy*uy,sideSpeed=p.vx*sx+p.vy*sy;
+ const noseSpeed=p.vx*ux+p.vy*uy;
  const trim=(current,target,command,thrust,drag)=>{
   const nudged=current+clamp(target-current,-thrust,thrust);
   const coasting=current*Math.exp(-p.brakeDamping*drag*dt);
@@ -12620,7 +12634,7 @@ function applyDirectionalThrust(dt,moveX,moveY,length,mainDrive=false){
  };
  const forwardV=trim(noseSpeed,forward*top*throttle,forward,p.acceleration*dt*(forward<0?flightEnvelope.reverseThrust:1),flightEnvelope.noseTrim);
  const maxSide=Math.sqrt(Math.max(0,p.speed*p.speed-forwardV*forwardV));
- const sideV=trim(sideSpeed,clamp(side*top*throttle,-maxSide,maxSide),side,p.acceleration*dt*flightEnvelope.strafeThrust,flightEnvelope.sideTrim);
+ const sideV=trim(sideSpeed,clamp(side*top*throttle,-maxSide,maxSide),side,p.acceleration*dt*flightEnvelope.strafeThrust*counter,flightEnvelope.sideTrim*(p.sideCoast??1));
  const nextX=forwardV*ux+sideV*sx,nextY=forwardV*uy+sideV*sy;
  const changeX=nextX-p.vx,changeY=nextY-p.vy,change=Math.hypot(changeX,changeY);
  // A diagonal can't stack two trim actuators into more than the rated
@@ -12774,8 +12788,13 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
   if(powered&&length)applyDirectionalThrust(dt,moveX,moveY,length);
   else if(powered&&assist)applyFormationAssist(dt,assist);
   else{
-   const fade=Math.exp(-p.brakeDamping*(p.mainMomentum?mainThrustRules.coast:1)*dt);
-   p.vx*=fade;p.vy*=fade;
+   const drag=p.brakeDamping*(p.mainMomentum?mainThrustRules.coast:1)*dt,fade=Math.exp(-drag);
+   if((p.sideCoast??1)===1){p.vx*=fade;p.vy*=fade;}
+   else{
+    const ux=Math.cos(p.aim),uy=Math.sin(p.aim);
+    const nose=(p.vx*ux+p.vy*uy)*fade,side=(-p.vx*uy+p.vy*ux)*Math.exp(-drag*p.sideCoast);
+    p.vx=ux*nose-uy*side;p.vy=uy*nose+ux*side;
+   }
   }
   if(p.mainMomentum&&Math.hypot(p.vx,p.vy)<=mainThrustRules.settle)p.mainMomentum=false;
  }
@@ -12884,7 +12903,9 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
 function simulate(dt){
  if(flightMode.directorPreview&&directorFlight?.frozen)return;
  const watching=!!flightMode.simWatch,move=watching?null:liveTrim(),boosted=!watching&&!fleetReturnAuto&&(surgeActive()||freighterBoostHeld()),mainThrust=!watching&&!fleetReturnAuto&&(holdsMainThrust()||boosted);
- const x=watching||fleetReturnAuto?0:move?.x??(Number(has('KeyD'))-Number(has('KeyA'))),y=watching||fleetReturnAuto?0:move?.y??(Number(has('KeyS'))-Number(has('KeyW')));
+ const strafe=arcadeRun?arcadeStrafe():0;
+ const x=watching||fleetReturnAuto?0:arcadeRun?-Math.sin(p.aim)*strafe:move?.x??(Number(has('KeyD'))-Number(has('KeyA')));
+ const y=watching||fleetReturnAuto?0:arcadeRun?Math.cos(p.aim)*strafe:move?.y??(Number(has('KeyS'))-Number(has('KeyW')));
  const manual=mainThrust||!!(x||y);
  if(manual&&capitalShip?.playerEscort)capitalShip.playerEscort=null;
  if(scaleFlyShips){stepScaleFlyHelm(dt,x,y,mainThrust);if(dt>0){stepScaleFlyGuns(scaleFlyShips,dt);stepScaleFlyLanding(scaleFlyShips,dt);stepScaleFlyLaunch(scaleFlyShips,dt);}}

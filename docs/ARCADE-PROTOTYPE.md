@@ -8,7 +8,10 @@ Sterling and A-Alkine use their unchanged base-game weapon IDs. The Arcade loane
 (50% over stock), with a 680-unit-wide arena and a wider camera view.
 
 The Rift-4 enters from beneath the camera using the existing carrier-arrival
-motion. After this one handoff, the pilot keeps manual control between waves.
+motion. After this one handoff, the pilot keeps manual control between waves. Arcade
+shows only forward Thruster and ship-relative left/right strafe for movement.
+The Rifter Engine carries lateral drift longer and responds more slowly to
+opposite strafe; its firing and aim controls remain independent.
 Stars and asteroid cover scroll continuously south, in one scrolling frame
 that never reloads the map or refits the fighter during a run.
 

@@ -32,6 +32,8 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  const saves=[...q.storage];q.menuAction('arcade');await tick();
  assert.equal(q.el['main-menu'].hidden,true);
  assert.equal(q.el['arena-screen'].hidden,false);
+ assert.equal(q.el['move-pad'].dataset.arcade,'true');
+ assert.match(html,/#move-pad\[data-arcade\].*data-move="w".*data-move="e".*display:none/);
  const {p,asteroids,arcadeRun,flightMode}=q.inspect();
  assert.equal(flightMode.id,'arcade');
  assert.equal(flightMode.credits,false);
@@ -74,6 +76,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().flightMode.id,'practice');
  assert.equal(q.inspect().arcadeRun,null);
  assert.equal(q.inspect().cones.length,8);
+ assert.equal(q.el['move-pad'].dataset.arcade,undefined);
  assert.equal(q.inspect().p.maxHp,20,"the HP boost is scoped to Arcade");
 });
 
@@ -122,7 +125,7 @@ test('flying north accelerates the scroll at the lead edge without hitting a wal
  const s=until(q,x=>x.arcadeRun.phase==='approach');
  Object.assign(s.p,{x:480,y:s.arena.top+254+s.p.r+4,vx:0,vy:-115,aim:-Math.PI/2});
  const hp=s.p.hp,distance=s.arcadeRun.scroll;
- q.key('keydown','KeyW');q.step(55);q.key('keyup','KeyW');
+ q.key('keydown','ShiftLeft');q.step(55);q.key('keyup','ShiftLeft');
  assert.equal(s.p.hp,hp);
  assert.ok(s.p.vy<-30);
  assert.ok(s.arcadeRun.scroll-distance>59*.016*55+60);
@@ -181,4 +184,31 @@ test('repair pod is catalogued, spawns at random altitude lanes and heals to 30 
  assert.equal(asset.assetId,'arcade.repair-pod');
  assert.ok(fs.existsSync(path.join(__dirname,'..',asset.path)));
  assert.match(fs.readFileSync(path.join(__dirname,'../serein-asset-storage.js'),'utf8'),/show\(arcadeProps,arcadeRepair\)/);
+});
+
+test('Arcade only accepts forward thrust or ship-relative strafe and can fire while sliding',()=>{
+ const q=setup();
+ q.menuAction('arcade');
+ const {p}=until(q,x=>x.arcadeRun.phase==='approach');
+ p.aim=0;
+ q.key('keydown','KeyW');q.step(12);q.key('keyup','KeyW');
+ assert.ok(Math.hypot(p.vx,p.vy)<.01,'W is not an extra Arcade thrust input');
+ const pad=q.el['move-pad'];
+ q.pointer('pointerdown',11,'move-pad',80,405,{target:q.moveButtons.n});
+ q.step(5);
+ assert.equal(q.inspect().movePtr,null,'removed north button cannot move the ship');
+ q.pointer('pointerdown',12,'move-pad',125,460,{target:q.moveButtons.e});
+ q.change('ballistic');
+ const before=q.inspect().practiceShots;
+ q.pointer('pointerdown',13,'fire-button',45,380,{target:q.el['fire-button']});
+ q.step(15);
+ const initial=p.vy;
+ assert.ok(initial>20&&Math.abs(p.vx)<initial*.65,'right strafe goes south when facing east');
+ assert.ok(q.inspect().practiceShots>before,'simultaneous strafe and weapon fire');
+ q.pointer('pointerup',12,'move-pad',125,460,{target:pad});
+ const shots=q.inspect().practiceShots;
+ q.step(23);
+ assert.ok(q.inspect().practiceShots>shots,'releasing strafe does not interrupt the held weapon');
+ assert.ok(p.vy>initial*.55,'lateral movement persists after releasing strafe');
+ q.pointer('pointerup',13,'fire-button',45,380,{target:q.el['fire-button']});
 });

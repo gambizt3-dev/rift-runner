@@ -1971,12 +1971,12 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "b078cafed9750654e5374765cae3fb302262927e07b4cc8d332c5ac6570191ae"
+      "sha256": "70a08c47872730fd55546645358789132be8b4171eece76496f6a07b0307c3c4"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "839a7f8018b7c229c12df9f4f0397f7bb926d5b9796f5813a459c3372389b66f"
+      "sha256": "4a2b012e6ca8f4862b771bc56f688f6171c2051790b7488d368dab82da9dfcd0"
     },
     "/audio-room.css": {
       "type": "text/css; charset=utf-8",
@@ -1986,7 +1986,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "c048d3d3325eb3a08f3643b7fe242196ee5c82ec78229d9ca2a59b6ab03dac21"
+      "sha256": "a5647cad43a8460aca07a65404f2e2ffe25dd3b6ee30a6be8092b29dcd853529"
     }
   },
   "redirects": {

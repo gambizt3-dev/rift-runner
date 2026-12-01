@@ -21,6 +21,9 @@ Read [Core Gameplay Structure](docs/CORE-GAMEPLAY-STRUCTURE.md) and
   the asset complete; adding a file alone does not count. Archive each new approved
   music track, sound effect, ambience loop, or voice clip in the **Audio Room**
   catalogue and record its usage in `docs/AUDIO-LIBRARY.md` in the same change.
+  Display each asset’s existing ID in Storage. Assign new audio entries the
+  next unused `AUD-NNN` ID in `audio-room-catalog.js`; never renumber or reuse
+  IDs when names, paths, ordering, or takes change.
 - Keep hull definition IDs, persistent vessel/fighter identities, and live
   combat state separate. Never rename a saved ID or reset a player to make a
   test pass. Use isolated fixtures and maintain old-save compatibility.

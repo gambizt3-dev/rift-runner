@@ -61,12 +61,13 @@ function choose(clip,button){
 }
 function render(){
  const q=search.value.toLowerCase().trim();
- const found=data.filter(c=>c.category===station&&[c.title,c.file,c.note].some(s=>s?.toLowerCase().includes(q)));
+ const found=data.filter(c=>c.category===station&&[c.id,c.title,c.file,c.note].some(s=>s?.toLowerCase().includes(q)));
  list.replaceChildren();$('results').textContent=found.length?found.length+' recording'+(found.length===1?'':'s'):'No recordings match.';
  for(const clip of found){
   const li=document.createElement('li'),button=document.createElement('button'),icon=document.createElement('span'),copy=document.createElement('span'),title=document.createElement('strong'),file=document.createElement('small');
   button.type='button';button.setAttribute('aria-pressed',String(clip===selected));icon.textContent='▷';icon.setAttribute('aria-hidden','true');
-  title.textContent=clip.title;file.textContent=clip.note?clip.file+' · '+clip.note:clip.file;
+  title.textContent=clip.title;li.dataset.assetId=clip.id;
+  file.textContent=clip.id+' · '+clip.file+(clip.note?' · '+clip.note:'');
   copy.append(title,file);button.append(icon,copy);li.append(button);list.append(li);button.addEventListener('click',()=>choose(clip,button));
  }
 }

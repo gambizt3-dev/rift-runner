@@ -1038,8 +1038,37 @@ function paintRingPulses(x,y,w,h,t){
   localLamp(ax,ay,7+4*pulse,col,.57+.12*pulse);
  });
 }
+// Grade only the environment. Keep the crew, cargo, and interaction overlays
+// out of the grade so their silhouettes stay readable on a small screen.
+let cargoDeckTone=null;
+function makeCargoDeckTone(image){
+ const plate=document.createElement('canvas');plate.width=image.naturalWidth;plate.height=image.naturalHeight;
+ const tone=plate.getContext('2d');if(!tone)return null;
+ const w=plate.width,h=plate.height;
+ tone.drawImage(image,0,0);
+ tone.globalCompositeOperation='source-atop';
+ const shadow=tone.createLinearGradient(0,h*.06,w*.36,h);
+ shadow.addColorStop(0,'rgba(27,29,32,.36)');
+ shadow.addColorStop(.47,'rgba(16,18,20,.44)');
+ shadow.addColorStop(1,'rgba(9,10,12,.53)');
+ tone.fillStyle=shadow;tone.fillRect(0,0,w,h);
+ const workLight=tone.createRadialGradient(w*.225,h*.155,w*.012,w*.225,h*.155,w*.17);
+ workLight.addColorStop(0,'rgba(196,155,118,.14)');
+ workLight.addColorStop(.54,'rgba(164,125,91,.07)');
+ workLight.addColorStop(1,'rgba(164,125,91,0)');
+ tone.fillStyle=workLight;tone.fillRect(0,0,w,h);
+ return plate;
+}
 function paintDeckLamps(t){
- drawLightField(sceneLamps.floor,0,0,W,H,.88);
+ drawLightField(sceneLamps.floor,0,0,W,H,cargoMission?.36:.88);
+ if(cargoMission){
+  for(const [a,b] of railEmitters){
+   localLamp(a-3,b+10,18,'217,150,94',.21,.53);
+   localLamp(a,b,8,'242,187,121',.40);
+  }
+  localLamp(262,182,45,'225,164,99',.24,.64);
+  return;
+ }
  for(const [i,[a,b]] of railEmitters.entries()){
   paintRotatingBeacon(a,b,t,i*1.97,'255,185,90',47,.48);
   localLamp(a-6,b+17,29,'255,159,68',.32,.61);
@@ -1184,10 +1213,10 @@ function paintCargoTarget(t,foreground){
  const {l,t:top,r,b}=loading,dx=r-l,dy=b-top;
  ctx.save();
  if(!foreground){
-  ctx.fillStyle='#3bdeff48';ctx.fillRect(l,top,dx,dy);ctx.restore();return;
+  ctx.fillStyle=cargoMission?'#54bccc25':'#3bdeff48';ctx.fillRect(l,top,dx,dy);ctx.restore();return;
  }
  const pulse=motionPreference.matches?.5:.5+.5*Math.sin(t/270);
- ctx.fillStyle='rgba(55,218,255,'+(.15+.045*pulse)+')';ctx.fillRect(l,top,dx,dy);
+ ctx.fillStyle='rgba(55,218,255,'+(cargoMission?.07+.025*pulse:.15+.045*pulse)+')';ctx.fillRect(l,top,dx,dy);
  ctx.lineJoin='round';ctx.setLineDash([8,5]);ctx.lineWidth=4.5;ctx.strokeStyle='#061926d9';ctx.strokeRect(l,top,dx,dy);
  ctx.lineWidth=2.35;ctx.strokeStyle='rgba(142,248,255,'+(.78+.2*pulse)+')';ctx.strokeRect(l,top,dx,dy);ctx.setLineDash([]);
  const {w,h,dpr}=view,[targetX,targetY]=projectDockPoint((l+r)/2,(top+b)/2);
@@ -1235,7 +1264,7 @@ function draw(t){
  ctx.setTransform(dpr,0,0,dpr,0,0);paintDockSky(w,h,t,flightReveal);
  paintRingMeteors(w,h,t,view.ox+bx*s,view.oy+by*s,W*k*s,H*k*s);
  if(Math.abs(view.tilt)>.00001){ctx.translate(w*.5,h*.55);ctx.rotate(view.tilt);ctx.translate(-w*.5,-h*.55);}
- ctx.translate(view.ox,view.oy);ctx.scale(s,s);ctx.imageSmoothingQuality='high';{if(ringRender)ctx.drawImage(ringRender.image,bx,by-H*k*ringRender.top,W*k*ringRender.width,H*k*ringRender.height);else ctx.drawImage(ring,bx,by,W*k,H*k);drawLightField(sceneLamps.ring,bx,by,W*k,H*k,.80);paintRingPulses(bx,by,W*k,H*k,t);}ctx.drawImage(floor,0,0,W,H);paintDeckLamps(t);paintPadWash(t);paintBayDelivery(t);
+ ctx.translate(view.ox,view.oy);ctx.scale(s,s);ctx.imageSmoothingQuality='high';{if(ringRender)ctx.drawImage(ringRender.image,bx,by-H*k*ringRender.top,W*k*ringRender.width,H*k*ringRender.height);else ctx.drawImage(ring,bx,by,W*k,H*k);drawLightField(sceneLamps.ring,bx,by,W*k,H*k,cargoMission?.31:.80);if(!cargoMission)paintRingPulses(bx,by,W*k,H*k,t);}ctx.drawImage(cargoDeckTone??floor,0,0,W,H);paintDeckLamps(t);paintPadWash(t);paintBayDelivery(t);
  paintCargoTarget(t,false);
  if(path.length){ctx.strokeStyle='#a9efffaf';ctx.lineWidth=2;ctx.beginPath();ctx.arc(...path.at(-1),8,0,2*Math.PI);ctx.stroke();}
  const live=bare?[]:launchState?props.filter(p=>p!==props[0]):props;
@@ -1243,7 +1272,7 @@ function draw(t){
  for(const p of [...live,null].sort((a,b)=>(a?feet(a):y)-(b?feet(b):y))){
   if(!p){paintDockActor(moving,t);continue;}
   if(p===forklift){drivePaint(p);continue;}
-  if(selected===p){ctx.strokeStyle='#ffd16c';ctx.lineWidth=2;const [a,b,ew,eh]=box(p);ctx.strokeRect(a-3,b-3,ew+6,eh+6);}
+  if(selected===p){ctx.strokeStyle=cargoMission?'#eac28c':'#ffd16c';ctx.lineWidth=2;const [a,b,ew,eh]=box(p);ctx.strokeRect(a-3,b-3,ew+6,eh+6);}
   if(loadingProp?.prop===p){const u=Math.min(1,(t-loadingProp.at)/450);ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(p.image,...artRect(p,0,16*u));ctx.restore();}else {if(p===props[0]){const impact=landingDeflection(t),rect=artRect(p,0,impact);paintFreighter(rect,1,impact);paintPropLights(p,0,impact,rect);}else{const rect=artRect(p),smoking=p===bayWorker&&workerSmoking(t)&&smokingWorker.naturalWidth,pointing=p===bayWorker&&workerPointing(t)&&pointingWorker.naturalWidth;
  if(pointing){const pw=rect[3]*pointingWorker.naturalWidth/pointingWorker.naturalHeight;ctx.drawImage(pointingWorker,p.feet[0]-pw*.345,rect[1],pw,rect[3]);}else if(smoking){paintSmokingWorker(p,rect,t);}else if(p===bayWorker&&workerBlinking(t)&&blinkWorker.naturalWidth){ctx.drawImage(blinkWorker,...rect);}else if(p===bayWorker&&workerLooksDown(t)&&southWorker.naturalWidth){ctx.drawImage(southWorker,...rect);}else if(p.flipX){ctx.save();ctx.translate(rect[0]+rect[2],rect[1]);ctx.scale(-1,1);ctx.drawImage(p.image,0,0,rect[2],rect[3]);ctx.restore();}else ctx.drawImage(p.image,...rect);paintPropLights(p);}}
  }
@@ -1276,5 +1305,5 @@ window.addEventListener('keydown',e=>{if(cockpitPhase){if(e.key==='Escape'&&cock
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
 document.querySelector('#show').onclick=e=>{if(launchState)return;if(inCockpit||cockpitPhase)exitCockpit(true);if(driving&&!endDrive())return;boarding=null;if(held||approach)releaseCargo();bare=!bare;selected=null;e.currentTarget.setAttribute('aria-pressed',bare);refresh();if(!free(x,y)){x=219;y=628;}status.textContent=bare?'Bare deck: check the floor beneath all nine props.':hint;};
 document.querySelector('#reset').onclick=()=>{stopWorkerVoice();stopWorkerTaunt(true);workerUntil=0;workerClock=null;workerPending=false;workerSmokeIdleAt=null;view.tilt=0;touchdownAt=strutVaporAt=-Infinity;clearLaunch();if(inCockpit||cockpitPhase)exitCockpit(true);endDrive(true);boarding=null;delete forklift.driveFace;delete forklift.rollDistance;if(held||approach)releaseCargo();props.splice(0,props.length,...originalProps);for(const p of props){[p.x,p.y]=p.home;delete p.loading;}feed=null;loadingProp=null;loaded=0;supplySerial=0;bayVisited=false;delete canvas.dataset.spawned;updateLoadCount();x=219;y=628;lookX=0;selected=null;delete canvas.dataset.moved;refresh();status.textContent=hint;};
-Promise.all([floor,ring,walker,...forkViews,...props.map(p=>p.image)].map(p=>p.decode())).then(()=>{freighterLayers=window.SereinAssets.makeFreighterLayers(props[0].image);try{sceneLamps.floor=buildLightField(floor);sceneLamps.ring=buildLightField(ring,true);ringRender=extendRingLayer(ring);}catch{}resize();new ResizeObserver(resize).observe(canvas);refresh();ready=true;canvas.dataset.ready='true';status.textContent=cargoMission?'Tap each crate to grab it by hand, move it behind the freighter, then board the cockpit.':hint;cargoSignal('ready');requestAnimationFrame(draw);}).catch(()=>{status.textContent='Dock art did not load. Refresh and try again.';cargoSignal('failed');});
+Promise.all([floor,ring,walker,...forkViews,...props.map(p=>p.image)].map(p=>p.decode())).then(()=>{freighterLayers=window.SereinAssets.makeFreighterLayers(props[0].image);try{if(cargoMission)cargoDeckTone=makeCargoDeckTone(floor);sceneLamps.floor=buildLightField(floor);sceneLamps.ring=buildLightField(ring,true);ringRender=extendRingLayer(ring);}catch{}resize();new ResizeObserver(resize).observe(canvas);refresh();ready=true;canvas.dataset.ready='true';status.textContent=cargoMission?'Tap each crate to grab it by hand, move it behind the freighter, then board the cockpit.':hint;cargoSignal('ready');requestAnimationFrame(draw);}).catch(()=>{status.textContent='Dock art did not load. Refresh and try again.';cargoSignal('failed');});
 })();

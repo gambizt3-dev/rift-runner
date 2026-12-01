@@ -6763,7 +6763,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Flight warm-up':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.65;arcadeWaveBanner.textContent=label;}
  const remaining=run.bannerUntil-elapsed;
  arcadeWaveBanner.hidden=remaining<=0;
@@ -6786,6 +6786,7 @@ function updateDuelCountdown(){
     return;
    }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
+    arcadeRun.phase==='warmup'?'MANUAL FLIGHT · Thrust and strafe · Stage 1 in '+Math.ceil(arcadeRun.until)+'s':
     label+' · MANUAL FLIGHT · '+
     (combat?'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
      'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s')+
@@ -7093,6 +7094,11 @@ const characterGenerationKey='rift-runner.character-generation.v1';
 // fitted player, flight controls, physics, and weapons through start().
 const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits:false,quest:null,allies:'none'});
 const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
+const arcadeWarmupSeconds=7.5;
+const arcadeWarmupRadio=Object.freeze([
+ {speaker:'leena',start:.45,fade:3.45,end:3.75,text:'Leena: Scout ahead, Rider. The lane looks clear.'},
+ {speaker:'tomas',start:3.85,fade:6.85,end:7.18,text:'Tomas: If the Swarm shows up, take them out.'},
+].map(Object.freeze));
 // Arcade moves through a scrolling reference frame. Encounter, hull, weapons,
 // shields and contacts still live in this same locally bounded flight runtime.
 const arcadeWaves=Object.freeze([
@@ -7144,7 +7150,7 @@ function makeArcadeGapPlan(){
  for(let i=lanes.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));[lanes[i],lanes[j]]=[lanes[j],lanes[i]];
  }
- return lanes.map(([offset,label])=>({label,center:launch.x+arcadeHalfWidth*offset+(Math.random()-.5)*24,down:rollArcadeRockSpeed()}));
+ return lanes.map(([offset,label])=>({label,center:launch.x+arcadeHalfWidth*offset+(Math.random()-.5)*24,down:24+Math.random()*5}));
 }
 function startArcadeGap(run){
  const {center,down}=run.gapPlan[run.gapIndex],y=Math.max(arena.top+140,p.y-210);
@@ -7238,7 +7244,7 @@ function arcadeAdmission(){
 function rollArcadeRepairDelay(){return 9+Math.random()*8;}
 let arcadeRepairArt=null;
 function stepArcadeRepair(dt,fromX,fromY){
- if(!arcadeRun||state!=='play'||dt<=0||!p.hp)return;
+ if(!arcadeRun||arcadeRun.phase==='warmup'||state!=='play'||dt<=0||!p.hp)return;
  const run=arcadeRun;
  if(!run.repairPod){
   run.repairWait-=dt;
@@ -7279,6 +7285,11 @@ function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
  if(run.phase==='gaps'){advanceArcadeGap(run);updateDuelCountdown();return;}
+ if(run.phase==='warmup'){
+  run.until=Math.max(0,run.until-dt);
+  if(run.until<=1e-8)Object.assign(run,{phase:'approach',until:arcadeWaves[0].lead});
+  updateDuelCountdown();return;
+ }
  if(run.cleared){
   run.cleared=false;
   if(duelWave===arcadeWaves.length){
@@ -8259,7 +8270,7 @@ function advancePlayerIngress(dt){
  if(testLead)testLead.y=centerY;
  if(t>=1-1e-9){
   playerIngress=null;state='play';duelCountdown=arcadeRun||isWingmanTest()?0:duelCountdownSeconds;
-  if(arcadeRun){arcadeRun.phase='approach';clearInput();last=0;}
+  if(arcadeRun){Object.assign(arcadeRun,{phase:'warmup',until:arcadeWarmupSeconds});armWingRadio(arcadeWarmupRadio);clearInput();last=0;}
   syncArrivalControls();updateDuelCountdown();liveFocus();syncArenaMusic();
  }else updateFlightVisual(p,dt,p.speed,true);
 }

@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {setup,tick}=require('./ballistic.test.cjs');
 
-function until(q,predicate,frames=480){
+function until(q,predicate,frames=900){
  for(let n=0;n<frames;n++){const state=q.inspect();if(predicate(state))return state;q.step();}
  assert.fail('Timed out: '+q.el['vandul-countdown'].textContent+' '+JSON.stringify([q.inspect().state,q.inspect().p.x,q.inspect().p.y,q.inspect().p.hp,q.inspect().arcadeRun?.gap?.y]));
 }
@@ -62,7 +62,21 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.choose('resume');q.hide(true);q.step(120);assert.equal(p.y,yPaused);
  q.hide(false);
  if(q.inspect().state==='pause')q.choose('resume');
+ until(q,x=>x.arcadeRun.phase==='warmup');
+ assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT.*Stage 1 in/);
+ const warmY=p.y;
+ q.key('keydown','ShiftLeft');q.step(45);q.key('keyup','ShiftLeft');
+ assert.ok(p.y<warmY,'pilot can thrust during the briefing');
+ assert.equal(q.inspect().vanduls.length,0);
+ assert.equal(q.el['wing-radio'].dataset.speaker,'leena');
+ assert.equal(q.el['wing-radio-leena'].hidden,false);
+ assert.match(q.el['wing-radio-caption'].textContent,/Scout ahead/);
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='tomas');
+ assert.equal(q.el['wing-radio-tomas'].hidden,false);
+ assert.match(q.el['wing-radio-caption'].textContent,/take them out/);
+ assert.equal(q.inspect().vanduls.length,0);
  until(q,x=>x.arcadeRun.phase==='approach');
+ assert.equal(q.el['wing-radio'].hidden,true);
  assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT.*Alien Swarm ahead/);
  assert.equal(q.el['arcade-wave-banner'].hidden,false);
  assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 1 · Wave 1/2');
@@ -136,6 +150,7 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  const before=gauntlet.gap;
  assert.deepEqual(Array.from(gauntlet.gapPlan,g=>g.label).sort(),['CENTER','LEFT','RIGHT']);
  assert.ok(new Set(gauntlet.gapPlan.map(g=>g.down)).size>1);
+ assert.ok(gauntlet.gapPlan.every(g=>g.down>=24&&g.down<29),'only Stage 3 drifts at the slower speed');
  // Meeting the face of a rock rather than the gap does not advance.
  Object.assign(p,{x:gauntlet.gap.center<480?gauntlet.gap.center+150:gauntlet.gap.center-150,vx:0,vy:0});
  until(q,()=>gauntlet.gap!==before,2400);

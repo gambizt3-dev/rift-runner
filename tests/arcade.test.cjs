@@ -42,7 +42,11 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.ok(p.he3>0);
  assert.equal(p.maxHp,30);assert.equal(p.hp,30);
  assert.equal(q.inspect().arena.right-q.inspect().arena.left,848);
- assert.ok(q.inspect().camera.w>=680,"more lateral room is actually visible");
+ assert.equal(q.inspect().camera.zoom,1.23,'one Close-view scale for every object');
+ const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
+ const painter=source.slice(source.indexOf('function paintHover('),source.indexOf('function paintFieldDebris('));
+ assert.doesNotMatch(painter,/arcade.*(?:Size|Zoom)/i,'the player art has no Arcade-only size');
+
  assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].id),
   ['rifter-engine','rifter-regenerator','rifter-cell','rifter-shield']);
  assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].name),
@@ -82,6 +86,11 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT.*Alien Swarm ahead/);
  assert.equal(q.el['arcade-wave-banner'].hidden,false);
  assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 1 · Wave 1/2');
+ const centerX=p.x;
+ p.x=q.inspect().arena.left+30;const leftView=q.inspect().camera.x;
+ p.x=q.inspect().arena.right-30;const rightView=q.inspect().camera.x;
+ p.x=centerX;
+ assert.ok(rightView-leftView>400,'Close camera follows the fighter across the wide field');
  assert.equal(q.inspect().vanduls.length,0);
  q.key('keydown','KeyD');q.step(35);q.key('keyup','KeyD');
  assert.ok(p.x>480,'manual trim is restored');

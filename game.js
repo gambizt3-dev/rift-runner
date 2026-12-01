@@ -5527,7 +5527,7 @@ function launchCapitalTest(vessel=pegasusCapital,stream=false,rendezvous=null,te
   if(clip&&src&&!clip.getAttribute('src')){clip.preload='auto';clip.setAttribute('src',src);}
  }
  setDockPortrait(false);
- const worldScale=(fullBattleScalePreview||flightMode.fullScaleFleet)&&vessel===pegasusCapital?scaleFlyHullArt(0):null;
+ const worldScale=carrierBattleScale(vessel,stream,testCarrier);
  const pads=vessel===bifrostCapital?bifrostPads:worldScale?worldScale.pads.map(([x,y])=>[
   (x/worldScale.asset[0]-.5)*worldScale.frame[0],(y/worldScale.asset[1]-.5)*worldScale.frame[1]]):capitalPads;
  const lift=vessel===bifrostCapital?bifrostLift:capitalLift;
@@ -5546,7 +5546,7 @@ function launchCapitalTest(vessel=pegasusCapital,stream=false,rendezvous=null,te
   const art=new window.Image();art.src=vessel.art;capitalArt.set(vessel.id,art);
  }
  if(vessel===bifrostCapital&&!testCarrier)loadCapitalIdentity(capitalShip);
- if(worldScale)loadPegasusDetail();
+ if(worldScale){if(vessel===bifrostCapital)bifrostConceptTexture(false);else loadPegasusDetail();}
  updateCapital(0);
  if(!rendezvous){cones=[];placeBerthPilot(...pads[capitalShip.pad],0,0);}
 }
@@ -7813,13 +7813,13 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
     currentCharacterGeneration()!==generation||currentFlightHullId()!==id||readHullRaw(id)!==raw))return false;
  if(checkCockpit&&!checkCockpit(generation,raw))return false;
  supplyZone=null;arenaScreen?.removeAttribute('data-supply-zone');if(!mode.supplyRun)supplyAttempt=null;flightGeneration=generation;flightCanSave=!custom&&generation!==undefined;
- const usesFleetScale=mode.capital&&mode.capitalStream&&mode.capitalVessel!==bifrostCapital&&!mode.testCarrier;
+ const usesFleetScale=mode.capital&&mode.capitalStream&&!mode.testCarrier;
  flightMode=usesFleetScale?{...mode,fullScaleFleet:true}:mode;
  flightHullId=id;flightHullRaw=raw;
  const {duel,quest,allies}=mode,missions=window.RiftMissions,hunt=isVandulScout();
  // Both Wingman sorties have more room to maneuver north of the old wall.
  setArenaWidth(!mode.capital&&!!(hunt||mode.crossBattle||mode.pirateCapital||mode.redGrinSolo&&!mode.redGrinEscort));
- if((fullBattleScalePreview||flightMode.fullScaleFleet)&&mode.capital&&mode.capitalVessel!==bifrostCapital){arena.left-=300;arena.right+=300;}
+ if((fullBattleScalePreview||flightMode.fullScaleFleet)&&mode.capital){arena.left-=300;arena.right+=300;}
  arena.top=edge-(hunt?1900:mode.redGrinEscort?930:mode.redGrinSolo?460:(mode.capital||mode.escort)?capitalCourse.north:(mode.fourWay||mode.crossBattle)?Math.round(H*.34):allies==='squadron'?northTrainingExtension:allies==='wingman'?northWingmanExtension:0);
  arena.bottom=H-edge;
  const active=persistsBattleDamage()?(quest==='intercept'?missions?.getIntercept?.():missions?.getQualification?.(quest)):null;
@@ -15654,13 +15654,21 @@ function bifrostConceptTexture(overview){
  }
  return bifrostScaleDetailArt?.complete&&bifrostScaleDetailArt.naturalWidth>0?bifrostScaleDetailArt:bifrostScaleArt;
 }
+function bifrostScaleFactor(ref=scaleFlyHullArt(0)){
+ // Same visible length as Pegasus, preserving Bifrost's broader silhouette.
+ const visibleWidth=438/480,visibleHeight=436/480;
+ const y=ref.length/(capitalCourse.height*visibleHeight);
+ return {...ref,width:capitalCourse.width*ref.x*visibleWidth,y,stern:(452/480-.5)*capitalCourse.height,handling:{...ref.handling,name:'Bifrost'}};
+}
+function carrierBattleScale(vessel,stream,testCarrier){
+ if(testCarrier||!(fullBattleScalePreview||flightMode.fullScaleFleet||stream))return null;
+ // This is a geometry change, not a new shield loadout for the live Bifrost.
+ return vessel===bifrostCapital?{...bifrostScaleFactor(),shield:null}:scaleFlyHullArt(0);
+}
 function makeScaleFlyLineup(){
  const stern=scaleFlyStern;
  const factors=scaleFlyArt.map((_,i)=>scaleFlyHullArt(i));
- // Match Pegasus’s visible length without squeezing Bifrost’s broader wings.
- const ref=factors[0],visibleWidth=438/480,visibleHeight=436/480;
- const y=ref.length/(capitalCourse.height*visibleHeight);
- factors.push({...ref,width:capitalCourse.width*ref.x*visibleWidth,y,stern:(452/480-.5)*capitalCourse.height,handling:{...ref.handling,name:'Bifrost'}});
+ factors.push(bifrostScaleFactor(factors[0]));
  if(!bifrostScaleArt&&typeof window.Image==='function'){bifrostScaleArt=new window.Image();bifrostScaleArt.src='./bifrost-scale-concept.webp';}
  const lengths=factors.map(f=>f.length),widths=factors.map(f=>f.width);
  const [fc,ff,fr,fb]=factors;
@@ -16358,7 +16366,7 @@ function paintBattleHullLayers(t,camera,hazeOpacity=1,fleet=armadaVisibility(cap
  // Back: Cruiser / Carrier. Support carriers belong here too.
  if(capitalShip){
   if(capitalShip.supportFleet)paintAtOpacity(fleet.support,paintCrossVessel,capitalShip.supportFleet,t,camera,hazeOpacity);
-  const detail=capitalShip.worldScale&&currentFlightViewMode()!=='fleet'?pegasusDetailArt:null;
+  const detail=capitalShip.worldScale&&currentFlightViewMode()!=='fleet'?(capitalShip.vessel===bifrostCapital?bifrostConceptTexture(false):pegasusDetailArt):null;
   paintAtOpacity(fleet.carrier,paintCapital,t,camera,capitalShip,hazeOpacity,detail);
   paintAtOpacity(fleet.carrier,paintFleetShield,capitalShip,camera,t);
  }else if(!escortShip&&!flightMode.redGrinSolo&&!isVandulScout())paintFlightGuide(camera,!duelEnabled&&!supplyZone);

@@ -74,3 +74,7 @@ On return to Pegasus or Bifrost with campaign cargo, the existing floating Hanga
 The four playable characters use separate flight-comms images through `RiftPlayerRoster.selectedForComms()`. Normal profile portraits and voice selection stay the same. Serein Dock softly grades only the distant station layer, with a little extra separation as the freighter lifts; the foreground deck, ship, and standalone Concept remain sharp and unchanged.
 
 Serein Story and Replay now prompt for Dock outside the side opening. The freighter reaches 33% visual scale before crossing the opening. From the cargo-bay exit it returns to the parked airlock position and waits for Launch. Launch follows the opening outward and returns to full scale before starting the existing departure radio and escort beats. Other ports and exterior pads keep their normal docking flow.
+
+## Bifrost scale in the Battle Fleet Map
+
+Regular streamed Battle Fleet flight and carrier handoffs use the same visible Bifrost hull dimensions as Sandbox. The moving hull, collision circles, docking approach and four existing pad positions transform together. The close view uses the Bifrost detail art rather than Pegasus art. This does not change Bifrost's shield loadout or vessel and pilot persistence. The explicitly labelled isolated Carrier Test retains its original geometry.

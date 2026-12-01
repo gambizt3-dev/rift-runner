@@ -616,7 +616,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "972885be9660b55ec106ea4cd9c07ee6000090cb2492386b0306017a1db89ae3"
+      "sha256": "a2d9286da30fc506167961c23d40dffea0b4cef90a0937cc05f4a65fc303fcdf"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -631,7 +631,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "5357beb6deb0020e59040d866667645cc9f62985513b2b81969ccea69179bacf"
+      "sha256": "fdd52172a3f5e34357fc5d9bedcb73f5015eedad412510e04a6bfcd4b53a438f"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",

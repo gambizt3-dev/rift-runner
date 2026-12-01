@@ -13820,7 +13820,7 @@ const crosswindFlightGeometry=crosswindHull.flightArt;
 // Sandbox comparison kit. Same hull, pads and weapon fit; separate visual mounts.
 const crosswindTestSockets=Object.freeze([[47,-73],[55,30],[52,85]].map(Object.freeze));
 let crosswindTestTurretArt;
-const crosswindTestTurretLength=22,crosswindTestMuzzle=14;
+const crosswindTestTurretLength=37,crosswindTestMuzzle=21;
 function paintCrosswindTestTurrets(pose){
  if(crosswindTestTurretArt===undefined){
   crosswindTestTurretArt=typeof window.Image==='function'?new window.Image():null;
@@ -15616,13 +15616,7 @@ const scaleFlyLand=document.getElementById('scale-fly-land');
 const scaleFlyView=document.getElementById('scale-fly-overview');
 const scaleFlyHelmMenu=document.getElementById('scale-fly-helm');
 const stockResoluteToggle=document.getElementById('scale-stock-resolute');
-const crosswindHullToggle=document.getElementById('scale-crosswind-hull'),crosswindArtLink=document.getElementById('scale-crosswind-art');
-crosswindHullToggle?.addEventListener('click',event=>{
- const s=scaleFlyShips,h=s?.frigate;
- if(!event.isTrusted||state!=='play'||!h||flightMode.id!==scaleFlyFlight.id||h.helmBroadside?.burst)return;
- h.testOutboardTurrets=!h.testOutboardTurrets;
- syncScaleFlyHelm();liveFocus();
-});
+const crosswindArtLink=document.getElementById('scale-crosswind-art');
 stockResoluteToggle?.addEventListener('click',event=>{
  const c=scaleFlyShips?.corvette;if(!event.isTrusted||state!=='play'||!c||flightMode.simWatch)return;
  const current=resolutePaintOrder.indexOf(c.resoluteLivery??'navy');
@@ -16297,14 +16291,7 @@ function syncScaleFlyHelm(){
  syncScaleFlyPower(helm);
  renderFlightModuleReadout(helm?.flightModules??p?.flightModules);
  syncResoluteLiveryButton(s?.corvette);
- if(crosswindHullToggle){
-  const h=s?.frigate,fitted=!!h?.testOutboardTurrets;
-  crosswindHullToggle.hidden=!(h&&flightMode.id===scaleFlyFlight.id&&(s.overview||helm===h));
-  if(crosswindArtLink)crosswindArtLink.hidden=crosswindHullToggle.hidden;
-  crosswindHullToggle.disabled=!!h?.helmBroadside?.burst;
-  crosswindHullToggle.textContent=fitted?'Crosswind: Turrets':'Crosswind: Original';
-  crosswindHullToggle.setAttribute('aria-pressed',String(fitted));
- }
+ if(crosswindArtLink)crosswindArtLink.hidden=!(s?.frigate?.testOutboardTurrets&&(s.overview||helm===s.frigate));
  if(arenaScreen){
   if(s&&scaleFlyWeaponsLocked())arenaScreen.dataset.scaleWeaponsLocked='true';
   else delete arenaScreen.dataset.scaleWeaponsLocked;
@@ -16414,7 +16401,7 @@ function makeScaleFlyLineup(){
  const [fc,ff,fr,fb]=factors;
  const carrier={x:scaleFlyField.offsetX+590,y:stern-fc.y*fc.stern,aim:-Math.PI/2,vessel:pegasusCapital,
   pads:[],pad:-1,phase:'flight',deckCrew:[]};
- const frigate={x:scaleFlyField.offsetX+1350,y:stern-ff.y*ff.stern,heading:0,scaleFly:true};
+ const frigate={x:scaleFlyField.offsetX+1350,y:stern-ff.y*ff.stern,heading:0,scaleFly:true,testOutboardTurrets:flightMode.id===scaleFlyFlight.id&&!flightMode.simWatch};
  const corvette={x:scaleFlyField.offsetX+1720,y:stern-fr.y*fr.stern,heading:0,resoluteCombat:true,scaleFly:true};
  const bifrost={x:carrier.x-720,y:stern-fb.y*fb.stern,aim:-Math.PI/2,vessel:bifrostCapital,pads:[],pad:-1,phase:'flight',deckCrew:[]};
  for(const vessel of [pegasusCapital,bifrostCapital])if(!capitalArt.has(vessel.id)&&typeof window.Image==='function'){

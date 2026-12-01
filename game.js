@@ -13817,6 +13817,30 @@ function crosswindTrafficPose(distance){
 }
 const crosswindHull=window.RiftFrigateHulls?.crosswind;
 const crosswindFlightGeometry=crosswindHull.flightArt;
+// Sandbox comparison kit. Same hull, pads and weapon fit; separate visual mounts.
+const crosswindTestSockets=Object.freeze([[47,-73],[55,30],[52,85]].map(Object.freeze));
+let crosswindTestTurretArt;
+const crosswindTestTurretLength=22,crosswindTestMuzzle=14;
+function paintCrosswindTestTurrets(pose){
+ if(crosswindTestTurretArt===undefined){
+  crosswindTestTurretArt=typeof window.Image==='function'?new window.Image():null;
+  if(crosswindTestTurretArt)crosswindTestTurretArt.src='./crosswind-outboard-turret.webp';
+ }
+ if(!crosswindTestTurretArt?.complete||!crosswindTestTurretArt.naturalWidth)return;
+ for(const [x,y] of crosswindTestSockets)for(const side of [-1,1]){
+  g.save();g.translate(side*x,y);g.scale(side,1);
+  const bevel=g.createLinearGradient(0,-12,0,12);
+  bevel.addColorStop(0,'#426e60');bevel.addColorStop(.54,'#30534c');bevel.addColorStop(1,'#172e2f');
+  g.fillStyle=bevel;g.strokeStyle='#719587';g.lineWidth=.75;
+  g.beginPath();g.moveTo(-14,-8);g.lineTo(0,-13);g.lineTo(11,-10);g.lineTo(13,-3);
+  g.lineTo(12,7);g.lineTo(5,12);g.lineTo(-13,8);g.closePath();g.fill();g.stroke();
+  g.restore();g.save();g.translate(side*x,y);
+  const burst=pose.helmBroadside?.burst,sweep=burst?.side===side?burst.traverse:0;
+  g.rotate(side*Math.PI/2+(sweep??0));
+  g.drawImage(crosswindTestTurretArt,338,244,635,752,-8,-crosswindTestMuzzle,16,crosswindTestTurretLength);
+  g.restore();
+ }
+}
 const blackwaterFlightLength=crosswindHull.length;
 const blackwaterFlightWidth=crosswindHull?.width??0;
 let blackwaterFlightArt;
@@ -13986,7 +14010,9 @@ function paintCrosswindPose(pose,camera){
   g.fillStyle=exhaust;
   for(const [sx,sy] of crosswindFlightGeometry.engines){const [x,y]=crosswindSpritePoint(sx,sy);g.fillRect(x-4,y,8,h*.08);}
  }
- g.drawImage(blackwaterFlightArt,-w/2,-h/2,w,h);g.restore();
+ g.drawImage(blackwaterFlightArt,-w/2,-h/2,w,h);
+ if(pose.scaleFly&&pose.testOutboardTurrets)paintCrosswindTestTurrets(pose);
+ g.restore();
  g.save();g.fillStyle='#aef0de';g.textAlign='center';g.font='700 10px system-ui';
  if(!pose.scaleFly)g.fillText('CROSSWIND · FREE PEOPLE',pose.x,pose.y+h*.59);g.restore();
 }
@@ -15590,6 +15616,13 @@ const scaleFlyLand=document.getElementById('scale-fly-land');
 const scaleFlyView=document.getElementById('scale-fly-overview');
 const scaleFlyHelmMenu=document.getElementById('scale-fly-helm');
 const stockResoluteToggle=document.getElementById('scale-stock-resolute');
+const crosswindHullToggle=document.getElementById('scale-crosswind-hull'),crosswindArtLink=document.getElementById('scale-crosswind-art');
+crosswindHullToggle?.addEventListener('click',event=>{
+ const s=scaleFlyShips,h=s?.frigate;
+ if(!event.isTrusted||state!=='play'||!h||flightMode.id!==scaleFlyFlight.id||h.helmBroadside?.burst)return;
+ h.testOutboardTurrets=!h.testOutboardTurrets;
+ syncScaleFlyHelm();liveFocus();
+});
 stockResoluteToggle?.addEventListener('click',event=>{
  const c=scaleFlyShips?.corvette;if(!event.isTrusted||state!=='play'||!c||flightMode.simWatch)return;
  const current=resolutePaintOrder.indexOf(c.resoluteLivery??'navy');
@@ -15739,7 +15772,11 @@ function fireScaleFlyBroadside(ship,s,volley){
  if(!volley)return;
  const art=s.factors[ship.group];
  const tips=volley.shots.map(tip=>{
-  const here=scaleFlyLocal(ship,tip);
+  let here=scaleFlyLocal(ship,tip);
+  if(ship.testOutboardTurrets){
+   const [x,y]=crosswindTestSockets[tip.cannon],a=tip.a-ship.yaw;
+   here={x:x*tip.side+Math.cos(a)*crosswindTestMuzzle,y:y+Math.sin(a)*crosswindTestMuzzle};
+  }
   return {...tip,...scaleFlyWorld(ship,here.x*art.x,here.y*art.y)};
  });
  emitScaleFlyGunShots(ship,s,tips,true,volley.last);
@@ -16260,6 +16297,14 @@ function syncScaleFlyHelm(){
  syncScaleFlyPower(helm);
  renderFlightModuleReadout(helm?.flightModules??p?.flightModules);
  syncResoluteLiveryButton(s?.corvette);
+ if(crosswindHullToggle){
+  const h=s?.frigate,fitted=!!h?.testOutboardTurrets;
+  crosswindHullToggle.hidden=!(h&&flightMode.id===scaleFlyFlight.id&&(s.overview||helm===h));
+  if(crosswindArtLink)crosswindArtLink.hidden=crosswindHullToggle.hidden;
+  crosswindHullToggle.disabled=!!h?.helmBroadside?.burst;
+  crosswindHullToggle.textContent=fitted?'Crosswind: Turrets':'Crosswind: Original';
+  crosswindHullToggle.setAttribute('aria-pressed',String(fitted));
+ }
  if(arenaScreen){
   if(s&&scaleFlyWeaponsLocked())arenaScreen.dataset.scaleWeaponsLocked='true';
   else delete arenaScreen.dataset.scaleWeaponsLocked;
@@ -16283,7 +16328,7 @@ function syncScaleFlyHelm(){
   if(scaleFlyDriveButton.textContent!==text)scaleFlyDriveButton.textContent=text;
   scaleFlyDriveButton.setAttribute('aria-pressed',String(charging||boosting));
  }
- const weapons=helm?.helmBroadside?'Broadside cannons':helm?.group===2?'Twin-barrel turrets':'';
+ const weapons=helm?.helmBroadside?(helm.testOutboardTurrets?'Outboard turret cannons':'Broadside cannons'):helm?.group===2?'Twin-barrel turrets':'';
  const visible=!!helm&&!flightMode.simWatch,armed=visible&&helm.hp!==0&&!!weapons;
  const turretBank=armed&&helm.group===2,broadside=armed&&helm.group===1;
  const volley=broadside&&!!helm.helmBroadside?.burst,loading=broadside&&elapsed<(helm.helmBroadside?.readyAt??0);

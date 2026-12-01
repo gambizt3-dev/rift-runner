@@ -103,7 +103,7 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  q.menuAction('arcade');
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;
- assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,4]]);
+ assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3]]);
  assert.ok(arcadeWaves[1].hp<arcadeWaves[2].hp);
  assert.ok(arcadeWaves[1].grace>arcadeWaves[2].grace);
  const all=new Set();
@@ -118,9 +118,23 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
   assert.equal(s.flightMode.resolutePlan,undefined);
   assert.ok(s.vanduls.every(foe=>foe.y<s.p.y),'all enemies arrive from ahead');
   const north=Math.max(s.arena.top+28,s.camera.y-13);
-  assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.y-north)<60),'all admission points at the north edge');
-  assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.x-480)>=170),"no center-lane admissions");
-  if(wave.size>1)assert.equal(new Set(s.vanduls.map(foe=>Math.sign(foe.patrolAnchor.x-480))).size,2);
+  if(i<3){
+   assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.y-north)<60),'all ordinary admission points at the north edge');
+   assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.x-480)>=170),"no center-lane admissions");
+   if(wave.size>1)assert.equal(new Set(s.vanduls.map(foe=>Math.sign(foe.patrolAnchor.x-480))).size,2);
+  }else{
+   assert.ok(arcadeRun.rescue.craft.resoluteCombat);
+   assert.ok(arcadeRun.rescue.craft.hp<arcadeRun.rescue.craft.maxHp);
+   assert.equal(s.formationEscorts.length,2);
+   assert.ok(s.vanduls.every(foe=>foe.arcadeRescue));
+   assert.match(q.el['vandul-countdown'].textContent,/Help the Resolute.*Alien Swarm: 3 left/);
+   let hostileFire=false,escortFire=false;
+   until(q,frame=>{
+    hostileFire||=frame.vandulLasers.some(bolt=>bolt.owner?.arcadeRescue);
+    escortFire||=frame.shots.some(shot=>s.formationEscorts.includes(shot.owner));
+    return hostileFire&&escortFire;
+   },170);
+  }
   for(const v of [...s.vanduls]){
    assert.ok(!all.has(v));all.add(v);
    if(v.hp>0)shoot(q,v);
@@ -137,7 +151,17 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    until(q,x=>i===1?x.arcadeRun.phase==='approach':x.arcadeRun.phase==='gaps');
    assert.equal(q.el['wing-radio'].hidden,true);
   }
-  if(i<arcadeWaves.length-1){
+  if(i===2){
+   assert.equal(arcadeRun.phase,'rescue-rest');
+   assert.equal(q.inspect().vanduls.length,0);
+   until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='rook');
+   assert.equal(q.el['wing-radio-rook'].hidden,false);
+   assert.match(q.el['wing-radio-caption'].textContent,/Mayday.*Three hostiles/);
+   until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='leena');
+   assert.match(q.el['wing-radio-caption'].textContent,/go help them/);
+   assert.equal(q.inspect().vanduls.length,0);
+  }
+  if(i<2){
    assert.equal(q.inspect().arcadeRun.phase,'approach');
    assert.equal(q.inspect().state,'play');
    assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT/);
@@ -157,7 +181,9 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    }
   }
  }
- assert.equal(all.size,10);
+ assert.equal(all.size,9);
+ assert.equal(arcadeRun.rescue,null);
+ assert.equal(q.inspect().formationEscorts.length,0);
  const gauntlet=q.inspect().arcadeRun;
  assert.equal(gauntlet.phase,'gaps');
  assert.equal(q.inspect().asteroids.every(rock=>rock.arcadeGate&&rock.r>65),true);
@@ -194,7 +220,12 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
   until(q,x=>x.state==='complete'||x.arcadeRun.gapIndex>i,1250);
   q.key('keyup','ShiftLeft');
  }
- assert.equal(q.inspect().state,'complete');
+ assert.equal(q.inspect().state,'play');
+ assert.equal(arcadeRun.phase,'victory-cruise');
+ assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
+ const cruiseFrom=arcadeRun.scroll;
+ until(q,x=>x.state==='complete');
+ assert.ok(arcadeRun.scroll>cruiseFrom,'results follow a real fly-out');
  assert.match(q.el.overlay.innerHTML,/Sector cleared.*Restart Arcade/);
  q.choose('reset');
  const n=q.inspect();

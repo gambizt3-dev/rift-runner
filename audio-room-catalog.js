@@ -68,5 +68,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-065", "file": "Serein-Hot-Mic-Angry-Man.mp3", "title": "Serein Hot Mic Angry Man", "category": "voices"},
  {"id": "AUD-066", "file": "Tessa-Serein-Docking-Clearance.mp3", "title": "Tessa Serein Docking Clearance", "category": "voices"},
  {"id": "AUD-067", "file": "Tessa-Serein-Hot-Mic-Apology.mp3", "title": "Tessa Serein Hot Mic Apology", "category": "voices"},
- {"id": "AUD-068", "file": "Tessa-Serein-Traffic-Clearance.mp3", "title": "Tessa Serein Traffic Clearance", "category": "voices"}
+ {"id": "AUD-068", "file": "Tessa-Serein-Traffic-Clearance.mp3", "title": "Tessa Serein Traffic Clearance", "category": "voices"},
+ {"id": "AUD-069", "file": "resolute-cannon-impact.mp3", "title": "Resolute Cannon Impact", "category": "effects"}
 ]);

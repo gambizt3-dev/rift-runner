@@ -4,6 +4,10 @@ In game: **Concept and Test → Repository → Audio Room**. Walk to a music, so
 
 Use this as the master index for recordings. Keep the original upload and its game filename together. For each new recording, record its speaker or sound, exact line (if known), scene and trigger, take or variant, clip in/out points, and whether it is wired and verified live. A file in storage is not proof that the game plays it. Use supplied/approved recordings for voices. If a matching recording is missing, leave the caption, never substitute a browser voice or a draft. Keep music and sound effects separate from dialogue.
 
+## Arcade
+
+- **AUD-069 · Resolute Cannon Impact** (`resolute-cannon-impact.mp3`): a short bass thud and metallic strike, mixed from AUD-016 and AUD-021. Plays when the player-operated forward twin cannon hits a Vanduul hull in Arcade. It does not replace the firing sound or change other weapons or modes.
+
 ## Mission 1: Serein Cargo Run
 
 | Speaker | Cue / trigger | Recording or status |

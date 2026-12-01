@@ -2316,7 +2316,7 @@ function nearBattleGain(x,y){
  if(!battleAudioOpen()||!p)return 0;
  return Math.max(0,1-Math.hypot(x-p.x,y-p.y)/(state==='watch'?760:560));
 }
-const eventFx=Object.freeze({"confirm":"/rr-sfx-enemy-hit3-dark-1.mp3","shield":"/rr-sfx-shield-1.mp3","shieldBypass":"/rr-sfx-shield-bypass-1.mp3","dock":"/rr-sfx-dock-1.mp3","player":"/rr-sfx-player-1.mp3","heavyHull":"/rr-sfx-heavyHull-1.mp3","cannon":"/rr-sfx-cannon-1.mp3","quiet":"/rr-sfx-quiet-1.mp3","enemy":"/rr-sfx-enemy-1.mp3","hyper":"/rr-sfx-hyper-1.mp3","story":"/rr-sfx-story-1.mp3","laser":"/rr-sfx-laser-1.mp3"});
+const eventFx=Object.freeze({"confirm":"/rr-sfx-enemy-hit3-dark-1.mp3","shield":"/rr-sfx-shield-1.mp3","shieldBypass":"/rr-sfx-shield-bypass-1.mp3","dock":"/rr-sfx-dock-1.mp3","player":"/rr-sfx-player-1.mp3","heavyHull":"/rr-sfx-heavyHull-1.mp3","arcadeCannonImpact":"/resolute-cannon-impact.mp3","cannon":"/rr-sfx-cannon-1.mp3","quiet":"/rr-sfx-quiet-1.mp3","enemy":"/rr-sfx-enemy-1.mp3","hyper":"/rr-sfx-hyper-1.mp3","story":"/rr-sfx-story-1.mp3","laser":"/rr-sfx-laser-1.mp3"});
 let eventFxContext=null,eventFxBuffers=new Map();
 function prepareEventFx(context){
  if(eventFxContext===context||typeof window.fetch!=='function'||typeof context.decodeAudioData!=='function')return;
@@ -2412,6 +2412,7 @@ function playShieldStop(at){
   try{source?.disconnect();level?.disconnect();}catch{}
  }
 }
+const arcadeCannonImpactAudio=Object.freeze({hullHitSound:'arcadeCannonImpact'});
 let hullAudioClock=null;
 function playHullImpact(x,y,player=false,heavy=false,module=null){
  const confirmed=!player&&module?.hullHitSound;
@@ -6553,7 +6554,7 @@ const has=(...a)=>a.some(k=>keys.has(k));
 const trail=['#68ffe0','#97f5f3','#c6e0ff'];
 const noVanduls=Object.freeze([]);
 function activeVanduls(){return duelResult?noVanduls:vanduls;}
-function ingressBlockers(){return [p,...livingAllies(),...vanduls,...asteroids,...sceneryDebris,...cones,...activeWrecks.flatMap(w=>w.bodies)];}
+function ingressBlockers(){return [p,...livingAllies(),...vanduls,...asteroids,...sceneryDebris,...cones,...activeWrecks.filter(w=>!w.arcadeDrift).flatMap(w=>w.bodies)];}
 const coverIngressLanes=[298,480,720],sidePassage=91;
 function coverRandom(seed){
  return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
@@ -7462,22 +7463,31 @@ function arcadeAdmission(row=null){
  const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
  const side=(duelWave+waveAdmitted)%2?-1:1,craft=arcadeRun.rescue?.craft,camera=arcadeCamera(p);
  // Never spawn close to Rider or the corvette, even with a short viewport.
- const y=Math.min(camera.y-r*2-16,p.y-arcadeStartSpacing,craft?craft.y-resoluteFlightLength*.5-180:Infinity);
+ const y=Math.min(camera.y-r*2-16,p.y-arcadeStartSpacing,craft?craft.y-resoluteFlightLength*.5-290:Infinity);
  const occupied=[...ingressBlockers(),...(craft?.hp>0?craft.hullSections:[])];
  const center=camera.x+camera.w/2;
  const lanes=[.33,.43,.23,.12,.04];
  const positions=[...lanes.map(l=>center+side*camera.w*l),...lanes.map(l=>center-side*camera.w*l)];
+ if(craft){
+  // Random order without losing the safe north-edge lanes or collision checks.
+  for(let i=positions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
+ }
  const finishY=Math.max(arena.top+r+8,camera.y+r*2+4);
  for(const x of positions){
   if(x<arena.left+r+12||x>arena.right-r-12)continue;
   if(waveEntryLanes.some(lane=>Math.abs(lane-x)<58&&vanduls.some(v=>v.arcadeEntry&&Math.abs(v.x-lane)<4)))continue;
   if(occupied.some(b=>sweptCircle(x-b.x,y-b.y,0,finishY-y,r+b.r+(b===p?68:14))!==null))continue;
   const before=vanduls.length;
-  admitVandul(x,y,0,145,null,Math.PI/2,row?true:null);
+  const entrySpeed=craft?78+Math.random()*20:145;
+  admitVandul(x,y,0,entrySpeed,null,Math.PI/2,row?true:null);
   if(vanduls.length===before)continue;
   const foe=vanduls.at(-1);
   fitArcadeEnemy(foe,Math.sign(x-center)||side);
   foe.arcadeEntry=true;foe.arcadeRescue=!!craft;
+  if(craft){
+   foe.arcadeEntrySpeed=entrySpeed;foe.arcadeAttackGrace=3.8+Math.random()*1.6;
+   entrySpacing=2.5+Math.random()*2.5;
+  }
   if(row)row.guard=foe;
   else foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
   return true;
@@ -10786,7 +10796,7 @@ function sweptCircle(x,y,dx,dy,r){
 // (including solid wreck pieces and other ships) are occluders, not old decals.
 function livingAllies(){return [testLead,wingman,...formationEscorts].filter(body=>body?.hp>0);}
 function visionBlockers(scenery=[...cones,...asteroids,...sceneryDebris]){
- return [...scenery,...vanduls,...livingAllies(),...activeWrecks.flatMap(w=>w.bodies)];
+ return [...scenery,...vanduls,...livingAllies(),...activeWrecks.filter(w=>!w.arcadeDrift).flatMap(w=>w.bodies)];
 }
 function playerCanSee(ship,blockers){return firstSightCover(p,ship,blockers)===null;}
 function firstSightCover(from,to,obstacles,padding=0){
@@ -11076,10 +11086,10 @@ function steerTrainingPatrol(ship,dt,obstacles){
 function steerArcadeFlyby(ship,dt,obstacles){
  if(ship.arcadeEntry){
   if(ship.y<arena.top+ship.r+8||!ship.arcadeCover&&ship.y<arcadeCamera(p).y+ship.r+12){
-   ship.vx=0;ship.vy=ship.arcadeCover?.arcadeDown??145;return;
+   ship.vx=0;ship.vy=ship.arcadeCover?.arcadeDown??ship.arcadeEntrySpeed??145;return;
   }
   ship.arcadeEntry=false;ship.patrolAnchor={x:ship.x,y:ship.y};
-  ship.nextLaser=duelClock+(ship.arcadeGuard?1.5:arcadeWaves[duelWave-1].grace)+.20*(ship.slot-1);
+  ship.nextLaser=duelClock+(ship.arcadeGuard?1.5:ship.arcadeAttackGrace??arcadeWaves[duelWave-1].grace)+.20*(ship.slot-1);
  }
  const target=updateVandulSight(ship,obstacles,duelClock+dt,false);
  const focus=ship.arcadeRescue&&target?target:p;
@@ -12176,7 +12186,15 @@ function breakVandul(ship){
    color:['#7b5f55','#685767','#805c4e','#635c67'][i%4]};
  });
  wreckage={hull,fragments,bodies:[hull,...fragments]};
- if(activeWrecks.length>=physicalWreckLimit)archiveWreck(activeWrecks.shift());
+ if(arcadeRun){
+  // The scrolling battlefield leaves dead craft behind. These are visual
+  // debris, not parked blockers for shots, enemy entries, or the pilot.
+  wreckage.arcadeDrift=true;
+  for(const piece of wreckage.bodies){
+   piece.vx=clamp(piece.vx*.25,-38,38);piece.vy=clamp(piece.vy*.14,-18,38);
+  }
+  if(activeWrecks.length>=24)activeWrecks.shift();
+ }else if(activeWrecks.length>=physicalWreckLimit)archiveWreck(activeWrecks.shift());
  activeWrecks.push(wreckage);
 }
 function containDebris(body){
@@ -12184,6 +12202,16 @@ function containDebris(body){
  const y=clamp(body.y,arena.top+body.r,arena.bottom-body.r);
  if(x!==body.x){body.x=x;body.vx*=-.28;body.spin*=.78;}
  if(y!==body.y){body.y=y;body.vy*=-.28;body.spin*=.78;}
+}
+function stepArcadeWreckage(dt,scroll){
+ const camera=arcadeCamera(p),south=Math.max(arena.bottom,camera.y+camera.h)+72;
+ for(const wreck of activeWrecks)for(const piece of wreck.bodies){
+  piece.x+=piece.vx*dt;piece.y+=scroll+piece.vy*dt;piece.angle+=piece.spin*dt;
+  const damping=Math.exp(-1.6*dt);
+  piece.vx*=damping;piece.vy*=damping;piece.spin*=damping;
+ }
+ activeWrecks=activeWrecks.filter(w=>w.bodies.some(piece=>piece.y-piece.r<=south));
+ wreckage=activeWrecks.at(-1)??null;
 }
 function stepWreckage(dt,obstacles){
  if(!activeWrecks.length)return;
@@ -12236,7 +12264,8 @@ function hitWithPlayerShot(b,hit,earliest,dt){
  if(hit.vandul){
   const before=hit.hp;if(before<=0)return;
   hit.hp=Math.max(0,hit.hp-b.damage);
-  if(hit.hp<before)playHullImpact(b.x,b.y,false,false,!b.ally?gun:null);
+  if(hit.hp<before)playHullImpact(b.x,b.y,false,!!b.arcadeTurretShot,
+   b.arcadeTurretShot?arcadeCannonImpactAudio:!b.ally?gun:null);
   attributeBattleHit(hit,before,b.ally?'ally':'player',true);
   if(hit.hp===0){
    breakVandul(hit);vanduls.splice(vanduls.indexOf(hit),1);
@@ -13359,7 +13388,9 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
   for(const escort of formationEscorts)if(escort.hp>0)flyWingman(escort,dt,obstacles,wingTargets,contacts);
  }
  if(isTileBattle())for(const ally of livingAllies())pushLooseFlightBodies(ally,obstacles);
- if(activeWrecks.length)stepWreckage(dt,bodies);
+ if(activeWrecks.length){
+  if(arcadeRun)stepArcadeWreckage(dt,rockScroll);else stepWreckage(dt,bodies);
+ }
  advanceBattleResolute(dt,obstacles);
  if(redGrinConvoy){
   advanceRedGrinConvoy(redGrinConvoy,dt);
@@ -13386,7 +13417,11 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  return travelY;
 }
 function simulate(dt){
- if(arcadeCruising()){flyArcadeCruise(dt);return;}
+ if(arcadeCruising()){
+  flyArcadeCruise(dt);
+  if(dt>0&&activeWrecks.length)stepArcadeWreckage(dt,arcadeScroll*dt);
+  return;
+ }
  if(arcadeRun?.rescue&&(arcadeRun.phase==='combat'||arcadeRun.phase==='turret-rest')&&dt>0){
   stepArcadeDefence(dt);
   if(arcadeTurretActive()){
@@ -15394,7 +15429,8 @@ function paintWreckage(camera){
   g.drawImage(wreckLayer,x,y-north,w,h,x,y,w,h);
  }
  for(const old of archivedWrecks)if(!isWingmanTest()||[old.hull,...old.fragments].some(body=>withinCamera(body,camera)))paintOneWreck(g,old,false);
- for(const wreck of activeWrecks)paintOneWreck(g,wreck,true);
+ for(const wreck of activeWrecks)
+  if(!wreck.arcadeDrift||wreck.bodies.some(body=>withinCamera(body,camera)))paintOneWreck(g,wreck,true);
 }
 function nextWeaponMarkerBearing(weapon,selected){
  const gun=guns[weapon];
@@ -15438,7 +15474,18 @@ function drawGimbalAim(){
  }
  g.restore();
 }
+function arcadeCannonAimGuide(){
+ const craft=arcadeRun.rescue.craft;
+ const {tips,angle}=resoluteGunPose(craft,resoluteMounts[0],p.aim-craft.heading+Math.PI/2);
+ return {x:(tips[0].x+tips[1].x)/2,y:(tips[0].y+tips[1].y)/2,angle};
+}
 function drawAim(){
+ if(arcadeTurretActive()){
+  const {x,y,angle}=arcadeCannonAimGuide(),u=Math.cos(angle),v=Math.sin(angle);
+  g.save();g.strokeStyle='#ffe0aa';g.lineWidth=1.5;g.setLineDash([3,5]);g.beginPath();
+  g.moveTo(x+u*4,y+v*4);g.lineTo(x+u*36,y+v*36);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(x+u*43,y+v*43,6,0,TAU);g.stroke();g.restore();return;
+ }
  if(hasGimbal(p)){drawGimbalAim();return;}
  const origin=p,bearing=pilotWeaponAim(),u=Math.cos(bearing),v=Math.sin(bearing),x=origin.x+u*62,y=origin.y+v*62;
  g.save();

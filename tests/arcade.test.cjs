@@ -116,7 +116,8 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
 });
 
 test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',()=>{
- const q=setup({initialHe3:null,fieldSeed:2713,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ const aimPaint=[];
+ const q=setup({initialHe3:null,fieldSeed:2713,aimPaint,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
@@ -128,18 +129,26 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const incoming=new Set();
   const readyAt=i?arcadeRun.waveReadyAt:0;
   if(i)assert.ok(readyAt>0,'the next wave has a regroup deadline');
-  let previousY=-Infinity;
+  const previousY=new Map();let lastEntryAt=-Infinity;
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
    for(const foe of x.vanduls)if(!incoming.has(foe)){
     assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 30-second break '+JSON.stringify([i,x.elapsed,readyAt]));
     assert.ok(foe.y+foe.r*2<x.camera.y,'every fighter first appears wholly above the camera');
     assert.ok(x.p.y-foe.y>=419,'enemies and Rider start well apart');
-    if(i>=3)assert.ok(foe.y+foe.r*2<x.arcadeRun.rescue.craft.y-x.resoluteFlightLength*.5,'nothing spawns alongside Resolute');
+    if(i>=3){
+     assert.ok(foe.y+foe.r*2<x.arcadeRun.rescue.craft.y-x.resoluteFlightLength*.5-240,'nothing spawns alongside Resolute');
+     assert.ok(foe.arcadeEntrySpeed>=78&&foe.arcadeEntrySpeed<98,'measured entry speed');
+     assert.ok(foe.arcadeAttackGrace>=3.8&&foe.arcadeAttackGrace<5.4,'post-entry fire warning');
+     assert.ok(x.elapsed-lastEntryAt>=2.49,'entrances are individually spaced');
+     lastEntryAt=x.elapsed;
+    }
     assert.ok(!all.has(foe));all.add(foe);incoming.add(foe);
    }
-   const first=x.vanduls[0];
-   if(first?.arcadeEntry){assert.ok(first.y>=previousY,'entrance moves down continuously');previousY=first.y;}
+   for(const foe of x.vanduls)if(foe.arcadeEntry){
+    assert.ok(foe.y>=(previousY.get(foe)??-Infinity),'each entrance moves down continuously');
+    previousY.set(foe,foe.y);
+   }
    return incoming.size===wave.size&&x.vanduls.every(foe=>!foe.arcadeEntry);
   });
   assert.ok(q.el['vandul-countdown'].textContent.includes(i>=4?'Wave '+(i+1)+' · Resolute defence':i===3?'Wave 4 · Resolute rescue':`Stage ${wave.stage} · Wave ${wave.wave}/2`));
@@ -173,7 +182,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
    const defenceEnemies=[...s.vanduls];
    const y=craft.y;
-   q.step(14);
+   aimPaint.length=0;q.step(14);
    assert.ok(craft.y<=y,'Resolute keeps its own flight path');
    assert.equal(p.x,craft.x);
    assert.equal(p.y,craft.y);
@@ -185,8 +194,15 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     if(foe.hp<=0||arcadeRun.phase!=='combat')continue;
     p.aim=-Math.PI/2;
     q.click('fire-button');
-    const bolt=q.inspect().shots.findLast(b=>b.arcadeTurretShot);
+    const cannonBolts=q.inspect().shots.filter(b=>b.arcadeTurretShot).slice(-2);
+    const bolt=cannonBolts.at(-1);
     assert.ok(bolt&&bolt.owner===craft,'player uses a real Resolute shell '+JSON.stringify([arcadeRun.phase,craft.hp,arcadeRun.onTurret,q.inspect().elapsed,arcadeRun.turretReadyAt,q.inspect().vanduls.length]));
+    if(!turretHits){
+     const ring=aimPaint.findLast(a=>a.color==='#ffe0aa'&&a.r===6);
+     const centerX=(cannonBolts[0].x+bolt.x)*.5,centerY=(cannonBolts[0].y+bolt.y)*.5;
+     assert.ok(ring&&Math.abs(centerX-ring.x)<.8&&centerY-ring.y>40&&centerY-ring.y<46,
+      'the actual rendered aimer follows the live barrel tips, not the hull center');
+    }
     Object.assign(foe,{x:bolt.x+bolt.vx*.071,y:bolt.y+bolt.vy*.071,vx:0,vy:0});
     until(q,()=>foe.hp===0,28);turretHits++;
    }
@@ -466,7 +482,7 @@ test('Wave 5 waits for the phone docking button, even after a pause and a long w
  const q=setup({fieldSeed:2713});
  q.menuAction('arcade');
  for(let n=1;n<=4;n++){
-  const s=until(q,x=>x.duelWave===n&&x.arcadeRun.phase==='combat'&&x.vanduls.length===x.arcadeWaves[n-1].size&&x.vanduls.every(ship=>!ship.arcadeEntry));
+  const s=until(q,x=>x.duelWave===n&&x.arcadeRun.phase==='combat'&&x.waveAdmitted===x.arcadeWaves[n-1].size&&x.vanduls.every(ship=>!ship.arcadeEntry),3600);
   for(const ship of [...s.vanduls])if(ship.hp>0)shoot(q,ship);
  }
  until(q,()=>!q.el['arcade-dock-action'].hidden);
@@ -523,4 +539,24 @@ test('both Arcade burst guns fire from the current nose when the player turns us
   assert.ok(Math.abs(wrap(p.aim-heading))>.4,'hull turned substantially during the burst');
   q.pointer('pointerup',3);aim('pointerup',240,160);
  }
+});
+
+
+test('Arcade wrecks scroll south through the wave break, pause, and leave the map',()=>{
+ const q=setup({fieldSeed:2713,canvasArchive:true});
+ q.menuAction('arcade');
+ const {vandul,asteroids}=until(q,x=>x.vandul&&!x.vandul.arcadeEntry);
+ asteroids.splice(0);
+ shoot(q,vandul);
+ const {wreckage,arcadeRun}=q.inspect();
+ assert.ok(wreckage.arcadeDrift);
+ assert.equal(arcadeRun.phase,'approach');
+ let y=wreckage.hull.y;const debrisY=wreckage.fragments.map(piece=>piece.y);
+ q.key('keydown','KeyP');q.step(32);assert.equal(wreckage.hull.y,y);
+ q.choose('resume');q.step(60);
+ assert.ok(wreckage.hull.y>y+30);
+ assert.ok(wreckage.fragments.every((piece,i)=>piece.y>debrisY[i]+24));
+ until(q,x=>!x.activeWrecks.includes(wreckage));
+ assert.equal(q.inspect().archivedWrecks.length,0,'no stationary Arcade decals');
+ assert.equal(q.inspect().wreckLayer,null);
 });

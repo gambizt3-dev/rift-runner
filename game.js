@@ -6763,7 +6763,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='fifth-rest'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'Sector clear':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'Sector clear':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.65;arcadeWaveBanner.textContent=label;}
  const remaining=run.bannerUntil-elapsed;
  arcadeWaveBanner.hidden=remaining<=0;
@@ -6788,7 +6788,8 @@ function updateDuelCountdown(){
    }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
     (arcadeRun.phase==='rescue-rest'||arcadeRun.phase==='rescue-reveal')?'AUTOPILOT · RESPONDING TO RESOLUTE':
-    arcadeRun.phase==='fifth-rest'?(arcadeRun.until<=7?'AUTOPILOT · CHOOSE DOCK OR STAY IN YOUR FIGHTER':'AUTOPILOT · RESOLUTE STANDING BY'):
+    arcadeRun.phase==='fifth-rest'?'AUTOPILOT · RESOLUTE STANDING BY':
+    arcadeRun.phase==='dock-ready'?'WAVE 5 · DOCK TO TAKE THE TURRET':
     arcadeRun.phase==='dock-in'?'AUTOPILOT · DOCKING AT RESOLUTE':
     arcadeRun.phase==='launch-out'?'AUTOPILOT · LAUNCHING FROM RESOLUTE':
     arcadeRun.phase==='victory-cruise'?'AUTOPILOT · SECTOR CLEAR · EXITING COMBAT AREA':
@@ -7102,7 +7103,7 @@ const characterGenerationKey='rift-runner.character-generation.v1';
 const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits:false,quest:null,allies:'none'});
 const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
 const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4;
-function armArcadeRadio(cues,choiceTime=0){
+function armArcadeRadio(cues){
  let at=arcadeRadioLead,previous=null;
  const spaced=cues.map(cue=>{
   if(previous)at+=Math.max(.75,(cue.start-previous.end)*arcadeSceneSpacing);
@@ -7110,7 +7111,7 @@ function armArcadeRadio(cues,choiceTime=0){
   const result={...cue,start:at,fade:at+duration-.35,end:at+duration};
   at=result.end;previous=cue;return result;
  });
- armWingRadio(spaced);arcadeRun.until=at+arcadeRadioTail+choiceTime;
+ armWingRadio(spaced);arcadeRun.until=at+arcadeRadioTail;
 }
 const arcadeWarmupRadio=Object.freeze([
  {speaker:'leena',start:.45,fade:3.45,end:3.75,text:'Leena: Scout ahead, Rider. The lane looks clear.'},
@@ -7133,14 +7134,15 @@ const arcadeWaves=Object.freeze([
 ].map(Object.freeze));
 function arcadeWaveLabel(number){
  const wave=arcadeWaves[number-1];
+ if(number===4)return 'Wave 4 · Resolute rescue';
  if(number===5)return 'Wave 5 · Resolute defence';
  return 'Stage '+wave.stage+' · Wave '+wave.wave+'/2';
 }
 let arcadeRun=null;
-function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-reveal','fifth-rest','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
+function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-reveal','fifth-rest','dock-ready','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
 const arcadeRescueRadio=[
- {speaker:'rook',start:.45,fade:4.45,end:4.75,text:'Rook: Mayday, this is Resolute. Three hostiles on us. My two fighters are pinned down.'},
- {speaker:'leena',start:4.9,fade:8.3,end:8.65,text:'Leena: Resolute, we read you. Rider, go help them. Break up that attack.'},
+ {speaker:'rook',start:.45,fade:4.45,end:4.75,text:'Rook: Mayday, this is Resolute. Three hostiles inbound. We have no fighter cover.'},
+ {speaker:'leena',start:4.9,fade:8.3,end:8.65,text:'Leena: Resolute, we copy. Rider, you’re the only backup. Break up that attack.'},
 ];
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
@@ -7152,76 +7154,41 @@ function revealArcadeRescue(){
  const craft={x,y,prevX:x,prevY:y,heading:0,resoluteCombat:true,allyShip:true,hp:58,maxHp:resoluteBattleHP,
   vx:0,vy:0,spin:0,invMass:1/230,r:28,arcadeRescue:true};
  positionResoluteHull(craft);
- const fighters=[-1,1].map((side,i)=>{
-  const slot=wingmanFormations[side<0?'echelon-left':'echelon-right'];
-  const ship=makeAlliedFighter(x+side*101,y-14,slot,'wingman','Resolute '+(i+1));
-  ship.aim=side<0?-1.24:-1.91;ship.he3=ship.fit.he3Capacity;return ship;
- });
- formationEscorts=fighters;wingmanOrder='loose';arcadeRun.rescue={craft,fighters,revealY:y};
+ formationEscorts=[];arcadeRun.rescue={craft,revealY:y};
  Object.assign(arcadeRun,{phase:'rescue-reveal',until:6});
  endWingRadio();updateDuelCountdown();
-}
-function startArcadeRescue(){
- const {craft,fighters}=arcadeRun.rescue,{x,y}=craft;
- const enemies=[{x:x-165,y:y-72},{x,y:y-112},{x:x+165,y:y-72}];
- for(const [i,e] of enemies.entries()){
-  const target=fighters[i===2?1:0],a=bearing(e,target);admitVandul(e.x,e.y,Math.cos(a)*40,Math.sin(a)*40,null,a);
-  const enemy=vanduls.at(-1);fitArcadeEnemy(enemy,i===2?1:-1);enemy.arcadeRescue=true;
-  enemy.hp=enemy.maxHp=Math.round(enemy.maxHp*arcadeWaves[3].hp);enemy.nextLaser=.24+.15*i;
- }
- updateDuelReadout();
 }
 function arcadeTurretActive(){return !!arcadeRun?.onTurret&&arcadeRun.phase==='combat'&&!!arcadeRun.defence;}
 function syncArcadeDockAction(){
  if(!arcadeDockAction)return;
- const canDock=state==='play'&&!document.hidden&&arcadeRun?.phase==='fifth-rest'&&arcadeRun.until<=7&&arcadeRun.rescue?.craft?.hp>0;
+ const canDock=state==='play'&&!document.hidden&&arcadeRun?.phase==='dock-ready'&&arcadeRun.rescue?.craft?.hp>0;
  arcadeDockAction.hidden=!canDock;
 }
 arcadeDockAction?.addEventListener('click',event=>{
- if(event.isTrusted!==true||document.hidden||state!=='play'||arcadeRun?.phase!=='fifth-rest'||arcadeRun.until>7||!arcadeRun.rescue?.craft?.hp)return;
+ if(event.isTrusted!==true||document.hidden||state!=='play'||arcadeRun?.phase!=='dock-ready'||!arcadeRun.rescue?.craft?.hp)return;
  const run=arcadeRun;
  Object.assign(run,{phase:'dock-in',until:1.8,dockFrom:{x:p.x,y:p.y}});
  clearInput();endWingRadio();syncArrivalControls();updateDuelCountdown();
 });
 function startArcadeDefenceRest(){
  const run=arcadeRun;
- if(!run.rescue){startArcadeRest(3);return;}
- const craft=run.rescue.craft;
- if(!craft.hp){endArcadeRescue();startArcadeRest(3);return;}
+ if(!run.rescue?.craft.hp){finishArcade(false,'Resolute lost');return;}
  clearArcadeRockLane(clamp(p.x+128,arena.left+235,arena.right-235),239);
  Object.assign(run,{phase:'fifth-rest',nextWave:5,until:9.5});
  clearInput();shots=[];vandulLasers=[];endWingRadio();
- armArcadeRadio([{speaker:'rook',start:.4,fade:4.7,end:5,text:'Rook: Thanks, Rider. Dock with us if you want a turret. More contacts inbound.'},
-  {speaker:'leena',start:5.15,fade:8.4,end:8.8,text:'Leena: Stay with Resolute and keep the swarm off her.'}],7);
+ armArcadeRadio([{speaker:'rook',start:.4,fade:4.7,end:5,text:'Rook: Thanks, Rider. Dock with us and take the forward turret. More contacts inbound.'}]);
  syncArrivalControls();
 }
 function placeArcadeResolute(craft,x,y,dt){
  const dx=x-craft.x,dy=y-craft.y;craft.prevX=craft.x;craft.prevY=craft.y;
  Object.assign(craft,{x,y,vx:dt?dx/dt:0,vy:dt?dy/dt:0});positionResoluteHull(craft);
 }
-function startArcadeDefence(onTurret){
+function startArcadeDefence(){
  const run=arcadeRun,craft=run.rescue.craft;
- duelWave=5;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;
- run.phase='combat';run.defence=true;run.onTurret=onTurret;run.turretReadyAt=elapsed;
- if(craft.hp<48)craft.hp=48;
- const safeX=clamp(craft.x,arena.left+235,arena.right-235),safeY=Math.max(craft.y,arena.top+260);
- placeArcadeResolute(craft,safeX,safeY,0);
- const escortSlots=['echelon-left','echelon-right'];
- formationEscorts=escortSlots.map((slot,i)=>{
-  const x=safeX+(i===0?-105:105),y=safeY-13;
-  const saved=run.rescue.fighters[i];
-  const ally=saved?.hp>0?saved:makeAlliedFighter(x,y,wingmanFormations[slot],'wingman','Resolute '+(i+1));
-  Object.assign(ally,{x,y,prevX:x,prevY:y,vx:0,vy:0,aim:-Math.PI/2,he3:ally.fit.he3Capacity});return ally;
- });
- run.rescue.fighters=formationEscorts;wingmanOrder='loose';
- if(onTurret)Object.assign(p,{x:craft.x,y:craft.y,vx:0,vy:0,aim:-Math.PI/2});
- else if(Math.hypot(p.x-craft.x,p.y-craft.y)<112){p.y=craft.y+135;p.vy=-40;}
- const spawn=[[-176,-126],[-67,-183],[72,-174],[179,-115]];
- for(const [i,[dx,dy]] of spawn.entries()){
-  const x=safeX+dx,y=safeY+dy,a=bearing({x,y},formationEscorts[i<2?0:1]);
-  admitVandul(x,y,Math.cos(a)*36,Math.sin(a)*36,null,a);
-  const foe=vanduls.at(-1);fitArcadeEnemy(foe,i<2?-1:1);foe.arcadeRescue=true;foe.hp=foe.maxHp=Math.round(foe.maxHp*arcadeWaves[4].hp);
- }
+ duelWave=5;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;entrySpacing=.7;
+ run.phase='combat';run.defence=true;run.onTurret=true;run.turretReadyAt=elapsed;
+ craft.hp=Math.max(craft.hp,48);
+ p.arcadeDockScale=1;Object.assign(p,{x:craft.x,y:craft.y,vx:0,vy:0,aim:-Math.PI/2});
  clearInput();endWingRadio();syncArrivalControls();liveFocus();updateDuelReadout();
 }
 function arcadeTurretHud(){
@@ -7277,16 +7244,14 @@ function flyArcadeCruise(dt){
  if(run.phase==='rescue-reveal'&&c?.hp>0){
   const t=smoothBerth(clamp((6-run.until)/2.8,0,1)),goal=Math.max(arena.top+158,p.y-166);
   placeArcadeResolute(c,c.x,run.rescue.revealY+(goal-run.rescue.revealY)*t,dt);
-  for(const [i,ally] of formationEscorts.entries())Object.assign(ally,{x:c.x+(i===0?-101:101),y:c.y-14});
  }
- if(run.phase==='fifth-rest'&&c?.hp>0){
+ if((run.phase==='fifth-rest'||run.phase==='dock-ready')&&c?.hp>0){
   const x=clamp(p.x+128,arena.left+235,arena.right-235),y=Math.max(arena.top+260,p.y-82);
   placeArcadeResolute(c,c.x+(x-c.x)*blend,c.y+(y-c.y)*blend,dt);
-  for(const [i,ally] of formationEscorts.entries())if(ally.hp>0){ally.x+=(c.x+(i===0?-110:110)-ally.x)*blend;ally.y+=(c.y-34-ally.y)*blend;}
  }
  simulateFlightPower(dt,false);beginShieldPower();endShieldPower(dt);advanceShieldClock(dt);showFlightPower();updateHud();
 }
-const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeSpawnHalfWidth=340,arcadeHullMultiplier=1.5;
+const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeHullMultiplier=1.5;
 // Frame all objects together at the requested Close-view scale.
 const arcadeCameraZoom=1.23;
 function arcadeCamera(anchor){
@@ -7374,13 +7339,14 @@ function stageArcadeGapGuard(row){
    if(rock.arcadeGateRow!==row)continue;
    const y=rock.y-rock.r-vandulProfile.radius-19;
    const x=[rock.x,rock.x+rock.r*.45,rock.x-rock.r*.45].find(x=>x>arena.left+22&&x<arena.right-22&&Math.hypot(p.x-x,p.y-y)>=105&&firstSightCover(p,{x,y},[rock]));
-   if(y<arena.top+vandulProfile.radius||x===undefined)continue;
+   if(y+vandulProfile.radius*2>=arcadeCamera(p).y||x===undefined)continue;
    const before=vanduls.length;
    admitVandul(x,y,0,0,null,Math.PI/2,rock);
    if(vanduls.length===before)break;
    const guard=vanduls.at(-1);
    fitArcadeEnemy(guard,Math.sign(rock.x-launch.x)||1);
    guard.arcadeCover=rock;guard.arcadeGuard={mode:'hide',until:duelClock+1.45,visibleAt:null};
+   if(y<arena.top+guard.r)guard.arcadeEntry=true;
    guard.nextLaser=duelClock+1.5;
    row.guard=guard;break;
   }
@@ -7409,9 +7375,7 @@ function advanceArcadeGap(run){
  if(!row.guard&&!row.defeated){
   // The safe pocket can be occluded at extreme headings. Do not award a
   // kill: bring that guard into the clear rather than getting stuck.
-  const x=clamp(p.x+(p.x>launch.x?-145:145),arena.left+30,arena.right-30),y=clamp(p.y-172,arena.top+28,arena.bottom-28);
-  const before=vanduls.length;admitVandul(x,y,0,0,null,Math.PI/2,true);
-  if(vanduls.length>before){row.guard=vanduls.at(-1);fitArcadeEnemy(row.guard,Math.sign(x-p.x)||1);}
+  arcadeAdmission(row);
  }
  if(!row.defeated)return;
  run.gapIndex++;
@@ -7431,33 +7395,29 @@ function advanceArcadeRock(rock,distance,dt){
   rock.y=arcadeRockEntryY(rock.r);rock.prevX=rock.x;rock.prevY=rock.y;
  }
 }
-function arcadeAdmission(){
+function arcadeAdmission(row=null){
  const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
- const side=(duelWave+waveAdmitted)%2? -1:1,occupied=ingressBlockers();
- const clear=(x,y)=>occupied.every(b=>Math.hypot(x-b.x,y-b.y)>r+b.r+(b===p?120:b.vandul?50:14));
- const spawn=(x,y)=>{
-  if(!clear(x,y))return false;
-  const a=Math.atan2(p.y-y,p.x-x),before=vanduls.length;
-  admitVandul(x,y,Math.cos(a)*35,Math.sin(a)*35,null,a);
-  if(vanduls.length===before)return false;
+ const side=(duelWave+waveAdmitted)%2?-1:1,craft=arcadeRun.rescue?.craft,camera=arcadeCamera(p);
+ const y=camera.y-r*2-16;
+ const occupied=[...ingressBlockers(),...(craft?.hp>0?craft.hullSections:[])];
+ const center=camera.x+camera.w/2;
+ const lanes=[.33,.43,.23,.12,.04];
+ const positions=[...lanes.map(l=>center+side*camera.w*l),...lanes.map(l=>center-side*camera.w*l)];
+ const finishY=Math.max(arena.top+r+8,camera.y+r*2+4);
+ for(const x of positions){
+  if(x<arena.left+r+12||x>arena.right-r-12)continue;
+  if(waveEntryLanes.some(lane=>Math.abs(lane-x)<58&&vanduls.some(v=>v.arcadeEntry&&Math.abs(v.x-lane)<4)))continue;
+  if(occupied.some(b=>sweptCircle(x-b.x,y-b.y,0,finishY-y,r+b.r+(b===p?68:14))!==null))continue;
+  const before=vanduls.length;
+  admitVandul(x,y,0,145,null,Math.PI/2,row?true:null);
+  if(vanduls.length===before)continue;
   const foe=vanduls.at(-1);
-  foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
-  foe.nextLaser=duelClock+wave.grace+.28*(foe.slot-1);
-  fitArcadeEnemy(foe,side);
+  fitArcadeEnemy(foe,Math.sign(x-center)||side);
+  foe.arcadeEntry=true;foe.arcadeRescue=!!craft;
+  if(row)row.guard=foe;
+  else foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
   return true;
- };
- // Both stages enter from the camera's north edge, using separate lateral
- // lanes within that edge. None may fall back to the center of the field.
- const camera=arcadeCamera(p),north=Math.max(arena.top+r+8,camera.y-r*.65);
- const positions=[];
- for(const flank of [side,-side])for(const dy of [0,-18,18,-36,36])for(const lane of [.64,.83,.50]){
-  const x=launch.x+flank*arcadeSpawnHalfWidth*lane,y=Math.max(arena.top+r+8,north+dy);
-  if(y<p.y-r)positions.push({x,y});
  }
- if(wave.stage===2&&waveAdmitted%2===0){
-  for(const point of positions)if(firstSightCover(p,point,asteroids)?.arcadeBig&&spawn(point.x,point.y))return true;
- }
- for(const {x,y} of positions)if(spawn(x,y))return true;
  return false;
 }
 function rollArcadeRepairDelay(){return 9+Math.random()*8;}
@@ -7510,15 +7470,17 @@ function advanceArcade(dt){
   advanceArcadeGap(run);updateDuelCountdown();return;
  }
  if(arcadeCruising()){
+  if(run.phase==='dock-ready'){updateDuelCountdown();return;}
   run.until=Math.max(0,run.until-dt);
   if(run.until<=1e-8){
    if(run.phase==='victory-cruise'){finishArcade(true);return;}
-   if(run.phase==='dock-in'||run.phase==='fifth-rest'){const docked=run.phase==='dock-in';p.arcadeDockScale=1;startArcadeDefence(docked);updateDuelCountdown();return;}
+   if(run.phase==='fifth-rest'){run.phase='dock-ready';endWingRadio();updateDuelCountdown();return;}
+   if(run.phase==='dock-in'){startArcadeDefence();updateDuelCountdown();return;}
    if(run.phase==='launch-out'){p.arcadeDockScale=1;endArcadeRescue();startArcadeRest(3);updateDuelCountdown();return;}
    if(run.phase==='rescue-rest'){revealArcadeRescue();return;}
    if(run.phase==='rescue-reveal'){
     duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;
-    run.phase='combat';startArcadeRescue();clearInput();endWingRadio();syncArrivalControls();liveFocus();updateDuelCountdown();return;
+    run.phase='combat';entrySpacing=0;clearInput();endWingRadio();syncArrivalControls();liveFocus();updateDuelCountdown();return;
    }
    const rest=run.restStage;delete run.restStage;
    if(rest===3){run.phase='gaps';run.gapIndex=0;run.gapPlan=makeArcadeGapPlan();for(const rock of asteroids)rock.arcadeRetiring=true;startArcadeGap(run);}
@@ -7530,6 +7492,7 @@ function advanceArcade(dt){
   }
   updateDuelCountdown();return;
  }
+ if(run.phase==='combat'&&run.rescue&&!run.rescue.craft.hp){finishArcade(false,'Resolute lost');return;}
  if(run.cleared){
   run.cleared=false;
   if(duelWave===3){startArcadeRescueRest();updateDuelCountdown();return;}
@@ -7552,18 +7515,17 @@ function advanceArcade(dt){
   }
  }
  if(run.phase==='combat'){
-  if(run.defence&&!run.rescue.craft.hp){finishArcade(false);return;}
   entrySpacing=Math.max(0,entrySpacing-dt);
   if(waitingVanduls()>0&&entrySpacing===0)arcadeAdmission();
  }
  updateDuelCountdown();
 }
-function finishArcade(won){
+function finishArcade(won,failure){
  arcadeRun.phase=won?'victory':'lost';arcadeRun.repairPod=null;duelResult=arcadeRun.phase;
  state=won?'complete':'disabled';
  vanduls=[];vandulLasers=[];shots=[];p.vx=p.vy=0;p.mainThrustActive=false;
  clearInput();endWingRadio();stopArenaMusic();syncArrivalControls();updateDuelCountdown();
- menu(won?'Sector cleared':'Rift Rider down',
+ menu(won?'Sector cleared':failure??'Rift Rider down',
   (won?'3 stages cleared':arcadeRun.gap?'Lost in the asteroid run':'Lost on '+arcadeWaveLabel(duelWave))+' · '+battleTallyText(),'reset','Restart Arcade','RIFT RUNNER / ARCADE');
  overlay.innerHTML+=button('Main Menu','main-menu');
  overlay.querySelector('button')?.focus({preventScroll:true});
@@ -10767,13 +10729,15 @@ function rememberVandulContact(ship,target,at){
 const attackSelection=Object.freeze({allyBias:24,retainBias:32,allyRange:570});
 function chooseVandulTarget(ship,obstacles,playerVisible,maxRange=Infinity){
  let best=null,score=Infinity,withPilot;
- const choices=isFourWayBattle()?[p,...vanduls.filter(other=>other!==ship)]:arcadeTurretActive()?[arcadeRun.rescue.craft,...livingAllies()]:[p,...livingAllies()];
+ const resolute=ship.arcadeRescue&&arcadeRun?.rescue?.craft;
+ const choices=isFourWayBattle()?[p,...vanduls.filter(other=>other!==ship)]:
+  resolute?(arcadeTurretActive()?[resolute]:[p,resolute]):[p,...livingAllies()];
  for(const target of choices){
   if(!target.hp)continue;
   const distance=Math.hypot(target.x-ship.x,target.y-ship.y);
   if(distance>maxRange)continue;
   const visible=(target===p?playerVisible:distance<=attackSelection.allyRange&&
-   firstSightCover(ship,target,withPilot??=[...obstacles,p])===null)||thermalContact(ship,target);
+   firstSightCover(ship,target,withPilot??=arcadeTurretActive()?obstacles:[...obstacles,p])===null)||thermalContact(ship,target);
   if(!visible)continue;
   // Prefer a closer clear lane. A modest escort bias gives wingmen a chance
   // to draw fire; retention prevents two nearly equal bearings flickering.
@@ -11023,6 +10987,13 @@ function steerTrainingPatrol(ship,dt,obstacles){
  steerAroundVandulCover(ship,dx/31,dy/31,local,55,vandulProfile.acceleration,dt);
 }
 function steerArcadeFlyby(ship,dt,obstacles){
+ if(ship.arcadeEntry){
+  if(ship.y<arena.top+ship.r+8||!ship.arcadeCover&&ship.y<arcadeCamera(p).y+ship.r+12){
+   ship.vx=0;ship.vy=ship.arcadeCover?.arcadeDown??145;return;
+  }
+  ship.arcadeEntry=false;ship.patrolAnchor={x:ship.x,y:ship.y};
+  ship.nextLaser=duelClock+(ship.arcadeGuard?1.5:arcadeWaves[duelWave-1].grace)+.20*(ship.slot-1);
+ }
  const target=updateVandulSight(ship,obstacles,duelClock+dt,false);
  const focus=ship.arcadeRescue&&target?target:p;
  const dx=focus.x-ship.x,dy=focus.y-ship.y,dist=Math.hypot(dx,dy);
@@ -11961,7 +11932,7 @@ function fireVandulLasers(dt){
  const obstacles=visionBlockers();
  const end=duelClock+dt;
  for(const ship of rivals){
-  if(flightMode.directorPreview&&ship.directorBehavior!=='combat')continue;
+  if(ship.arcadeEntry||flightMode.directorPreview&&ship.directorBehavior!=='combat')continue;
   // Retest the actual positions after physics and cover impacts. Shot offsets
   // still belong to one discharge; existing bolts are not homing.
   const visible=updateVandulSight(ship,obstacles,end,true);
@@ -13286,12 +13257,12 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
    if(!c.huntDrift&&Math.abs(c.spin)<.004)c.spin=0;
   }
   c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle=(c.angle+c.spin*dt)%TAU;
-  if(c.arcadeDrift)advanceArcadeRock(c,rockScroll,dt);else wall(c);
+  if(c.arcadeDrift)advanceArcadeRock(c,rockScroll,dt);else if(!c.arcadeEntry)wall(c);
  }
  for(let pass=0;pass<3;pass++){
   if(!arcadeTurretActive())for(const c of bodies)contact(p,c,pass===0);
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)contact(bodies[i],bodies[j],pass===0);
-  wall(p);for(const c of bodies)if(!c.arcadeDrift)wall(c);
+  wall(p);for(const c of bodies)if(!c.arcadeDrift&&!c.arcadeEntry)wall(c);
  }
  const cross=isCrossBattleArena(),wingTargets=cross||wingman?.corsairWing&&flightMode.id===corsairTileTest.id?pirateCapitals.filter(ship=>ship.hp>0):rivals;
  const contacts=cross?bifrostFleetContacts(wingTargets,obstacles):null;
@@ -14344,7 +14315,7 @@ function advanceResoluteGun(dt,rivals,obstacles){
   let target=null,score=Infinity;
   for(const candidate of targets){
    const r=Math.hypot(candidate.x-mount.x,candidate.y-mount.y);
-   if(candidate.hp<=0||r>=420||firstSightCover(mount,candidate,cover,3))continue;
+   if(candidate.hp<=0||candidate.arcadeEntry||r>=420||firstSightCover(mount,candidate,cover,3))continue;
    const priority=r+(claimed.has(candidate)?600:0)+(candidate===drones[i]?-430:0);
    if(priority<score){target=candidate;score=priority;}
   }

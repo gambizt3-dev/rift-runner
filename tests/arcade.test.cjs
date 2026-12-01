@@ -126,10 +126,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const all=new Set();let boardedCraft;
  for(const [i,wave] of arcadeWaves.entries()){
   const incoming=new Set();
+  const readyAt=i?arcadeRun.waveReadyAt:0;
+  if(i)assert.ok(readyAt>0,'the next wave has a regroup deadline');
   let previousY=-Infinity;
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
    for(const foe of x.vanduls)if(!incoming.has(foe)){
+    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 30-second break '+JSON.stringify([i,x.elapsed,readyAt]));
     assert.ok(foe.y+foe.r*2<x.camera.y,'every fighter first appears wholly above the camera');
     assert.ok(x.p.y-foe.y>=419,'enemies and Rider start well apart');
     if(i>=3)assert.ok(foe.y+foe.r*2<x.arcadeRun.rescue.craft.y-x.resoluteFlightLength*.5,'nothing spawns alongside Resolute');
@@ -147,7 +150,6 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   assert.equal(p.hp,p.maxHp-4);
   assert.equal(s.waveAdmitted,wave.size);
   assert.equal(s.flightMode.resolutePlan,undefined);
-  assert.ok(s.vanduls.every(foe=>foe.y<s.p.y),'all enemies arrive from ahead');
   if(i===3){
    assert.ok(arcadeRun.rescue.craft.resoluteCombat);
    assert.ok(arcadeRun.rescue.craft.hp<arcadeRun.rescue.craft.maxHp);
@@ -196,6 +198,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(rest.arcadeRun.onTurret,true);
     assert.equal(rest.camera.zoom,1.95);
     assert.equal(rest.vanduls.length,0);
+    assert.ok(rest.arcadeRun.until>=29.9);
     assert.equal(q.el['fire-button'].disabled,true);
     assert.equal(q.el['arcade-dock-action'].hidden,true);
     const hp=craft.hp,shotCount=rest.practiceShots;q.click('fire-button');
@@ -338,6 +341,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   until(q,()=>!gap.guard.arcadeEntry);
   shoot(q,gap.guard);
   until(q,()=>gauntlet.gapIndex>i);
+  if(i<2){
+   assert.equal(gauntlet.phase,'belt-rest');
+   const readyAt=gauntlet.waveReadyAt;
+   assert.ok(readyAt-q.inspect().elapsed>29);
+   until(q,x=>{
+    if(x.arcadeRun.phase==='gaps')return true;
+    assert.equal(x.vanduls.length,0);
+    return false;
+   });
+   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 30 seconds');
+  }
  }
  assert.equal(q.inspect().state,'play');
  assert.equal(arcadeRun.phase,'victory-cruise');

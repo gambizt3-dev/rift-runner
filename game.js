@@ -6765,7 +6765,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'Sector clear':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'Sector clear':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.65;arcadeWaveBanner.textContent=label;}
  const remaining=run.bannerUntil-elapsed;
  arcadeWaveBanner.hidden=remaining<=0;
@@ -6782,6 +6782,10 @@ function updateDuelCountdown(){
   if(live){
    const combat=arcadeRun.phase==='combat',n=combat?duelWave:arcadeRun.nextWave;
    const label=arcadeWaveLabel(n);
+   if(arcadeRun.phase==='belt-rest'){
+    duelCountdownBadge.textContent='Stage 3 · WAVE '+(arcadeRun.gapIndex+1)+'/3 IN '+Math.ceil(arcadeWaveBreakLeft())+'S';
+    return;
+   }
    if(arcadeRun.phase==='gaps'){
     const plan=arcadeRun.gapPlan[arcadeRun.gapIndex],gap=arcadeRun.gap;
     duelCountdownBadge.textContent='Stage 3 · ASTEROID RUN · '+(arcadeRun.gapIndex+1)+'/3 · '+
@@ -7107,7 +7111,9 @@ const characterGenerationKey='rift-runner.character-generation.v1';
 // fitted player, flight controls, physics, and weapons through start().
 const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits:false,quest:null,allies:'none'});
 const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
-const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4;
+const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4,arcadeWaveBreak=30;
+function arcadeWaveBreakLeft(run=arcadeRun){return Math.max(0,(run?.waveReadyAt??0)-elapsed);}
+function beginArcadeWaveBreak(run){run.waveReadyAt=elapsed+arcadeWaveBreak;}
 function armArcadeRadio(cues){
  let at=arcadeRadioLead,previous=null;
  const spaced=cues.map(cue=>{
@@ -7177,7 +7183,7 @@ function revealArcadeRescue(){
   vx:0,vy:0,spin:0,invMass:1/230,r:28,arcadeRescue:true};
  positionResoluteHull(craft);
  formationEscorts=[];arcadeRun.rescue={craft};
- Object.assign(arcadeRun,{phase:'rescue-reveal',until:6,sectorFadeAt:elapsed});
+ Object.assign(arcadeRun,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
  endWingRadio();updateDuelCountdown();
 }
 function enterArcadeBelt(){
@@ -7215,8 +7221,13 @@ function placeArcadeResolute(craft,x,y,dt){
 function startArcadeDefence(){
  const run=arcadeRun,craft=run.rescue.craft;
  const boarding=!run.onTurret;
- duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;entrySpacing=.7;
- run.phase='combat';run.defence=true;run.onTurret=true;run.turretReadyAt=elapsed;
+ const wait=arcadeWaveBreakLeft(run);
+ if(wait>1e-8){run.phase='turret-rest';run.until=wait;}
+ else{
+  duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;entrySpacing=.7;
+  run.phase='combat';
+ }
+ run.defence=true;run.onTurret=true;run.turretReadyAt=elapsed;
  if(boarding){
   run.repairPod=null;
   craft.hp=Math.max(craft.hp,48);run.turretFocusAt=elapsed;
@@ -7262,7 +7273,7 @@ function endArcadeRescue(){
 }
 function startArcadeRest(stage){
  Object.assign(arcadeRun,{phase:'rest',restStage:stage,nextWave:stage===2?3:duelWave,until:0});
- clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeRestRadio[stage]);syncArrivalControls();
+ clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeRestRadio[stage]);arcadeRun.until=Math.max(arcadeRun.until,arcadeWaveBreakLeft());syncArrivalControls();
 }
 function flyArcadeCruise(dt){
  if(dt<=0)return;
@@ -7431,7 +7442,10 @@ function advanceArcadeGap(run){
  if(run.gapIndex===run.gapPlan.length){
   run.phase='victory-cruise';run.until=5;
   clearInput();shots=[];vandulLasers=[];syncArrivalControls();
- }else startArcadeGap(run);
+ }else{
+  beginArcadeWaveBreak(run);run.phase='belt-rest';
+  clearInput();shots=[];vandulLasers=[];syncArrivalControls();
+ }
 }
 function advanceArcadeRock(rock,distance,dt){
  if(rock.arcadeGateRow===arcadeRun.gap&&rock.arcadeGateRow&&!rock.arcadeRetiring)return;
@@ -7514,6 +7528,10 @@ function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
  retireArcadeRocks();
+ if(run.phase==='belt-rest'){
+  if(arcadeWaveBreakLeft(run)<=1e-8){run.phase='gaps';startArcadeGap(run);}
+  updateDuelCountdown();return;
+ }
  if(run.phase==='gaps'){
   const row=run.gap;row.y+=row.down*dt;
   for(const rock of asteroids)if(rock.arcadeGateRow===row&&!rock.arcadeRetiring)rock.y=row.y;
@@ -7531,10 +7549,13 @@ function advanceArcade(dt){
    if(run.phase==='rescue-rest'){run.phase='rescue-transit';run.until=arcadeTransferTime;updateDuelCountdown();return;}
    if(run.phase==='rescue-transit'){revealArcadeRescue();return;}
    if(run.phase==='rescue-reveal'){
+    if(arcadeWaveBreakLeft(run)>1e-8){run.until=arcadeWaveBreakLeft(run);return;}
     duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;
     run.phase='combat';entrySpacing=0;clearInput();endWingRadio();syncArrivalControls();liveFocus();updateDuelCountdown();return;
    }
-   const rest=run.restStage;delete run.restStage;
+   const rest=run.restStage;
+   if(rest===3&&arcadeWaveBreakLeft(run)>1e-8){run.until=arcadeWaveBreakLeft(run);return;}
+   delete run.restStage;
    if(rest===3){run.phase='gaps';run.gapIndex=0;run.gapPlan=makeArcadeGapPlan();for(const rock of asteroids)rock.arcadeRetiring=true;startArcadeGap(run);}
    else{
     Object.assign(run,{phase:'approach',until:arcadeWaves[run.nextWave-1].lead});
@@ -7551,12 +7572,12 @@ function advanceArcade(dt){
   updateDuelCountdown();return;
  }
  if(run.cleared){
-  run.cleared=false;
+  run.cleared=false;beginArcadeWaveBreak(run);
   if(duelWave===3){startArcadeRescueRest();updateDuelCountdown();return;}
   if(duelWave===4){startArcadeDefenceRest();updateDuelCountdown();return;}
   if(run.onTurret){
    if(duelWave<arcadeWaves.length){
-    Object.assign(run,{phase:'turret-rest',nextWave:duelWave+1,until:arcadeWaves[duelWave].lead});
+    Object.assign(run,{phase:'turret-rest',nextWave:duelWave+1,until:Math.max(arcadeWaves[duelWave].lead,arcadeWaveBreakLeft(run))});
    }else{
     Object.assign(run,{phase:'launch-out',until:2,dockFrom:{x:p.x,y:p.y}});
    }
@@ -7566,18 +7587,18 @@ function advanceArcade(dt){
   if(duelWave===arcadeWaves.length||arcadeWaves[duelWave-1].stage!==arcadeWaves[duelWave].stage){
    startArcadeRest(duelWave===arcadeWaves.length?3:2);updateDuelCountdown();return;
   }
-  Object.assign(run,{phase:'approach',nextWave:duelWave+1,until:arcadeWaves[duelWave].lead});
+  Object.assign(run,{phase:'approach',nextWave:duelWave+1,until:Math.max(arcadeWaves[duelWave].lead,arcadeWaveBreakLeft(run))});
  }
  if(run.phase==='approach'){
   run.until=Math.max(0,run.until-dt);
-  if(run.until<=1e-8){
+  if(run.until<=1e-8&&arcadeWaveBreakLeft(run)<=1e-8){
    duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;
    run.phase='combat';
   }
  }
  if(run.phase==='combat'){
   entrySpacing=Math.max(0,entrySpacing-dt);
-  if(waitingVanduls()>0&&entrySpacing===0)arcadeAdmission();
+  if(waitingVanduls()>0&&entrySpacing===0&&arcadeWaveBreakLeft(run)<=1e-8)arcadeAdmission();
  }
  updateDuelCountdown();
 }

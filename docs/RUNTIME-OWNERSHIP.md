@@ -12,6 +12,7 @@ for the existing implementation, exceptions and known gaps.
 | Cockpit simulator | Loaner in the common fighter engine; eligible routes stage a carrier departure | Do not transfer career rewards, owned-hull damage or fits. |
 | Concept and Test shortcuts and observer | `launchRedGrinSimulator` starts these directly, not via career staging | This is an intentional exception, as are Sandbox's alternate helm and large-battle AI paths. |
 | Director | Intercom-only rehearsal or isolated Free Flight with authored events | Never writes pilot progression. The Intercept rally, Tessa’s Supply Run radio and the cargo worker rehearse the actual Story Book. |
+| Arcade prototype | Main Menu → Arcade Mode → shared `start`, flight and combat in `game.js` | One disposable Rift Rider run. No ownership, campaign rewards, map persistence, or online session. |
 | Shared online modes | `rift-multiplayer.js`, `online-battle-client.js` and authoritative Worker; separate fleet beta | Do not reuse solo save or physics assumptions for real shared sessions. |
 
 Identifiers: `pegasus` and `resolute` are definitions; `rift-carrier`,

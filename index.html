@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=bifrost-fleet-scale-1" defer></script>
+<script src="game.js?v=arcade-prototype-2" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -53,6 +53,8 @@
   #fit-claim-hull:not([hidden]),#fit-repair-hull:not([hidden]){animation:none;box-shadow:0 0 0 2px #f9d58955}
  }
  #hangar-ship-banner-art[data-salvage]{object-fit:contain;object-position:center;background:radial-gradient(ellipse at 51% 58%,#394747,#12252b 75%)}
+ #vandul-countdown[data-arcade]{box-sizing:border-box;width:max-content;max-width:calc(100% - 18px);white-space:normal;text-align:center;font-size:clamp(10px,2.9vw,14px)}
+ #vandul-countdown[data-arcade="combat"]{border-color:#61bcbc;color:#d9ffff;background:#102b35ed}
  #fighter-battle-readout:not([hidden]),#scale-fly-readout:not([hidden]),#red-grin-stage-readout:not([hidden]){position:absolute;z-index:2;inset:8px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:5px 9px;border:1px solid #966257;border-radius:7px;background:#1b121dec;color:#ffe1c6;font:700 11px/1.3 system-ui;text-align:center;pointer-events:none}
  #scale-fly-overview:not([hidden]),#scale-fly-land:not([hidden]){position:absolute;z-index:3;top:39px;left:50%;transform:translateX(-50%);min-height:38px;padding:4px 12px;border:1px solid #73cdbd;border-radius:7px;background:#132b31;color:#e6fff8;font:700 12px system-ui}
  #scale-fly-overview:not([hidden]){left:8px;top:39px;transform:none}
@@ -585,6 +587,7 @@
   <nav class="main-menu-destinations" aria-label="Main destinations">
   <a class="menu-choice menu-choice-primary" id="main-menu-carrier" href="./carrier.html" hidden><span>Continue</span><small>Board your ship from the Deck Map</small></a>
   <a class="menu-choice menu-choice-primary" id="main-menu-create" href="./pilot-profile.html"><span>Create New Account</span><small>Set up your pilot</small></a>
+  <button class="menu-choice" type="button" data-rift="arcade"><span>Arcade Mode</span><small>Fly as Rift Rider against the Alien Swarm</small></button>
   <a class="menu-choice" id="main-menu-company-directory" href="./carrier-multicrew.html"><span>Guild Directory</span><small>Find guilds and ships</small></a>
   <a class="menu-choice" id="main-menu-player-status" href="./pilot-profile.html?view=status"><span>Player Status</span><small>Rank, credits and ship</small></a>
   </nav>

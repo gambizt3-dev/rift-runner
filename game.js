@@ -151,7 +151,7 @@ battleFleetViewToggle?.addEventListener('click',()=>{
  syncFlightView();
 });
 function canSwitchFlightView(){
- return state==='play'&&!flightMode.scaleFly&&!document.hidden&&!routeParked&&!hangarDialog?.open&&!capitalLocked()&&!galaxyOverlayActive()&&!playerIngress&&!capitalHangarApproach;
+ return state==='play'&&!arcadeRun&&!flightMode.scaleFly&&!document.hidden&&!routeParked&&!hangarDialog?.open&&!capitalLocked()&&!galaxyOverlayActive()&&!playerIngress&&!capitalHangarApproach;
 }
 function syncFlightView(){
  if(!flightView)return;
@@ -844,6 +844,9 @@ function battleFleetCloseCamera(anchor,carrier,width,height){
 }
 function flightCamera(ship=missionDeparture?.craft??p){
  const viewMode=currentFlightViewMode();
+ // Use the same arrival easing as other flights, but keep the first Arcade
+ // camera on the playable space so the fighter really enters from below.
+ if(arcadeRun)return arcadeCamera(playerIngress?launch:ship??launch);
  if(flightMode.directorPreview){const c=directorCamera(ship);if(c)return c;}
  if(playerLoss&&p){const zoom=Math.min(1,frameW/270,frameH/270),w=frameW/zoom,h=frameH/zoom;return {x:p.x-w/2,y:p.y-h/2,w,h,zoom};}
  if(isCrossWatch())return crossWatchCamera();
@@ -1724,7 +1727,7 @@ function playBallisticBurstEcho(){
 }
 function battleAudioOpen(){
  return soundOn&&master&&audio?.state==='running'&&!audioParked&&!document.hidden&&!routeParked&&!hangarDialog?.open&&!nativePreview&&!cargoBayOn()&&
-  (state==='play'||state==='watch'&&watchSound);
+  (state==='play'||state==='arrive'&&!!arcadeRun||state==='watch'&&watchSound);
 }
 function canPlayArenaMusic(){return battleAudioOpen()&&(state!=='watch'||!duelResult);}
 let normalFlightMusicOffset=0;
@@ -2719,6 +2722,7 @@ function updateThruster(){
   stopThruster();if(thruster&&!thruster.driving&&audioClock()>=thruster.releaseAt)disposeThruster();
   return;
  }
+ if(!routeParked&&state==='arrive'&&arcadeRun){startThruster(.045);return;}
  if(!routeParked&&state==='play'&&!onlineBattle&&isPegasusFreighterLaunch(capitalShip)){startThruster(freighterTakeoffGain);return;}
  const takeoff=pegasusFighterTakeoffGain();
  if(takeoff!==null){startThruster(takeoff);return;}
@@ -6398,7 +6402,7 @@ wingmanFormationButton?.addEventListener('click',event=>{
  const battleCanFlyOut=()=>battleScorecardReady()&&!playerLoss&&state==='play'&&p?.hp>0&&!capitalShip&&!hangarDialog?.open&&!routeParked;
  function syncBattleTally(){
   if(!battleTally)return;
-  if(privateCrossRun){battleTally.hidden=true;if(retreatAction)retreatAction.hidden=true;return;}
+  if(privateCrossRun||arcadeRun){battleTally.hidden=true;if(retreatAction)retreatAction.hidden=true;return;}
   const ended=battleScorecardReady()||!!retreatReport&&state==='play'&&!!capitalShip;
   if(retreatAction){
    retreatAction.hidden=!battleRetreatAvailable();
@@ -6493,7 +6497,7 @@ const huntGroups=Object.freeze([
 ]);
 const huntDepth=()=>arena.bottom-p.y;
 const nextHuntGroup=()=>huntGroups[Math.floor(waveAdmitted/2)];
-const waveSize=()=>isVandulScout()?huntGroups.length*2:isTileBattle()?3:isWingmanTest()?trainingPosts.length:duelWave>=6?3:duelWave>=4?2:1;
+const waveSize=()=>arcadeRun?arcadeWaves[duelWave-1].size:isVandulScout()?huntGroups.length*2:isTileBattle()?3:isWingmanTest()?trainingPosts.length:duelWave>=6?3:duelWave>=4?2:1;
 const waitingVanduls=()=>waveSize()-waveAdmitted;
 const vandulEntry={get aboveY(){return floorNorth()-36;},finishY:840,speed:155,transitSpeed:780,slowAt:650,slowDistance:140,engageRange:305,
  lanes:[480,424,536,344,616,298,662,384,576,240,720,168,792,96,864]};
@@ -6616,7 +6620,9 @@ function northernCrossRockBand(){
  return {bounds:[arena.top+64,arena.top+286],held};
 }
 function resetAsteroids(){
- asteroids=[];sceneryDebris=[];if(fighterBattle){if(asteroidCover)asteroids=makeFighterAsteroidBelt();return;}
+ asteroids=[];sceneryDebris=[];
+ if(arcadeRun){resetArcadeRocks();return;}
+ if(fighterBattle){if(asteroidCover)asteroids=makeFighterAsteroidBelt();return;}
  if(!duelEnabled||!asteroidCover&&!isVandulScout())return;
  if(!asteroidAtlas&&typeof window.Image==='function'){
   asteroidAtlas=new window.Image();asteroidAtlas.src='./rift-asteroid-atlas.webp';
@@ -6742,6 +6748,21 @@ function advanceVandulIngress(dt){
 function updateDuelCountdown(){
  if(!duelCountdownBadge)return;
  // Tile encounters are populated directly; no Repillian wave is inbound.
+ if(arcadeRun){
+  const live=(state==='play'||state==='arrive')&&!document.hidden;
+  duelCountdownBadge.hidden=!live;
+  duelCountdownBadge.dataset.arcade=arcadeRun.phase;
+  if(live){
+   const combat=arcadeRun.phase==='combat',n=arcadeRun.nextWave;
+   const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
+    'Wave '+(combat?duelWave:n)+' / '+arcadeWaves.length+' · MANUAL FLIGHT · '+
+    (combat?'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
+     'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s');
+   if(duelCountdownBadge.textContent!==copy)duelCountdownBadge.textContent=copy;
+  }
+  return;
+ }
+ if(duelCountdownBadge.dataset.arcade)delete duelCountdownBadge.dataset.arcade;
  if(isTileBattle()){duelCountdownBadge.hidden=true;duelCountdownBadge.textContent='';return;}
  if(playerIngress&&state==='arrive'&&!document.hidden&&!hangarDialog?.open){
   duelCountdownBadge.hidden=false;
@@ -6776,6 +6797,7 @@ function placeHuntScout(group,index,slot){
  return false;
 }
 function advanceDuelArrival(dt){
+ if(arcadeRun){advanceArcade(dt);return;}
  if(isTileBattle())return;
  if(isVandulScout()){
   if(!duelEnabled||state!=='play'||hangarDialog?.open||duelResult)return;
@@ -6803,7 +6825,7 @@ function advanceDuelArrival(dt){
  updateDuelCountdown();
 }
 function updateDuelReadout(){
- if(privateCrossRun){duelReadout.hidden=true;return;}
+ if(privateCrossRun||arcadeRun){duelReadout.hidden=true;return;}
  if(!flightMode.redGrinSolo&&redGrinStageReadout&&!redGrinStageReadout.hidden){
   redGrinStageReadout.hidden=true;redGrinStageReadout.textContent='';
  }
@@ -7005,16 +7027,16 @@ function enterMainMenu(abandonQuest=false,storedLoaner=false){
   showMissionComplete(questFailure);return;
  }
  if(!flushBattleDamage()){warnDamageSave();return;}
- const toCarrier=storedLoaner||returnFlightToCarrier;
+ const arcadeExit=!!arcadeRun,toCarrier=storedLoaner||returnFlightToCarrier;
  const destination=storedLoaner?'./index.html?hangar=carrier&vessel='+currentCapitalId(capitalShip):carrierReturnPath(flightMode);
  returnFlightToCarrier=false;
- state='menu';simDirector=null;duelEnabled=false;setArenaWidth();arena.top=edge;arena.bottom=H-edge;resumeAfterHangar=false;
+ state='menu';simDirector=null;arcadeRun=null;duelEnabled=false;setArenaWidth();arena.top=edge;arena.bottom=H-edge;resumeAfterHangar=false;
  if(arenaSettings)arenaSettings.open=false;
  cancelHangarPress();cancelCanopyAudio();releasePhoneAudio();retireAudio();
  if(loanerSnapshot)exitLoanerFit();
  supplyZone=null;arenaScreen?.removeAttribute('data-supply-zone');resetField();last=elapsed=0;overlay.hidden=true;showGameScreen(false);updateSupplyHud();syncFlightExit();
  if(toCarrier){try{window.location.replace(destination);return;}catch{}}
- mainMenuCarrier?.focus({preventScroll:true});
+ (arcadeExit?mainScreen?.querySelector('[data-rift="arcade"]'):mainMenuCarrier)?.focus({preventScroll:true});
 }
 function syncArrivalControls(){
  refreshSoundActivation?.();
@@ -7032,6 +7054,92 @@ const characterGenerationKey='rift-runner.character-generation.v1';
 // Arena modes only choose scenario/persistence. Every route starts the same
 // fitted player, flight controls, physics, and weapons through start().
 const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits:false,quest:null,allies:'none'});
+const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
+// Arcade moves through a scrolling reference frame. Encounter, hull, weapons,
+// shields and contacts still live in this same locally bounded flight runtime.
+const arcadeWaves=Object.freeze([
+ {size:1,hp:.60,grace:1.8,lead:1.3},
+ {size:2,hp:.70,grace:1.5,lead:2.8},
+ {size:3,hp:.78,grace:1.5,lead:3},
+ {size:4,hp:.85,grace:1.2,lead:3.2},
+].map(Object.freeze));
+let arcadeRun=null;
+const arcadeScroll=59,arcadePilotNorthBuffer=254;
+function arcadeCamera(anchor){
+ const w=frameW,h=frameH;
+ const x=arena.right-arena.left<=w?launch.x-w/2:clamp(anchor.x-w/2,arena.left,arena.right-w);
+ const y=clamp(anchor.y-h*.70,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
+ return {x,y,w,h,zoom:1};
+}
+function arcadeEntryY(){
+ const view=arcadeCamera(launch);
+ return view.y+view.h+p.r+26;
+}
+function resetArcadeRocks(){
+ if(!asteroidCover)return;
+ if(!asteroidAtlas&&typeof window.Image==='function'){
+  asteroidAtlas=new window.Image();asteroidAtlas.src='./rift-asteroid-atlas.webp';
+ }
+ for(let i=0;i<8;i++){
+  const base=asteroidProfiles[i%asteroidProfiles.length],r=Math.min(33,base.r);
+  asteroids.push({x:launch.x+(i%2?1:-1)*(124+(i%3)*29),y:arena.top+60+i*176,
+   r,asteroid:true,arcadeDrift:true,profile:{...base,drawSize:r*2.45},vx:0,vy:0,
+   angle:i*1.57,spin:0,wallFx:0,hitGlow:0,invMass:1/base.mass,rockSign:1});
+ }
+}
+function advanceArcadeRock(rock,distance){
+ rock.y+=distance;
+ rock.x=clamp(rock.x,arena.left+rock.r,arena.right-rock.r);
+ if(rock.y-rock.r>arena.bottom){rock.y=arena.top-rock.r;rock.prevX=rock.x;rock.prevY=rock.y;}
+}
+function arcadeAdmission(){
+ const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
+ const side=waveAdmitted%2?1:-1,occupied=ingressBlockers();
+ const clear=(x,y)=>occupied.every(b=>Math.hypot(x-b.x,y-b.y)>r+b.r+(b===p?120:b.vandul?50:14));
+ for(const dy of [200,260,310,147])for(const dx of [side*73,-side*73,0,side*145,-side*145]){
+  const x=clamp(p.x+dx,arena.left+r+18,arena.right-r-18),y=Math.max(arena.top+51,p.y-dy);
+  if(!clear(x,y))continue;
+  const a=Math.atan2(p.y-y,p.x-x),before=vanduls.length;
+  admitVandul(x,y,Math.cos(a)*35,Math.sin(a)*35,null,a);
+  if(vanduls.length===before)return false;
+  const foe=vanduls.at(-1);
+  foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
+  foe.nextLaser=duelClock+wave.grace+.28*(foe.slot-1);
+  return true;
+ }
+ return false;
+}
+function advanceArcade(dt){
+ if(state!=='play'||dt<=0)return;
+ const run=arcadeRun;
+ if(run.cleared){
+  run.cleared=false;
+  if(duelWave===arcadeWaves.length){finishArcade(true);return;}
+  Object.assign(run,{phase:'approach',nextWave:duelWave+1,until:arcadeWaves[duelWave].lead});
+ }
+ if(run.phase==='approach'){
+  run.until=Math.max(0,run.until-dt);
+  if(run.until<=1e-8){
+   duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;
+   run.phase='combat';
+  }
+ }
+ if(run.phase==='combat'){
+  entrySpacing=Math.max(0,entrySpacing-dt);
+  if(waitingVanduls()>0&&entrySpacing===0)arcadeAdmission();
+ }
+ updateDuelCountdown();
+}
+function finishArcade(won){
+ arcadeRun.phase=won?'victory':'lost';duelResult=arcadeRun.phase;
+ state=won?'complete':'disabled';
+ vanduls=[];vandulLasers=[];shots=[];p.vx=p.vy=0;p.mainThrustActive=false;
+ clearInput();endWingRadio();stopArenaMusic();syncArrivalControls();updateDuelCountdown();
+ menu(won?'Sector cleared':'Rift Rider down',
+  (won?arcadeWaves.length+' waves cleared':'Lost on wave '+duelWave)+' · '+battleTallyText(),'reset','Restart Arcade','RIFT RUNNER / ARCADE');
+ overlay.innerHTML+=button('Main Menu','main-menu');
+ overlay.querySelector('button')?.focus({preventScroll:true});
+}
 let redGrinConvoy=null,scaleFlyShips=null,fighterBattle=null;
 const fighterBattleFlight=Object.freeze({...practiceFlight,id:'fighter-battle',fighterBattle:true,hangarTrial:true,loaner:starterHullId});
 const largeBattleFlight=Object.freeze({...fighterBattleFlight,id:'large-scale-battle',largeBattle:true});
@@ -7815,6 +7923,7 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
  supplyZone=null;arenaScreen?.removeAttribute('data-supply-zone');if(!mode.supplyRun)supplyAttempt=null;flightGeneration=generation;flightCanSave=!custom&&generation!==undefined;
  const usesFleetScale=mode.capital&&mode.capitalStream&&!mode.testCarrier;
  flightMode=usesFleetScale?{...mode,fullScaleFleet:true}:mode;
+ arcadeRun=mode.id===arcadeFlight.id?{phase:'ingress',nextWave:1,until:arcadeWaves[0].lead,scroll:0}:null;
  flightHullId=id;flightHullRaw=raw;
  const {duel,quest,allies}=mode,missions=window.RiftMissions,hunt=isVandulScout();
  // Both Wingman sorties have more room to maneuver north of the old wall.
@@ -7822,11 +7931,12 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
  if((fullBattleScalePreview||flightMode.fullScaleFleet)&&mode.capital){arena.left-=300;arena.right+=300;}
  arena.top=edge-(hunt?1900:mode.redGrinEscort?930:mode.redGrinSolo?460:(mode.capital||mode.escort)?capitalCourse.north:(mode.fourWay||mode.crossBattle)?Math.round(H*.34):allies==='squadron'?northTrainingExtension:allies==='wingman'?northWingmanExtension:0);
  arena.bottom=H-edge;
+ if(arcadeRun){arena.left=launch.x-226;arena.right=launch.x+226;}
  const active=persistsBattleDamage()?(quest==='intercept'?missions?.getIntercept?.():missions?.getQualification?.(quest)):null;
  flightQuest=active&&!active.victoryAt?{generation,acceptedAt:active.acceptedAt,quest}:null;
  if(flightQuest?.quest==='intercept')missions?.recordStoryAttempt?.('intercept',generation,active.acceptedAt,'ongoing');
  if(fighterLoadout.shield==='aegis-s3')refreshShieldOwnership();
- const cinematic=duel&&fromCarrier&&!motion?.matches;
+ const cinematic=!!arcadeRun||duel&&fromCarrier&&!motion?.matches;
  duelEnabled=duel;resetField(cinematic);primeSortieHe3(p,carriedHe3);showFlightPower();
  if(mode.tileApproach){
   const {entryEdge,heading}=mode.tileApproach;
@@ -7845,7 +7955,7 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
  }
  if(mode.escort){launchEscort();updateDuelReadout();}
  if(!custom&&(persistsBattleDamage()||mode.trackOwnedHealth||mode.id==='free-flight')){p.hp=Math.min(p.maxHp,hullDamage(raw)?.hullHp??p.maxHp);updateHud();}
- if(cinematic){playerIngress={elapsed:0};p.y=carrierArrival.fromY;}
+ if(cinematic){playerIngress={elapsed:0};p.y=arcadeRun?arcadeEntryY():carrierArrival.fromY;}
  if(duel&&allies==='squadron'){
   const slots=mode.missionFormation==='rendezvous'?{player:'echelon-left',wingman:'echelon-right'}:squadronTestLayout(),formation=wingmanFormations[slots.wingman];
   testPlayerSlot=wingmanFormations[slots.player];
@@ -7873,6 +7983,7 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
   scaleFlyShips.parked=pad;
   Object.assign(p,{x:pad.x,y:pad.y,prevX:pad.x,prevY:pad.y,vx:0,vy:0});snapAim(-Math.PI/2);
  }
+ if(arcadeRun)cones=[];
  if(mode.fighterBattle)startFighterBattle();
  simDirector=mode.simWatch?{nextShot:0,waypoint:0,wide:false}:null;
  if(mode.simWatch){
@@ -7965,12 +8076,18 @@ function advancePlayerIngress(dt){
  if(!playerIngress)return;
  playerIngress.elapsed=motion?.matches?carrierArrival.seconds:Math.min(carrierArrival.seconds,playerIngress.elapsed+dt);
  const t=playerIngress.elapsed/carrierArrival.seconds,ease=t*t*(3-2*t);
- const centerY=t>=1-1e-9?launch.y:carrierArrival.fromY+(launch.y-carrierArrival.fromY)*ease;
+ const from=arcadeRun?arcadeEntryY():carrierArrival.fromY;
+ const centerY=t>=1-1e-9?launch.y:from+(launch.y-from)*ease;
+ if(arcadeRun){
+  arcadeRun.scroll+=arcadeScroll*dt;
+  for(const rock of asteroids)advanceArcadeRock(rock,arcadeScroll*dt);
+ }
  p.y=centerY+(testPlayerSlot?.entryY??0);
  if(wingman)wingman.y=centerY+wingman.formation.entryY;
  if(testLead)testLead.y=centerY;
  if(t>=1-1e-9){
-  playerIngress=null;state='play';duelCountdown=isWingmanTest()?0:duelCountdownSeconds;
+  playerIngress=null;state='play';duelCountdown=arcadeRun||isWingmanTest()?0:duelCountdownSeconds;
+  if(arcadeRun){arcadeRun.phase='approach';clearInput();last=0;}
   syncArrivalControls();updateDuelCountdown();liveFocus();syncArenaMusic();
  }else updateFlightVisual(p,dt,p.speed,true);
 }
@@ -8042,7 +8159,7 @@ const restart=event=>{
  const sortie=pendingCarrierSortie;
  if(sortie&&!carrierSortieCurrent(sortie)){failCarrierSortie(sortie);return;}
  const rematch=isTileBattle()?flightMode.tileReturn?.sortie:null;
- const result=sortie?stageCarrierSortie(sortie.mode,sortie.title,sortie.check):rematch?stageCarrierSortie(rematch.mode,rematch.title,rematch.check):start(flightMode);
+ const result=sortie?stageCarrierSortie(sortie.mode,sortie.title,sortie.check):rematch?stageCarrierSortie(rematch.mode,rematch.title,rematch.check):start(arcadeRun?arcadeFlight:flightMode);
  if(result&&arenaSettings)arenaSettings.open=false;
 };
 function placeRangeTargets(positions){
@@ -9502,6 +9619,11 @@ mainScreen?.addEventListener('click',ev=>{
  const choice=ev.target.closest('[data-rift]'),a=choice?.dataset.rift;
  if(state!=='menu'||document.hidden||hangarDialog?.open)return;
  if(a==='hangar')openHangarFrom(mainMenuHangar??choice,false,ev);
+ if(a==='arcade'&&ev.isTrusted===true&&!routeParked&&!onlineBattle){
+  if(ev.pointerType==='touch'||ev.pointerType==='pen')inputSource(true);
+  else if(ev.pointerType==='mouse')inputSource(false);
+  if(start(arcadeFlight))unlockAudio(undefined,ev);
+ }
 });
 for(const btn of [pauseFlightButton,scaleFlyPauseButton])btn?.addEventListener('click',event=>{
  if(event.isTrusted!==true||document.hidden||routeParked||hangarDialog?.open||!canPauseFlight())return;
@@ -9519,7 +9641,7 @@ overlay.addEventListener('click',ev=>{
  if(a==='main-menu'&&(['pause','disabled','depart','complete'].includes(state)||state==='play'&&missionDeparture)){enterMainMenu();return;}
  if(ev.pointerType==='touch'||ev.pointerType==='pen')inputSource(true);else if(ev.pointerType==='mouse')inputSource(false);
  if(a==='resume'&&state==='pause'){unlockAudio(undefined,ev);pause();}
- else if(a==='reset'&&(state==='disabled'||state==='complete'&&(isFourWayBattle()||flightMode.redGrinSolo||flightMode.fighterBattle||flightMode.simWatch)))restart(ev);
+ else if(a==='reset'&&(state==='disabled'||state==='complete'&&(arcadeRun||isFourWayBattle()||flightMode.redGrinSolo||flightMode.fighterBattle||flightMode.simWatch)))restart(ev);
 });
 const keyAim=()=>[Number(has('ArrowRight'))-Number(has('ArrowLeft')),Number(has('ArrowDown'))-Number(has('ArrowUp'))];
 const flightKeys=new Set(['KeyA','KeyW','KeyD','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
@@ -10084,6 +10206,7 @@ function hardWallImpact(body,normal,approachSpeed){
 function disablePlayer(){
  if(playerLoss||!p||p.hp>0)return;
  breakRiftFighter(p);
+ if(arcadeRun){finishArcade(false);return;}
  if(flightMode.simWatch){
   if(simDirector&&!simDirector.pilotDown){
    simDirector.pilotDown=true;simDirector.pilotDownAt=elapsed;p.vx=p.vy=0;
@@ -11577,11 +11700,12 @@ function hitWithPlayerShot(b,hit,earliest,dt){
    }
    if(autoLock===hit)autoLock=null;
    hit.stacks=[];hit.bonus=0;hit.drive=null;
-   if(!flightMode.directorPreview&&!vanduls.length&&!waitingVanduls()){
+   if(arcadeRun&&!vanduls.length&&!waitingVanduls())arcadeRun.cleared=true;
+   else if(!flightMode.directorPreview&&!vanduls.length&&!waitingVanduls()){
     duelResult=isVandulScout()||isTileBattle()||isWingmanTest()||duelWave===6?'victory':'won';
     if(duelResult==='won'){duelCountdown=duelCountdownSeconds;waveCountdownFresh=true;}
    }
-   for(const bolt of vandulLasers)if(duelResult||bolt.owner===hit)bolt.life=0;
+   for(const bolt of vandulLasers)if(duelResult||arcadeRun?.cleared||bolt.owner===hit)bolt.life=0;
    burstRing(hit.x,hit.y,39,'#d3a6ff');updateDuelReadout();updateDuelCountdown();
   }else{
    hit.rockSign*=-1;
@@ -12601,6 +12725,13 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  }
  const travelY=p.vy*dt;
  p.x+=p.vx*dt;p.y+=travelY;p.wallFx=Math.max(0,p.wallFx-dt);
+ // In Arcade, the lead edge follows the pilot instead of acting as a wall.
+ // Reserve room ahead for new contacts while forward thrust speeds the field.
+ let rockScroll=arcadeScroll*dt;
+ if(arcadeRun){
+  const lead=arena.top+p.r+arcadePilotNorthBuffer,extra=Math.max(0,lead-p.y);
+  p.y+=extra;rockScroll+=extra;arcadeRun.scroll+=rockScroll;
+ }
  p.impactCooldown=Math.max(0,p.impactCooldown-dt);
  if(scaleFlyShips&&!flightMode.simWatch)stepScaleFlyTransit(scaleFlyShips,p);
  wall(p,!fighterBattle&&!scaleFlyShips&&!capitalShip&&!escortShip);
@@ -12652,12 +12783,13 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
    if(Math.hypot(c.vx,c.vy)<.04)c.vx=c.vy=0;
    if(!c.huntDrift&&Math.abs(c.spin)<.004)c.spin=0;
   }
-  c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle=(c.angle+c.spin*dt)%TAU;wall(c);
+  c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle=(c.angle+c.spin*dt)%TAU;
+  if(c.arcadeDrift)advanceArcadeRock(c,rockScroll);else wall(c);
  }
  for(let pass=0;pass<3;pass++){
   for(const c of bodies)contact(p,c,pass===0);
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)contact(bodies[i],bodies[j],pass===0);
-  wall(p);for(const c of bodies)wall(c);
+  wall(p);for(const c of bodies)if(!c.arcadeDrift)wall(c);
  }
  const cross=isCrossBattleArena(),wingTargets=cross||wingman?.corsairWing&&flightMode.id===corsairTileTest.id?pirateCapitals.filter(ship=>ship.hp>0):rivals;
  const contacts=cross?bifrostFleetContacts(wingTargets,obstacles):null;
@@ -13026,9 +13158,10 @@ function paintFlightSpace(camera,hazeOpacity,t){
   haze.addColorStop(0,cloud.core);haze.addColorStop(.43,cloud.halo);haze.addColorStop(1,'#19223b00');
   g.globalAlpha=hazeOpacity*.42;g.fillStyle=haze;g.fillRect(camera.x,camera.y,camera.w,camera.h);
  }
- const first=Math.max(0,Math.floor((camera.y-north-lagY)/H)),last=Math.floor((camera.y+camera.h-north-lagY)/H);
- if(!layered)for(let band=first;band<=last;band++)for(const star of stars){
-  const x=arena.left-edge+((star.x+band*311)%W)*(arena.right-arena.left+2*edge)/W+lagX,y=north+band*H+star.y+lagY;
+ const scroll=arcadeRun?.scroll%H||0;
+ const first=Math.floor((camera.y-north-lagY-scroll)/H),last=Math.floor((camera.y+camera.h-north-lagY-scroll)/H);
+ if(!layered)for(let band=arcadeRun?first:Math.max(0,first);band<=last;band++)for(const star of stars){
+  const x=arena.left-edge+(((star.x+(arcadeRun?0:band*311))%W+W)%W)*(arena.right-arena.left+2*edge)/W+lagX,y=north+band*H+star.y+lagY+scroll;
   if(y<camera.y-3||y>camera.y+camera.h+3||x<camera.x-3||x>camera.x+camera.w+3)continue;
   g.globalAlpha=Math.min(1,star.d/92);g.fillStyle=star.h;g.fillRect(x,y,star.r,star.r);
  }
@@ -16369,7 +16502,7 @@ function paintBattleHullLayers(t,camera,hazeOpacity=1,fleet=armadaVisibility(cap
   const detail=capitalShip.worldScale&&currentFlightViewMode()!=='fleet'?(capitalShip.vessel===bifrostCapital?bifrostConceptTexture(false):pegasusDetailArt):null;
   paintAtOpacity(fleet.carrier,paintCapital,t,camera,capitalShip,hazeOpacity,detail);
   paintAtOpacity(fleet.carrier,paintFleetShield,capitalShip,camera,t);
- }else if(!escortShip&&!flightMode.redGrinSolo&&!isVandulScout())paintFlightGuide(camera,!duelEnabled&&!supplyZone);
+ }else if(!arcadeRun&&!escortShip&&!flightMode.redGrinSolo&&!isVandulScout())paintFlightGuide(camera,!duelEnabled&&!supplyZone);
  if(hazeOpacity>0)paintBattleCloudBand(t,camera,0,hazeOpacity); // Deep haze only covers Cruiser / Carrier.
  // Middle: Corvette / Frigate. Resolute uses this pass in either flight scene.
  if(capitalShip){

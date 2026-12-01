@@ -39,3 +39,6 @@ for(const tab of assetTabs){
 function syncAssetTabHash(){selectAssetTab(assetTabs.find(tab=>'#'+tab.getAttribute('aria-controls')===location.hash)??document.getElementById('tab-mission'),{updateUrl:false});}
 document.getElementById('open-mission').addEventListener('click',event=>{event.preventDefault();selectAssetTab(document.getElementById('tab-mission'),{focus:true});});
 window.addEventListener('hashchange',syncAssetTabHash);syncAssetTabHash();
+
+const arcadeRepair=window.RiftShipModuleCatalogue?.arcadeRepairPod,arcadeProps=document.getElementById('arcade-props');
+if(arcadeRepair&&arcadeProps)show(arcadeProps,arcadeRepair);

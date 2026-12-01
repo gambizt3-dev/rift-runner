@@ -30,7 +30,7 @@
 <script src="rift-multiplayer.js?v=4" defer></script>
 <script src="online-battle-client.js?v=3" defer></script>
 <script src="./ship-definitions.js?v=he3-storage-5x" defer></script>
-<script src="./ship-module-catalogue.js?v=flight-fit-1" defer></script>
+<script src="./ship-module-catalogue.js?v=rifter-fit-1" defer></script>
 <script src="./shield-tech.js?v=astral-manifest-1" defer></script>
 <script src="./frigate-hulls.js?v=crosswind-garage-1" defer></script>
 <script src="./cargo-recovery.js?v=1" defer></script>
@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=arcade-prototype-2" defer></script>
+<script src="game.js?v=rifter-fit-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -610,7 +610,13 @@
   <a class="fit-shop-link" href="./mechanic-training-v3.html">Mechanic Training V3</a>
   <a class="fit-shop-link" href="./serein-dock-concept.html">Serein Dock · Sprite Test</a>
  </div>
- <script>if(new URLSearchParams(location.search).get("concept")==="1")document.currentScript.closest("details").open=true;</script>
+ <script>
+  {
+   const conceptMenu=document.currentScript.closest("details");
+   // A restored browser tab should start at the same collapsed menu as a fresh visit.
+   window.addEventListener("pageshow",event=>{if(event.persisted)conceptMenu.open=false;});
+  }
+ </script>
  <p>Fly or watch without using your own ship. Nothing carries over.</p>
  <div class="hangar-simulator-fly" role="group" aria-label="Fly a simulator">
   <button id="hangar-scale-free-fly" class="fit-shop-link" type="button">SANDBOX</button>

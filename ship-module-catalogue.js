@@ -15,6 +15,10 @@
   ak77:module('AK77 Gatling Ballistic','Weapon','ak77-module.webp','Rotary AK77 game weapon'),
   'sparrow-s2':module('Sparrow S2 Gimbal Laser','Weapon','sparrow-s2-gimbal-laser.webp','Dark gimbal laser with a green lens'),
   'aegis-s3':module('Aegis S-3 Shield Generator','Shield','shop-aegis-s3.webp','Teal field emitter in a rectangular protective case'),
+  'rifter-engine':module('Rifter Engine','Drive','shop-stock-thruster.webp','Rifter drive using shared thruster reference art'),
+  'rifter-regenerator':module('Rifter Regenerator','Generator','weifer-he3-core.webp','Rifter generator using shared induction hardware art'),
+  'rifter-cell':module('Rifter Cell','Reserve','kestrel-h20-cell.webp','Rifter storage using shared reserve cell art'),
+  'rifter-shield':module('Rifter Shield','Shield','shop-aegis-s3.webp','Rifter shield using shared emitter art'),
   'hauler-drive':module('Hauler Drive','Drive','module-hauler-drive.webp','Industrial thruster with orange reinforcement rails'),
   'carrier-main-drive':module('Pegasus Sublight Drive','Drive','module-carrier-main-drive.webp','Navy carrier engine with teal exhaust outlets'),
   'bifrost-main-drive':module('Bifrost Sublight Drive','Drive','module-bifrost-main-drive.webp','Bronze-and-plum engine with a violet exhaust collar'),
@@ -98,6 +102,7 @@
   }));
   return Object.freeze({hull,name:ship.name,...result});
  }
- const api=Object.freeze({modules,ships,flightLoadout,getShip:id=>Object.hasOwn(ships,id)?ships[id]:null,getModule:id=>Object.hasOwn(modules,id)?modules[id]:null});
+ const arcadeRepairPod=Object.freeze({assetId:'arcade.repair-pod',name:'Rifter Repair Pod',path:'./serein-prop-small-crate.webp',behavior:'Arcade only · restores all hull HP on contact.'});
+ const api=Object.freeze({modules,ships,flightLoadout,arcadeRepairPod,getShip:id=>Object.hasOwn(ships,id)?ships[id]:null,getModule:id=>Object.hasOwn(modules,id)?modules[id]:null});
  if(typeof exports==='object')exports.ShipModuleCatalogue=api;else root.RiftShipModuleCatalogue=api;
 })(typeof window==='object'?window:globalThis);

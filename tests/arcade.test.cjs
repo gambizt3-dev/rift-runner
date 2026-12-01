@@ -38,7 +38,16 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(flightMode.quest,null);
  assert.ok(flightMode.loaner);
  assert.ok(p.he3>0);
- assert.equal(q.inspect().fighterLoadout.shield,'aegis-s3');
+ assert.equal(p.maxHp,30);assert.equal(p.hp,30);
+ assert.equal(q.inspect().arena.right-q.inspect().arena.left,680);
+ assert.ok(q.inspect().camera.w>580,"more lateral room is actually visible");
+ assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].id),
+  ['rifter-engine','rifter-regenerator','rifter-cell','rifter-shield']);
+ assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].name),
+  ['Rifter Engine','Rifter Regenerator','Rifter Cell','Rifter Shield']);
+ assert.deepEqual(Array.from(['primary','secondary'],slot=>p.flightModules[slot].id),['blaster','ballistic']);
+ assert.equal(p.flightModules.storage.spec.capacityHe3,1000);
+ assert.equal(p.flightModules.generator.spec.he3PerSecond,2);
  assert.match(q.el['vandul-countdown'].textContent,/Rift Rider · AUTOPILOT ENTRY/);
  assert.ok(p.y-p.r>q.inspect().camera.y+q.inspect().camera.h,'ship starts entirely below the viewport');
  const y=p.y,rockY=asteroids[0].y;
@@ -65,6 +74,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().flightMode.id,'practice');
  assert.equal(q.inspect().arcadeRun,null);
  assert.equal(q.inspect().cones.length,8);
+ assert.equal(q.inspect().p.maxHp,20,"the HP boost is scoped to Arcade");
 });
 
 test('four forward swarms keep one ship and level; control stays manual after entry; victory restarts clean',()=>{
@@ -82,6 +92,8 @@ test('four forward swarms keep one ship and level; control stays manual after en
   assert.equal(s.waveAdmitted,wave.size);
   assert.equal(s.flightMode.resolutePlan,undefined);
   assert.ok(s.vanduls.every(foe=>foe.y<s.p.y),'all enemies arrive from ahead');
+  assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.x-480)>=170),"no center-lane admissions");
+  if(wave.size>1)assert.equal(new Set(s.vanduls.map(foe=>Math.sign(foe.patrolAnchor.x-480))).size,2);
   for(const v of [...s.vanduls]){
    assert.ok(!all.has(v));all.add(v);
    if(v.hp>0)shoot(q,v);
@@ -100,6 +112,7 @@ test('four forward swarms keep one ship and level; control stays manual after en
  const n=q.inspect();
  assert.equal(n.state,'arrive');assert.equal(n.arcadeRun.nextWave,1);
  assert.equal(n.arcadeRun.scroll,0);assert.equal(n.p.hp,n.p.maxHp);
+ assert.equal(n.p.flightModules.drive.id,"rifter-engine");
  assert.notEqual(n.p,p);assert.equal(n.flightMode.resolutePlan,undefined);
  assert.equal(n.duelKills,0);assert.equal(n.vanduls.length,0);
 });
@@ -144,4 +157,28 @@ test('Arcade uses trusted launch, existing music and weapon audio, and stops aud
  assert.ok(q.played.some(c=>/^(blaster|ballistic):\d+$/.test(c)),'recorded weapon sound joins the running mix');
  assert.equal(q.musicVoices.length,1,'the music is continuous through handoff');
  q.click('return-main-menu');assert.equal(music.disconnected,true);
+});
+
+test('repair pod is catalogued, spawns at random altitude lanes and heals to 30 only when touched',()=>{
+ const q=setup({fieldSeed:837});
+ q.menuAction('arcade');
+ const s=until(q,x=>x.arcadeRun.phase==='approach');
+ const before=[...q.storage];
+ assert.ok(s.arcadeRun.repairWait>=9&&s.arcadeRun.repairWait<=17);
+ s.p.hp=6;s.arcadeRun.repairWait=0;
+ const hit=until(q,x=>x.arcadeRun.repairPod,80).arcadeRun.repairPod;
+ assert.ok(hit.y<s.p.y&&hit.x>s.arena.left&&hit.x<s.arena.right);
+ q.step(10);
+ assert.ok(hit.age>0);assert.equal(s.p.hp,6);
+ Object.assign(s.p,{x:hit.x,y:hit.y+25,vx:0,vy:-60});
+ until(q,x=>x.p.hp===x.p.maxHp,16);
+ assert.equal(s.p.hp,30);assert.equal(s.arcadeRun.repairPod,null);
+ assert.ok(s.arcadeRun.repairWait>8);
+ assert.match(q.el['vandul-countdown'].textContent,/Hull restored/);
+ assert.deepEqual([...q.storage],before);
+ const {ShipModuleCatalogue}=require('../ship-module-catalogue.js');
+ const asset=ShipModuleCatalogue.arcadeRepairPod;
+ assert.equal(asset.assetId,'arcade.repair-pod');
+ assert.ok(fs.existsSync(path.join(__dirname,'..',asset.path)));
+ assert.match(fs.readFileSync(path.join(__dirname,'../serein-asset-storage.js'),'utf8'),/show\(arcadeProps,arcadeRepair\)/);
 });

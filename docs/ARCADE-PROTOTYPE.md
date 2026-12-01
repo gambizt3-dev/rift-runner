@@ -2,23 +2,27 @@
 
 **Main Menu → Arcade Mode** immediately starts the single-stage Battle Map.
 No pilot profile, Hangar or mission selection is needed. Rift Rider flies
-a supplied Rift-4 with the stock drive and power modules, Sterling and
-A-Alkine weapons, and an Aegis S-3 shield.
+a supplied Rift-4 with the Rifter Engine, Regenerator, Cell and Shield,
+all with stable `rifter-*` IDs and shared baseline tuning and reference art.
+Sterling and A-Alkine use their unchanged base-game weapon IDs. The Arcade loaner has 30 hull HP
+(50% over stock), with a 680-unit-wide arena and a wider camera view.
 
 The Rift-4 enters from beneath the camera using the existing carrier-arrival
 motion. After this one handoff, the pilot keeps manual control between waves.
 Stars and asteroid cover scroll continuously south, in one scrolling frame
 that never reloads the map or refits the fighter during a run.
 
-Four **Alien Swarm** waves enter from ahead, using the existing alien fighter
+Four **Alien Swarm** waves enter from forward flank lanes, never from the
+center. They use the existing alien fighter
 art, AI, projectiles, and collision system. The neutral name is presentation
 only; stable asset identifiers are unchanged. Tune enemy counts, health,
 firing grace and spacing between waves in `arcadeWaves` in `game.js`.
 
 Victory or loss offers **Restart Arcade** or **Main Menu**. The normal flight
 music, weapon sounds and flight controls use the existing runtime. No kills,
-fits, damage or map state are written to the campaign. All assets are reused;
-no new NPCs, props, music, or recordings require a Storage entry.
+fits, damage or map state are written to the campaign. The drifting repair
+pod restores all hull HP on contact and is listed in Asset Storage → Overview
+as `arcade.repair-pod`, using an existing crate sprite.
 
 ## Verification
 - `node --test tests/arcade.test.cjs` exercises the production menu listener

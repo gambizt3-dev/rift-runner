@@ -173,6 +173,42 @@
   }
   #arena-screen:has(#flight-canopy[data-hull="civilian-freighter"]) :is(#fire-button,#flight-action-strip>.weapon-rack){visibility:hidden}
  }
+ /* Arcade touch: reserve real rows for instruments and weapons rather than layering them over the sticks. */
+ @media(pointer:coarse),(hover:none){
+  #arena-screen:has(#move-pad[data-arcade]) #move-pad{grid-template-rows:54px}
+  #move-pad[data-arcade]>#main-thruster{font-size:17px;gap:3px}
+  #move-pad[data-arcade]>#main-thruster small{font-size:9px}
+ }
+ @media (orientation:portrait) and (pointer:coarse),
+        (orientation:portrait) and (hover:none){
+  #arena-screen:has(#move-pad[data-arcade]) .machine{grid-template-rows:minmax(0,1fr) auto auto auto}
+  #arena-screen:has(#move-pad[data-arcade]) #arena-toolbar{
+   position:relative;inset:auto;height:auto;min-height:44px;border-top:1px solid #3b514e;background:#122025
+  }
+  #arena-screen:has(#move-pad[data-arcade]) #flight-action-strip{
+   position:relative;min-height:44px;padding:0 4px;background:#121f29
+  }
+  #arena-screen:has(#move-pad[data-arcade]) #flight-action-strip>.weapon-rack{
+   position:static;inset:auto;flex-wrap:nowrap;justify-content:center;gap:6px;padding:0
+  }
+  #arena-screen:has(#move-pad[data-arcade]) #flight-action-strip .weapon-button:not([hidden]){flex:0 1 108px;min-height:44px}
+  #arena-screen:has(#move-pad[data-arcade]) #flight-vitals{grid-template-columns:repeat(3,minmax(0,1fr));min-height:44px}
+  #arena-screen:has(#move-pad[data-arcade]) #flight-vitals>div{
+   position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:clamp(9px,2.5vw,12px);padding:2px
+  }
+  #arena-screen:has(#move-pad[data-arcade]) #flight-vitals meter{flex:none;order:3;width:90%;height:4px}
+  #arena-screen:has(#move-pad[data-arcade]) #flight-heat-eye:not([hidden]){
+   position:absolute;inset-inline-end:3px;inset-block-start:3px;width:8px;height:8px
+  }
+  #arena-screen:has(#move-pad[data-arcade]) .flight-deck{
+   grid-template-columns:minmax(0,1fr) minmax(0,.79fr);align-items:end;gap:6px
+  }
+  #arena-screen:has(#move-pad[data-arcade]) .move-side{width:100%;min-width:0}
+  #arena-screen:has(#move-pad[data-arcade]) #move-pad{
+   width:100%;grid-template-columns:minmax(40px,1fr) minmax(52px,1.38fr) minmax(40px,1fr)
+  }
+  #arena-screen:has(#move-pad[data-arcade]) #aim-pad{width:min(36vw,148px);max-width:100%}
+ }
  #supply-flight-cargo-icons:not([hidden]){display:inline-flex}#supply-flight-cargo-icons img{width:30px;height:30px;object-fit:contain}
  #arena-screen .stage #supply-flight-hud:not([hidden]){position:absolute;z-index:6;inset-inline:7px;inset-block-start:7px;inset-block-end:auto;max-width:min(365px,calc(100% - 14px));display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#102634ec;color:#e8fff6}
  #supply-unload-tally:not([hidden]){display:grid;flex:1 0 100%;box-sizing:border-box;gap:4px;padding:8px;margin-top:1px;border:1px solid #447584;border-radius:7px;background:#081d2a;color:#eefeff}

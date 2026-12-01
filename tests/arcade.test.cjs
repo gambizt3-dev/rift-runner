@@ -439,3 +439,37 @@ test('Wave 5 waits for the phone docking button, even after a pause and a long w
  assert.equal(q.el['fire-button'].textContent,'FIRE TURRET');
  assert.equal(boarded.vanduls.length,0,'combat only arrives after boarding');
 });
+
+test('both Arcade burst guns fire from the current nose when the player turns using touch',()=>{
+ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ for(const weapon of ['blaster','ballistic']){
+  const q=setup({fieldSeed:2713});
+  q.menuAction('arcade');
+  until(q,x=>x.arcadeRun.phase==='approach');
+  const {p,asteroids}=q.inspect();asteroids.splice(0);
+  const choose=()=>q.click('gun-'+weapon,{detail:1,pointerType:'touch',pointerId:20});
+  const aim=(type,x,y)=>q.pointer(type,16,'aim-pad',x,y);
+  choose();q.step(6);choose();
+  aim('pointerdown',464,360);
+  q.step(30); // Let the existing hull turn settle east before firing.
+  const before=q.inspect().practiceShots,heading=p.aim;
+  q.pointer('pointerdown',3);
+  assert.equal(q.inspect().practiceShots,before+1);
+  assert.ok(Math.abs(wrap(q.inspect().shots.at(-1).a-heading))<.001,'first pulse begins on the nose');
+  aim('pointermove',240,160);
+  let fired=1;
+  for(let n=0;n<30&&fired<6;n++){
+   q.step();const s=q.inspect();
+   if(s.practiceShots===before+fired)continue;
+   assert.equal(s.practiceShots,before+fired+1);
+   const pulse=s.shots.at(-1);
+   assert.equal(pulse.weapon,weapon);
+   assert.ok(Math.abs(wrap(pulse.a-p.aim))<=(weapon==='ballistic'?.106:.044),'each new pulse follows the nose plus its own spread');
+   assert.ok(Math.cos(p.aim)*(pulse.x-p.x)+Math.sin(p.aim)*(pulse.y-p.y)>0,'pulse originates ahead of the hull');
+   fired++;
+  }
+  assert.equal(fired,6);
+  assert.ok(Math.abs(wrap(p.aim-heading))>.4,'hull turned substantially during the burst');
+  q.pointer('pointerup',3);aim('pointerup',240,160);
+ }
+});

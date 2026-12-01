@@ -10390,9 +10390,11 @@ function advanceBurst(dt){
   fireBurst.wait-=dt;
   if(fireBurst.wait<=0){
    const {profile,angle,point,spread}=fireBurst;
-   const nose=usesAk77Nose(fighterLoadout.weapon,p);
-   const bearing=nose?p.aim:angle,aim=nose?bearing:point?pilotWeaponAim(point):angle;
-   if(!fireShot(aim+spread*profile.pattern[fireBurst.index],bearing,true,spread*profile.pattern[fireBurst.index++],point)){cancelFireBurst();return;}
+   // In Arcade each new pulse leaves the nose where it points now.
+   // Other modes still commit the volley to the original aim.
+   const followNose=!!arcadeRun||usesAk77Nose(fighterLoadout.weapon,p);
+   const bearing=followNose?p.aim:angle,aim=followNose?bearing:point?pilotWeaponAim(point):angle;
+   if(!fireShot(aim+spread*profile.pattern[fireBurst.index],bearing,true,spread*profile.pattern[fireBurst.index++],arcadeRun?null:point)){cancelFireBurst();return;}
    if(fireBurst.index===profile.pattern.length){fireBurst=null;burstCooldown=profile.recovery;showFire();}
    else{const {index,pulseTimes}=fireBurst;fireBurst.wait+=pulseTimes?pulseTimes[index]-pulseTimes[index-1]:profile.interval;}
   }

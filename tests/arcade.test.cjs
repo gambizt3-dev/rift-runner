@@ -64,6 +64,8 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  if(q.inspect().state==='pause')q.choose('resume');
  until(q,x=>x.arcadeRun.phase==='approach');
  assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT.*Alien Swarm ahead/);
+ assert.equal(q.el['arcade-wave-banner'].hidden,false);
+ assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 1 · Wave 1/2');
  assert.equal(q.inspect().vanduls.length,0);
  q.key('keydown','KeyD');q.step(35);q.key('keyup','KeyD');
  assert.ok(p.x>480,'manual trim is restored');
@@ -81,7 +83,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
 });
 
 test('all three Arcade stages share the same ship and map; victory restarts clean',()=>{
- const q=setup({initialHe3:null,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ const q=setup({initialHe3:null,fieldSeed:2713,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;
@@ -99,6 +101,8 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
   assert.equal(s.waveAdmitted,wave.size);
   assert.equal(s.flightMode.resolutePlan,undefined);
   assert.ok(s.vanduls.every(foe=>foe.y<s.p.y),'all enemies arrive from ahead');
+  const north=Math.max(s.arena.top+28,s.camera.y-13);
+  assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.y-north)<60),'all admission points at the north edge');
   assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.x-480)>=170),"no center-lane admissions");
   if(wave.size>1)assert.equal(new Set(s.vanduls.map(foe=>Math.sign(foe.patrolAnchor.x-480))).size,2);
   for(const v of [...s.vanduls]){
@@ -110,7 +114,16 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    assert.equal(q.inspect().state,'play');
    assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT/);
    assert.equal(q.inspect().vanduls.length,0);
-   if(i===1)assert.ok(q.inspect().arcadeRun.until>5,'stage transition adds a breather');
+   if(i===1){
+    const stage=q.inspect(),rock=stage.asteroids.find(a=>a.arcadeBig&&a.y<stage.arena.bottom-60);
+    assert.ok(stage.arcadeRun.until>5,'stage transition adds a breather');
+    assert.ok(rock?.arcadeDown>=34&&rock.arcadeDown<=41);
+    const startX=rock.x,startY=rock.y,elapsed=stage.elapsed;
+    Object.assign(rock,{vx:80,vy:90,spin:1});
+    q.step(10);
+    assert.equal(rock.x,startX);
+    assert.ok(Math.abs((rock.y-startY)-(q.inspect().elapsed-elapsed)*rock.arcadeDown)<.01);
+   }
   }
  }
  assert.equal(all.size,10);
@@ -118,19 +131,35 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  assert.equal(gauntlet.phase,'gaps');
  assert.equal(q.inspect().asteroids.every(rock=>rock.arcadeGate&&rock.r>65),true);
  assert.match(q.el['vandul-countdown'].textContent,/Stage 3.*Gap 1\/3/);
+ assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 3 · Wave 1/3');
+ assert.ok(gauntlet.gap.guard?.arcadeCover,'the first guard is already there when the rocks arrive');
  const before=gauntlet.gap;
- // Missing the left opening does not advance to the next one.
- Object.assign(p,{x:gauntlet.gap.center+150,vx:0,vy:0});
- until(q,()=>gauntlet.gap!==before,1200);
+ assert.deepEqual(Array.from(gauntlet.gapPlan,g=>g.label).sort(),['CENTER','LEFT','RIGHT']);
+ assert.ok(new Set(gauntlet.gapPlan.map(g=>g.down)).size>1);
+ // Meeting the face of a rock rather than the gap does not advance.
+ Object.assign(p,{x:gauntlet.gap.center<480?gauntlet.gap.center+150:gauntlet.gap.center-150,vx:0,vy:0});
+ until(q,()=>gauntlet.gap!==before,2400);
  assert.equal(gauntlet.gapIndex,0);
  for(let i=0;i<3;i++){
   const gap=gauntlet.gap;
   Object.assign(p,{x:gap.center,vx:0,vy:0,aim:-Math.PI/2});
-  if(i===1)q.key('keydown','ShiftLeft');
+  if(i===1){
+   const gate=q.inspect().asteroids[0],y=gate.y,x=gate.x,at=q.inspect().elapsed;
+   q.key('keydown','ShiftLeft');q.step(15);
+   assert.equal(gate.x,x);
+   assert.ok(Math.abs((gate.y-y)-(q.inspect().elapsed-at)*gap.down)<.01);
+   assert.equal(gate.y,gap.y);
+  }
   const g=until(q,x=>!!x.arcadeRun.gap.guard,230);
   assert.ok(g.arcadeRun.gap.guard.arcadeCover?.arcadeGate);
   assert.equal(g.arcadeRun.gap.guard.sideCoast,p.sideCoast);
-  until(q,x=>x.state==='complete'||x.arcadeRun.gapIndex>i,540);
+  if(i===0){
+   const guard=g.arcadeRun.gap.guard;
+   until(q,()=>guard.arcadeGuard.mode==='peek'||guard.arcadeGuard.mode==='return',240);
+   until(q,()=>guard.arcadeGuard.mode==='return'||guard.arcadeGuard.mode==='hide',280);
+   assert.ok(q.el['arcade-wave-banner'].hidden,'wave announcement fades');
+  }
+  until(q,x=>x.state==='complete'||x.arcadeRun.gapIndex>i,1250);
   q.key('keyup','ShiftLeft');
  }
  assert.equal(q.inspect().state,'complete');

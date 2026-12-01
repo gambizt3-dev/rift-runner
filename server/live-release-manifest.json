@@ -631,7 +631,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "fdd52172a3f5e34357fc5d9bedcb73f5015eedad412510e04a6bfcd4b53a438f"
+      "sha256": "8dbedf3b96fdd5ac0650a06704f7f54ab66ef08c7ca5082304d4671448d5db02"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -1967,6 +1967,26 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "278709fb77cb47b74f37a6d855d72db34878e90a24473bb6dce5f87236479bc2"
+    },
+    "/audio-room.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "b078cafed9750654e5374765cae3fb302262927e07b4cc8d332c5ac6570191ae"
+    },
+    "/audio-room.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "839a7f8018b7c229c12df9f4f0397f7bb926d5b9796f5813a459c3372389b66f"
+    },
+    "/audio-room.css": {
+      "type": "text/css; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "807c9d5dab919eb79cf61d26962854b7860a7282fb63a88d91b2887a1f67fc17"
+    },
+    "/audio-room-catalog.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "c048d3d3325eb3a08f3643b7fe242196ee5c82ec78229d9ca2a59b6ab03dac21"
     }
   },
   "redirects": {

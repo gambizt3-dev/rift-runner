@@ -18,7 +18,9 @@ Read [Core Gameplay Structure](docs/CORE-GAMEPLAY-STRUCTURE.md) and
   asset ID and point Storage at the same asset the game uses. Keep new poses,
   outfits, directions, and other variants under the existing NPC or prop ID
   where appropriate. Verify the entry and its preview load before calling
-  the asset complete; adding a file alone does not count.
+  the asset complete; adding a file alone does not count. Archive each new approved
+  music track, sound effect, ambience loop, or voice clip in the **Audio Room**
+  catalogue and record its usage in `docs/AUDIO-LIBRARY.md` in the same change.
 - Keep hull definition IDs, persistent vessel/fighter identities, and live
   combat state separate. Never rename a saved ID or reset a player to make a
   test pass. Use isolated fixtures and maintain old-save compatibility.

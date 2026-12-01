@@ -474,7 +474,7 @@ function tickLaunch(t){
  }
  const u=frac(elapsed,upTime),v=frac(elapsed-upTime,slideTime);
  launchState.dy=-holdLift*easeLaunch(u);launchState.dx=holdDistance*easeLaunch(v);
- if(v>=1){launchState.mode='hold';launchState.holdAt=t;canvas.dataset.launch='holding';dockAgain.hidden=false;continueFlight.hidden=!cargoMission;cargoSignal('holding');status.textContent=cargoMission?'Clear of the pad. Continue flight or dock again.':'Holding out by the stars.';}
+ if(v>=1){launchState.mode='hold';launchState.holdAt=t;canvas.dataset.launch='holding';dockAgain.hidden=false;continueFlight.hidden=!cargoMission;cargoSignal('holding');status.textContent=cargoMission?'Clear of the pad. Head to the airlock or dock again.':'Holding out by the stars.';}
  else if(elapsed>=upTime){canvas.dataset.launch='sliding';status.textContent='Reversing clear of the ring…';}
 }
 const smokeStamps=[];
@@ -1093,7 +1093,33 @@ function paintPropLights(p,dx=0,dy=0,rect=artRect(p,dx,dy)){
   localLamp(l+w*.47,t+h*.28,15,'76,218,255',.52);
  }
 }
-let ringRender=null;
+let ringRender=null,stationDepthPlate=null;
+// Downsample only the distant station layer. The sharp deck, its lamps,
+ // and the ship are painted separately over it.
+function makeStationDepthPlate(image){
+ const plate=document.createElement('canvas');
+ plate.width=Math.max(1,Math.round((image.naturalWidth||image.width)*.31));
+ plate.height=Math.max(1,Math.round((image.naturalHeight||image.height)*.31));
+ const g=plate.getContext('2d');
+ g.imageSmoothingQuality='high';g.drawImage(image,0,0,plate.width,plate.height);
+ g.globalCompositeOperation='source-atop';
+ g.fillStyle='rgba(5,24,43,.38)';g.fillRect(0,0,plate.width,plate.height);
+ return plate;
+}
+function stationDepthMix(state,reduced){
+ const lift=state?Math.max(0,Math.min(1,-state.dy/holdLift)):0;
+ return reduced?.82:.69+.27*easeLaunch(lift);
+}
+function paintStationDepth(bx,by,k,t){
+ const image=ringRender?.image??ring,soft=cargoMission?stationDepthPlate:null;
+ const y=by-H*k*(ringRender?.top??0),w=W*k*(ringRender?.width??1),h=H*k*(ringRender?.height??1);
+ const mix=soft?stationDepthMix(launchState,motionPreference.matches):0;
+ ctx.drawImage(image,bx,y,w,h);
+ if(mix){ctx.save();ctx.globalAlpha=mix;ctx.drawImage(soft,bx,y,w,h);ctx.restore();}
+ drawLightField(sceneLamps.ring,bx,by,W*k,H*k,cargoMission?.17:.80);
+ if(!cargoMission)paintRingPulses(bx,by,W*k,H*k,t);
+}
+
 function extendRingLayer(image){
  const iw=image.naturalWidth,ih=image.naturalHeight;
  if(iw!==1114||ih!==1412)return null;
@@ -1270,7 +1296,7 @@ function draw(t){
  ctx.setTransform(dpr,0,0,dpr,0,0);paintDockSky(w,h,t,flightReveal);
  paintRingMeteors(w,h,t,view.ox+bx*s,view.oy+by*s,W*k*s,H*k*s);
  if(Math.abs(view.tilt)>.00001){ctx.translate(w*.5,h*.55);ctx.rotate(view.tilt);ctx.translate(-w*.5,-h*.55);}
- ctx.translate(view.ox,view.oy);ctx.scale(s,s);ctx.imageSmoothingQuality='high';{if(ringRender)ctx.drawImage(ringRender.image,bx,by-H*k*ringRender.top,W*k*ringRender.width,H*k*ringRender.height);else ctx.drawImage(ring,bx,by,W*k,H*k);drawLightField(sceneLamps.ring,bx,by,W*k,H*k,cargoMission?.31:.80);if(!cargoMission)paintRingPulses(bx,by,W*k,H*k,t);}ctx.drawImage(cargoDeckTone??floor,0,0,W,H);paintDeckLamps(t);paintPadWash(t);paintBayDelivery(t);
+ ctx.translate(view.ox,view.oy);ctx.scale(s,s);ctx.imageSmoothingQuality='high';paintStationDepth(bx,by,k,t);ctx.drawImage(cargoDeckTone??floor,0,0,W,H);paintDeckLamps(t);paintPadWash(t);paintBayDelivery(t);
  paintCargoTarget(t,false);
  if(path.length){ctx.strokeStyle='#a9efffaf';ctx.lineWidth=2;ctx.beginPath();ctx.arc(...path.at(-1),8,0,2*Math.PI);ctx.stroke();}
  const live=bare?[]:launchState?props.filter(p=>p!==props[0]):props;
@@ -1311,5 +1337,5 @@ window.addEventListener('keydown',e=>{if(cockpitPhase){if(e.key==='Escape'&&cock
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
 document.querySelector('#show').onclick=e=>{if(launchState)return;if(inCockpit||cockpitPhase)exitCockpit(true);if(driving&&!endDrive())return;boarding=null;if(held||approach)releaseCargo();bare=!bare;selected=null;e.currentTarget.setAttribute('aria-pressed',bare);refresh();if(!free(x,y)){x=219;y=628;}status.textContent=bare?'Bare deck: check the floor beneath all nine props.':hint;};
 document.querySelector('#reset').onclick=()=>{stopWorkerVoice();stopWorkerTaunt(true);workerUntil=0;workerClock=null;workerPending=false;workerSmokeIdleAt=null;view.tilt=0;touchdownAt=strutVaporAt=-Infinity;clearLaunch();if(inCockpit||cockpitPhase)exitCockpit(true);endDrive(true);boarding=null;delete forklift.driveFace;delete forklift.rollDistance;if(held||approach)releaseCargo();props.splice(0,props.length,...originalProps);for(const p of props){[p.x,p.y]=p.home;delete p.loading;}feed=null;loadingProp=null;loaded=0;supplySerial=0;bayVisited=false;delete canvas.dataset.spawned;updateLoadCount();x=219;y=628;lookX=0;selected=null;delete canvas.dataset.moved;refresh();status.textContent=hint;};
-Promise.all([floor,ring,walker,...forkViews,...props.map(p=>p.image)].map(p=>p.decode())).then(()=>{freighterLayers=window.SereinAssets.makeFreighterLayers(props[0].image);try{if(cargoMission)cargoDeckTone=makeCargoDeckTone(floor);sceneLamps.floor=buildLightField(floor);sceneLamps.ring=buildLightField(ring,true);ringRender=extendRingLayer(ring);}catch{}resize();new ResizeObserver(resize).observe(canvas);refresh();ready=true;canvas.dataset.ready='true';status.textContent=cargoMission?'Tap each crate to grab it by hand, move it behind the freighter, then board the cockpit.':hint;cargoSignal('ready');requestAnimationFrame(draw);}).catch(()=>{status.textContent='Dock art did not load. Refresh and try again.';cargoSignal('failed');});
+Promise.all([floor,ring,walker,...forkViews,...props.map(p=>p.image)].map(p=>p.decode())).then(()=>{freighterLayers=window.SereinAssets.makeFreighterLayers(props[0].image);try{if(cargoMission)cargoDeckTone=makeCargoDeckTone(floor);sceneLamps.floor=buildLightField(floor);sceneLamps.ring=buildLightField(ring,true);ringRender=extendRingLayer(ring);if(cargoMission)stationDepthPlate=makeStationDepthPlate(ringRender?.image??ring);}catch{}resize();new ResizeObserver(resize).observe(canvas);refresh();ready=true;canvas.dataset.ready='true';status.textContent=cargoMission?'Tap each crate to grab it by hand, move it behind the freighter, then board the cockpit.':hint;cargoSignal('ready');requestAnimationFrame(draw);}).catch(()=>{status.textContent='Dock art did not load. Refresh and try again.';cargoSignal('failed');});
 })();

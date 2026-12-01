@@ -66,3 +66,11 @@ production import and the same 747 after the first scene refactor. Common
 failures are missing timer and DOM methods in the old test doubles. Triage
 the assertions after updating the fixtures, before any live deployment. No
 full browser or iPhone run has been verified in this branch.
+
+## Serein landing presentation
+
+On return to Pegasus or Bifrost with campaign cargo, the existing floating Hangar tally counts from current carrier stock to projected post-unload stock. The preview spans 2.25 seconds, respects reduced motion, and does not change the four-minute unload or award stock early. Confirmed stock is shown only after the existing save; Replay still gives no cargo reward.
+
+The four playable characters use separate flight-comms images through `RiftPlayerRoster.selectedForComms()`. Normal profile portraits and voice selection stay the same. Serein Dock softly grades only the distant station layer, with a little extra separation as the freighter lifts; the foreground deck, ship, and standalone Concept remain sharp and unchanged.
+
+Serein Story and Replay now prompt for Dock outside the side opening. The freighter reaches 33% visual scale before crossing the opening. From the cargo-bay exit it returns to the parked airlock position and waits for Launch. Launch follows the opening outward and returns to full scale before starting the existing departure radio and escort beats. Other ports and exterior pads keep their normal docking flow.

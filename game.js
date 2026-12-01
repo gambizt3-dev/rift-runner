@@ -2051,7 +2051,7 @@ function playValeCodecVoice(clip,valid){
 }
 function beginLandingRequest(event,ship,grant){
  if(landingRequest||event.isTrusted!==true)return;
- const pilot=window.RiftPlayerRoster?.selected?.(),clip=landingRequestClips[pilot?.voice],audio=landingRequestAudio;
+ const pilot=window.RiftPlayerRoster?.selectedForComms?.(),clip=landingRequestClips[pilot?.voice],audio=landingRequestAudio;
  stopDockVoice();
  const call=landingRequest={ship,grant,end:elapsed+(clip?.seconds??3.2),max:elapsed+(clip?.seconds??3.2)+2,playing:false,ended:false};
  if(landingRequestRadio){
@@ -3610,7 +3610,7 @@ function stageSupplyRun(gen,stamp,replay=false){
  if(sereinStoryStation(pendingCarrierSortie)){
   pendingCarrierSortie.sereinEscort=makeSereinEscort();
   pendingCarrierSortie.sereinGreeting={radioClock:0};
-  pendingCarrierSortie.sereinBanterPilot=window.RiftPlayerRoster?.selected?.()??null;warmSereinCinema();
+  pendingCarrierSortie.sereinBanterPilot=window.RiftPlayerRoster?.selectedForComms?.()??null;warmSereinCinema();
  }
  syncArrivalControls();updateDuelReadout();return true;
 }
@@ -3672,7 +3672,7 @@ function prepareSereinDockLayers(){
 }
 const isSereinDockView=z=>!!(z?.dockInterior&&z.docked&&!z.dockedPad&&!z.landing&&!z.lifting&&p?.hp>0&&state==='play');
 function paintSereinDockInterior(zone,time){
- if(!isSereinDockView(zone)||zone.cockpitOnly||!sereinDockLayers?.opening.naturalWidth||!sereinDockLayers.platform.naturalWidth)return false;
+ if(!isSereinDockView(zone)||zone.airlockLaunchReady||zone.cockpitOnly||!sereinDockLayers?.opening.naturalWidth||!sereinDockLayers.platform.naturalWidth)return false;
  const d=sereinDockLayers,reduced=!!motion?.matches;
  const panX=reduced?0:d.targetX*.82+Math.sin(time*.31)*.18,panY=reduced?0:d.targetY*.86+Math.cos(time*.27)*.14;
  d.x+=(panX-d.x)*.13;d.y+=(panY-d.y)*.13;
@@ -3717,7 +3717,7 @@ function enterSupplyZone(sortie){
  prepareSupplyStationMusic(audio);
  preparePegasusReveal(audio);
  prepareSupplyStationArt();prepareSereinDockLayers();
- supplyZone.approachPilot=window.RiftPlayerRoster?.selected?.()??null;
+ supplyZone.approachPilot=window.RiftPlayerRoster?.selectedForComms?.()??null;
  if(sereinStoryStation(supplyZone)&&ship.vessel===pegasusCapital){
   readySupplyRadio(window.RiftPlayerRoster?.supplyApproachVoice?.[supplyZone.approachPilot?.voice??'male']);
   const cue=supplyRadioCue("traffic",supplyZone);if(cue)readySupplyRadio("./"+cue.file);
@@ -4278,14 +4278,29 @@ window.addEventListener('message',event=>{
  if(msg.serein==='redock'){room.holding=false;return;}
  if(msg.serein==='depart'&&room.holding&&room.launched&&z.cargo){
   closeSereinCargoBay(true,false);
-  releaseSupplyCraft(z);
-  const exit=supplyWorld(z,z.outer+32*z.unit,0);
-  Object.assign(p,exit,{prevX:exit.x,prevY:exit.y});
-  z.exitArmed=true;
+  // The loading bay leads back to the station-side pad, not straight into space.
+  z.airlockLaunchReady=true;z.dockInterior=true;z.cockpitOnly=false;z.exitArmed=false;
+  parkSupplyCraft(z);
   clearInput();updateSupplyHud();syncArenaMusic();liveFocus();
  }
 });
-const supplyTouchdownSeconds=1.18,supplyCargoTouchdownSeconds=1.65,supplyLiftOffSeconds=4.25,supplyParkedScale=.43,supplyCivilianFlightScale=.73;
+const supplyTouchdownSeconds=1.18,supplyCargoTouchdownSeconds=1.65,sereinApproachSeconds=3.45,supplyLiftOffSeconds=4.25,supplyParkedScale=.43,sereinAirlockScale=.33,supplyCivilianFlightScale=.73;
+const sereinAirlockRoute=z=>sereinStoryStation(z)&&!z.dockedPad;
+function sereinInboundScale(z,q){
+ if(!z.cleared||Math.abs(q.y)+p.r>z.gateHalf||q.x<z.inner+32*z.unit)return 1;
+ const progress=clamp((z.outer+134*z.unit-q.x)/(122*z.unit),0,1);
+ return 1-(1-sereinAirlockScale)*smoothBerth(progress);
+}
+function supplyPlayerScale(z){
+ if(!sereinAirlockRoute(z))return z.docked?supplyParkedScale+(1-supplyParkedScale)*supplyDockLift(z):1;
+ if(z.lifting?.airlock){
+  const {x}=supplyLaunchPose(z),progress=clamp((x-(z.outer-40*z.unit))/(72*z.unit),0,1);
+  return sereinAirlockScale+(1-sereinAirlockScale)*launchEase(progress);
+ }
+ if(!z.docked&&z.airlockOutbound)return 1;
+ if(z.docked&&!z.landing)return sereinAirlockScale;
+ return sereinInboundScale(z,supplyLocal(z,p.x,p.y));
+}
 function supplyDockLift(zone){
  if(!zone)return 1;
  if(zone.landing)return 1-smoothBerth(zone.landing.time/zone.landing.duration);
@@ -4294,9 +4309,9 @@ function supplyDockLift(zone){
 }
 function beginSupplyTouchdown(zone,pad){
  const from=supplyLocal(zone,p.x,p.y),heading=p.aim-zone.angle;
- zone.docked=true;zone.dockedPad=pad;
+ zone.docked=true;zone.dockedPad=pad;zone.airlockOutbound=false;
  if(!pad)zone.visitedInterior=true;
- zone.landing={time:0,from,heading,duration:pad?supplyTouchdownSeconds:supplyCargoTouchdownSeconds};
+ zone.landing={time:0,from,heading,duration:pad?supplyTouchdownSeconds:sereinStoryStation(zone)?sereinApproachSeconds:supplyCargoTouchdownSeconds};
  clearInput();p.mainThrustActive=false;
  if(motion?.matches){zone.landing=null;parkSupplyCraft(zone);playEventFx('dock',.74);}
 }
@@ -4305,7 +4320,7 @@ function parkSupplyCraft(zone){
  const u=land?smoothBerth(land.time/land.duration):1;
  const x=land?land.from.x+(pad.x-land.from.x)*u:pad.x,y=land?land.from.y+(pad.y-land.from.y)*u:pad.y;
  const lifting=zone.lifting;
- if(lifting){const {x,y,heading,u}=supplyLaunchPose(zone);const point=supplyWorld(zone,x,y);p.prevX=p.x;p.prevY=p.y;p.x=point.x;p.y=point.y;p.vx=p.vy=0;snapAim(heading);emitCarrierLaunchPlume(lifting,u,supplyParkedScale+(1-supplyParkedScale)*supplyDockLift(zone));return;}
+ if(lifting){const {x,y,heading,u}=supplyLaunchPose(zone);const point=supplyWorld(zone,x,y);p.prevX=p.x;p.prevY=p.y;p.x=point.x;p.y=point.y;p.vx=p.vy=0;snapAim(heading);emitCarrierLaunchPlume(lifting,u,supplyPlayerScale(zone));return;}
  const point=supplyWorld(zone,x,y),facing=pad.outward??Math.PI;
  const angle=land?land.heading+headingDelta(land.heading,facing)*u:facing;
  p.prevX=p.x;p.prevY=p.y;p.x=point.x;p.y=point.y;p.vx=p.vy=0;snapAim(zone.angle+angle);
@@ -4385,7 +4400,7 @@ function leaveSupplyZone(z){
 function atSupplyAirlock(z,q=supplyLocal(z,p.x,p.y)){return Math.abs(q.y)+p.r<=z.gateHalf&&q.x>=z.inner+32*z.unit&&q.x<=z.outer+170*z.unit;}
 function supplyAirlockCapture(z){
  const u=z.unit;
- return {x:z.berth.x+84*u,y:z.berth.y,rx:28*u,ry:57*u};
+ return {x:sereinStoryStation(z)?z.outer+100*u:z.berth.x+84*u,y:z.berth.y,rx:(sereinStoryStation(z)?42:28)*u,ry:57*u};
 }
 function supplyDockCheck(z){
  const mark=supplyAirlockCapture(z),q=supplyLocal(z,p.x,p.y);
@@ -4537,17 +4552,25 @@ function callSupplyDockmaster(z,pad){
 }
 function departSupplyBerth(z){
  if(z.landing||z.lifting)return;
- if(motion?.matches){releaseSupplyCraft(z);return;}
- z.lifting={time:0,facing:headingDelta(z.angle,p.aim)};clearInput();liveFocus();
+ const airlock=sereinAirlockRoute(z)&&!!z.cargo;
+ if(!airlock&&motion?.matches){releaseSupplyCraft(z);return;}
+ z.lifting={time:motion?.matches?supplyLiftOffSeconds:0,facing:headingDelta(z.angle,p.aim),airlock};
+ if(motion?.matches){parkSupplyCraft(z);releaseSupplyCraft(z);return;}
+ clearInput();liveFocus();
 }
 function supplyLaunchPose(z){
  const pad=z.dockedPad??z.berth,angle=pad.outward??0,u=clamp((z.lifting?.time??0)/supplyLiftOffSeconds,0,1),slide=launchEase(u);
+ if(z.lifting?.airlock){
+  const target=z.outer+38*z.unit;
+  return {x:pad.x+(target-pad.x)*slide,y:pad.y*(1-slide),heading:z.angle+(z.lifting.facing??Math.PI)*(1-launchEase(u/.42)),u};
+ }
  const bow=Math.sin(Math.PI*slide)**2,offset=supplyRotate((z.dockedPad?70:55)*z.unit*slide,19*z.unit*bow,angle);
  return {x:pad.x+offset.x,y:pad.y+offset.y,heading:z.angle+(z.dockedPad?angle:(z.lifting.facing??Math.PI)*(1-launchEase(u/.62)))+.16*bow,u};
 }
 function releaseSupplyCraft(z){
- const pose=z.lifting?supplyLaunchPose(z):null;
- z.lifting=null;
+ const pose=z.lifting?supplyLaunchPose(z):null,airlock=z.lifting?.airlock;
+ z.lifting=null;z.airlockLaunchReady=false;
+ if(airlock){z.exitArmed=true;z.airlockOutbound=true;}
  const pad=pose??z.dockedPad??z.berth,heading=pose?.heading??z.angle+(pad.outward??0);
  if(!z.dockedPad&&z.cargo&&!z.visit){
   z.departedCargoBerth=true;
@@ -4724,9 +4747,8 @@ function fetchSupplyStock(ship){
 const supplyTallyRetry=document.getElementById('supply-unload-retry'),supplyTallyProgress=document.getElementById('supply-unload-progress');
 let supplyUnloadDisplay=null,hangarUnloadPeek=null;
 function hangarUnloadVisibility(previous,job,phase,now){
- // The normal countdown is a brief glance, but a failed save needs its Retry
- // action available. Restart once to show the final transferred totals.
- const beat=phase==='done'?'done':'active';
+ // Keep the overlay visible through each count-up and preserve Retry on failure.
+ const beat=phase==='rolling'||phase==='done'?'confirmed':job.landingRollAt!==null?'landing':'waiting';
  const next=previous?.job===job&&previous.beat===beat?previous:{job,beat,since:now};
  const age=now-next.since;
  return {next,hidden:phase!=='failed'&&age>=5500,fading:phase!=='failed'&&age>=5000};
@@ -4743,7 +4765,7 @@ function syncSupplyUnloadDisplay(){
  if(m.victoryAt&&!m.unloadStartedAt){if(supplyTally)supplyTally.hidden=true;return null;}
  if(!cockpit&&!m.unloadStartedAt){if(supplyTally)supplyTally.hidden=true;return null;}
  if(supplyUnloadDisplay?.stamp!==m.acceptedAt||supplyUnloadDisplay?.generation!==gen)
-  supplyUnloadDisplay={stamp:m.acceptedAt,generation:gen,startedAt:null,failed:false,rollAt:null};
+  supplyUnloadDisplay={stamp:m.acceptedAt,generation:gen,startedAt:null,failed:false,rollAt:null,landingRollAt:null,confirmed:false};
  const job=supplyUnloadDisplay,now=Date.now(),hold=mission.supplyUnloadMs;
  if(!job.supplyStock&&c?.supplyStock)job.supplyStock=c.supplyStock;
  if(!job.supplyStock)fetchSupplyStock(job);
@@ -4756,9 +4778,19 @@ function syncSupplyUnloadDisplay(){
  if(started&&!delivery&&now-started>=hold&&!job.failed){
   const saved=mission.deliverSupply(gen,now);
   delivery=saved&&mission.getSupplyDelivery();
-  if(delivery)job.rollAt=now;else job.failed=true;
+  if(!delivery)job.failed=true;
  }
- const progress=delivery?(job.rollAt&&!motion?.matches?Math.min(1,(now-job.rollAt)/2250):1):0;
+ if(delivery&&!job.confirmed){
+  job.confirmed=true;
+  // Delivery can finish on another screen. Animate a fresh confirmation there too,
+  // but don't replay the count-up on an old completed save.
+  if(!m.victoryAt||now-m.victoryAt<15000)job.rollAt=now;
+ }
+ if(!delivery&&started&&!job.failed&&!job.supplyStock?.pending)job.landingRollAt??=now;
+ const countProgress=at=>at===null||motion?.matches?1:Math.min(1,Math.max(0,(now-at)/2250));
+ const progress=delivery?countProgress(job.rollAt):0;
+ const preview=!delivery&&!job.failed&&job.landingRollAt!==null?m.cargoManifest??mission.supplyManifest:null;
+ const displayProgress=preview?countProgress(job.landingRollAt):progress;
  const phase=job.failed?'failed':delivery?(progress<1?'rolling':'done'):'unloading';
  const left=started?Math.max(0,Math.ceil((started+hold-now)/1000)):Math.ceil(hold/1000);
  const clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
@@ -4769,12 +4801,13 @@ function syncSupplyUnloadDisplay(){
   supplyTally.toggleAttribute('data-unload-fading',!!peek?.fading&&!peek.hidden);
   supplyTally.dataset.phase=phase;
   for(const {key,total,delta} of supplyTallyRows){
-   const gain=Math.floor((delivery?.[key]??0)*progress),base=job.supplyStock?.base?.[key],hasBase=validStock(base);
-   const amount=supplyTallyFormat.format(hasBase?base+gain:gain),deltaText=hasBase?'+'+supplyTallyFormat.format(gain):'added · stock unavailable';
+   const cargo=(delivery??preview)?.[key];
+   const gain=Math.floor((validStock(cargo)?cargo:0)*displayProgress),base=job.supplyStock?.base?.[key],hasBase=validStock(base);
+   const amount=supplyTallyFormat.format(hasBase?base+gain:gain),deltaText=hasBase?'+'+supplyTallyFormat.format(gain):preview?'incoming':'added · stock unavailable';
    if(total.textContent!==amount)total.textContent=amount;
    if(delta.textContent!==deltaText)delta.textContent=deltaText;
   }
-  const msg={unloading:'Unloading · '+clock,rolling:'Updating stock…',done:'Cargo transferred',failed:'Cargo not saved'}[phase];
+  const msg={unloading:(preview?'Projected stock · ':'')+'Unloading '+clock,rolling:'Updating stock…',done:'Cargo transferred',failed:'Cargo not saved'}[phase];
   if(supplyTallyState.textContent!==msg)supplyTallyState.textContent=msg;
   if(supplyTallyRetry)supplyTallyRetry.hidden=phase!=='failed';
   if(supplyTallyProgress){supplyTallyProgress.hidden=phase!=='unloading';supplyTallyProgress.value=hold*(1-left/Math.ceil(hold/1000))/1000;}
@@ -4847,6 +4880,7 @@ function updateSupplyHud(){
   else if(zone.dockedPad){copy=zone.dockedPad.name+' · Landed';label='Lift off';}
   else if(zone.docked){
    if(zone.visit){copy='Serein Port · Berthed';label='Undock';}
+   else if(zone.cargo&&(zone.airlockLaunchReady||sereinCargoScene?.zone!==zone)&&sereinStoryStation(zone)){copy='Serein airlock · Ready to launch';label='Launch';}
    else if(zone.cargo&&sereinCargoScene?.zone!==zone){copy=supplyManifestLabel()+' aboard · Depart through the side opening';label='Undock';}
    else{copy=zone.cargo?'Cargo aboard · Return to the loading bay to take off':'Serein Cargo Dock · Load '+supplyManifestLabel()+' in the bay';label='Enter Cargo Bay';}
   }
@@ -4855,7 +4889,7 @@ function updateSupplyHud(){
   }
   else if(zone.call)copy=zone.call.phase==='station'?'Dock control · Awaiting final clearance':'Calling civilian dock control…';
   else if(near&&!zone.cleared){copy='Side opening · Contact station dock control';label='Call Dockmaster';}
-  else if(near){const {inside,ready}=supplyDockCheck(zone);copy=ready?'In docking zone · Select Dock':inside?'In docking zone · Slow down':zone.cargo?'Cargo aboard · Continue out or return to the docking marker':'Cleared to enter · Fly into the airlock marker';if(inside){label='Dock';disabled=!ready;}}
+  else if(near){const {inside,ready}=supplyDockCheck(zone);copy=ready?'Dock approach · Select Dock':inside?'Dock approach · Slow down':zone.cargo?'Cargo aboard · Continue out or return to the docking marker':'Cleared to enter · Fly into the airlock marker';if(inside){label='Dock';disabled=!ready;}}
   else if(pad){const ready=zone.padClearance===pad.id&&supplyPadCanLand(zone,pad);copy=pad.name+(ready?' · Ready to land':zone.padClearance===pad.id?' · Slow down over the pad':' · Contact station dock control');label=ready?'Land on Pad':zone.padClearance===pad.id?'':'Call Dockmaster';}
   else if(zone.cargo)copy=supplyManifestLabel()+' aboard · Fly out through the side opening';
   else copy=zone.station.name+' · Approach the side opening or an exterior pad';
@@ -4887,7 +4921,7 @@ supplyAction?.addEventListener('click',event=>{
  }
  if(z.landing||z.lifting)return;
  if(z.docked){
-  if(z.dockedPad||z.visit||(z.cargo&&sereinCargoScene?.zone!==z))departSupplyBerth(z);
+  if(z.dockedPad||z.visit||(z.cargo&&(z.airlockLaunchReady||sereinCargoScene?.zone!==z)))departSupplyBerth(z);
   else openSereinCargoBay(z);
  }else if(!z.call){
   const near=atSupplyAirlock(z),pad=supplyNearbyPad(z);
@@ -14438,7 +14472,7 @@ function paintHover(ship,t){
  const lift=stationBerthing?supplyDockLift(supplyZone):bw||scaleParked?0:scaleLanding?scaleLanding.lift:berthing?berthLift(capitalShip):1,storage=berthing&&!bw?storageProgress(capitalShip):0;
  // Fit the wider vessel within one carrier bay while docked, then blend to its normal flight size.
  const parkedScale=capitalBerth.parkScale*(ship.fighter===civilianFreighter.id?.66:1);
- const size=stationBerthing?supplyParkedScale+(1-supplyParkedScale)*lift:recoveryParked?shipDefinitions.docking.parkedFighterScale:scaleParked?scaleFlyShips.parkedScale:scaleLanding?scaleFlyShips.parkedScale+(1-scaleFlyShips.parkedScale)*lift:bw?bw.scale:berthing?parkedScale+(1-parkedScale)*lift+(capitalBerth.innerScale-parkedScale)*storage:1;
+ const size=ship===p&&supplyZone?supplyPlayerScale(supplyZone):recoveryParked?shipDefinitions.docking.parkedFighterScale:scaleParked?scaleFlyShips.parkedScale:scaleLanding?scaleFlyShips.parkedScale+(1-scaleFlyShips.parkedScale)*lift:bw?bw.scale:berthing?parkedScale+(1-parkedScale)*lift+(capitalBerth.innerScale-parkedScale)*storage:1;
  const lively=!stationBerthing&&!berthing&&!scaleParked&&!scaleLanding&&!motion?.matches&&(state==='play'||state==='arrive'||(state==='depart'&&missionDeparture?.flying)),pose=flightVisuals.get(ship);
  const height=8*lift+(lively?hoverBob(t,pose?.speed??0):0),push=lively?recoil*35:0;
  if(ship===p&&supplyZone)paintSupplyCraftShadow(supplyZone,ship,lift,size);

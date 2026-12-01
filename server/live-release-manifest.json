@@ -616,7 +616,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "c6a997eec15533ba2655e48148c6127502e08776652614fb5e93d2da01e4ed4c"
+      "sha256": "972885be9660b55ec106ea4cd9c07ee6000090cb2492386b0306017a1db89ae3"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -631,7 +631,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "e716698a6e9756effeb64c91d62e3491a1df3426edb8f2a21c1fdadd6c592007"
+      "sha256": "5357beb6deb0020e59040d866667645cc9f62985513b2b81969ccea69179bacf"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -1071,7 +1071,7 @@
     "/player-character-roster.js": {
       "type": "application/javascript",
       "encoding": "gzip",
-      "sha256": "eed6b51d2ce27b2041f19ee0400c8ad670d9fccd930fee3144ff242e462fbedd"
+      "sha256": "a1bdc1ffdaf50e5c90ea8b0044f8f76bcfae8f1e3f1429d2bb24f5b82514ce85"
     },
     "/radio-codec.js": {
       "type": "text/javascript; charset=utf-8",
@@ -1481,12 +1481,12 @@
     "/serein-dock-concept.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "904a8bf4d4a83d51dfcef9d89a734a2a6d7f1070b2d555a17a951a57defb7ce2"
+      "sha256": "35243413c34f8b10aaa6fee65e416f321c284a0f04132515cca993a51cc85394"
     },
     "/serein-dock-concept.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "32e81b643315f8d8730c8e60647a0eaf07236ffd4220091f7b3931a2cefd295b"
+      "sha256": "45e009def67c19927cf4afa8b42c0b3e24dd6113765461fa68b5be3ddd495b6a"
     },
     "/Serein-Dock-Night-Shift.mp3": {
       "type": "audio/mpeg",
@@ -1947,6 +1947,26 @@
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
       "sha256": "15ffe9d39fa795bf17be8ff3c5ba2569d2b58fb294aa5dc3c5c4160808ee77c2"
+    },
+    "/pilot-andy-flight-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f3a88a8a13cc4cebcdbf8aea83a9c2742ad9f595f6f5bb36c4e49d42fd8a5923"
+    },
+    "/pilot-nia-flight-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "73143a902f6bf6a3a58b1cc738388d52e77e996c9f75b1a0a6ee995103c31981"
+    },
+    "/pilot-aya-flight-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "d92023695cc92ae88d48d65c7d791577968ff983c002349225a016934d29c37a"
+    },
+    "/pilot-ellis-flight-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "278709fb77cb47b74f37a6d855d72db34878e90a24473bb6dce5f87236479bc2"
     }
   },
   "redirects": {

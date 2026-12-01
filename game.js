@@ -13817,29 +13817,30 @@ function crosswindTrafficPose(distance){
 }
 const crosswindHull=window.RiftFrigateHulls?.crosswind;
 const crosswindFlightGeometry=crosswindHull.flightArt;
-// Sandbox comparison kit. Same hull, pads and weapon fit; separate visual mounts.
-const crosswindTestSockets=Object.freeze([[47,-73],[55,30],[52,85]].map(Object.freeze));
-let crosswindTestTurretArt;
-const crosswindTestTurretLength=37,crosswindTestMuzzle=21;
-function paintCrosswindTestTurrets(pose){
- if(crosswindTestTurretArt===undefined){
-  crosswindTestTurretArt=typeof window.Image==='function'?new window.Image():null;
-  if(crosswindTestTurretArt)crosswindTestTurretArt.src='./crosswind-outboard-turret.webp';
+// Use the approved concept directly in Sandbox. The vector clip removes only
+// the space backdrop; the hangar, side platforms and turrets are original art.
+const crosswindConceptFrame={left:125,top:38,width:658,height:1717};
+const crosswindConceptOutline=[[[503,38],[550,110],[615,252],[643,329],[674,438],[746,453],[772,477],[776,493],[806,493],[805,504],[776,504],[773,526],[750,559],[721,568],[706,581],[706,587],[717,637],[724,699],[740,702],[779,733],[779,934],[745,964],[747,1002],[795,1014],[819,1037],[823,1057],[852,1057],[852,1068],[820,1070],[819,1089],[793,1119],[763,1125],[743,1138],[744,1249],[730,1277],[728,1313],[775,1323],[799,1345],[802,1360],[832,1360],[832,1371],[803,1371],[798,1393],[775,1422],[740,1429],[708,1448],[693,1542],[657,1709],[641,1725],[637,1740],[630,1747],[615,1752],[581,1753],[563,1748],[555,1740],[550,1725],[536,1712],[536,1602],[528,1587],[507,1566],[470,1548],[418,1547],[375,1570],[353,1600],[350,1616],[350,1713],[337,1725],[331,1741],[325,1747],[309,1752],[274,1752],[256,1746],[246,1724],[230,1707],[199,1567],[179,1448],[148,1429],[113,1422],[88,1392],[84,1371],[56,1372],[52,1364],[61,1359],[84,1360],[88,1345],[111,1323],[158,1313],[154,1254],[138,1238],[141,1137],[124,1125],[93,1118],[68,1089],[65,1068],[35,1068],[35,1057],[65,1057],[68,1038],[94,1013],[147,1002],[150,987],[164,966],[164,831],[155,820],[156,767],[163,687],[181,581],[165,568],[138,561],[113,527],[112,506],[82,504],[81,494],[111,492],[114,477],[139,452],[201,441],[210,435],[250,301],[282,218],[334,110],[380,39],[385,41],[385,55],[370,236],[381,260],[392,269],[427,262],[465,262],[486,268],[497,268],[503,263],[516,234],[501,63],[500,41]],[[337,438],[348,450],[540,450],[549,434],[538,339],[511,317],[468,301],[419,301],[386,311],[349,336]]];
+const crosswindConceptMuzzles={port:[[81,498],[35,1062],[54,1365]],starboard:[[805,498],[851,1062],[831,1365]]};
+let crosswindConceptArt;
+function loadCrosswindConcept(){
+ if(crosswindConceptArt!==undefined)return;
+ crosswindConceptArt=typeof window.Image==='function'?new window.Image():null;
+ if(crosswindConceptArt)crosswindConceptArt.src='./crosswind-turrets-fitted-concept.webp';
+}
+function crosswindConceptPoint(x,y){
+ const f=crosswindConceptFrame;
+ return {x:((x-f.left)/f.width-.5)*blackwaterFlightWidth,y:((y-f.top)/f.height-.5)*blackwaterFlightLength};
+}
+function paintCrosswindConcept(){
+ const f=crosswindConceptFrame;
+ g.save();g.translate(-blackwaterFlightWidth/2,-blackwaterFlightLength/2);
+ g.scale(blackwaterFlightWidth/f.width,blackwaterFlightLength/f.height);g.translate(-f.left,-f.top);
+ g.beginPath();
+ for(const loop of crosswindConceptOutline){
+  g.moveTo(...loop[0]);for(const point of loop.slice(1))g.lineTo(...point);g.closePath();
  }
- if(!crosswindTestTurretArt?.complete||!crosswindTestTurretArt.naturalWidth)return;
- for(const [x,y] of crosswindTestSockets)for(const side of [-1,1]){
-  g.save();g.translate(side*x,y);g.scale(side,1);
-  const bevel=g.createLinearGradient(0,-12,0,12);
-  bevel.addColorStop(0,'#426e60');bevel.addColorStop(.54,'#30534c');bevel.addColorStop(1,'#172e2f');
-  g.fillStyle=bevel;g.strokeStyle='#719587';g.lineWidth=.75;
-  g.beginPath();g.moveTo(-14,-8);g.lineTo(0,-13);g.lineTo(11,-10);g.lineTo(13,-3);
-  g.lineTo(12,7);g.lineTo(5,12);g.lineTo(-13,8);g.closePath();g.fill();g.stroke();
-  g.restore();g.save();g.translate(side*x,y);
-  const burst=pose.helmBroadside?.burst,sweep=burst?.side===side?burst.traverse:0;
-  g.rotate(side*Math.PI/2+(sweep??0));
-  g.drawImage(crosswindTestTurretArt,338,244,635,752,-8,-crosswindTestMuzzle,16,crosswindTestTurretLength);
-  g.restore();
- }
+ g.clip('evenodd');g.drawImage(crosswindConceptArt,0,0,887,1774);g.restore();
 }
 const blackwaterFlightLength=crosswindHull.length;
 const blackwaterFlightWidth=crosswindHull?.width??0;
@@ -13995,7 +13996,10 @@ function paintCrosswindPose(pose,camera){
   blackwaterFlightArt=typeof window.Image==='function'?new window.Image():null;
   if(blackwaterFlightArt)blackwaterFlightArt.src=shipDefinitions.get('crosswind').artUrl;
  }
- if(!blackwaterFlightArt?.complete||!blackwaterFlightArt.naturalWidth)return;
+ const useConcept=pose.scaleFly&&pose.testOutboardTurrets;
+ if(useConcept)loadCrosswindConcept();
+ const art=useConcept?crosswindConceptArt:blackwaterFlightArt;
+ if(!art?.complete||!art.naturalWidth)return;
  const w=blackwaterFlightWidth,h=blackwaterFlightLength;
  g.save();g.translate(pose.x,pose.y);g.rotate(pose.heading);
  if(pose.artScale)g.scale(pose.artScale.x,pose.artScale.y);
@@ -14010,8 +14014,8 @@ function paintCrosswindPose(pose,camera){
   g.fillStyle=exhaust;
   for(const [sx,sy] of crosswindFlightGeometry.engines){const [x,y]=crosswindSpritePoint(sx,sy);g.fillRect(x-4,y,8,h*.08);}
  }
- g.drawImage(blackwaterFlightArt,-w/2,-h/2,w,h);
- if(pose.scaleFly&&pose.testOutboardTurrets)paintCrosswindTestTurrets(pose);
+ if(useConcept)paintCrosswindConcept();
+ else g.drawImage(blackwaterFlightArt,-w/2,-h/2,w,h);
  g.restore();
  g.save();g.fillStyle='#aef0de';g.textAlign='center';g.font='700 10px system-ui';
  if(!pose.scaleFly)g.fillText('CROSSWIND · FREE PEOPLE',pose.x,pose.y+h*.59);g.restore();
@@ -15768,8 +15772,8 @@ function fireScaleFlyBroadside(ship,s,volley){
  const tips=volley.shots.map(tip=>{
   let here=scaleFlyLocal(ship,tip);
   if(ship.testOutboardTurrets){
-   const [x,y]=crosswindTestSockets[tip.cannon],a=tip.a-ship.yaw;
-   here={x:x*tip.side+Math.cos(a)*crosswindTestMuzzle,y:y+Math.sin(a)*crosswindTestMuzzle};
+   const xy=crosswindConceptMuzzles[tip.side<0?'port':'starboard'][tip.cannon];
+   here=crosswindConceptPoint(...xy);
   }
   return {...tip,...scaleFlyWorld(ship,here.x*art.x,here.y*art.y)};
  });
@@ -16402,6 +16406,7 @@ function makeScaleFlyLineup(){
  const carrier={x:scaleFlyField.offsetX+590,y:stern-fc.y*fc.stern,aim:-Math.PI/2,vessel:pegasusCapital,
   pads:[],pad:-1,phase:'flight',deckCrew:[]};
  const frigate={x:scaleFlyField.offsetX+1350,y:stern-ff.y*ff.stern,heading:0,scaleFly:true,testOutboardTurrets:flightMode.id===scaleFlyFlight.id&&!flightMode.simWatch};
+ if(frigate.testOutboardTurrets)loadCrosswindConcept();
  const corvette={x:scaleFlyField.offsetX+1720,y:stern-fr.y*fr.stern,heading:0,resoluteCombat:true,scaleFly:true};
  const bifrost={x:carrier.x-720,y:stern-fb.y*fb.stern,aim:-Math.PI/2,vessel:bifrostCapital,pads:[],pad:-1,phase:'flight',deckCrew:[]};
  for(const vessel of [pegasusCapital,bifrostCapital])if(!capitalArt.has(vessel.id)&&typeof window.Image==='function'){

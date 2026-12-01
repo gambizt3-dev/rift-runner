@@ -4,18 +4,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1620">
 <title>Audio Room · Rift Runner</title>
-<link rel="stylesheet" href="./audio-room.css?v=1">
-<script defer src="./audio-room-catalog.js?v=asset-ids-2"></script>
-<script defer src="./audio-room.js?v=asset-ids-1"></script>
+<link rel="stylesheet" href="./audio-room.css?v=arcade-1">
+<script defer src="./audio-room-catalog.js?v=arcade-1"></script>
+<script defer src="./audio-room.js?v=arcade-1"></script>
 <main>
  <header><div><p class="eyebrow">Rift Runner / Repository</p><h1>Audio Room</h1></div><a class="back" href="./index.html#asset-repository">‹ Repository</a></header>
+ <nav class="archive-tabs" aria-label="Audio collections"><button id="arcade-tab" type="button" aria-haspopup="dialog" aria-controls="samples">Arcade</button></nav>
  <p id="controls">Tap the floor or use the arrow keys to walk. Tap a station, or walk up to it and press E.</p>
  <section id="floor" tabindex="0" aria-label="Walkable audio archive" aria-describedby="controls">
-  <span class="deck-label" aria-hidden="true">SOUND ARCHIVE&nbsp; / &nbsp;04</span>
+  <span class="deck-label" aria-hidden="true">SOUND ARCHIVE&nbsp; / &nbsp;05</span>
   <button class="station" data-station="music" style="--x:29%;--y:25%"><b aria-hidden="true">♫</b><span>Music</span></button>
   <button class="station" data-station="effects" style="--x:71%;--y:25%"><b aria-hidden="true">≋</b><span>Sound effects</span></button>
-  <button class="station" data-station="voices" style="--x:29%;--y:59%"><b aria-hidden="true">◖</b><span>Voices</span></button>
-  <button class="station" data-station="ambience" style="--x:71%;--y:59%"><b aria-hidden="true">◌</b><span>Ambience</span></button>
+  <button class="station" data-station="voices" style="--x:29%;--y:51%"><b aria-hidden="true">◖</b><span>Voices</span></button>
+  <button class="station" data-station="ambience" style="--x:71%;--y:51%"><b aria-hidden="true">◌</b><span>Ambience</span></button>
+  <button class="station" data-station="arcade" style="--x:50%;--y:75%"><b aria-hidden="true">✦</b><span>Arcade</span></button>
   <span id="walker" aria-hidden="true"></span>
   <span class="airlock" aria-hidden="true">ENTRY</span>
  </section>
@@ -23,6 +25,7 @@
 </main>
 <dialog id="samples" aria-labelledby="station-name">
  <div class="panel-head"><div><p class="eyebrow">Listening station</p><h2 id="station-name"></h2></div><button id="close" type="button">Back to room</button></div>
+ <p id="collection-note" hidden></p>
  <label for="search">Find a recording</label>
  <input id="search" type="search" placeholder="Asset ID, title, file, or cue">
  <p id="results" aria-live="polite"></p>

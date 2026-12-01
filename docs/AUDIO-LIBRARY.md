@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+In **Repository → Audio Room → Arcade**, preview Arcade voice recordings, music and effects in one place. Register new Arcade voice takes with a fresh permanent audio ID, `category: "voices"`, and `collection: "arcade"`; keep a cue note for the speaker and moment. The same entry remains available at the Voices station without duplicating the file or ID. Existing caption-only comms do not appear as recordings.
+
 - **AUD-069 · Resolute Cannon Impact** (`resolute-cannon-impact.mp3`): a short bass thud and metallic strike, mixed from AUD-016 and AUD-021. Plays when the player-operated forward twin cannon hits a Vanduul hull in Arcade. It does not replace the firing sound or change other weapons or modes.
 
 ## Mission 1: Serein Cargo Run

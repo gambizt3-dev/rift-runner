@@ -1408,11 +1408,6 @@
       "encoding": "raw",
       "sha256": "42952eb52c470adf642a3cf7cbe01364989307853b2c7d735248ed1ffe887a72"
     },
-    "/Serein-Cargo-Worker-Hand-Loading-Draft.mp3": {
-      "type": "audio/mpeg",
-      "encoding": "raw",
-      "sha256": "7846a815b293c84c7aac6433a607f05f4bb484b688c90d1fae66aff02d25da0b"
-    },
     "/serein-close-orbit.webp": {
       "type": "image/webp",
       "encoding": "raw",
@@ -1486,12 +1481,12 @@
     "/serein-dock-concept.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "5c8a122411baf53bf43bad9f0fc26c2bbb3e752a3ba32568861d1425406246f7"
+      "sha256": "904a8bf4d4a83d51dfcef9d89a734a2a6d7f1070b2d555a17a951a57defb7ce2"
     },
     "/serein-dock-concept.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "464aa48f91661e744281a4a264946d1af493ab092eb50a80641713ba00582e60"
+      "sha256": "32e81b643315f8d8730c8e60647a0eaf07236ffd4220091f7b3931a2cefd295b"
     },
     "/Serein-Dock-Night-Shift.mp3": {
       "type": "audio/mpeg",
@@ -1836,7 +1831,7 @@
     "/story-book.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "019e18b363fce5b32f6aefcbfdd46d55561b1189e83cd8a76665a85ccc24e754"
+      "sha256": "620983a4e24b1ee933be6f107e1b774148b6b6f7551539368b9c5d0ff67d2b52"
     },
     "/style.css": {
       "type": "text/css; charset=utf-8",

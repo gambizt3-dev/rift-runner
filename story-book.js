@@ -131,7 +131,8 @@
             "type": "dialogue",
             "speaker": "cargo-worker",
             "text": "Tap a crate to grab it by hand. Then take it to the marked spot behind your ship. Load three crates, then head back to the cockpit.",
-            "recording": "Serein-Cargo-Worker-Hand-Loading-Draft.mp3",
+            "recording": "Serein-Loading-Bay-Worker-Cargo-Instructions.mp3",
+            "offset": 3.19,
             "duration": 9.7,
             "gestureAt": 0.82,
             "gestureUntil": 3.92

@@ -18,9 +18,11 @@ run('cargoMission=true;workerVoiceSource={};'+hand+'updateWorkerTaunt(100)');a.e
 run('workerVoiceSource=null;updateWorkerTaunt(101)');await tick();a.equal(started,1);a.equal(e.hidden,false);
 run(hand+'updateWorkerTaunt(101);updateWorkerTaunt(4900)');await tick();a.equal(started,1);a.equal(e.hidden,true);
 run('stopWorkerTaunt(true);bootAudio=null;'+hand+'updateWorkerTaunt(4900)');a.equal(stopped,1);a.equal(e.hidden,false);a.equal(started,1);
-run('bootAudio=audioSaved;tauntUntil=100;last=6000;gruntAt=5.5;gruntClock=5.49;t=6000;'+hand+'updateWorkerTaunt(t)');await tick();a.equal(started,2);
-run('stopWorkerGrunt();held=null;gruntRequested=true;workerVoiceSource={};updateWorkerTaunt(6100)');await tick();a.equal(started,2);
-run('workerVoiceSource=null;updateWorkerTaunt(6200)');await tick();a.equal(started,3);a.match(cx.status.textContent,/Hmph/);
+run('bootAudio=audioSaved;updateWorkerTaunt(4901)');await tick();a.equal(started,2);a.equal(run('tauntState'),'played');
+run('stopWorkerTaunt();updateWorkerTaunt(4902)');await tick();a.equal(started,3);
+run('tauntSource.onended();tauntUntil=100;last=6000;gruntAt=5.5;gruntClock=5.49;t=6000;'+hand+'updateWorkerTaunt(t)');await tick();a.equal(started,4);
+run('stopWorkerGrunt();held=null;gruntRequested=true;workerVoiceSource={};updateWorkerTaunt(6100)');await tick();a.equal(started,4);
+run('workerVoiceSource=null;updateWorkerTaunt(6200)');await tick();a.equal(started,5);a.match(cx.status.textContent,/Hmph/);
 a.match(js,/if\(cargoMission&&\+\+workerTalkCount>2\).*gruntRequested=true;return;/);
 console.log('PASS:  actual first cargo movement, instructions queue, once-only playback and caption, muted fallback, forklift and Concept unaffected');
 })().catch(e=>{console.error(e);process.exitCode=1});

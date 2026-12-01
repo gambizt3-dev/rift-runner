@@ -1,0 +1,94 @@
+# Rift Runner audio library
+
+Use this as the master index for recordings. Keep the original upload and its game filename together. For each new recording, record its speaker or sound, exact line (if known), scene and trigger, take or variant, clip in/out points, and whether it is wired and verified live. A file in storage is not proof that the game plays it. Use supplied/approved recordings for voices. If a matching recording is missing, leave the caption, never substitute a browser voice or a draft. Keep music and sound effects separate from dialogue.
+
+## Mission 1: Serein Cargo Run
+
+| Speaker | Cue / trigger | Recording or status |
+|---|---|---|
+| Serein loading-bay worker | First arrival: “Hey, you! Over here.” | Text-only; no approved matching take identified. |
+| Same worker | Approach and talk: hand-loading instructions | `Serein-Loading-Bay-Worker-Cargo-Instructions.mp3` from **3.19 s**; original ending confirms the crates load when they reach the destination. The caption gives controls and the target of three crates. Skip the earlier “push those crates” wording in Story; preserve the full original in the standalone dock concept. |
+| Same worker | First hand-carried crate movement, once per mission run; retry if the sound was interrupted, not after a finished take | `serein-bay-worker-taunt.mp3` ← Andy’s `Serein worker my baby sister.mp3`. |
+| Same worker | Occasional sustained cargo work, or after talking to him more than twice | `serein-bay-worker-grunt.mp3` ← Andy’s `Serein worker 1 Hmph.mp3`. |
+| Male / female player | “Coming up on your wing,” on the outbound escort leg | `serein-player-wing-male.mp3` (Jerry B.) / `serein-player-wing-female.mp3` (Klara). |
+| Male / female player | “Piece of cake,” during Serein flight banter | `serein-player-piece-of-cake-male.mp3` (Jerry B.) / `serein-player-piece-of-cake-female.mp3` (Klara). |
+| Escort | Post-launch greeting and destination | `serein-escort-follow-me.mp3` ← “Escort Serein.” |
+| Escort | In-flight “Look ahead” / Serein reveal | `serein-escort-look-ahead.mp3` ← “that is Serein.” Silent during the return; do not play outbound cues again there. |
+| Tessa | Pegasus route traffic, docking, farewell and apology | `Tessa-Serein-Traffic-Clearance.mp3`, `Tessa-Serein-Docking-Clearance.mp3`, `Serein-Farewell.mp3`, `Tessa-Serein-Hot-Mic-Apology.mp3`. |
+| Tessa | Bifrost route traffic, docking, farewell and apology | Text-only; the Pegasus recordings name the wrong carrier. The historical draft takes are not approved for playback. |
+| Hot mic (second voice) | Departure exchange | `Serein-Hot-Mic-Angry-Man.mp3`. |
+| Leena | Passing inbound in the Battle Fleet Map during return, captioned “Pegasus Pilot” | `serein-leena-pegasus-load.mp3` ← Andy’s `Leena peg load.mp3`. |
+| Player | Serein approach call | `Pilot-Serein-Approach-Male.mp3` / `Pilot-Serein-Approach-Female.mp3`. |
+| Player | Serein dock request | `Pilot-Serein-Dock-Request-Male.mp3`; no matching female clip identified. |
+
+All worker entries above are the same smoking NPC. Keep the on-deck sprite and gestures, not the large portrait. The unused `Serein-Cargo-Worker-Hand-Loading-Draft.mp3` is archived in source and removed from the published asset list. For replay QA, use a fresh run, then replay, and interrupt/restore dock sound while the worker's taunt is waiting. Check that no synthetic fallback is heard.
+
+## Published audio inventory
+
+Generated from the repository’s release manifest. “Published” means included as an asset, not confirmed as wired to a scene. The separate recordings sent in chat are not included until their file is matched to the game. Unmatched files should be recorded as unverified, not assumed absent or approved.
+
+- `allies-formation-theme.m4a`
+- `arena-background-1.mp3`
+- `ballistic-test.mp3`
+- `bishop-deck-intro.mp3`
+- `blaster-test.mp3`
+- `boss-battle-theme.m4a`
+- `captain-starter-ship-rift-four.mp3`
+- `carrier-engine-loop.mp3`
+- `footstep05.mp3`
+- `footstep05.ogg`
+- `freesound_community-spaceship-ambient-27988.mp3`
+- `mara-shop-greeting.mp3`
+- `Mission-Bishop-Explore-Ship.mp3`
+- `Mission-Bishop-Galaxy-Map.mp3`
+- `Mission-Bishop-Supply-Run.mp3`
+- `mission-first-vandul.mp3`
+- `mission-job-hand-in.mp3`
+- `normal-flight-theme.m4a`
+- `pegasus-bridge-ambience.mp3`
+- `pegasus-bridge-console.mp3`
+- `pegasus-pad-spool.mp3`
+- `Pilot-Pegasus-Landing-Request-Female.mp3`
+- `Pilot-Pegasus-Landing-Request-Male.mp3`
+- `Pilot-Serein-Approach-Female.mp3`
+- `Pilot-Serein-Approach-Male.mp3`
+- `Pilot-Serein-Dock-Request-Male.mp3`
+- `resupply-station-suspense.m4a`
+- `rr-sfx-cannon-1.mp3`
+- `rr-sfx-dock-1.mp3`
+- `rr-sfx-enemy-1.mp3`
+- `rr-sfx-enemy-hit3-1.mp3`
+- `rr-sfx-enemy-hit3-bass-1.mp3`
+- `rr-sfx-enemy-hit3-dark-1.mp3`
+- `rr-sfx-enemy-hull-ting-1.mp3`
+- `rr-sfx-heavyHull-1.mp3`
+- `rr-sfx-hit-confirm-1.mp3`
+- `rr-sfx-hyper-1.mp3`
+- `rr-sfx-laser-1.mp3`
+- `rr-sfx-metal-hammer-bass-1.mp3`
+- `rr-sfx-metal-hammer-bass-2.mp3`
+- `rr-sfx-metal-hammer-bass-3.mp3`
+- `rr-sfx-player-1.mp3`
+- `rr-sfx-quiet-1.mp3`
+- `rr-sfx-shield-1.mp3`
+- `rr-sfx-shield-bypass-1.mp3`
+- `rr-sfx-story-1.mp3`
+- `serein-cockpit-swell.mp3`
+- `serein-deep-horn-swell.mp3`
+- `Serein-Dock-Night-Shift.mp3`
+- `serein-escort-follow-me.mp3`
+- `serein-escort-look-ahead.mp3`
+- `serein-escort-parked-tag.mp3`
+- `serein-escort-radio.mp3`
+- `serein-escort-rendezvous-ack.mp3`
+- `Serein-Farewell.mp3`
+- `Serein-Hot-Mic-Angry-Man.mp3`
+- `Serein-Loading-Bay-Worker-Cargo-Instructions.mp3`
+- `stock-thruster-loop.mp3`
+- `Tessa-Bifrost-Apology-Draft.mp3` (unapproved draft; not used as dialogue)
+- `Tessa-Bifrost-Docking-Draft.mp3` (unapproved draft; not used as dialogue)
+- `Tessa-Bifrost-Farewell-Draft.mp3` (unapproved draft; not used as dialogue)
+- `Tessa-Bifrost-Traffic-Draft.mp3` (unapproved draft; not used as dialogue)
+- `Tessa-Serein-Docking-Clearance.mp3`
+- `Tessa-Serein-Hot-Mic-Apology.mp3`
+- `Tessa-Serein-Traffic-Clearance.mp3`

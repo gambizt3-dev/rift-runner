@@ -233,7 +233,7 @@ document.addEventListener('visibilitychange',()=>{
   dockAudioReturning=true;
   if(dockMusic){try{dockMusic.source.stop();}catch{}dockMusic=null;}
   if(dockEngine){try{dockEngine.source.stop();}catch{}dockEngine=null;}
-  stopWorkerVoice();
+  stopWorkerVoice();stopWorkerTaunt();
   try{bootAudio.close()?.catch(()=>{});}catch{}
   bootAudio=null;
  }else if(dockAudioReturning&&roomSoundOn()){
@@ -638,8 +638,8 @@ const workerCue=(()=>{
  try{return window.parent.RiftStoryBook?.chapters?.supply?.cargoBriefing?.events?.[0]??null;}catch{return null;}
 })();
 const workerLineMs=workerCue?workerCue.duration*1000:7000;
-const workerVoiceUrl=!cargoMission?'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3':
- typeof workerCue?.recording==='string'&&!/-Draft\.mp3$/i.test(workerCue.recording)?'./'+workerCue.recording:null;
+const workerInstructionRecording='Serein-Loading-Bay-Worker-Cargo-Instructions.mp3';
+const workerVoiceUrl='./'+workerInstructionRecording;
 if(cargoMission&&workerCue){const copy=document.getElementById('worker-dialogue');if(copy)copy.textContent=workerCue.text;}
 let workerVoiceBuffer=null,workerVoiceLoading=null,workerVoiceSource=null,workerVoiceRun=0,workerClock=null;
 function stopWorkerVoice(){
@@ -674,9 +674,11 @@ async function playWorkerVoice(clock){
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=workerVoiceBuffer;gain.gain.value=.77;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(workerVoiceSource===voice)workerVoiceSource=null;};
-  voice.start();
+  // Skip the old push mechanic in the cargo mission, preserving the original take.
+  const offset=cargoMission?3.19:0;
+  voice.start(0,offset);
   workerVoiceSource=voice;
-  if(clock)startWorkerClock(clock,last,audio,workerVoiceBuffer.duration*1000+80);
+  if(clock)startWorkerClock(clock,last,audio,(workerVoiceBuffer.duration-offset)*1000+80);
  }catch{}
  finally{
   if(clock&&run===workerVoiceRun&&last<workerUntil&&!document.hidden&&workerEligible())startWorkerClock(clock,last);
@@ -684,6 +686,7 @@ async function playWorkerVoice(clock){
 }
 // A story-only, non-blocking aside. Queue only on actual hand-carried motion.
 const workerTaunt=document.querySelector('#worker-taunt');
+let tauntCaptionShown=false,tauntRetryAt=0;
 let tauntState='waiting',tauntUntil=0,tauntSource=null,tauntBuffer=null,tauntRun=0;
 const nextGruntAt=()=>5.5+Math.random()*6;
 let gruntClock=0,gruntAt=nextGruntAt(),gruntMovingAt=-Infinity,gruntBuffer=null,gruntSource=null,gruntLoading=false,gruntRun=0,workerTalkCount=0,gruntRequested=false,manualGruntAt=-Infinity;
@@ -717,8 +720,10 @@ function tickWorkerGrunt(crate,t,dt){
 function stopWorkerTaunt(reset=false){
  stopWorkerGrunt(reset);
  ++tauntRun;
- if(tauntSource){try{tauntSource.stop();}catch{}tauntSource=null;}
- if(reset||tauntState==='loading')tauntState=reset?'waiting':'queued';
+ const interrupted=!!tauntSource;
+ if(tauntSource){const source=tauntSource;tauntSource=null;try{source.stop();}catch{}}
+ if(reset){tauntState='waiting';tauntCaptionShown=false;tauntRetryAt=0;}
+ else if(interrupted||tauntState==='loading')tauntState='queued';
  tauntUntil=0;
  if(workerTaunt)workerTaunt.hidden=true;
 }
@@ -727,7 +732,7 @@ function queueWorkerTaunt(crate){
 }
 const canShowWorkerTaunt=()=>!bare&&!inCockpit&&!cockpitPhase&&!launchState&&!cargoSceneSuspended&&!document.hidden&&!document.querySelector('dialog.rift-story-wake[open]');
 function showWorkerTaunt(t,ms=4700){
- tauntUntil=t+ms;tauntState='played';
+ tauntUntil=t+ms;tauntCaptionShown=true;
  workerTaunt.style.top=(canvas.offsetTop+view.h-7)+'px';
  workerTaunt.hidden=false;
 }
@@ -742,20 +747,20 @@ async function playWorkerTaunt(audio){
   }
   if(run!==tauntRun)return;
   if(!canShowWorkerTaunt()||workerVoiceSource||talkingToWorker(last)||audio!==bootAudio){tauntState='queued';return;}
-  if(!await waitDockSound(audio)){if(run===tauntRun)showWorkerTaunt(last);return;}
+  if(!await waitDockSound(audio)){if(run===tauntRun)tauntState='queued';return;}
   if(run!==tauntRun||!canShowWorkerTaunt()||workerVoiceSource||talkingToWorker(last)){if(run===tauntRun)tauntState='queued';return;}
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=tauntBuffer;gain.gain.value=.70;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(tauntSource===voice)tauntSource=null;};
-  tauntSource=voice;voice.start();
+  voice.start();tauntSource=voice;tauntState='played';
   showWorkerTaunt(last,Math.max(4700,tauntBuffer.duration*1000+150));
- }catch{if(run===tauntRun){if(canShowWorkerTaunt()&&!workerVoiceSource&&!talkingToWorker(last))showWorkerTaunt(last);else tauntState='queued';}}
+ }catch{if(run===tauntRun){tauntState='queued';tauntRetryAt=last+2000;if(!tauntCaptionShown&&canShowWorkerTaunt()&&!talkingToWorker(last))showWorkerTaunt(last);}}
 }
 function updateWorkerTaunt(t){
  if(!cargoMission||!workerTaunt)return;
  if(!canShowWorkerTaunt()){if(tauntState==='loading'||tauntUntil||gruntSource||gruntLoading)stopWorkerTaunt();return;}
  if((gruntSource||gruntLoading)&&!roomSoundOn())stopWorkerGrunt();
- if(tauntSource&&!roomSoundOn()){try{tauntSource.stop();}catch{}tauntSource=null;}
+ if(tauntSource&&(!roomSoundOn()||bootAudio?.state!=='running'))stopWorkerTaunt();
  if(t>=tauntUntil)workerTaunt.hidden=true;
  const tauntCopy=document.getElementById('worker-taunt-copy');
  if(tauntCopy)tauntCopy.hidden=!!(tauntSource&&bootAudio?.state==='running'&&roomSoundOn()&&!document.hidden);
@@ -766,8 +771,8 @@ function updateWorkerTaunt(t){
   if(roomSoundOn()&&bootAudio)void playWorkerGrunt(bootAudio,true);
  }
  if(tauntState!=='queued'||workerVoiceSource||talkingToWorker(t))return;
- if(bootAudio&&roomSoundOn())void playWorkerTaunt(bootAudio);
- else showWorkerTaunt(t);
+ if(bootAudio?.state==='running'&&roomSoundOn()&&t>=tauntRetryAt)void playWorkerTaunt(bootAudio);
+ else if(!tauntCaptionShown)showWorkerTaunt(t);
 }
 const workerNear=()=>!!bayWorker&&Math.hypot(x-bayWorker.feet[0],y-bayWorker.feet[1])<=53;
 function talkToBayWorker(){

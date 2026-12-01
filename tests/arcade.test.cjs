@@ -109,7 +109,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().p.maxHp,20,"the HP boost is scoped to Arcade");
 });
 
-test('all three Arcade stages share the same ship and map; victory restarts clean',()=>{
+test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',()=>{
  const q=setup({initialHe3:null,fieldSeed:2713,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
@@ -125,6 +125,7 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
    for(const foe of x.vanduls)if(!incoming.has(foe)){
     assert.ok(foe.y+foe.r*2<x.camera.y,'every fighter first appears wholly above the camera');
+    assert.ok(x.p.y-foe.y>=419,'enemies and Rider start well apart');
     if(i>=3)assert.ok(foe.y+foe.r*2<x.arcadeRun.rescue.craft.y-x.resoluteFlightLength*.5,'nothing spawns alongside Resolute');
     incoming.add(foe);
    }
@@ -134,7 +135,8 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
   });
   assert.ok(q.el['vandul-countdown'].textContent.includes(i===4?'Wave 5 · Resolute defence':i===3?'Wave 4 · Resolute rescue':`Stage ${wave.stage} · Wave ${wave.wave}/2`));
   assert.equal(s.p,p);
-  assert.equal(s.asteroids,asteroids);
+  if(i<3)assert.equal(s.asteroids,asteroids);
+  else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);assert.equal(s.asteroids.length,0);}
   assert.equal(s.arcadeRun,arcadeRun);
   assert.equal(p.hp,p.maxHp-4);
   assert.equal(s.waveAdmitted,wave.size);
@@ -207,12 +209,20 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='leena');
    assert.match(q.el['wing-radio-caption'].textContent,/only backup/);
    assert.equal(q.inspect().vanduls.length,0);
+   const beforeTransfer=q.inspect();
+   assert.equal(beforeTransfer.arena.top,12);
+   assert.ok(beforeTransfer.asteroids.length>0);
    const arrival=until(q,x=>x.arcadeRun.phase==='rescue-reveal');
-   const corvetteY=arrival.arcadeRun.rescue.craft.y;
-   assert.ok(corvetteY<arrival.camera.y,'Resolute starts outside the view');
-   const reveal=until(q,x=>x.arcadeRun.rescue.craft.y>x.camera.y+45);
-   assert.equal(reveal.vanduls.length,0);
-   assert.ok(reveal.arcadeRun.until>2,'visible reveal before the shooting starts');
+   const hull=arrival.arcadeRun.rescue.craft,half=arrival.resoluteFlightLength*.5;
+   assert.equal(arrival.arcadeRun.sector,'resolute');
+   assert.notEqual(arrival.arena.top,12,'rescue is in a distinct playfield');
+   assert.equal(arrival.wreckage,null);
+   assert.equal(arrival.activeWrecks.length+arrival.archivedWrecks.length+arrival.asteroids.length,0);
+   assert.ok(hull.y-half>arrival.camera.y&&hull.y+half<arrival.camera.y+arrival.camera.h,'Resolute begins wholly inside the view');
+   assert.ok(hull.y-half>arrival.arena.top+400,'Resolute begins well inside the playfield');
+   assert.ok(arrival.p.y>hull.y);
+   assert.equal(arrival.vanduls.length,0);
+   assert.ok(arrival.arcadeRun.until>5,'time to see the corvette before enemies enter');
    assert.equal(q.el['wing-radio'].hidden,true);
   }
   if(i<2){
@@ -241,7 +251,8 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  assert.equal(arcadeRun.rescue,null);
  assert.equal(q.inspect().formationEscorts.length,0);
  const gauntlet=q.inspect().arcadeRun;
- assert.equal(gauntlet.phase,'gaps');
+ assert.equal(gauntlet.phase,'gaps');assert.equal(gauntlet.sector,'belt');
+ assert.equal(q.inspect().arena.top,12);assert.equal(q.inspect().activeWrecks.length+q.inspect().archivedWrecks.length,0);
  const rowRocks=q.inspect().asteroids.filter(rock=>rock.arcadeGateRow===gauntlet.gap);
  assert.ok(rowRocks.length>=2&&rowRocks.every(rock=>rock.r>40&&rock.y+rock.profile.drawSize*.71<q.inspect().camera.y));
  for(const [i,rock] of rowRocks.entries())for(const other of rowRocks.slice(i+1))
@@ -422,6 +433,7 @@ test('Wave 5 waits for the phone docking button, even after a pause and a long w
  assert.equal(q.inspect().vanduls.length,0);
  const boarded=until(q,x=>x.duelWave===5&&x.arcadeRun.phase==='combat');
  assert.equal(boarded.arcadeRun.onTurret,true);
+ assert.equal(boarded.arcadeRun.sector,'resolute');
  assert.equal(boarded.formationEscorts.length,0);
  assert.equal(q.el['arcade-dock-action'].hidden,true);
  assert.equal(q.el['fire-button'].textContent,'FIRE TURRET');

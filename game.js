@@ -7267,7 +7267,7 @@ function flyArcadeCruise(dt){
  simulateFlightPower(dt,false);beginShieldPower();endShieldPower(dt);advanceShieldClock(dt);showFlightPower();updateHud();
 }
 const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeSpawnHalfWidth=340,arcadeHullMultiplier=1.5;
-const arcadeCameraZoom=.70,arcadeOriginalFighterZoom=.78;
+const arcadeCameraZoom=.70,arcadeReferenceFighterZoom=1.23;
 function arcadeCamera(anchor){
  const zoom=arcadeCameraZoom,w=frameW/zoom,h=frameH/zoom;
  const x=arena.right-arena.left<=w?launch.x-w/2:clamp(anchor.x-w/2,arena.left,arena.right-w);
@@ -15085,7 +15085,7 @@ function paintHover(ship,t){
  const lift=stationBerthing?supplyDockLift(supplyZone):bw||scaleParked?0:scaleLanding?scaleLanding.lift:berthing?berthLift(capitalShip):1,storage=berthing&&!bw?storageProgress(capitalShip):0;
  // Fit the wider vessel within one carrier bay while docked, then blend to its normal flight size.
  const parkedScale=capitalBerth.parkScale*(ship.fighter===civilianFreighter.id?.66:1);
- const size=ship===p&&arcadeRun?arcadeOriginalFighterZoom/arcadeCameraZoom:ship===p&&supplyZone?supplyPlayerScale(supplyZone):recoveryParked?shipDefinitions.docking.parkedFighterScale:scaleParked?scaleFlyShips.parkedScale:scaleLanding?scaleFlyShips.parkedScale+(1-scaleFlyShips.parkedScale)*lift:bw?bw.scale:berthing?parkedScale+(1-parkedScale)*lift+(capitalBerth.innerScale-parkedScale)*storage:1;
+ const size=ship===p&&arcadeRun?arcadeReferenceFighterZoom/arcadeCameraZoom:ship===p&&supplyZone?supplyPlayerScale(supplyZone):recoveryParked?shipDefinitions.docking.parkedFighterScale:scaleParked?scaleFlyShips.parkedScale:scaleLanding?scaleFlyShips.parkedScale+(1-scaleFlyShips.parkedScale)*lift:bw?bw.scale:berthing?parkedScale+(1-parkedScale)*lift+(capitalBerth.innerScale-parkedScale)*storage:1;
  const lively=!stationBerthing&&!berthing&&!scaleParked&&!scaleLanding&&!motion?.matches&&(state==='play'||state==='arrive'||(state==='depart'&&missionDeparture?.flying)),pose=flightVisuals.get(ship);
  const height=8*lift+(lively?hoverBob(t,pose?.speed??0):0),push=lively?recoil*35:0;
  if(ship===p&&supplyZone)paintSupplyCraftShadow(supplyZone,ship,lift,size);

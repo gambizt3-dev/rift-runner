@@ -41,8 +41,8 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.ok(flightMode.loaner);
  assert.ok(p.he3>0);
  assert.equal(p.maxHp,30);assert.equal(p.hp,30);
- assert.equal(q.inspect().arena.right-q.inspect().arena.left,736);
- assert.ok(q.inspect().camera.w>580,"more lateral room is actually visible");
+ assert.equal(q.inspect().arena.right-q.inspect().arena.left,848);
+ assert.ok(q.inspect().camera.w>=680,"more lateral room is actually visible");
  assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].id),
   ['rifter-engine','rifter-regenerator','rifter-cell','rifter-shield']);
  assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].name),
@@ -63,10 +63,12 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.hide(false);
  if(q.inspect().state==='pause')q.choose('resume');
  until(q,x=>x.arcadeRun.phase==='warmup');
- assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT.*Stage 1 in/);
- const warmY=p.y;
- q.key('keydown','ShiftLeft');q.step(45);q.key('keyup','ShiftLeft');
- assert.ok(p.y<warmY,'pilot can thrust during the briefing');
+ assert.match(q.el['vandul-countdown'].textContent,/AUTOPILOT.*Stage 1 in/);
+ const warmY=p.y,warmX=p.x;
+ q.key('keydown','KeyD');q.click('fire-button');q.step(45);q.key('keyup','KeyD');
+ assert.ok(p.y<warmY,'ship flies on its own during the briefing');
+ assert.equal(p.x,warmX,'autopilot ignores strafe input');
+ assert.equal(q.inspect().practiceShots,0,'autopilot does not fire');
  assert.equal(q.inspect().vanduls.length,0);
  assert.equal(q.el['wing-radio'].dataset.speaker,'leena');
  assert.equal(q.el['wing-radio-leena'].hidden,false);
@@ -123,6 +125,18 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    assert.ok(!all.has(v));all.add(v);
    if(v.hp>0)shoot(q,v);
   }
+  if(i===1||i===3){
+   assert.equal(arcadeRun.phase,'rest');
+   assert.ok(arcadeRun.until>6,'each stage has a quiet autopilot break');
+   assert.equal(q.inspect().vanduls.length,0);
+   const scroll=arcadeRun.scroll;
+   const text=i===1?/dead ahead/:/Take the gaps/;
+   until(q,()=>!q.el['wing-radio'].hidden&&text.test(q.el['wing-radio-caption'].textContent));
+   assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');
+   assert.equal(q.inspect().vanduls.length,0);
+   until(q,x=>i===1?x.arcadeRun.phase==='approach':x.arcadeRun.phase==='gaps');
+   assert.equal(q.el['wing-radio'].hidden,true);
+  }
   if(i<arcadeWaves.length-1){
    assert.equal(q.inspect().arcadeRun.phase,'approach');
    assert.equal(q.inspect().state,'play');
@@ -130,8 +144,11 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    assert.equal(q.inspect().vanduls.length,0);
    if(i===1){
     const stage=q.inspect(),rock=stage.asteroids.find(a=>a.arcadeBig&&a.y<stage.arena.bottom-60);
-    assert.ok(stage.arcadeRun.until>5,'stage transition adds a breather');
     assert.ok(rock?.arcadeDown>=34&&rock.arcadeDown<=41);
+    const outer=stage.asteroids.filter(a=>a.arcadeFlank);
+    assert.deepEqual(Array.from(outer,a=>Math.sign(a.x-480)),[-1,1]);
+    assert.ok(outer.every(a=>a.r>=52&&Math.abs(a.x-480)>330));
+
     const startX=rock.x,startY=rock.y,elapsed=stage.elapsed;
     Object.assign(rock,{vx:80,vy:90,spin:1});
     q.step(10);
@@ -153,7 +170,7 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  assert.ok(gauntlet.gapPlan.every(g=>g.down>=24&&g.down<29),'only Stage 3 drifts at the slower speed');
  // Meeting the face of a rock rather than the gap does not advance.
  Object.assign(p,{x:gauntlet.gap.center<480?gauntlet.gap.center+150:gauntlet.gap.center-150,vx:0,vy:0});
- until(q,()=>gauntlet.gap!==before,2400);
+ until(q,()=>gauntlet.gap!==before,3400);
  assert.equal(gauntlet.gapIndex,0);
  for(let i=0;i<3;i++){
   const gap=gauntlet.gap;
@@ -258,7 +275,7 @@ test('Arcade only accepts forward thrust or ship-relative strafe and can fire wh
  const q=setup();
  q.menuAction('arcade');
  const {p}=until(q,x=>x.arcadeRun.phase==='approach');
- p.aim=0;
+ Object.assign(p,{aim:0,vx:0,vy:0});
  q.key('keydown','KeyW');q.step(12);q.key('keyup','KeyW');
  assert.ok(Math.hypot(p.vx,p.vy)<.01,'W is not an extra Arcade thrust input');
  const pad=q.el['move-pad'];

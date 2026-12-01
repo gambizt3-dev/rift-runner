@@ -2928,7 +2928,7 @@ const gimbalBearing=(ship,target=ship.gimbalTarget)=>{
  return hasGimbal(ship)&&Number.isFinite(target)?ship.aim+clamp(headingDelta(ship.aim,target),-gimbalArc,gimbalArc):ship.aim;
 };
 function commandPilotAim(angle,stick=false,point=null){
- if(sereinCinema()||missionBorderOn())return;
+ if(arcadeCruising()||sereinCinema()||missionBorderOn())return;
  const helm=scaleFlyHelm();
  if(helm){helm.slowTurn=null;helm.wanted=angle+Math.PI/2;return;}
  if(onlineBattle){onlineAim=angle;return;}
@@ -6763,7 +6763,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=run.phase==='warmup'?'Flight warm-up':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Scouting run':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.65;arcadeWaveBanner.textContent=label;}
  const remaining=run.bannerUntil-elapsed;
  arcadeWaveBanner.hidden=remaining<=0;
@@ -6786,7 +6786,7 @@ function updateDuelCountdown(){
     return;
    }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
-    arcadeRun.phase==='warmup'?'MANUAL FLIGHT · Thrust and strafe · Stage 1 in '+Math.ceil(arcadeRun.until)+'s':
+    arcadeCruising()?'AUTOPILOT · '+(arcadeRun.phase==='warmup'?'Scouting':'Clear flight')+' · Stage '+(arcadeRun.restStage??1)+' in '+Math.ceil(arcadeRun.until)+'s':
     label+' · MANUAL FLIGHT · '+
     (combat?'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
      'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s')+
@@ -7080,7 +7080,7 @@ function enterMainMenu(abandonQuest=false,storedLoaner=false){
 function syncArrivalControls(){
  refreshSoundActivation?.();
  syncPauseControl();
- const locked=!!playerIngress;
+ const locked=!!playerIngress||arcadeCruising();
  if(arenaSettings){
   arenaSettings.inert=false;
  }
@@ -7099,12 +7099,18 @@ const arcadeWarmupRadio=Object.freeze([
  {speaker:'leena',start:.45,fade:3.45,end:3.75,text:'Leena: Scout ahead, Rider. The lane looks clear.'},
  {speaker:'tomas',start:3.85,fade:6.85,end:7.18,text:'Tomas: If the Swarm shows up, take them out.'},
 ].map(Object.freeze));
+const arcadeRestRadio=Object.freeze({
+ 2:[{speaker:'tomas',start:.4,fade:3.5,end:3.8,text:'Tomas: Pegasus, enemy ships cleared. Rider is moving up.'},
+    {speaker:'leena',start:3.9,fade:6.9,end:7.2,text:'Leena: Copy. Enemy spotted dead ahead, Rider.'}],
+ 3:[{speaker:'leena',start:.4,fade:3.5,end:3.8,text:'Leena: Pegasus, the Swarm is down. We’re approaching an asteroid belt.'},
+    {speaker:'tomas',start:3.9,fade:6.9,end:7.2,text:'Tomas: Copy. Take the gaps, Rider. Watch for ships behind the rocks.'}],
+});
 // Arcade moves through a scrolling reference frame. Encounter, hull, weapons,
 // shields and contacts still live in this same locally bounded flight runtime.
 const arcadeWaves=Object.freeze([
  {stage:1,wave:1,size:1,hp:.45,grace:3.2,lead:2.5},
  {stage:1,wave:2,size:2,hp:.55,grace:2.8,lead:4},
- {stage:2,wave:1,size:3,hp:.78,grace:1.5,lead:6},
+ {stage:2,wave:1,size:3,hp:.78,grace:1.5,lead:1.5},
  {stage:2,wave:2,size:4,hp:.85,grace:1.2,lead:3.2},
 ].map(Object.freeze));
 function arcadeWaveLabel(number){
@@ -7112,9 +7118,23 @@ function arcadeWaveLabel(number){
  return 'Stage '+wave.stage+' · Wave '+wave.wave+'/2';
 }
 let arcadeRun=null;
-const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=368,arcadeSpawnHalfWidth=340,arcadeHullMultiplier=1.5;
+function arcadeCruising(){return arcadeRun?.phase==='warmup'||arcadeRun?.phase==='rest';}
+function startArcadeRest(stage){
+ Object.assign(arcadeRun,{phase:'rest',restStage:stage,nextWave:stage===2?3:4,until:arcadeWarmupSeconds});
+ clearInput();shots=[];vandulLasers=[];endWingRadio();armWingRadio(arcadeRestRadio[stage]);syncArrivalControls();
+}
+function flyArcadeCruise(dt){
+ if(dt<=0)return;
+ queueHeading(p,-Math.PI/2);advanceHeading(p,dt);
+ const blend=1-Math.exp(-3.4*dt),speed=68;
+ p.vx*=1-blend;p.vy+=( -speed-p.vy)*blend;
+ p.x+=p.vx*dt;p.y=Math.max(arena.top+p.r+arcadePilotNorthBuffer,p.y+p.vy*dt);wall(p);
+ p.mainThrustActive=true;arcadeRun.scroll+=speed*dt;
+ simulateFlightPower(dt,false);beginShieldPower();endShieldPower(dt);advanceShieldClock(dt);showFlightPower();updateHud();
+}
+const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeSpawnHalfWidth=340,arcadeHullMultiplier=1.5;
 function arcadeCamera(anchor){
- const zoom=.78,w=frameW/zoom,h=frameH/zoom;
+ const zoom=.70,w=frameW/zoom,h=frameH/zoom;
  const x=arena.right-arena.left<=w?launch.x-w/2:clamp(anchor.x-w/2,arena.left,arena.right-w);
  const y=clamp(anchor.y-h*.70,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
  return {x,y,w,h,zoom};
@@ -7142,6 +7162,15 @@ function growArcadeCover(rock){
  if([p,...asteroids].some(other=>other!==rock&&Math.hypot(other.x-x,other.y-rock.y)<other.r+r+8))return;
  rock.x=x;rock.r=r;rock.profile.drawSize=r*2.45;rock.invMass=0;rock.arcadeBig=true;
  rock.arcadeDown=rollArcadeRockSpeed();
+}
+function addArcadeSideCover(){
+ for(const side of [-1,1]){
+  const base=asteroidProfiles[side<0?2:0],r=52+Math.floor(Math.random()*8);
+  const x=launch.x+side*(arcadeHalfWidth-r-12-Math.random()*12);
+  const y=Math.max(arena.top+r+16,p.y-(side<0?190:95)-Math.random()*34);
+  asteroids.push({x,y,r,asteroid:true,arcadeDrift:true,arcadeBig:true,arcadeFlank:true,arcadeDown:rollArcadeRockSpeed(),
+   profile:{...base,drawSize:r*2.45},vx:0,vy:0,angle:side*.8,spin:0,wallFx:0,hitGlow:0,invMass:0,rockSign:1});
+ }
 }
 const arcadeGapWidth=156;
 function rollArcadeRockSpeed(){return 34+Math.random()*7;}
@@ -7244,7 +7273,7 @@ function arcadeAdmission(){
 function rollArcadeRepairDelay(){return 9+Math.random()*8;}
 let arcadeRepairArt=null;
 function stepArcadeRepair(dt,fromX,fromY){
- if(!arcadeRun||arcadeRun.phase==='warmup'||state!=='play'||dt<=0||!p.hp)return;
+ if(!arcadeRun||arcadeCruising()||state!=='play'||dt<=0||!p.hp)return;
  const run=arcadeRun;
  if(!run.repairPod){
   run.repairWait-=dt;
@@ -7285,19 +7314,26 @@ function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
  if(run.phase==='gaps'){advanceArcadeGap(run);updateDuelCountdown();return;}
- if(run.phase==='warmup'){
+ if(arcadeCruising()){
   run.until=Math.max(0,run.until-dt);
-  if(run.until<=1e-8)Object.assign(run,{phase:'approach',until:arcadeWaves[0].lead});
+  if(run.until<=1e-8){
+   const rest=run.restStage;delete run.restStage;
+   if(rest===3){run.phase='gaps';run.gapIndex=0;run.gapPlan=makeArcadeGapPlan();asteroids.length=0;startArcadeGap(run);}
+   else{
+    Object.assign(run,{phase:'approach',until:arcadeWaves[run.nextWave-1].lead});
+    for(const rock of asteroids){if(Math.hypot(rock.x-p.x,rock.y-p.y)<rock.r+p.r+46)rock.y=arena.top-rock.r;}
+    if(rest===2){asteroids.forEach(growArcadeCover);addArcadeSideCover();}
+   }
+   clearInput();endWingRadio();syncArrivalControls();liveFocus();
+  }
   updateDuelCountdown();return;
  }
  if(run.cleared){
   run.cleared=false;
-  if(duelWave===arcadeWaves.length){
-   run.phase='gaps';run.gapIndex=0;run.gapPlan=makeArcadeGapPlan();
-   asteroids.length=0;startArcadeGap(run);updateDuelCountdown();return;
+  if(duelWave===arcadeWaves.length||arcadeWaves[duelWave-1].stage!==arcadeWaves[duelWave].stage){
+   startArcadeRest(duelWave===arcadeWaves.length?3:2);updateDuelCountdown();return;
   }
   Object.assign(run,{phase:'approach',nextWave:duelWave+1,until:arcadeWaves[duelWave].lead});
-  if(run.nextWave===3)asteroids.forEach(growArcadeCover);
  }
  if(run.phase==='approach'){
   run.until=Math.max(0,run.until-dt);
@@ -10126,7 +10162,7 @@ function cancelFireBurst(reset=false){
  showFire();
 }
 function pressFire(kind,id=null){
- if(flightMode.simWatch)return;
+ if(arcadeCruising()||flightMode.simWatch)return;
  if(onlineBattle){if(p.hp>0)onlineTap=true;return;}
  if(scaleFlyWeaponsLocked()||fighterBattle&&(fighterBattle.result||fighterBattle.phase!=='combat'))return;
  if(state!=='play'||capitalLocked()||document.hidden||fireBurst||burstCooldown>0)return;
@@ -10350,7 +10386,7 @@ function queuePlayerProjectile(shot){
  else shots.push(shot);
 }
 function fireShot(angle=null,heading=null,burst=false,pairSpread=0,pairPoint=p.gimbalPoint){
- if(sereinCinema()||missionBorderOn()||onlineBattle||scaleFlyWeaponsLocked()||fighterBattle&&(fighterBattle.result||fighterBattle.phase!=='combat'||p.y>fighterCrossLayout().south))return false;
+ if(arcadeCruising()||sereinCinema()||missionBorderOn()||onlineBattle||scaleFlyWeaponsLocked()||fighterBattle&&(fighterBattle.result||fighterBattle.phase!=='combat'||p.y>fighterCrossLayout().south))return false;
  if(state!=='play'||capitalLocked()||document.hidden)return;
  const weapon=fighterLoadout.weapon,gun=mountedGun();
  if(!gun||!spendShotHe3(volleyHe3(gun)))return false;
@@ -13080,6 +13116,7 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  return travelY;
 }
 function simulate(dt){
+ if(arcadeCruising()){flyArcadeCruise(dt);return;}
  if(flightMode.directorPreview&&directorFlight?.frozen)return;
  const watching=!!flightMode.simWatch,move=watching?null:liveTrim(),boosted=!watching&&!fleetReturnAuto&&(surgeActive()||freighterBoostHeld()),mainThrust=!watching&&!fleetReturnAuto&&(holdsMainThrust()||boosted);
  const strafe=arcadeRun?arcadeStrafe():0;
@@ -16867,7 +16904,7 @@ function draw(t){
  const inTraining=isWingmanTest(),drawn=body=>!inTraining||withinCamera(body,camera);
  for(const station of rangeTargets)if(withinCamera(station,camera))paintRangeTarget(station);
  for(const cone of cones)if(drawn(cone))paintCone(cone);
- for(const asteroid of asteroids)if(!inTraining&&!fighterBattle||withinCamera(asteroid,camera,asteroid.r*2))paintAsteroid(asteroid);
+ if(!arcadeCruising())for(const asteroid of asteroids)if(!inTraining&&!fighterBattle||withinCamera(asteroid,camera,asteroid.r*2))paintAsteroid(asteroid);
  for(const piece of sceneryDebris)if(drawn(piece))paintFieldDebris(piece);
  if(arcadeRun)paintArcadeRepair(camera);
  paintWreckage(camera);

@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=arcade-nose-burst-1" defer></script>
+<script src="game.js?v=arcade-resolute-cannon-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -117,6 +117,10 @@
  [data-scale-fly] #pause-flight{display:none}
  #arena-screen[data-scale-weapons-locked] #fire-button{visibility:hidden}
  #arena-screen[data-capital-helm] #fire-button{display:none}
+ #arcade-cannon-loadout{display:none}
+ #arena-screen[data-arcade-turret] .weapon-rack>:not(#arcade-cannon-loadout){display:none}
+ #arena-screen[data-arcade-turret] #arcade-cannon-loadout{display:inline-flex;align-items:center;gap:5px;padding-inline:8px;color:#ffd59d;font:700 10px system-ui;white-space:nowrap}
+ #arcade-cannon-loadout img{width:28px;height:25px;object-fit:contain}
  #scale-fly-pause[hidden]{display:none}
  #scale-fly-pause:not([hidden]){position:absolute;z-index:3;top:39px;right:8px;background:#132b31;border-color:#73cdbd}
  #cargo-recovery-hud:not([hidden]){position:absolute;z-index:2;inset:8px auto auto 50%;transform:translateX(-50%);display:grid;gap:2px;padding:6px 9px;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;background:#101e28ee;border:1px solid #bda16d;border-radius:8px;color:#fff0cf;text-align:center;font:600 11px/1.32 system-ui;pointer-events:none} #cargo-recovery-hud strong{font-size:12px} #cargo-recovery-hud .cargo-debrief-actions:not([hidden]){display:flex;justify-content:center;gap:6px;pointer-events:auto} #cargo-recovery-hud button{min-height:44px;padding:0 9px;border:1px solid #bda16d;border-radius:6px;background:#203444;color:#fff0cf;font:inherit}
@@ -856,6 +860,7 @@
 <div id="flight-canopy" aria-hidden="true" hidden></div>
 <div class="flight-action-strip" id="flight-action-strip">
 <div class="weapon-rack" role="group" aria-label="Current gun">
+<span id="arcade-cannon-loadout"><img src="./corvette-twin-s4.svg?v=gunmetal-1" alt="">Resolute · Twin Cannon</span>
 <button id="gun-blaster" class="weapon-button" aria-label="Sterling C.32 Laser" type="button" aria-pressed="true" aria-describedby="burst-guide"><img src="./sterling-module.webp?v=58" width="256" height="92" alt="" draggable="false"></button>
 <button id="gun-sparrow-s2" class="weapon-button" aria-label="Sparrow S2 Gimbal Laser" type="button" aria-pressed="false" aria-describedby="burst-guide" hidden><img src="./sparrow-s2-gimbal-laser.webp" width="256" height="92" alt="" draggable="false"></button>
 <button id="gun-ballistic" class="weapon-button" aria-label="A-Alkine Ballistic Repeater" type="button" aria-pressed="false" aria-describedby="burst-guide"><img src="./alkine-module.webp?v=58" width="256" height="92" alt="" draggable="false"></button>

@@ -103,13 +103,13 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  q.menuAction('arcade');
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;
- assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3]]);
+ assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3],[2,3,4]]);
  assert.ok(arcadeWaves[1].hp<arcadeWaves[2].hp);
  assert.ok(arcadeWaves[1].grace>arcadeWaves[2].grace);
  const all=new Set();
  for(const [i,wave] of arcadeWaves.entries()){
   const s=until(q,x=>x.duelWave===i+1&&x.arcadeRun.phase==='combat'&&x.vanduls.length===wave.size);
-  assert.ok(q.el['vandul-countdown'].textContent.includes(`Stage ${wave.stage} · Wave ${wave.wave}/2`));
+  assert.ok(q.el['vandul-countdown'].textContent.includes(i===4?'Wave 5 · Resolute defence':`Stage ${wave.stage} · Wave ${wave.wave}/2`));
   assert.equal(s.p,p);
   assert.equal(s.asteroids,asteroids);
   assert.equal(s.arcadeRun,arcadeRun);
@@ -122,7 +122,7 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.y-north)<60),'all ordinary admission points at the north edge');
    assert.ok(s.vanduls.every(foe=>Math.abs(foe.patrolAnchor.x-480)>=170),"no center-lane admissions");
    if(wave.size>1)assert.equal(new Set(s.vanduls.map(foe=>Math.sign(foe.patrolAnchor.x-480))).size,2);
-  }else{
+  }else if(i===3){
    assert.ok(arcadeRun.rescue.craft.resoluteCombat);
    assert.ok(arcadeRun.rescue.craft.hp<arcadeRun.rescue.craft.maxHp);
    assert.equal(s.formationEscorts.length,2);
@@ -135,11 +135,44 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
     return hostileFire&&escortFire;
    },170);
   }
-  for(const v of [...s.vanduls]){
+  if(i===4){
+   const craft=arcadeRun.rescue.craft;
+   assert.equal(arcadeRun.onTurret,true);
+   assert.equal(s.formationEscorts.length,2);
+   assert.equal(q.el['fire-button'].textContent,'FIRE TURRET');
+   const y=craft.y;
+   q.step(14);
+   assert.ok(craft.y<y,'Resolute flies automatically');
+   assert.equal(p.x,craft.x);
+   assert.equal(p.y,craft.y);
+   let turretHits=0;
+   for(const foe of [...s.vanduls]){
+    all.add(foe);
+    if(foe.hp<=0)continue;
+    for(const v of q.inspect().vanduls)Object.assign(v,{hp:1,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
+    until(q,x=>x.elapsed>=arcadeRun.turretReadyAt||x.arcadeRun.phase!=='combat',180);
+    if(foe.hp<=0||arcadeRun.phase!=='combat')continue;
+    p.aim=-Math.PI/2;
+    q.click('fire-button');
+    const bolt=q.inspect().shots.findLast(b=>b.arcadeTurretShot);
+    assert.ok(bolt&&bolt.owner===craft,'player uses a real Resolute shell '+JSON.stringify([arcadeRun.phase,craft.hp,arcadeRun.onTurret,q.inspect().elapsed,arcadeRun.turretReadyAt,q.inspect().vanduls.length]));
+    Object.assign(foe,{x:bolt.x+bolt.vx*.071,y:bolt.y+bolt.vy*.071,vx:0,vy:0});
+    until(q,()=>foe.hp===0,28);turretHits++;
+   }
+   assert.ok(turretHits>0);
+   until(q,x=>x.arcadeRun.phase==='launch-out');
+   until(q,x=>x.arcadeRun.phase==='rest');
+  }else for(const v of [...s.vanduls]){
    assert.ok(!all.has(v));all.add(v);
    if(v.hp>0)shoot(q,v);
   }
-  if(i===1||i===3){
+  if(i===3){
+   assert.equal(arcadeRun.phase,'fifth-rest');
+   assert.equal(q.el['arcade-dock-action'].hidden,false);
+   q.click('arcade-dock-action');
+   assert.equal(arcadeRun.phase,'dock-in');
+  }
+  if(i===1||i===4){
    assert.equal(arcadeRun.phase,'rest');
    assert.ok(arcadeRun.until>6,'each stage has a quiet autopilot break');
    assert.equal(q.inspect().vanduls.length,0);
@@ -181,13 +214,13 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    }
   }
  }
- assert.equal(all.size,9);
+ assert.equal(all.size,13);
  assert.equal(arcadeRun.rescue,null);
  assert.equal(q.inspect().formationEscorts.length,0);
  const gauntlet=q.inspect().arcadeRun;
  assert.equal(gauntlet.phase,'gaps');
- assert.equal(q.inspect().asteroids.every(rock=>rock.arcadeGate&&rock.r>65),true);
- assert.match(q.el['vandul-countdown'].textContent,/Stage 3.*Gap 1\/3/);
+ assert.equal(q.inspect().asteroids.every(rock=>rock.arcadeGate&&rock.r>45),true);
+ assert.match(q.el['vandul-countdown'].textContent,/Stage 3.*1\/3.*GAP.*FLANK/);
  assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 3 · Wave 1/3');
  assert.ok(gauntlet.gap.guard?.arcadeCover,'the first guard is already there when the rocks arrive');
  const before=gauntlet.gap;
@@ -200,7 +233,8 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
  assert.equal(gauntlet.gapIndex,0);
  for(let i=0;i<3;i++){
   const gap=gauntlet.gap;
-  Object.assign(p,{x:gap.center,vx:0,vy:0,aim:-Math.PI/2});
+  const lane=i===1?(gap.lane.left+gap.lane.right)/2:gap.center;
+  Object.assign(p,{x:lane,vx:0,vy:0,aim:-Math.PI/2});
   if(i===1){
    const gate=q.inspect().asteroids[0],y=gate.y,x=gate.x,at=q.inspect().elapsed;
    q.key('keydown','ShiftLeft');q.step(15);
@@ -217,8 +251,13 @@ test('all three Arcade stages share the same ship and map; victory restarts clea
    until(q,()=>guard.arcadeGuard.mode==='return'||guard.arcadeGuard.mode==='hide',280);
    assert.ok(q.el['arcade-wave-banner'].hidden,'wave announcement fades');
   }
-  until(q,x=>x.state==='complete'||x.arcadeRun.gapIndex>i,1250);
+  until(q,()=>gap.awaitingGuard,1250);
   q.key('keyup','ShiftLeft');
+  assert.equal(gauntlet.gapIndex,i,'passing a lane never counts as a guard kill');
+  assert.ok(gap.guard.hp>0);
+  assert.match(q.el['vandul-countdown'].textContent,/DEFEAT THE GUARD/);
+  shoot(q,gap.guard);
+  until(q,()=>gauntlet.gapIndex>i);
  }
  assert.equal(q.inspect().state,'play');
  assert.equal(arcadeRun.phase,'victory-cruise');
@@ -327,4 +366,21 @@ test('Arcade only accepts forward thrust or ship-relative strafe and can fire wh
  assert.ok(q.inspect().practiceShots>shots,'releasing strafe does not interrupt the held weapon');
  assert.ok(p.vy>initial*.55,'lateral movement persists after releasing strafe');
  q.pointer('pointerup',13,'fire-button',45,380,{target:q.el['fire-button']});
+});
+
+test('you can skip docking and protect Resolute from your fighter in Wave 5',()=>{
+ const q=setup({fieldSeed:2713});
+ q.menuAction('arcade');
+ for(let n=1;n<=4;n++){
+  const s=until(q,x=>x.duelWave===n&&x.arcadeRun.phase==='combat'&&x.vanduls.length===x.arcadeWaves[n-1].size);
+  for(const ship of [...s.vanduls])if(ship.hp>0)shoot(q,ship);
+ }
+ assert.equal(q.el['arcade-dock-action'].hidden,false);
+ const s=until(q,x=>x.duelWave===5&&x.arcadeRun.phase==='combat');
+ assert.equal(q.el['arcade-dock-action'].hidden,true);
+ assert.equal(s.arcadeRun.onTurret,false);
+ assert.equal(s.formationEscorts.length,2);
+ assert.notEqual(s.p.x,s.arcadeRun.rescue.craft.x);
+ assert.match(q.el['vandul-countdown'].textContent,/Protect the Resolute/);
+ assert.notEqual(q.el['fire-button'].textContent,'FIRE TURRET');
 });

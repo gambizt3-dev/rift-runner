@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=arcade-resolute-1" defer></script>
+<script src="game.js?v=arcade-resolute-turret-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -66,6 +66,7 @@
  }
  #vandul-countdown[data-arcade]{box-sizing:border-box;width:max-content;max-width:calc(100% - 18px);white-space:normal;text-align:center;font-size:clamp(10px,2.9vw,14px)}
  #vandul-countdown[data-arcade="combat"]{border-color:#61bcbc;color:#d9ffff;background:#102b35ed}
+ #arcade-dock-action:not([hidden]){position:absolute;z-index:10;left:50%;bottom:24px;transform:translateX(-50%);min-height:45px;padding:9px 14px;white-space:nowrap;border:1px solid #83ddd8;border-radius:8px;background:#133a46;color:#effffc;font:700 13px system-ui;pointer-events:auto}
  #arcade-wave-banner:not([hidden]){
   position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
   padding:12px 20px;border:1px solid #77d2cf;border-radius:9px;background:#081d2bea;color:#e1fffd;
@@ -796,6 +797,7 @@
 <button id="wingman-formation" type="button" aria-pressed="true" aria-describedby="wingman-commands-guide" hidden disabled>Formation</button>
 <output id="vandul-countdown" role="status" aria-atomic="true" hidden></output>
 <div id="arcade-wave-banner" aria-hidden="true" hidden></div>
+<button id="arcade-dock-action" type="button" hidden>Dock at Resolute · Take turret</button>
 <button id="flight-shield" type="button" aria-keyshortcuts="Q" title="Aegis bubble uses 3 He3 per active second" hidden>Shield ready</button>
 <div id="custom-range" role="group" aria-label="Custom Mode target range" hidden>
  <button id="custom-range-button" type="button" aria-describedby="custom-range-readout">Target range</button>

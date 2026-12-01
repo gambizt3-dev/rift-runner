@@ -4020,13 +4020,43 @@ function sereinReturnGateReady(zone,q){
  const {forward,side}=sereinReturnExitRange(zone,q);
  return forward>=0&&Math.abs(side)<=320*zone.unit;
 }
+const sereinReturnCarrierName=zone=>zone.trafficVessel==='Bifrost'?'Bifrost':'Pegasus';
+function sereinReturnBeacons(zone){
+ if(zone.southExitY==null)return [];
+ const exit=sereinReturnExit(zone),start=zone.y+zone.outer+65*zone.unit;
+ if(exit.y<=start)return [];
+ return Array.from({length:8},(_,i)=>{
+  const progress=i/7;
+  return {x:exit.x,y:start+(exit.y-start)*progress,halfWidth:(76+24*progress)*zone.unit,exit:i===7};
+ });
+}
+function paintSereinReturnBeacons(zone,camera,t){
+ const actor=zone.returnEscort;
+ if(!actor?.joined||!zone.departedCargoBerth||zone.docked||zone.lifting||zone.southExitY==null)return;
+ const steady=!!motion?.matches;
+ g.save();
+ for(const [i,b] of sereinReturnBeacons(zone).entries()){
+  if(b.y<camera.y-24||b.y>camera.y+camera.h+24||b.x+b.halfWidth<camera.x-24||b.x-b.halfWidth>camera.x+camera.w+24)continue;
+  const wave=steady ? .72 : .58+.32*(.5+.5*Math.cos((t*1.7-i*.58)*Math.PI));
+  const waiting=b.exit&&!sereinReturnRadioReady(zone);
+  for(const side of [-1,1]){
+   const x=b.x+side*b.halfWidth,y=b.y;
+   if(x<camera.x-24||x>camera.x+camera.w+24)continue;
+   g.globalAlpha=wave*.22;g.fillStyle=waiting?'#efa465':'#51dceb';
+   g.beginPath();g.arc(x,y,b.exit?13:10,0,TAU);g.fill();
+   g.globalAlpha=wave;g.strokeStyle='#092833';g.lineWidth=3;g.fillStyle=waiting?'#ffd88f':'#bafaff';
+   g.beginPath();g.moveTo(x,y-6);g.lineTo(x+5,y);g.lineTo(x,y+6);g.lineTo(x-5,y);g.closePath();g.stroke();g.fill();
+  }
+ }
+ g.restore();
+}
 function paintSereinReturnObjective(zone,camera){
  const actor=zone.returnEscort;if(!actor||!zone.departedCargoBerth||zone.docked||zone.lifting)return;
  const target=actor.joined?sereinReturnExit(zone):sereinReturnHold(zone);
  const x=clamp(target.x,camera.x+79,camera.x+camera.w-79),y=clamp(target.y,camera.y+34,camera.y+camera.h-47);
  const clip=Math.abs(target.x-x)+Math.abs(target.y-y)>4;
  const nearExit=actor.joined&&sereinReturnExitRange(zone,supplyLocal(zone,p.x,p.y)).forward>=-140*zone.unit;
- const label=!actor.joined?'JOIN YOUR ESCORT':nearExit&&!sereinReturnRadioReady(zone)?'TESSA ON COMMS':'RETURN TO PEGASUS';
+ const label=!actor.joined?'JOIN YOUR ESCORT':nearExit&&!sereinReturnRadioReady(zone)?'TESSA ON COMMS':'RETURN TO '+sereinReturnCarrierName(zone).toUpperCase();
  g.save();g.strokeStyle='#08232d';g.lineWidth=3;g.fillStyle='#b0f5ff';
  g.font='bold 11px system-ui';g.textAlign='center';g.strokeText(label,x,y-28);g.fillText(label,x,y-28);
  g.translate(x,y);
@@ -4820,7 +4850,7 @@ function updateSupplyHud(){
    else{copy=zone.cargo?'Cargo aboard · Return to the loading bay to take off':'Serein Cargo Dock · Load '+supplyManifestLabel()+' in the bay';label='Enter Cargo Bay';}
   }
   else if(zone.departedCargoBerth&&zone.returnEscort&&!zone.call&&supplyLocal(zone,p.x,p.y).x>=zone.outer+20*zone.unit){
-   copy=zone.returnEscort.joined?'Escort joined · Fly on toward Pegasus':'Fly to the rendezvous · Join your Rift-3 escort';
+   copy=zone.returnEscort.joined?'Escort joined · '+(zone.southExitY!=null?'Follow the beacons toward ':'Fly on toward ')+sereinReturnCarrierName(zone):'Fly to the rendezvous · Join your Rift-3 escort';
   }
   else if(zone.call)copy=zone.call.phase==='station'?'Dock control · Awaiting final clearance':'Calling civilian dock control…';
   else if(near&&!zone.cleared){copy='Side opening · Contact station dock control';label='Call Dockmaster';}
@@ -16442,7 +16472,7 @@ function draw(t){
  const leena=sereinLeenaTrafficCraft(!supplyZone&&capitalShip?.sereinReturnEscort,t);
  if(leena)paintSupplyCivilianTraffic([leena],camera,false);
  paintWingman(activeSereinEscort());
- if(supplyZone)paintSereinReturnObjective(supplyZone,camera);
+ if(supplyZone){paintSereinReturnBeacons(supplyZone,camera,elapsed);paintSereinReturnObjective(supplyZone,camera);}
  if(!isCrossWatch()&&!(flightMode.simWatch&&fighterBattle)&&p&&!riftBroken.has(p)&&(!scaleFlyShips||scaleFlyShips.fighterSector===scaleFlyShips.sector)){const q=supplyZone?supplyLocal(supplyZone,p.x,p.y):null;
   const under=q&&q.x>supplyZone.inner&&q.x<supplyZone.outer&&Math.abs(q.y)<supplyZone.gateHalf;
   g.save();if(under)g.globalAlpha=.30;paintHover(missionDeparture?.craft??p,t);paintPlayerShield(t);g.restore();}

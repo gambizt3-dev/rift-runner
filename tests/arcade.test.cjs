@@ -7,7 +7,7 @@ const {setup,tick}=require('./ballistic.test.cjs');
 
 function until(q,predicate,frames=480){
  for(let n=0;n<frames;n++){const state=q.inspect();if(predicate(state))return state;q.step();}
- assert.fail('Timed out: '+q.el['vandul-countdown'].textContent);
+ assert.fail('Timed out: '+q.el['vandul-countdown'].textContent+' '+JSON.stringify([q.inspect().state,q.inspect().p.x,q.inspect().p.y,q.inspect().p.hp,q.inspect().arcadeRun?.gap?.y]));
 }
 function shoot(q,target){
  // Place the combatants in a clear firing lane; damage and wave completion
@@ -41,7 +41,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.ok(flightMode.loaner);
  assert.ok(p.he3>0);
  assert.equal(p.maxHp,30);assert.equal(p.hp,30);
- assert.equal(q.inspect().arena.right-q.inspect().arena.left,680);
+ assert.equal(q.inspect().arena.right-q.inspect().arena.left,736);
  assert.ok(q.inspect().camera.w>580,"more lateral room is actually visible");
  assert.deepEqual(Array.from(['drive','generator','storage','shield'],slot=>p.flightModules[slot].id),
   ['rifter-engine','rifter-regenerator','rifter-cell','rifter-shield']);
@@ -80,14 +80,18 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().p.maxHp,20,"the HP boost is scoped to Arcade");
 });
 
-test('four forward swarms keep one ship and level; control stays manual after entry; victory restarts clean',()=>{
+test('all three Arcade stages share the same ship and map; victory restarts clean',()=>{
  const q=setup({initialHe3:null,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;
+ assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,4]]);
+ assert.ok(arcadeWaves[1].hp<arcadeWaves[2].hp);
+ assert.ok(arcadeWaves[1].grace>arcadeWaves[2].grace);
  const all=new Set();
  for(const [i,wave] of arcadeWaves.entries()){
   const s=until(q,x=>x.duelWave===i+1&&x.arcadeRun.phase==='combat'&&x.vanduls.length===wave.size);
+  assert.ok(q.el['vandul-countdown'].textContent.includes(`Stage ${wave.stage} · Wave ${wave.wave}/2`));
   assert.equal(s.p,p);
   assert.equal(s.asteroids,asteroids);
   assert.equal(s.arcadeRun,arcadeRun);
@@ -106,9 +110,29 @@ test('four forward swarms keep one ship and level; control stays manual after en
    assert.equal(q.inspect().state,'play');
    assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT/);
    assert.equal(q.inspect().vanduls.length,0);
+   if(i===1)assert.ok(q.inspect().arcadeRun.until>5,'stage transition adds a breather');
   }
  }
  assert.equal(all.size,10);
+ const gauntlet=q.inspect().arcadeRun;
+ assert.equal(gauntlet.phase,'gaps');
+ assert.equal(q.inspect().asteroids.every(rock=>rock.arcadeGate&&rock.r>65),true);
+ assert.match(q.el['vandul-countdown'].textContent,/Stage 3.*Gap 1\/3/);
+ const before=gauntlet.gap;
+ // Missing the left opening does not advance to the next one.
+ Object.assign(p,{x:gauntlet.gap.center+150,vx:0,vy:0});
+ until(q,()=>gauntlet.gap!==before,1200);
+ assert.equal(gauntlet.gapIndex,0);
+ for(let i=0;i<3;i++){
+  const gap=gauntlet.gap;
+  Object.assign(p,{x:gap.center,vx:0,vy:0,aim:-Math.PI/2});
+  if(i===1)q.key('keydown','ShiftLeft');
+  const g=until(q,x=>!!x.arcadeRun.gap.guard,230);
+  assert.ok(g.arcadeRun.gap.guard.arcadeCover?.arcadeGate);
+  assert.equal(g.arcadeRun.gap.guard.sideCoast,p.sideCoast);
+  until(q,x=>x.state==='complete'||x.arcadeRun.gapIndex>i,540);
+  q.key('keyup','ShiftLeft');
+ }
  assert.equal(q.inspect().state,'complete');
  assert.match(q.el.overlay.innerHTML,/Sector cleared.*Restart Arcade/);
  q.choose('reset');

@@ -6688,10 +6688,10 @@ function resetDuel(countdown=duelEnabled&&!isWingmanTest()?duelCountdownSeconds:
  }
  resetAsteroids();updateDuelReadout();updateDuelCountdown();
 }
-function admitVandul(x,y,vx=0,vy=0,post=null,aim=Math.PI/2){
+function admitVandul(x,y,vx=0,vy=0,post=null,aim=Math.PI/2,arcadeCover=null){
  const trainingGuard=!!post;
- if(!flightMode.directorPreview&&(!duelEnabled||!waitingVanduls()||duelResult)||state!=='play'&&!trainingGuard||!p.hp)return;
- const {hullHp,radius,weight,invMass,laser}=vandulProfile,slot=++waveAdmitted;
+ if(!flightMode.directorPreview&&(!duelEnabled||(!arcadeCover&&!waitingVanduls())||duelResult)||state!=='play'&&!trainingGuard||!p.hp)return;
+ const {hullHp,radius,weight,invMass,laser}=vandulProfile,slot=arcadeCover?1:++waveAdmitted;
  const seed=Math.floor(Math.random()*4294967296)>>>0;
  const ship={vandul:true,slot,x,y,r:radius,trainingGuard,post,vx,vy,angle:0,aim,spin:0,hitGlow:0,wallFx:0,invMass,weight,
   hp:hullHp,maxHp:hullHp,rockSign:1,stacks:[],bonus:0,nextLaser:duelClock+laser.grace,laserIndex:0,lastLaserBonus:null,laserBurst:null,
@@ -6701,7 +6701,7 @@ function admitVandul(x,y,vx=0,vy=0,post=null,aim=Math.PI/2){
   driveSeed:slot===1?seed:(seed^Math.imul(slot,0x9e3779b9))>>>0,drive:null,orbitPhase:(slot-1)*2.1,laserPhase:(slot-1)*2};
  ship.nextDriveBy=duelClock+2.0+driveRandom(ship)*1.35;
  vanduls.push(ship);
- if(!trainingGuard){waveEntryLanes.push(x);vandulIngress=null;entrySpacing=.22;updateDuelReadout();updateDuelCountdown();}
+ if(!trainingGuard&&!arcadeCover){waveEntryLanes.push(x);vandulIngress=null;entrySpacing=.22;updateDuelReadout();updateDuelCountdown();}
 }
 function entrySegmentClear(x,y,toX,toY,occupied){
  const dx=toX-x,dy=toY-y,r=vandulProfile.radius;
@@ -6765,9 +6765,15 @@ function updateDuelCountdown(){
   duelCountdownBadge.hidden=!live;
   duelCountdownBadge.dataset.arcade=arcadeRun.phase;
   if(live){
-   const combat=arcadeRun.phase==='combat',n=arcadeRun.nextWave;
+   const combat=arcadeRun.phase==='combat',n=combat?duelWave:arcadeRun.nextWave;
+   const label=arcadeWaveLabel(n);
+   if(arcadeRun.phase==='gaps'){
+    const side=['LEFT','RIGHT','CENTER'][arcadeRun.gapIndex];
+    duelCountdownBadge.textContent='Stage 3 · ASTEROID RUN · Gap '+(arcadeRun.gapIndex+1)+'/3 · '+side;
+    return;
+   }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
-    'Wave '+(combat?duelWave:n)+' / '+arcadeWaves.length+' · MANUAL FLIGHT · '+
+    label+' · MANUAL FLIGHT · '+
     (combat?'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
      'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s')+
     (elapsed<(arcadeRun.repairUntil??0)?' · Hull restored':'');
@@ -7077,13 +7083,17 @@ const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner
 // Arcade moves through a scrolling reference frame. Encounter, hull, weapons,
 // shields and contacts still live in this same locally bounded flight runtime.
 const arcadeWaves=Object.freeze([
- {size:1,hp:.60,grace:1.8,lead:1.3},
- {size:2,hp:.70,grace:1.5,lead:2.8},
- {size:3,hp:.78,grace:1.5,lead:3},
- {size:4,hp:.85,grace:1.2,lead:3.2},
+ {stage:1,wave:1,size:1,hp:.45,grace:3.2,lead:2.5},
+ {stage:1,wave:2,size:2,hp:.55,grace:2.8,lead:4},
+ {stage:2,wave:1,size:3,hp:.78,grace:1.5,lead:6},
+ {stage:2,wave:2,size:4,hp:.85,grace:1.2,lead:3.2},
 ].map(Object.freeze));
+function arcadeWaveLabel(number){
+ const wave=arcadeWaves[number-1];
+ return 'Stage '+wave.stage+' · Wave '+wave.wave+'/2';
+}
 let arcadeRun=null;
-const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=340,arcadeHullMultiplier=1.5;
+const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=368,arcadeSpawnHalfWidth=340,arcadeHullMultiplier=1.5;
 function arcadeCamera(anchor){
  const zoom=.78,w=frameW/zoom,h=frameH/zoom;
  const x=arena.right-arena.left<=w?launch.x-w/2:clamp(anchor.x-w/2,arena.left,arena.right-w);
@@ -7106,27 +7116,97 @@ function resetArcadeRocks(){
    angle:i*1.57,spin:0,wallFx:0,hitGlow:0,invMass:1/base.mass,rockSign:1});
  }
 }
+function growArcadeCover(rock){
+ if(rock.arcadeBig||rock.arcadeGate)return;
+ const r=Math.round(rock.r*1.85);
+ if(Math.abs(rock.x-launch.x)+r>arcadeHalfWidth||[p,...asteroids].some(other=>
+  other!==rock&&Math.hypot(other.x-rock.x,other.y-rock.y)<other.r+r+8))return;
+ rock.r=r;rock.profile.drawSize=r*2.45;rock.invMass*=.48;rock.arcadeBig=true;
+}
+const arcadeGapOffsets=[-.40,.40,0],arcadeGapWidth=156;
+function startArcadeGap(run){
+ const center=launch.x+arcadeHalfWidth*arcadeGapOffsets[run.gapIndex],y=Math.max(arena.top+25,p.y-250);
+ run.gap={center,y,passed:false};
+ for(const [left,right] of [[arena.left,center-arcadeGapWidth/2],[center+arcadeGapWidth/2,arena.right]]){
+  const n=Math.ceil((right-left)/218),r=(right-left)/(n*2);
+  for(let i=0;i<n;i++){
+   const base=asteroidProfiles[(i+run.gapIndex+(left===arena.left?0:1))%asteroidProfiles.length];
+   asteroids.push({x:left+r*(i*2+1),y,r:r-.5,asteroid:true,arcadeDrift:true,arcadeGate:true,
+    profile:{...base,drawSize:r*2.35},vx:0,vy:0,angle:i*1.7+run.gapIndex,spin:0,wallFx:0,hitGlow:0,invMass:0,rockSign:1});
+  }
+ }
+}
+function fitArcadeEnemy(ship,side){
+ Object.assign(ship,{speed:p.speed,acceleration:p.acceleration,brakeDamping:p.brakeDamping,
+  sideCoast:p.sideCoast,sideCounterThrust:p.sideCounterThrust,arcadePassSide:side});
+}
+function advanceArcadeGap(run){
+ const row=run.gap;
+ if(!row.guard&&row.y<p.y-95){
+  for(const rock of asteroids){
+   if(!rock.arcadeGate)continue;
+   const x=rock.x,y=rock.y-rock.r-vandulProfile.radius-19;
+   if(y<arena.top+vandulProfile.radius||Math.hypot(p.x-x,p.y-y)<140||!firstSightCover(p,{x,y},[rock]))continue;
+   const before=vanduls.length;
+   admitVandul(x,y,0,0,null,Math.PI/2,rock);
+   if(vanduls.length===before)break;
+   const guard=vanduls.at(-1);
+   fitArcadeEnemy(guard,Math.sign(rock.x-launch.x)||1);
+   guard.arcadeCover=rock;guard.nextLaser=duelClock+1.5;
+   row.guard=guard;break;
+  }
+ }
+ if(row.y>=p.y&&Math.abs(row.y-p.y)<p.r+16&&Math.abs(row.center-p.x)<=arcadeGapWidth/2-p.r)row.passed=true;
+ if(row.y<p.y+132)return;
+ if(row.guard){
+  vanduls=vanduls.filter(ship=>ship!==row.guard);
+  vandulLasers=vandulLasers.filter(bolt=>bolt.owner!==row.guard);
+  if(autoLock===row.guard)autoLock=null;
+ }
+ asteroids.splice(0,asteroids.length,...asteroids.filter(rock=>!rock.arcadeGate));
+ if(row.passed)run.gapIndex++;
+ if(run.gapIndex===arcadeGapOffsets.length)finishArcade(true);
+ else startArcadeGap(run);
+}
 function advanceArcadeRock(rock,distance){
+ if(rock.arcadeGate){rock.y+=distance;return;}
  rock.y+=distance;
  rock.x=clamp(rock.x,arena.left+rock.r,arena.right-rock.r);
- if(rock.y-rock.r>arena.bottom){rock.y=arena.top-rock.r;rock.prevX=rock.x;rock.prevY=rock.y;}
+ if(rock.y-rock.r>arena.bottom){
+  rock.y=arena.top-rock.r;
+  if(arcadeRun.nextWave>=3)growArcadeCover(rock);
+  rock.y=arena.top-rock.r;rock.prevX=rock.x;rock.prevY=rock.y;
+ }
 }
 function arcadeAdmission(){
  const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
  const side=(duelWave+waveAdmitted)%2? -1:1,occupied=ingressBlockers();
  const clear=(x,y)=>occupied.every(b=>Math.hypot(x-b.x,y-b.y)>r+b.r+(b===p?120:b.vandul?50:14));
- // The entry lanes are world positions, not offsets from the pilot.
- // Even if a lane is blocked, never fall back to a center-lane spawn.
- for(const flank of [side,-side])for(const dy of [228,286,346,166])for(const lane of [.64,.83,.50]){
-  const x=launch.x+flank*arcadeHalfWidth*lane,y=Math.max(arena.top+r+22,p.y-dy);
-  if(!clear(x,y))continue;
+ const spawn=(x,y)=>{
+  if(!clear(x,y))return false;
   const a=Math.atan2(p.y-y,p.x-x),before=vanduls.length;
   admitVandul(x,y,Math.cos(a)*35,Math.sin(a)*35,null,a);
   if(vanduls.length===before)return false;
   const foe=vanduls.at(-1);
   foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
   foe.nextLaser=duelClock+wave.grace+.28*(foe.slot-1);
+  fitArcadeEnemy(foe,side);
   return true;
+ };
+ // Aim alternate arrivals behind real cover when a clear flank pocket exists.
+ // Scarce cover never stalls admission or causes a center-lane spawn.
+ if(wave.stage===2&&waveAdmitted%2===0){
+  for(const flank of [side,-side])for(const rock of asteroids){
+   const dx=rock.x-p.x,dy=rock.y-p.y,d=Math.hypot(dx,dy);
+   if(!rock.arcadeBig||dy>-66||d>355)continue;
+   const t=(d+rock.r+r+23)/d,x=p.x+dx*t,y=p.y+dy*t;
+   if(flank*(x-launch.x)<170||x<arena.left+r+12||x>arena.right-r-12||y<arena.top+r+22)continue;
+   if(firstSightCover(p,{x,y},[rock])&&spawn(x,y))return true;
+  }
+ }
+ for(const flank of [side,-side])for(const dy of [228,286,346,166])for(const lane of [.64,.83,.50]){
+  const x=launch.x+flank*arcadeSpawnHalfWidth*lane,y=Math.max(arena.top+r+22,p.y-dy);
+  if(spawn(x,y))return true;
  }
  return false;
 }
@@ -7173,10 +7253,15 @@ function paintArcadeRepair(camera){
 function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
+ if(run.phase==='gaps'){advanceArcadeGap(run);updateDuelCountdown();return;}
  if(run.cleared){
   run.cleared=false;
-  if(duelWave===arcadeWaves.length){finishArcade(true);return;}
+  if(duelWave===arcadeWaves.length){
+   run.phase='gaps';run.gapIndex=0;
+   asteroids.length=0;startArcadeGap(run);updateDuelCountdown();return;
+  }
   Object.assign(run,{phase:'approach',nextWave:duelWave+1,until:arcadeWaves[duelWave].lead});
+  if(run.nextWave===3)asteroids.forEach(growArcadeCover);
  }
  if(run.phase==='approach'){
   run.until=Math.max(0,run.until-dt);
@@ -7197,7 +7282,7 @@ function finishArcade(won){
  vanduls=[];vandulLasers=[];shots=[];p.vx=p.vy=0;p.mainThrustActive=false;
  clearInput();endWingRadio();stopArenaMusic();syncArrivalControls();updateDuelCountdown();
  menu(won?'Sector cleared':'Rift Rider down',
-  (won?arcadeWaves.length+' waves cleared':'Lost on wave '+duelWave)+' · '+battleTallyText(),'reset','Restart Arcade','RIFT RUNNER / ARCADE');
+  (won?'3 stages cleared':arcadeRun.gap?'Lost in the asteroid run':'Lost on '+arcadeWaveLabel(duelWave))+' · '+battleTallyText(),'reset','Restart Arcade','RIFT RUNNER / ARCADE');
  overlay.innerHTML+=button('Main Menu','main-menu');
  overlay.querySelector('button')?.focus({preventScroll:true});
 }
@@ -10652,7 +10737,43 @@ function steerTrainingPatrol(ship,dt,obstacles){
  queueHeading(ship,Math.atan2(-66*Math.sin(t),side*92*Math.cos(t)));
  steerAroundVandulCover(ship,dx/31,dy/31,local,55,vandulProfile.acceleration,dt);
 }
+function steerArcadeFlyby(ship,dt,obstacles){
+ const target=updateVandulSight(ship,obstacles,duelClock+dt,false);
+ const dx=p.x-ship.x,dy=p.y-ship.y,dist=Math.hypot(dx,dy);
+ const cover=ship.arcadeCover;
+ let pass=ship.arcadePass;
+ if(pass&&((pass.x-ship.x)*pass.ux+(pass.y-ship.y)*pass.uy<24||duelClock>pass.until)){
+  ship.arcadePass=null;ship.arcadePassSide*=-1;pass=null;
+ }
+ if(!cover&&!pass&&dist>58&&target&&!ship.thermalTracking){
+  const ux=dx/dist,uy=dy/dist,side=ship.arcadePassSide*48;
+  pass=ship.arcadePass={ux,uy,until:duelClock+2.7,
+   x:clamp(p.x+ux*155-uy*side,arena.left+ship.r+22,arena.right-ship.r-22),
+   y:clamp(p.y+uy*155+ux*side,arena.top+ship.r+22,arena.bottom-ship.r-22)};
+ }
+ const anchored=ship.lastSeen??ship.patrolAnchor;
+ const holdX=cover&&clamp(cover.x+(cover.x-p.x)*.21,arena.left+ship.r+8,arena.right-ship.r-8);
+ const holdY=cover&&Math.max(arena.top+ship.r+8,cover.y-cover.r-ship.r-24);
+ const gx=cover?holdX:pass?.x??clamp(anchored.x+ship.arcadePassSide*132,arena.left+55,arena.right-55);
+ const gy=cover?holdY:pass?.y??clamp(anchored.y-38,arena.top+55,arena.bottom-55);
+ const heading=Math.atan2(gy-ship.y,gx-ship.x);
+ queueHeading(ship,heading);
+ const ux=Math.cos(ship.aim),uy=Math.sin(ship.aim),sx=-uy,sy=ux;
+ const clear=(x,y)=>!firstSightCover(ship,{x:ship.x+x,y:ship.y+y},obstacles,ship.r+7);
+ const forwardGap=Math.hypot(gx-ship.x,gy-ship.y);
+ const turn=Math.sin(heading-ship.aim);
+ const cruise=(before)=>ship.x+ux*before>arena.left+ship.r&&ship.x+ux*before<arena.right-ship.r&&
+  ship.y+uy*before>arena.top+ship.r&&ship.y+uy*before<arena.bottom-ship.r;
+ const forward=forwardGap>48&&Math.cos(heading-ship.aim)>.80&&cruise(77)&&clear(ux*88,uy*88);
+ let side=Math.abs(turn)>.16?Math.sign(turn):0;
+ if(!clear(ux*88,uy*88))side=clear(sx*62*ship.arcadePassSide,sy*62*ship.arcadePassSide)?ship.arcadePassSide:-ship.arcadePassSide;
+ if(side&&!clear(sx*62*side,sy*62*side))side=0;
+ if(forward)applyMainThrust(dt,false,ship);
+ if(side)applyDirectionalThrust(dt,sx*side,sy*side,1,forward,ship);
+ else if(!forward)coastFlight(ship,dt);
+}
 function steerVandul(ship,dt,obstacles){
+ if(arcadeRun){steerArcadeFlyby(ship,dt,obstacles);return;}
  const at=duelClock+dt;
  const target=updateVandulSight(ship,obstacles,at,false);
  if(!target){
@@ -12609,54 +12730,63 @@ function flyWingman(ally,dt,obstacles,rivals,contacts){
  wall(ally);
  advanceAllyWeapon(ally,dt,target,blockers);
 }
-function applyDirectionalThrust(dt,moveX,moveY,length,mainDrive=false){
- const ux=Math.cos(p.aim),uy=Math.sin(p.aim),sx=-uy,sy=ux;
+function applyDirectionalThrust(dt,moveX,moveY,length,mainDrive=false,craft=p){
+ const ux=Math.cos(craft.aim),uy=Math.sin(craft.aim),sx=-uy,sy=ux;
  const forward=clamp((moveX*ux+moveY*uy)/length,-1,1),side=clamp((moveX*sx+moveY*sy)/length,-1,1);
  const throttle=Math.min(1,length);
- const sideSpeed=p.vx*sx+p.vy*sy;
- const counter=side*sideSpeed<0?(p.sideCounterThrust??1):1;
+ const sideSpeed=craft.vx*sx+craft.vy*sy;
+ const counter=side*sideSpeed<0?(craft.sideCounterThrust??1):1;
  if(mainDrive){
-  const push=p.acceleration*dt*throttle;
+  const push=craft.acceleration*dt*throttle;
   const n=forward*(forward<0?flightEnvelope.reverseThrust:1)*push,s=side*flightEnvelope.strafeThrust*push*counter;
-  const ceiling=Math.max(p.speed,Math.hypot(p.vx,p.vy));
-  applySteeringCorrection(p,n*ux+s*sx,n*uy+s*sy,p.speed,true);
-  capVelocity(p,ceiling);
+  const ceiling=Math.max(craft.speed,Math.hypot(craft.vx,craft.vy));
+  applySteeringCorrection(craft,n*ux+s*sx,n*uy+s*sy,craft.speed,true);
+  capVelocity(craft,ceiling);
   return;
  }
- const top=p.speed*Math.hypot(forward*(forward<0?flightEnvelope.reverse:1),side*flightEnvelope.strafe);
- const previousSpeed=Math.hypot(p.vx,p.vy);
- const noseSpeed=p.vx*ux+p.vy*uy;
+ const top=craft.speed*Math.hypot(forward*(forward<0?flightEnvelope.reverse:1),side*flightEnvelope.strafe);
+ const previousSpeed=Math.hypot(craft.vx,craft.vy);
+ const noseSpeed=craft.vx*ux+craft.vy*uy;
  const trim=(current,target,command,thrust,drag)=>{
   const nudged=current+clamp(target-current,-thrust,thrust);
-  const coasting=current*Math.exp(-p.brakeDamping*drag*dt);
+  const coasting=current*Math.exp(-craft.brakeDamping*drag*dt);
   // Blend trim in smoothly across aim changes near a pure side / forward input.
   return coasting+(nudged-coasting)*Math.min(1,Math.abs(command)*4);
  };
- const forwardV=trim(noseSpeed,forward*top*throttle,forward,p.acceleration*dt*(forward<0?flightEnvelope.reverseThrust:1),flightEnvelope.noseTrim);
- const maxSide=Math.sqrt(Math.max(0,p.speed*p.speed-forwardV*forwardV));
- const sideV=trim(sideSpeed,clamp(side*top*throttle,-maxSide,maxSide),side,p.acceleration*dt*flightEnvelope.strafeThrust*counter,flightEnvelope.sideTrim*(p.sideCoast??1));
+ const forwardV=trim(noseSpeed,forward*top*throttle,forward,craft.acceleration*dt*(forward<0?flightEnvelope.reverseThrust:1),flightEnvelope.noseTrim);
+ const maxSide=Math.sqrt(Math.max(0,craft.speed*craft.speed-forwardV*forwardV));
+ const sideV=trim(sideSpeed,clamp(side*top*throttle,-maxSide,maxSide),side,craft.acceleration*dt*flightEnvelope.strafeThrust*counter,flightEnvelope.sideTrim*(craft.sideCoast??1));
  const nextX=forwardV*ux+sideV*sx,nextY=forwardV*uy+sideV*sy;
- const changeX=nextX-p.vx,changeY=nextY-p.vy,change=Math.hypot(changeX,changeY);
+ const changeX=nextX-craft.vx,changeY=nextY-craft.vy,change=Math.hypot(changeX,changeY);
  // A diagonal can't stack two trim actuators into more than the rated
  // single trim thrust; the stronger main thruster is rated separately.
- const fraction=change>0?Math.min(1,p.acceleration*dt/change):0;
- applySteeringCorrection(p,changeX*fraction,changeY*fraction,p.speed);
+ const fraction=change>0?Math.min(1,craft.acceleration*dt/change):0;
+ applySteeringCorrection(craft,changeX*fraction,changeY*fraction,craft.speed);
  // Thrust cannot manufacture speed above the fitted cap; real recoil or
  // collisions may carry the craft faster, and are allowed to decay naturally.
- const ceiling=Math.max(p.speed,previousSpeed);
- capVelocity(p,ceiling);
+ const ceiling=Math.max(craft.speed,previousSpeed);
+ capVelocity(craft,ceiling);
 }
 const mainThrustRules=Object.freeze({push:6,coast:.4,settle:8});
-function applyMainThrust(dt,boosted=false){
- const ux=Math.cos(p.aim),uy=Math.sin(p.aim),speed=Math.hypot(p.vx,p.vy);
- const forward=p.vx*ux+p.vy*uy;
- const top=boosted?Math.min(surgeRules.maxSpeed,p.speed*surgeRules.speed):p.speed;
- const freighter=p.fighter===civilianFreighter.id;
+function applyMainThrust(dt,boosted=false,craft=p){
+ const ux=Math.cos(craft.aim),uy=Math.sin(craft.aim),speed=Math.hypot(craft.vx,craft.vy);
+ const forward=craft.vx*ux+craft.vy*uy;
+ const top=boosted?Math.min(surgeRules.maxSpeed,craft.speed*surgeRules.speed):craft.speed;
+ const freighter=craft.fighter===civilianFreighter.id;
  const pushFactor=freighter?(boosted?2.35:1.25):(boosted?1.6:1);
- const push=clamp(top-forward,0,p.acceleration*mainThrustRules.push*dt*pushFactor);
- p.vx+=ux*push;p.vy+=uy*push;
- capVelocity(p,boosted?top:Math.max(top,speed));
- p.mainMomentum=true;
+ const push=clamp(top-forward,0,craft.acceleration*mainThrustRules.push*dt*pushFactor);
+ craft.vx+=ux*push;craft.vy+=uy*push;
+ capVelocity(craft,boosted?top:Math.max(top,speed));
+ craft.mainMomentum=true;
+}
+function coastFlight(craft,dt){
+ const drag=craft.brakeDamping*(craft.mainMomentum?mainThrustRules.coast:1)*dt,fade=Math.exp(-drag);
+ if((craft.sideCoast??1)===1){craft.vx*=fade;craft.vy*=fade;}
+ else{
+  const ux=Math.cos(craft.aim),uy=Math.sin(craft.aim);
+  const nose=(craft.vx*ux+craft.vy*uy)*fade,side=(-craft.vx*uy+craft.vy*ux)*Math.exp(-drag*craft.sideCoast);
+  craft.vx=ux*nose-uy*side;craft.vy=uy*nose+ux*side;
+ }
 }
 const formationScout=Object.freeze({idleDelay:.65,speed:42,sight:355,trailMax:82});
 function advanceFormationScout(dt,manual){
@@ -12788,13 +12918,7 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
   if(powered&&length)applyDirectionalThrust(dt,moveX,moveY,length);
   else if(powered&&assist)applyFormationAssist(dt,assist);
   else{
-   const drag=p.brakeDamping*(p.mainMomentum?mainThrustRules.coast:1)*dt,fade=Math.exp(-drag);
-   if((p.sideCoast??1)===1){p.vx*=fade;p.vy*=fade;}
-   else{
-    const ux=Math.cos(p.aim),uy=Math.sin(p.aim);
-    const nose=(p.vx*ux+p.vy*uy)*fade,side=(-p.vx*uy+p.vy*ux)*Math.exp(-drag*p.sideCoast);
-    p.vx=ux*nose-uy*side;p.vy=uy*nose+ux*side;
-   }
+   coastFlight(p,dt);
   }
   if(p.mainMomentum&&Math.hypot(p.vx,p.vy)<=mainThrustRules.settle)p.mainMomentum=false;
  }
@@ -12806,6 +12930,7 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  if(arcadeRun){
   const lead=arena.top+p.r+arcadePilotNorthBuffer,extra=Math.max(0,lead-p.y);
   p.y+=extra;rockScroll+=extra;arcadeRun.scroll+=rockScroll;
+  if(arcadeRun.phase==='gaps')arcadeRun.gap.y+=rockScroll;
  }
  p.impactCooldown=Math.max(0,p.impactCooldown-dt);
  if(scaleFlyShips&&!flightMode.simWatch)stepScaleFlyTransit(scaleFlyShips,p);
@@ -12848,7 +12973,7 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  }
  for(const c of bodies){
   c.prevX=c.x;c.prevY=c.y;c.wallFx=Math.max(0,c.wallFx-dt);c.hitGlow=Math.max(0,c.hitGlow-dt);
-  const fade=Math.exp(-(c.asteroid?3.3:1.45)*dt);c.vx*=fade;c.vy*=fade;c.spin*=Math.exp(-(c.asteroid?3.15:1.60)*dt);
+  const fade=arcadeRun&&c.vandul?1:Math.exp(-(c.asteroid?3.3:1.45)*dt);c.vx*=fade;c.vy*=fade;c.spin*=Math.exp(-(c.asteroid?3.15:1.60)*dt);
   if(c.asteroid){
    if(c.huntDrift){
     c.vx+=c.huntDrift.x*(1-fade);c.vy+=c.huntDrift.y*(1-fade);
@@ -14737,6 +14862,12 @@ function paintAsteroid(body){
   g.fillStyle=['#786b5c','#596575','#6d666c'][profile.tile];g.strokeStyle='#948982';g.lineWidth=2;poly(shape);
   g.fillStyle='#393d3e';g.lineWidth=0;poly([[-d*.37,-d*.2],[-d*.19,-d*.37],[d*.16,-d*.16],[d*.24,d*.12],[-d*.24,d*.18]]);
  }
+ g.restore();
+}
+function paintArcadeSilhouette(ship){
+ g.save();g.translate(ship.x,ship.y);g.rotate(vandulHullAngle(ship));
+ g.fillStyle='#1c193cbb';g.strokeStyle='#baace39a';g.lineWidth=1.5;
+ poly([[-24,-15],[-12,-9],[0,-3],[12,-9],[24,-15],[21,8],[13,14],[0,17],[-13,14],[-21,8]]);
  g.restore();
 }
 function paintVandulBody(ship,t){
@@ -16690,6 +16821,7 @@ function draw(t){
  for(const rival of rivals){
   if(!drawn(rival))continue;
   if(playerCanSee(rival,blockers))paintVandul(rival,t);
+  else if(arcadeRun&&firstSightCover(p,rival,blockers)?.asteroid)paintArcadeSilhouette(rival);
   else if(thermalContact(p,rival))paintThermalContact(rival);
   else paintVandulContact(rival);
  }

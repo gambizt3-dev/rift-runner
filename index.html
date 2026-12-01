@@ -57,6 +57,13 @@
  #move-pad[data-arcade]>[data-move]:not([data-move="w"]):not([data-move="e"]){display:none}
  #move-pad[data-arcade]>[data-move="w"]{order:-1}
  #move-pad[data-arcade]>[data-move="e"]{order:1}
+ @media(pointer:coarse),(hover:none){
+  .flight-deck .move-side:has(>#move-pad[data-arcade])>#fire-button{height:88px;margin-block-end:7px}
+ }
+ @media(orientation:landscape) and (max-height:530px) and (any-pointer:coarse),
+        (orientation:landscape) and (max-height:530px) and (hover:none){
+  .flight-deck .move-side:has(>#move-pad[data-arcade])>#fire-button{height:80px}
+ }
  #vandul-countdown[data-arcade]{box-sizing:border-box;width:max-content;max-width:calc(100% - 18px);white-space:normal;text-align:center;font-size:clamp(10px,2.9vw,14px)}
  #vandul-countdown[data-arcade="combat"]{border-color:#61bcbc;color:#d9ffff;background:#102b35ed}
  #fighter-battle-readout:not([hidden]),#scale-fly-readout:not([hidden]),#red-grin-stage-readout:not([hidden]){position:absolute;z-index:2;inset:8px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:5px 9px;border:1px solid #966257;border-radius:7px;background:#1b121dec;color:#ffe1c6;font:700 11px/1.3 system-ui;text-align:center;pointer-events:none}

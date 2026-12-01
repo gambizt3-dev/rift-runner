@@ -4413,9 +4413,10 @@ const supplyDockFirstPortrait='./tessa-calder-first-contact.webp',supplyDockOffM
 const supplyDockPilotLine='Tessa, it’s the freighter from Pegasus. We’re coming up on the side airlock. Let us know when we’re clear to dock.';
 const supplyDockRequestAudio=Object.freeze({male:'./Pilot-Serein-Dock-Request-Male.mp3'});
 const supplyRadioCue=(phase,zone)=>window.RiftDirector?.sereinCue(phase,zone?.trafficVessel==='Bifrost'||zone?.ship?.vessel===bifrostCapital);
+const recordedSupplyVoice=cue=>typeof cue?.file==='string'&&!/-Draft\.mp3$/i.test(cue.file)?'./'+cue.file:null;
 const playSupplyRadioCue=(request,phase,zone,open=true)=>{
  const cue=supplyRadioCue(phase,zone);
- playSupplyDockVoice(request,cue?'./'+cue.file:null,cue?.seconds??0,open,phase==='hot-mic'?.40:.92);
+ playSupplyDockVoice(request,recordedSupplyVoice(cue),cue?.seconds??0,open,phase==='hot-mic'?.40:.92);
 };
 const supplyDockPortrait=document.getElementById('supply-dockmaster-call')?.querySelector('img');
 const tessaExpression=document.getElementById('serein-tessa-expression');
@@ -4674,12 +4675,12 @@ function advanceSupplyTrafficReply(zone){
  stopSupplyApproachVoice();
  const cue=supplyRadioCue('traffic',zone);if(!cue)return;
  zone.trafficCueStarted=elapsed;zone.comms=cue.beats[0][1];zone.commsUntil=elapsed+cue.seconds;
- if(!soundOn)return;
+ const src=recordedSupplyVoice(cue);if(!soundOn||!src)return;
  if(sereinStoryStation(zone)&&zone.ship?.vessel===pegasusCapital){
-  const prepared=playPreparedSupplyRadio('./'+cue.file,v=>{if(supplyTrafficVoice===v)supplyTrafficVoice=null;});
+  const prepared=playPreparedSupplyRadio(src,v=>{if(supplyTrafficVoice===v)supplyTrafficVoice=null;});
   if(prepared){supplyTrafficVoice=prepared;zone.commsUntil=elapsed+prepared.duration+.25;return;}
  }
- const voice=new Audio('./'+cue.file);supplyTrafficVoice=voice;voice.volume=.92;
+ const voice=new Audio(src);supplyTrafficVoice=voice;voice.volume=.92;
  voice.onloadedmetadata=()=>{if(supplyTrafficVoice===voice&&Number.isFinite(voice.duration))zone.commsUntil=Math.max(zone.commsUntil,elapsed+voice.duration+.25);};
  voice.onended=voice.onerror=()=>{if(supplyTrafficVoice===voice)supplyTrafficVoice=null;};
  playValeCodecVoice(voice,()=>supplyTrafficVoice===voice).catch(()=>{if(supplyTrafficVoice===voice)supplyTrafficVoice=null;});

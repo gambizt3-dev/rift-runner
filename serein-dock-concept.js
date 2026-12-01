@@ -638,7 +638,8 @@ const workerCue=(()=>{
  try{return window.parent.RiftStoryBook?.chapters?.supply?.cargoBriefing?.events?.[0]??null;}catch{return null;}
 })();
 const workerLineMs=workerCue?workerCue.duration*1000:7000;
-const workerVoiceUrl=cargoMission?'./'+(workerCue?.recording??'Serein-Cargo-Worker-Hand-Loading-Draft.mp3'):'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3';
+const workerVoiceUrl=!cargoMission?'./Serein-Loading-Bay-Worker-Cargo-Instructions.mp3':
+ typeof workerCue?.recording==='string'&&!/-Draft\.mp3$/i.test(workerCue.recording)?'./'+workerCue.recording:null;
 if(cargoMission&&workerCue){const copy=document.getElementById('worker-dialogue');if(copy)copy.textContent=workerCue.text;}
 let workerVoiceBuffer=null,workerVoiceLoading=null,workerVoiceSource=null,workerVoiceRun=0,workerClock=null;
 function stopWorkerVoice(){

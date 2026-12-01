@@ -37,3 +37,21 @@ test('Every module-catalogue ship has its own archive record and the concept sta
   assert.ok(fs.statSync(new URL('../'+asset,'file:'+__filename)).size>1000);
  }
 });
+
+test('the old hull launches as a separate unarmed civilian Sandbox ship',()=>{
+ const q=setup({redGrinSim:true,sprite:true,fieldSeed:412,reducedMotion:true});
+ q.click('hangar-scale-fly-civilian',{currentTarget:{closest:()=>true}});
+ const s=q.inspect().scaleFlyShips,h=s.frigate;
+ assert.equal(h.shipId,'crosswind-civilian');
+ assert.equal(h.testOutboardTurrets,false);
+ assert.equal(h.helmBroadside,undefined);
+ assert.ok(s.pads.filter(p=>p.group===1).every(p=>p.name==='Crosswind Civilian'));
+ q.step();
+ assert.ok(q.sprites.some(a=>a.src==='./crosswind-garage-hull.webp'));
+ assert.ok(!q.sprites.some(a=>a.src==='./crosswind-turrets-fitted-concept.webp'));
+ q.click('scale-fly-overview');q.click('scale-helm-crosswind');q.step();
+ assert.equal(q.el['scale-helm-crosswind'].textContent,'Crosswind Civilian');
+ assert.equal(q.el['scale-fire-port'].hidden,true);
+ q.click('scale-fire-port');
+ assert.equal(s.helmShots.length,0);
+});

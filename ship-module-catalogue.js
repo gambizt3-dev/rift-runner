@@ -72,6 +72,7 @@
   bifrost:ship('Bifrost','Sol Republic Navy carrier',[entry('bifrost-main-drive','Proposed Bifrost-specific hardware with bronze and plum casing.','concept'),...navyPower()],'The visual design is separate from the existing carrier systems and controls.'),
   resolute:ship('Resolute · RN:002','Corvette',[entry('corvette-keel-drive','Listed Corvette engine.','reference'),entry('corvette-keel-he3-generator','Listed Corvette generator.','reference'),entry('corvette-keel-reserve-cell','Listed Corvette storage.','reference'),entry('corvette-twin-s4','The RN:002 equipment bench uses four detachable mounts.','test',4),entry('reactive-shield','Inner-layer shield in the Resolute flight test.','test'),entry('astral-shield','Outer-layer shield in the Resolute flight test.','test'),entry('capital-hyperdrive','Shared fleet drive in the capital-ship flight test.','test')],'Base, civilian and navy paint variants share the same equipment reference.'),
   crosswind:ship('Crosswind','Free People frigate',[...frigateSystems(),entry('crosswind-broadside','Existing broadside in the capital-ship flight test.','test'),entry('capital-hyperdrive','Shared fleet drive in the capital-ship flight test.','test')]),
+  'crosswind-civilian':ship('Crosswind Civilian','Civilian flight-deck frigate',frigateSystems(),'Older unarmed hull. Separate ship ID from Crosswind.'),
   'red-grin':ship('Red Grin','Pirate frigate',[...frigateSystems(),entry('red-grin-broadside','Red Grin replaces the standard broadside with its own cannon array.','test')]),
   blackwake:ship('Blackwake','Pirate freighter',[entry('hammerdrive-v1','Blackwake’s installed patrol and surge drive.'),entry('weifer-he3-core','Modified utility generator.'),entry('kestrel-h20-reserve-cell','Matched port and starboard reserve cells.','existing',2),entry('blackwake-gimbal','Existing aft weapon mount.')]),
   'repillian-scout':ship('Repillian Scout','Hostile scout',[entry('repillian-phase-drive','Proposed housing for the scout’s existing flight system.','concept'),entry('repillian-lattice-core','Proposed alien power system visual.','concept'),entry('repillian-twinbeam','Existing scout weapon concept art.')])
@@ -87,6 +88,7 @@
   bifrost:['bifrost-main-drive','carrier-he3-plant','carrier-he3-bank'],
   resolute:['corvette-keel-drive','corvette-keel-he3-generator','corvette-keel-reserve-cell','corvette-twin-s4'],
   crosswind:['frigate-drive','frigate-he3-generator','frigate-reserve-cell','crosswind-broadside'],
+  'crosswind-civilian':['frigate-drive','frigate-he3-generator','frigate-reserve-cell'],
   'red-grin':['frigate-drive','frigate-he3-generator','frigate-reserve-cell','red-grin-broadside'],
   blackwake:['hammerdrive-v1','weifer-he3-core','kestrel-h20-reserve-cell','blackwake-gimbal'],
   'repillian-scout':['repillian-phase-drive','repillian-lattice-core','repillian-lattice-core','repillian-twinbeam']

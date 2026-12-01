@@ -23,6 +23,10 @@ run('stopWorkerTaunt();updateWorkerTaunt(4902)');await tick();a.equal(started,3)
 run('tauntSource.onended();tauntUntil=100;last=6000;gruntAt=5.5;gruntClock=5.49;t=6000;'+hand+'updateWorkerTaunt(t)');await tick();a.equal(started,4);
 run('stopWorkerGrunt();held=null;gruntRequested=true;workerVoiceSource={};updateWorkerTaunt(6100)');await tick();a.equal(started,4);
 run('workerVoiceSource=null;updateWorkerTaunt(6200)');await tick();a.equal(started,5);a.match(cx.status.textContent,/Hmph/);
+run("stopWorkerGrunt();bootAudio.state='suspended';gruntRequested=true;updateWorkerTaunt(8000)");await tick();
+a.equal(run('gruntRequested'),true);a.equal(started,5);
+run("bootAudio.state='running';updateWorkerTaunt(9601)");await tick();
+a.equal(started,6);a.equal(run('gruntRequested'),false);
 a.match(js,/if\(cargoMission&&\+\+workerTalkCount>2\).*gruntRequested=true;return;/);
 console.log('PASS:  actual first cargo movement, instructions queue, once-only playback and caption, muted fallback, forklift and Concept unaffected');
 })().catch(e=>{console.error(e);process.exitCode=1});

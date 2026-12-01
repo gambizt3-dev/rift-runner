@@ -113,9 +113,7 @@ function updateDockSoundButton(){
 dockSoundButton?.addEventListener('click',e=>{
  if(!e.isTrusted||document.hidden||cargoSceneSuspended)return;
  cargoAudioSkipped=false;unlockBootSteps(e);
- if(workerMet&&workerNear()&&!held&&!driving&&!inCockpit&&!workerVoiceSource&&workerTalkCount<=2){
-  workerTalkCount=Math.max(0,workerTalkCount-1);talkToBayWorker();
- }
+ if(workerVoicePending&&talkingToWorker(last))tryWorkerInstruction(last,true);
  updateDockSoundButton();
 });
 let dockEngine=null;
@@ -642,6 +640,13 @@ const workerInstructionRecording='Serein-Loading-Bay-Worker-Cargo-Instructions.m
 const workerVoiceUrl='./'+workerInstructionRecording;
 if(cargoMission&&workerCue){const copy=document.getElementById('worker-dialogue');if(copy)copy.textContent=workerCue.text;}
 let workerVoiceBuffer=null,workerVoiceLoading=null,workerVoiceSource=null,workerVoiceRun=0,workerClock=null;
+let workerVoicePending=false,workerVoiceAttempt=false,workerVoiceRetryAt=0;
+function tryWorkerInstruction(t,force=false){
+ if(!workerVoicePending||workerVoiceAttempt||workerVoiceSource||!talkingToWorker(t)||
+    !roomSoundOn()||!bootAudio||(!force&&bootAudio.state!=='running')||(!force&&t<workerVoiceRetryAt))return;
+ workerVoiceRetryAt=t+500;workerVoiceAttempt=true;
+ void playWorkerVoice(workerClock).finally(()=>{workerVoiceAttempt=false;});
+}
 function stopWorkerVoice(){
  ++workerVoiceRun;
  if(workerVoiceSource){try{workerVoiceSource.stop();}catch{}workerVoiceSource=null;}
@@ -670,15 +675,19 @@ async function playWorkerVoice(clock){
   }
   if(!await waitDockSound(audio))return;
   if(run!==workerVoiceRun||!roomSoundOn()||document.hidden||last>=workerUntil||
-     !workerEligible()||clock&&(workerClock!==clock||clock.started!==null||last>=clock.deadline))return;
+     !workerEligible()||clock&&(workerClock!==clock||clock.audio))return;
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=workerVoiceBuffer;gain.gain.value=.77;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(workerVoiceSource===voice)workerVoiceSource=null;};
   // Skip the old push mechanic in the cargo mission, preserving the original take.
   const offset=cargoMission?3.19:0;
   voice.start(0,offset);
-  workerVoiceSource=voice;
-  if(clock)startWorkerClock(clock,last,audio,(workerVoiceBuffer.duration-offset)*1000+80);
+  workerVoiceSource=voice;workerVoicePending=false;
+  if(clock){
+   const duration=(workerVoiceBuffer.duration-offset)*1000+80;
+   if(clock.started===null)startWorkerClock(clock,last,audio,duration);
+   else{clock.audio=audio;clock.audioStart=audio.currentTime;workerUntil=Math.max(workerUntil,last+duration);}
+  }
  }catch{}
  finally{
   if(clock&&run===workerVoiceRun&&last<workerUntil&&!document.hidden&&workerEligible())startWorkerClock(clock,last);
@@ -708,7 +717,7 @@ async function playWorkerGrunt(audio,manual=false){
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=gruntBuffer;gain.gain.value=.62;voice.connect(gain);gain.connect(audio.destination);
   voice.onended=()=>{voice.disconnect();gain.disconnect();if(gruntSource===voice)gruntSource=null;};
-  gruntSource=voice;voice.start();
+  voice.start();gruntSource=voice;if(manual)gruntRequested=false;
  }catch{}finally{if(run===gruntRun)gruntLoading=false;}
 }
 function tickWorkerGrunt(crate,t,dt){
@@ -766,9 +775,10 @@ function updateWorkerTaunt(t){
  if(tauntCopy)tauntCopy.hidden=!!(tauntSource&&bootAudio?.state==='running'&&roomSoundOn()&&!document.hidden);
  if(gruntRequested&&!workerNear())gruntRequested=false;
  if(gruntRequested&&!workerVoiceSource&&!tauntSource&&!talkingToWorker(t)&&!gruntLoading&&!gruntSource&&tauntState!=='queued'&&tauntState!=='loading'&&t>=manualGruntAt){
-  gruntRequested=false;manualGruntAt=t+1600;
+  manualGruntAt=t+1600;
   status.textContent='Loading-bay worker: Hmph.';
-  if(roomSoundOn()&&bootAudio)void playWorkerGrunt(bootAudio,true);
+  if(roomSoundOn()&&bootAudio?.state==='running')void playWorkerGrunt(bootAudio,true);
+  // A caption or a failed unlock must not use up the recorded reply.
  }
  if(tauntState!=='queued'||workerVoiceSource||talkingToWorker(t))return;
  if(bootAudio?.state==='running'&&roomSoundOn()&&t>=tauntRetryAt)void playWorkerTaunt(bootAudio);
@@ -783,7 +793,7 @@ function talkToBayWorker(){
   stopWorkerTaunt();workerMet=true;workerPending=false;path=[];
   workerClock=workerCue?{started:null,deadline:last+2500,audio:null,audioStart:0}:null;
   workerUntil=workerClock?workerClock.deadline:last+workerLineMs;
-  void playWorkerVoice(workerClock);
+  workerVoicePending=true;workerVoiceRetryAt=0;tryWorkerInstruction(last,true);
   status.textContent=cargoMission?(workerCue?'Loading-bay worker: '+workerCue.text:'Hand-load three crates before takeoff.'):'Loading-bay worker: Push the crates behind the freighter to load them.';return;
  }
  path=route(x,y,bayWorker.feet[0],bayWorker.feet[1]+28);
@@ -824,6 +834,7 @@ function updateWorkerMessage(t){
  const open=!!workerMessage&&talkingToWorker(t);
  if(!workerMessage)return;
  workerMessage.hidden=!open;
+ if(!open)workerVoicePending=false;else tryWorkerInstruction(t);
  if(workerVoiceSource&&(document.hidden||!roomSoundOn()||inCockpit||cockpitPhase||launchState||(!cargoMission&&!open)))stopWorkerVoice();
  if(!open)return;
  workerMessage.style.top=(canvas.offsetTop+view.h-7)+'px';

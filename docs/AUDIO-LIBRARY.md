@@ -23,6 +23,7 @@ Use this as the master index for recordings. Keep the original upload and its ga
 | Player | Serein approach call | `Pilot-Serein-Approach-Male.mp3` / `Pilot-Serein-Approach-Female.mp3`. |
 | Player | Serein dock request | `Pilot-Serein-Dock-Request-Male.mp3`; no matching female clip identified. |
 
+The instruction and manual grunt stay pending until the recorded take starts while the player is still by the worker. Unlocking sound during the active prompt retries the same take; walking away before a queued take starts cancels it. Moving after the instruction has started no longer cuts it off in the cargo mission.
 All worker entries above are the same smoking NPC. Keep the on-deck sprite and gestures, not the large portrait. The unused `Serein-Cargo-Worker-Hand-Loading-Draft.mp3` is archived in source and removed from the published asset list. For replay QA, use a fresh run, then replay, and interrupt/restore dock sound while the worker's taunt is waiting. Check that no synthetic fallback is heard.
 
 ## Published audio inventory

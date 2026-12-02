@@ -175,8 +175,18 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.el['fire-button'].disabled,false);
    assert.equal(q.el['arena-screen'].dataset.arcadeTurret,'true');
    assert.ok(Math.abs(s.camera.zoom-1.18)<1e-8,'compact view pulls back without moving off the turret');
-   const hullFraction=(craft.x-s.camera.x)/s.camera.w;
-   assert.ok(hullFraction>.74&&hullFraction<.9,'ship sits near the right edge; the port firing lane has room');
+   const side=i>=5?1:-1;
+   if(i===5){
+    const ready=arcadeRun.turretReadyAt;
+    assert.match(q.el['arcade-turret-switch'].textContent,/right turret/);
+    q.click('arcade-turret-switch');
+    assert.equal(arcadeRun.turretReadyAt,ready,'switching does not bypass the cooldown');
+    assert.match(q.el['arcade-turret-switch'].textContent,/left turret/);
+    q.step(30);
+   }
+   const view=q.inspect().camera,hullFraction=(craft.x-view.x)/view.w;
+   assert.ok(side===-1?hullFraction>.74&&hullFraction<.9:hullFraction>.10&&hullFraction<.26,
+    'the camera puts the hull opposite the firing lane of the selected turret');
    assert.ok(s.camera.y+s.camera.h*.70<craft.y-40,'camera is centered ahead on the forward mount');
    assert.equal(q.el['move-pad'].inert,true);
    q.key('keydown','KeyE'); q.key('keyup','KeyE');
@@ -194,7 +204,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     for(const v of q.inspect().vanduls)Object.assign(v,{hp:1,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
     until(q,x=>x.elapsed>=arcadeRun.turretReadyAt||x.arcadeRun.phase!=='combat',180);
     if(foe.hp<=0||arcadeRun.phase!=='combat')continue;
-    p.aim=i===6?Math.PI*.89:0;
+    p.aim=i===6?Math.PI*.11:side===1?Math.PI:0;
     aimPaint.length=0;q.step();
     const notesBefore=q.fallbackNotes.length;
     q.click('fire-button');
@@ -202,8 +212,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     const bolt=cannonBolts.at(-1);
     assert.ok(bolt&&bolt.owner===craft,'player uses a real Resolute shell '+JSON.stringify([arcadeRun.phase,craft.hp,arcadeRun.onTurret,q.inspect().elapsed,arcadeRun.turretReadyAt,q.inspect().vanduls.length]));
     assert.equal(cannonBolts.length,2);
-    const boundary=craft.heading-(i===6?195:102)*Math.PI/180;
-    assert.ok(cannonBolts.every(b=>Math.abs(Math.atan2(Math.sin(b.a-boundary),Math.cos(b.a-boundary)))<.10),'both rounds stay in the port sector when commanded at the hull or past the stern');
+    const expectedYaw=(i===6?105:12)*side;
+    const boundary=craft.heading+(expectedYaw-90)*Math.PI/180;
+    assert.ok(cannonBolts.every(b=>b.resoluteMount===(side===1?'starboard-forward':'port-forward')));
+    assert.ok(cannonBolts.every(b=>Math.abs(Math.atan2(Math.sin(b.a-boundary),Math.cos(b.a-boundary)))<.10),'both rounds stay on the selected outer side when commanded toward the hull or past the limit');
     if(i===4&&!turretHits)assert.ok(q.fallbackNotes.slice(notesBefore).some(n=>n.type==='sine'&&n.frequency.sets[0]?.[0]===148),'the manual cannon adds bass on firing');
     if(!turretHits){
      const ring=aimPaint.findLast(a=>a.color==='#ffe0aa'&&a.r===6);
@@ -380,6 +392,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(q.inspect().state,'play');
  assert.equal(arcadeRun.phase,'victory-cruise');
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
+ assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
  const cruiseFrom=arcadeRun.scroll;
  until(q,x=>x.state==='complete');
  assert.ok(arcadeRun.scroll>cruiseFrom,'results follow a real fly-out');
@@ -567,4 +580,39 @@ test('Arcade wrecks scroll south through the wave break, pause, and leave the ma
  until(q,x=>!x.activeWrecks.includes(wreckage));
  assert.equal(q.inspect().archivedWrecks.length,0,'no stationary Arcade decals');
  assert.equal(q.inspect().wreckLayer,null);
+});
+
+test('a narrow portrait Wave 5 naturally presents all hostiles to the two forward turrets',()=>{
+ const q=setup({fieldSeed:174,initialHe3:null,canvasBox:{width:390,height:425,left:0,top:0}});
+ q.menuAction('arcade');
+ for(let wave=1;wave<=4;wave++){
+  until(q,x=>x.duelWave===wave&&x.arcadeRun.phase==='combat'&&x.vanduls.some(v=>v.hp>0));
+  while(q.inspect().arcadeRun.phase==='combat'){
+   const s=until(q,x=>x.arcadeRun.phase!=='combat'||x.vanduls.some(v=>v.hp>0));
+   if(s.arcadeRun.phase==='combat')shoot(q,s.vanduls.find(v=>v.hp>0));
+  }
+ }
+ until(q,()=>!q.el['arcade-dock-action'].hidden);
+ q.click('arcade-dock-action');
+ const s=until(q,x=>x.arcadeRun.onTurret&&x.arcadeRun.phase==='combat'),c=s.arcadeRun.rescue.craft;
+ const seen=new Set(),admitted=new Map();let lo=c.x,hi=c.x,nextSwap=0;
+ for(let i=0;i<1900;i++){
+  const {camera,vanduls,state,elapsed}=q.inspect();
+  if(state!=='play')break;
+  lo=Math.min(lo,c.x);hi=Math.max(hi,c.x);
+  for(const v of vanduls){
+   admitted.set(v.slot,v);
+   if(seen.has(v.slot)||v.arcadeEntry||v.hp<=0)continue;
+   const unit=s.resoluteFlightLength/459, side=v.x<c.x?-1:1;
+   const dx=v.x-(c.x+side*59*unit),dy=v.y-(c.y-77.5*unit);
+   const a=side*Math.atan2(dx,-dy)*180/Math.PI;
+   if(a<14||a>103||v.y<camera.y||v.y>camera.y+camera.h)continue;
+   if((s.arcadeRun.turretMount===0?-1:1)===side&&v.x>=camera.x&&v.x<=camera.x+camera.w)seen.add(v.slot);
+   else if((s.arcadeRun.turretMount===0?-1:1)!==side&&elapsed>=nextSwap){q.click('arcade-turret-switch');nextSwap=elapsed+1.1;}
+  }
+  q.step();
+ }
+ assert.equal(admitted.size,4);
+ assert.ok([...admitted].every(([slot,v])=>v.hp<=0||seen.has(slot)),JSON.stringify({seen:[...seen],enemies:[...admitted].map(([slot,v])=>[slot,v.hp,Math.round(v.x),Math.round(v.y)])}));
+ assert.ok(hi-lo>115,'the new camera follows both ends of the slow side-to-side pass');
 });

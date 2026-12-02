@@ -59,7 +59,7 @@ const dockPortrait=document.getElementById('dockmaster-portrait'),dockSurprisedP
 const escortHud=document.getElementById('escort-hud'),escortAction=document.getElementById('escort-action'),escortStatus=document.getElementById('escort-status');
 const redGrinStageReadout=document.getElementById('red-grin-stage-readout');
 let arcadeRun=null;
-const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockAction=document.getElementById('arcade-dock-action');
+const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockAction=document.getElementById('arcade-dock-action'),arcadeTurretSwitch=document.getElementById('arcade-turret-switch');
 const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout=document.getElementById('vandul-duel-readout'),asteroidSwitch=document.getElementById('asteroid-cover-on');
 const wingmanFormationButton=document.getElementById('wingman-formation');
 const wingRadio=document.getElementById('wing-radio'),wingRadioCaption=document.getElementById('wing-radio-caption');
@@ -7231,7 +7231,7 @@ function startArcadeDefence(){
  run.defence=true;run.onTurret=true;run.turretReadyAt=elapsed;
  if(boarding){
   run.repairPod=null;
-  craft.hp=Math.max(craft.hp,48);run.turretFocusAt=elapsed;run.turretSwayCenter=craft.x;
+  craft.hp=Math.max(craft.hp,48);run.turretFocusAt=elapsed;run.turretSwayCenter=craft.x;run.turretMount=0;
   p.arcadeDockScale=1;snapAim(-Math.PI/2);
  }
  Object.assign(p,{x:craft.x,y:craft.y,vx:0,vy:0});
@@ -7241,19 +7241,40 @@ function arcadeTurretHud(){
  const active=arcadeTurretActive();
  if(arenaScreen){if(active)arenaScreen.dataset.arcadeTurret='true';else delete arenaScreen.dataset.arcadeTurret;}
  if(movePad)movePad.inert=active;
+ if(arcadeTurretSwitch){
+  arcadeTurretSwitch.hidden=!active;
+  if(active)arcadeTurretSwitch.textContent=arcadeRun.turretMount===1?'Switch to left turret':'Switch to right turret';
+ }
  if(fireButton&&active){
   delete fireButton.dataset.phase;
   fireButton.dataset.weapon='ballistic';
   fireButton.disabled=arcadeRun.phase==='turret-rest';
-  fireButton.textContent='FIRE CANNON';fireButton.setAttribute('aria-label','Fire Resolute forward twin cannon');
+  fireButton.textContent='FIRE CANNON';fireButton.setAttribute('aria-label','Fire Resolute '+(arcadeRun.turretMount===1?'right':'left')+' twin cannon');
  }
 }
-// Arcade's player cannon is the port-forward mount. Traverse only into its
-// clear outboard sector; the inside barrel clips the traced hull near zero yaw.
-const arcadePortTurretArc=[-105*Math.PI/180,-12*Math.PI/180];
-function arcadePortTurretYaw(craft){
- return clamp(headingDelta(0,p.aim-craft.heading+Math.PI/2),...arcadePortTurretArc);
+// Arcade can man either forward socket. Each has a mirrored outboard
+// traverse; the exact shell rays are also checked against the traced hull.
+const arcadeTurretStations=[{mount:0,side:-1},{mount:1,side:1}];
+function arcadeTurretStation(run=arcadeRun){return arcadeTurretStations[run?.turretMount??0];}
+function arcadeTurretYaw(craft,station=arcadeTurretStation()){
+ const side=station.side;
+ return side*clamp(side*headingDelta(0,p.aim-craft.heading+Math.PI/2),12*Math.PI/180,105*Math.PI/180);
 }
+function arcadeTurretViewMount(run){
+ if(!Number.isFinite(run.turretSwapAt))return run.turretMount??0;
+ const t=motion?.matches?1:smoothBerth(clamp((elapsed-run.turretSwapAt)/.42,0,1));
+ return run.turretViewFrom+((run.turretMount??0)-run.turretViewFrom)*t;
+}
+arcadeTurretSwitch?.addEventListener('click',event=>{
+ if(event.isTrusted!==true||state!=='play'||document.hidden||!arcadeTurretActive())return;
+ const run=arcadeRun,craft=run.rescue.craft;
+ run.turretViewFrom=arcadeTurretViewMount(run);run.turretSwapAt=elapsed;
+ run.turretMount=1-(run.turretMount??0);
+ const station=arcadeTurretStation(run),gun=craft.resoluteGuns?.[station.mount];
+ if(gun)gun.pending=null;
+ snapAim(craft.heading-Math.PI/2+station.side*Math.PI/4);
+ arcadeTurretHud();
+});
 function arcadeResoluteShotClear(craft,tip,angle){
  const scale=resoluteFlightLength/459,sx=craft.worldScale?.x??1,sy=craft.worldScale?.y??1;
  const rotate=resoluteOffset({x:0,y:0},-craft.heading,tip.x-craft.x,tip.y-craft.y);
@@ -7277,8 +7298,9 @@ function playArcadeCannonFire(){
 function fireArcadeTurret(){
  const run=arcadeRun,c=run.rescue.craft;
  if(state!=='play'||run.phase!=='combat'||!c.hp||document.hidden||elapsed<run.turretReadyAt)return;
- const slot=resoluteMounts[0],gunsOnHull=c.resoluteGuns??=resoluteMounts.map(s=>({yaw:s.rest,readyAt:0}));
- const yaw=arcadePortTurretYaw(c);gunsOnHull[0].yaw=yaw;
+ const station=arcadeTurretStation(run),slot=resoluteMounts[station.mount];
+ const gunsOnHull=c.resoluteGuns??=resoluteMounts.map(s=>({yaw:s.rest,readyAt:0}));
+ const yaw=arcadeTurretYaw(c,station);gunsOnHull[station.mount].yaw=yaw;
  const pose=resoluteGunPose(c,slot,yaw),speed=resoluteTwinGun.speed;
  const salvo=pose.tips.map((tip,barrel)=>({tip,a:resoluteBarrelBearing(pose.angle,barrel)}));
  if(salvo.some(({tip,a})=>!arcadeResoluteShotClear(c,tip,a)))return;
@@ -7340,14 +7362,16 @@ function flyArcadeCruise(dt){
 const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeHullMultiplier=1.5;
 // Frame all objects together at the requested Close-view scale.
 const arcadeCameraZoom=1.23;
-function arcadeCannonPivot(){
- return resoluteGunPose(arcadeRun.rescue.craft,resoluteMounts[0],0).pivot;
+function arcadeCannonPivot(index=arcadeTurretStation().mount){
+ return resoluteGunPose(arcadeRun.rescue.craft,resoluteMounts[index],0).pivot;
 }
 function arcadeCamera(anchor){
- let zoom=arcadeCameraZoom,turretBlend=0,craft;
+ let zoom=arcadeCameraZoom,turretBlend=0,mountView=0,craft;
  if(arcadeTurretActive()){
   turretBlend=motion?.matches?1:smoothBerth(clamp((elapsed-arcadeRun.turretFocusAt)/.72,0,1));
-  const pivot=arcadeCannonPivot(),compact=viewW/hiDpi<=650;
+  mountView=arcadeTurretViewMount(arcadeRun);
+  const a=arcadeCannonPivot(0),b=arcadeCannonPivot(1),compact=viewW/hiDpi<=650;
+  const pivot={x:a.x+(b.x-a.x)*mountView,y:a.y+(b.y-a.y)*mountView};
   craft=arcadeRun.rescue.craft;
   zoom+=(compact ? -.05 : .27)*turretBlend;
   anchor={x:anchor.x+(pivot.x-anchor.x)*turretBlend,y:anchor.y+(pivot.y-anchor.y)*turretBlend};
@@ -7355,10 +7379,11 @@ function arcadeCamera(anchor){
  const w=frameW/zoom,h=frameH/zoom;
  let left=anchor.x-w/2;
  if(craft){
-  // Leave the open port-side firing lane in view without cropping the hull.
-  const hullRight=craft.x+(393-320)*(resoluteFlightLength/459)*(craft.worldScale?.x??1);
-  const tacticalLeft=Math.max(left-w*.20*turretBlend,hullRight-w*.96);
-  left+=(tacticalLeft-left)*turretBlend;
+  // Put the hull opposite the current firing lane; mirror smoothly on a swap.
+  const unit=resoluteFlightLength/459*(craft.worldScale?.x??1);
+  const min=craft.x+(393-320)*unit-w*.96,max=craft.x+(246-320)*unit-w*.04;
+  const tacticalLeft=left+w*.20*(2*mountView-1);
+  left+=((min<=max?clamp(tacticalLeft,min,max):tacticalLeft)-left)*turretBlend;
  }
  const x=arena.right-arena.left<=w?launch.x-w/2:clamp(left,arena.left,arena.right-w);
  const y=clamp(anchor.y-h*.70,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
@@ -7505,9 +7530,13 @@ function arcadeAdmission(row=null){
  // Never spawn close to Rider or the corvette, even with a short viewport.
  const y=Math.min(camera.y-r*2-16,p.y-arcadeStartSpacing,craft?craft.y-resoluteFlightLength*.5-290:Infinity);
  const occupied=[...ingressBlockers(),...(craft?.hp>0?craft.hullSections:[])];
- const center=camera.x+camera.w/2;
+ const turretWave=arcadeTurretActive();
+ const center=turretWave?(arcadeRun.turretSwayCenter??craft.x):camera.x+camera.w/2;
  const lanes=[.33,.43,.23,.12,.04];
- const positions=[...lanes.map(l=>center+side*camera.w*l),...lanes.map(l=>center-side*camera.w*l)];
+ // While boarded, give both forward mounts real approaches instead of
+ // deriving all entries from whichever side the camera happens to show.
+ const positions=turretWave?[155,190,225,260].flatMap(d=>[center-d,center+d]):
+  [...lanes.map(l=>center+side*camera.w*l),...lanes.map(l=>center-side*camera.w*l)];
  if(craft){
   // Random order without losing the safe north-edge lanes or collision checks.
   for(let i=positions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
@@ -14500,7 +14529,7 @@ function advanceResoluteGun(dt,rivals,obstacles){
  };
  for(const [i,slot] of resoluteMounts.entries()){
   const gun=turrets[i];
-  if(i===0&&arcadeTurretActive()&&craft===arcadeRun.rescue.craft){gun.pending=null;gun.yaw=arcadePortTurretYaw(craft);continue;}
+  if(arcadeTurretActive()&&craft===arcadeRun.rescue.craft&&i===arcadeTurretStation().mount){gun.pending=null;gun.yaw=arcadeTurretYaw(craft);continue;}
   const mount=resoluteOffset(craft,craft.heading,(slot.x-320)*sourceScale*sx,(slot.y-354.5)*sourceScale*sy);
   if(gun.pending){
    const {at,barrel,target}=gun.pending;
@@ -15517,7 +15546,8 @@ function drawGimbalAim(){
 }
 function arcadeCannonAimGuide(){
  const craft=arcadeRun.rescue.craft;
- const {tips,angle}=resoluteGunPose(craft,resoluteMounts[0],arcadePortTurretYaw(craft));
+ const station=arcadeTurretStation();
+ const {tips,angle}=resoluteGunPose(craft,resoluteMounts[station.mount],arcadeTurretYaw(craft,station));
  return {x:(tips[0].x+tips[1].x)/2,y:(tips[0].y+tips[1].y)/2,angle};
 }
 function drawAim(){

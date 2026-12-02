@@ -7,8 +7,12 @@ all with stable `rifter-*` IDs and shared baseline tuning and reference art.
 Sterling and A-Alkine use their unchanged base-game weapon IDs. The Arcade loaner has 30 hull HP
 (50% over stock), with a 680-unit-wide arena and a wider camera view.
 
-The Rift-4 enters from beneath the camera using the existing carrier-arrival
-motion. After this one handoff, the pilot keeps manual control between waves. Arcade
+The intro follows Pegasus into the asteroid field. The Rift-4 lifts from an
+aft pad at 33% scale, clears the hull, and continues north at normal size.
+Admiral Bishop's two captioned comms explain the lost northbound wing. The
+Rift Rider logo follows the briefing. The existing Allies Formation Theme
+(AUD-032) scores the opening and fades into the standard flight music when
+manual test flight starts. No new spoken take is used. After the handoff Arcade
 shows only forward Thruster and ship-relative left/right strafe for movement.
 The Rifter Engine carries lateral drift longer and responds more slowly to
 opposite strafe; its firing and aim controls remain independent.

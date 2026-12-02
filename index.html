@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-hangar-cargo-count-1-arcade-resolute-bay-1-sandbox-crosswind-1-worker-mix-1" defer></script>
+<script src="game.js?v=serein-hangar-cargo-count-1-arcade-resolute-bay-1-sandbox-crosswind-1-worker-mix-1-pegasus-opening-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -77,6 +77,11 @@
  #arcade-bay-monitor strong{display:block;letter-spacing:.08em;color:#91d1c5;font-size:9px}
  #arcade-bay-monitor progress{display:block;width:100%;height:5px;accent-color:#64d4bc;margin-top:3px}
  #arcade-turret-switch:not([hidden]){display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid #638998;border-radius:8px;background:#172d37;color:#f7e0b9;font:700 12px system-ui}
+ #arcade-opening-logo:not([hidden]){
+  position:absolute;z-index:8;left:50%;top:48%;transform:translate(-50%,-50%);
+  width:min(89%,460px);pointer-events:none;filter:drop-shadow(0 8px 18px #020711d9);
+ }
+ #arcade-opening-logo svg{display:block;width:100%;height:auto}
  #arcade-wave-banner:not([hidden]){
   position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
   padding:12px 20px;border:1px solid #77d2cf;border-radius:9px;background:#081d2bea;color:#e1fffd;
@@ -805,11 +810,22 @@
 <aside id="serein-leena-traffic" role="status" aria-label="Pegasus pilot on intercom" hidden><img src="./serein-leena-flyby-auburn.webp" alt=""><div><strong>PEGASUS PILOT</strong><div id="serein-leena-copy"></div></div></aside>
 <aside id="serein-escort-radio" role="status" aria-label="Escort communications" hidden><span class="story-voice-face" id="serein-escort-portrait" aria-hidden="true" hidden></span><img id="serein-player-portrait" aria-hidden="true" alt="" hidden><div data-radio-lines><strong id="serein-radio-speaker">COMMS · NAVY ESCORT</strong><span id="serein-escort-copy"></span></div></aside>
 <aside class="docking-comms wing-radio" id="wing-radio" aria-label="Wing radio" hidden>
- <span class="docking-comms-portrait" aria-hidden="true"><img id="wing-radio-leena" data-src="./wing-comms-leena.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-tomas" data-src="./wing-comms-tomas.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-rook" data-src="./captain-imani-rook-relit.webp" alt="" width="256" height="256" decoding="async" hidden></span>
+ <span class="docking-comms-portrait" aria-hidden="true"><img id="wing-radio-leena" data-src="./wing-comms-leena.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-tomas" data-src="./wing-comms-tomas.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-bishop" data-src="./admiral-bishop-intercom.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-rook" data-src="./captain-imani-rook-relit.webp" alt="" width="256" height="256" decoding="async" hidden></span>
  <span id="wing-radio-caption" role="status" aria-atomic="true"></span>
 </aside>
 <button id="wingman-formation" type="button" aria-pressed="true" aria-describedby="wingman-commands-guide" hidden disabled>Formation</button>
 <output id="vandul-countdown" role="status" aria-atomic="true" hidden></output>
+<div id="arcade-opening-logo" role="img" aria-label="Rift Rider" hidden>
+ <svg viewBox="0 0 380 148" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="rider-metal" x2="0" y2="1"><stop stop-color="#f8ffff"/><stop offset=".43" stop-color="#badfe5"/><stop offset=".5" stop-color="#548a9a"/><stop offset="1" stop-color="#ddf2eb"/></linearGradient></defs>
+  <path d="M29 68 155 57l35-43 35 43 126 11-91 3-38 37-32 24-32-24-38-37Z" fill="#091a2c" stroke="#4e8f9e" stroke-width="2"/>
+  <path d="m129 70 36-18 25-34 25 34 36 18-37-10-24-21-24 21z" fill="#d0ad6d"/>
+  <path d="m179 53 11-12 11 12-11 9z" fill="#8dffe8"/>
+  <path d="M13 82h354l-22 36H35Z" fill="#05121f" stroke="#78c1c9" stroke-width="1.5"/>
+  <text x="190" y="105" text-anchor="middle" fill="url(#rider-metal)" stroke="#000b16" stroke-width="1" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="950" font-style="italic" font-size="46" letter-spacing="4">RIFT RIDER</text>
+  <path d="M84 122h212M162 132h56" fill="none" stroke="#b79961" stroke-width="1.5"/>
+ </svg>
+</div>
 <div id="arcade-wave-banner" aria-hidden="true" hidden></div>
 <button id="arcade-dock-action" type="button" hidden>Dock at Resolute · Take the turret</button>
 <button id="flight-shield" type="button" aria-keyshortcuts="Q" title="Aegis bubble uses 3 He3 per active second" hidden>Shield ready</button>

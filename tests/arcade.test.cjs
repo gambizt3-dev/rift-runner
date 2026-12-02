@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {setup,tick}=require('./ballistic.test.cjs');
 
-function until(q,predicate,frames=2400){
+function until(q,predicate,frames=3600){
  for(let n=0;n<frames;n++){const state=q.inspect();if(predicate(state))return state;q.step();}
  assert.fail('Timed out: '+q.el['vandul-countdown'].textContent+' '+JSON.stringify([q.inspect().state,q.inspect().p.x,q.inspect().p.y,q.inspect().p.hp,q.inspect().arcadeRun?.gap?.y]));
 }
@@ -48,7 +48,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.ok(p.he3>0);
  assert.equal(p.maxHp,30);assert.equal(p.hp,30);
  assert.equal(q.inspect().arena.right-q.inspect().arena.left,848);
- assert.equal(q.inspect().camera.zoom,1.23,'one Close-view scale for every object');
+ assert.ok(q.inspect().camera.zoom<=.9,'opening camera frames the carrier');
  const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
  const painter=source.slice(source.indexOf('function paintHover('),source.indexOf('function paintFieldDebris('));
  assert.doesNotMatch(painter,/arcade.*(?:Size|Zoom)/i,'the player art has no Arcade-only size');
@@ -61,7 +61,11 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(p.flightModules.storage.spec.capacityHe3,1000);
  assert.equal(p.flightModules.generator.spec.he3PerSecond,2);
  assert.match(q.el['vandul-countdown'].textContent,/Rift Rider · AUTOPILOT ENTRY/);
- assert.ok(p.y-p.r>q.inspect().camera.y+q.inspect().camera.h,'ship starts entirely below the viewport');
+ assert.equal(p.arcadeDockScale,.33,'Rider starts on a Pegasus pad');
+ const pad=arcadeRun.pegasusLaunch;
+ assert.equal(p.x,pad.carrierX+pad.pad[0]*pad.hullScale);
+ assert.equal(p.y,pad.carrierY+pad.pad[1]*pad.hullScale);
+ assert.equal(q.el['arcade-opening-logo'].hidden,true);
  const y=p.y,rockY=asteroids[0].y;
  q.key('keydown','KeyS');q.click('fire-button');q.step(40);q.key('keyup','KeyS');
  assert.equal(q.inspect().practiceShots,0);
@@ -74,6 +78,8 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  if(q.inspect().state==='pause')q.choose('resume');
  until(q,x=>x.arcadeRun.phase==='warmup');
  assert.match(q.el['vandul-countdown'].textContent,/AUTOPILOT.*Stage 1 in/);
+ assert.equal(p.arcadeDockScale,1);
+ assert.equal(q.inspect().camera.zoom,1.23,'the fighter returns to normal Arcade framing');
  const warmY=p.y,warmX=p.x;
  assert.equal(q.el['flight-deck'].inert,false,'Fire is reachable by touch');
  assert.equal(q.rack.inert,false,'the weapon tiles are reachable by touch');
@@ -88,20 +94,22 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.step(4);
  assert.ok(openingShot.y<shotY,'opening projectiles advance during autopilot');
  assert.equal(q.inspect().vanduls.length,0);
- assert.equal(q.el['wing-radio'].hidden,true,'title gets its own window before radio');
- until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='leena');
- assert.equal(q.el['arcade-wave-banner'].hidden,true,'radio never competes with the scene title');
- assert.equal(q.el['wing-radio-leena'].hidden,false);
- assert.match(q.el['wing-radio-caption'].textContent,/Scout ahead/);
- until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='tomas');
- assert.equal(q.el['wing-radio-tomas'].hidden,false);
- assert.match(q.el['wing-radio-caption'].textContent,/take them out/);
+ assert.equal(q.el['arcade-opening-logo'].hidden,true,'title waits while autopilot begins');
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
+ assert.equal(q.el['arcade-opening-logo'].hidden,true,'the logo never covers Bishop');
+ assert.equal(q.el['wing-radio-bishop'].hidden,false);
+ assert.match(q.el['wing-radio-caption'].textContent,/alien vessel crossed into our system/);
+ until(q,()=>!q.el['wing-radio'].hidden&&/northbound wing/.test(q.el['wing-radio-caption'].textContent));
+ assert.match(q.el['wing-radio-caption'].textContent,/Head north and find our people/);
  assert.equal(q.inspect().vanduls.length,0);
  const beforeTap=q.inspect().practiceShots;
  q.click('gun-blaster',{detail:1,pointerType:'touch'});
  q.click('gun-blaster',{detail:1,pointerType:'touch'});
- assert.equal(q.inspect().burstModes.blaster,true,'double-tap readies burst during Tomas’s radio');
+ assert.equal(q.inspect().burstModes.blaster,true,'double-tap readies burst during Bishop’s radio');
  assert.equal(q.inspect().practiceShots,beforeTap,'arming does not fire');
+ until(q,()=>!q.el['arcade-opening-logo'].hidden);
+ assert.equal(q.el['wing-radio'].hidden,true,'Bishop finishes before the title');
+ assert.equal(q.inspect().vanduls.length,0);
  until(q,x=>x.arcadeRun.until<.12);
  q.click('fire-button');
  assert.ok(q.inspect().fireBurst,'a burst can start before the handoff');
@@ -109,6 +117,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().burstModes.blaster,true,'burst selection survives handoff');
  assert.ok(q.inspect().fireBurst,'an in-progress burst survives handoff');
  assert.equal(q.el['aim-pad'].inert,false,'manual heading unlocked in approach');
+ assert.equal(q.el['arcade-opening-logo'].hidden,true);
  assert.equal(q.el['wing-radio'].hidden,true);
  assert.match(q.el['vandul-countdown'].textContent,/TEST FLIGHT.*First enemy in 20s/);
  assert.equal(q.el['arcade-wave-banner'].hidden,false);
@@ -778,4 +787,19 @@ test('both aft turrets fire real clear rounds when the Resolute has enemies off 
   }
  }
  assert.deepEqual([...mounts].sort(),['port-aft','starboard-aft']);
+});
+
+test('Pegasus launch plays the Allies Formation Theme under the briefing',async()=>{
+ const data=fs.readFileSync(path.join(__dirname,'../allies-formation-theme.m4a'));
+ const q=setup({initialHe3:null,musicAsset:data,musicDuration:71,musicRoute:'./allies-formation-theme.m4a',
+  musicFetch:async()=>({ok:true,arrayBuffer:async()=>Uint8Array.from(data).buffer})});
+ q.menuAction('arcade');await tick();
+ assert.equal(q.inspect().arcadeRun.phase,'ingress');
+ assert.deepEqual(q.musicFetches,['./allies-formation-theme.m4a']);
+ assert.equal(q.musicVoices.length,1);
+ assert.equal(q.musicVoices[0].offset,0);
+ assert.ok(q.musicVoices[0].level.gain.ramps.some(([v])=>v===.39));
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
+ assert.equal(q.musicVoices.length,1);
+ q.click('return-main-menu');assert.equal(q.musicVoices[0].disconnected,true);
 });

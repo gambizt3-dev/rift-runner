@@ -235,10 +235,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.ok(Math.abs(rest.camera.zoom-1.18)<1e-8);
     assert.equal(rest.vanduls.length,0);
     assert.ok(rest.arcadeRun.until>=29.9);
-    assert.equal(q.el['fire-button'].disabled,true);
+    assert.equal(q.el['fire-button'].disabled,false);
     assert.equal(q.el['arcade-dock-action'].hidden,true);
-    const hp=craft.hp,shotCount=rest.practiceShots;q.click('fire-button');
-    assert.equal(q.inspect().practiceShots,shotCount);
+    const hp=craft.hp,shotCount=rest.practiceShots;
+    until(q,x=>x.elapsed>=x.arcadeRun.turretReadyAt);
+    q.click('fire-button');assert.equal(q.inspect().practiceShots,shotCount+2);
+    q.click('fire-button');assert.equal(q.inspect().practiceShots,shotCount+2,'rest does not bypass cooldown');
+    assert.equal(q.inspect().vanduls.length,0);
     until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===i+2);
     assert.equal(craft.hp,hp,'new waves do not refill the corvette');
    }else{
@@ -260,7 +263,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   }
   if(i===1||i===arcadeWaves.length-1){
    assert.equal(arcadeRun.phase,'rest');
-   assert.ok(arcadeRun.until>6,'each stage has a quiet autopilot break');
+   assert.ok(arcadeRun.until>6,'each stage has a quiet manual break');
    assert.equal(q.inspect().vanduls.length,0);
    const scroll=arcadeRun.scroll;
    const text=i===1?/dead ahead/:/Take the gaps/;
@@ -615,4 +618,68 @@ test('a narrow portrait Wave 5 naturally presents all hostiles to the two forwar
  assert.equal(admitted.size,4);
  assert.ok([...admitted].every(([slot,v])=>v.hp<=0||seen.has(slot)),JSON.stringify({seen:[...seen],enemies:[...admitted].map(([slot,v])=>[slot,v.hp,Math.round(v.x),Math.round(v.y)])}));
  assert.ok(hi-lo>115,'the new camera follows both ends of the slow side-to-side pass');
+});
+
+test('Arcade Resolute keeps its layered shield and hull separate; crew activates Astral on a real break',()=>{
+ const q=setup({fieldSeed:499,initialHe3:null});
+ q.menuAction('arcade');
+ for(let wave=1;wave<=3;wave++){
+  until(q,x=>x.duelWave===wave&&x.vanduls.length&&x.arcadeRun.phase==='combat');
+  while(q.inspect().arcadeRun.phase==='combat'){
+   const s=until(q,x=>x.arcadeRun.phase!=='combat'||x.vanduls.some(v=>v.hp>0));
+   if(s.arcadeRun.phase==='combat')shoot(q,s.vanduls.find(v=>v.hp>0));
+  }
+ }
+ const ready=until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===4&&x.vanduls.length);
+ const c=ready.arcadeRun.rescue.craft,enemy=ready.vanduls[0],hull=c.hp;
+ assert.equal(c.reactiveShield.shield,75);assert.equal(c.shieldMax,200);assert.equal(c.shield,0);
+ assert.equal(c.aegis,undefined);assert.equal(c.activeShield.spec.name,'Astral Shield');
+ const rx=ready.shipDefinitions.get('resolute').frame[0]*.64+42;
+ const bolt=(edge,damage)=>{
+  const round={x:c.x+edge+7,y:c.y,vx:-800,vy:0,a:Math.PI,aim:Math.PI,damage,life:2,kind:'energy',owner:enemy};
+  q.inspect().vandulLasers.push(round);q.step(2);return round;
+ };
+ bolt(rx,6);assert.equal(c.reactiveShield.shield,69);assert.equal(c.hp,hull);
+ assert.ok(c.reactiveShield.shieldRipples.length);
+ q.step(132);assert.equal(c.reactiveShield.shield,71,'shared reactive recovery adds two every two seconds');
+ c.reactiveShield.shield=7;const fuel=c.power.he3;
+ bolt(rx,7);assert.equal(c.reactiveShield.shield,0);assert.equal(c.shield,200);
+ assert.ok(c.power.he3<=fuel-49,'Astral activation is powered');
+ q.mockRandom(0);
+ bolt(rx*1.22,8);assert.equal(c.shield,192);
+ assert.ok(q.inspect().shots.some(s=>s.astralReflected&&s.damage===1&&s.owner===c&&s.vx>0));
+ assert.equal(c.hp,hull);
+});
+
+test('rescue attackers stay off the hull and alternate riders; countdown leaves fighter hands-on',()=>{
+ const q=setup({fieldSeed:238,initialHe3:null,canvasBox:{width:390,height:450,left:0,top:0}});
+ q.menuAction('arcade');
+ for(let wave=1;wave<=3;wave++){
+  until(q,x=>x.duelWave===wave&&x.vanduls.length&&x.arcadeRun.phase==='combat');
+  while(q.inspect().arcadeRun.phase==='combat'){
+   const s=until(q,x=>x.arcadeRun.phase!=='combat'||x.vanduls.some(v=>v.hp>0));
+   if(s.arcadeRun.phase==='combat')shoot(q,s.vanduls.find(v=>v.hp>0));
+  }
+  if(wave===2){
+   const s=until(q,x=>x.arcadeRun.phase==='rest'),px=s.p.x,shots=s.practiceShots;
+   q.step(32);q.key('keydown','KeyD');q.click('fire-button');q.step(34);q.key('keyup','KeyD');
+   assert.equal(s.arcadeRun.phase,'rest');assert.equal(q.inspect().vanduls.length,0);
+   assert.ok(s.p.x-px>15);assert.ok(q.inspect().practiceShots>shots);
+  }
+ }
+ const s=until(q,x=>x.duelWave===4&&x.arcadeRun.phase==='combat'&&x.vanduls.length),c=s.arcadeRun.rescue.craft,p=s.p;
+ const [w,l]=s.shipDefinitions.get('resolute').frame;
+ let closest=Infinity;const targets=new Set(),observed=new Set();
+ for(let frame=0;frame<1280&&q.inspect().state==='play';frame++){
+  for(const foe of q.inspect().vanduls){
+   if(foe.arcadeEntry)continue;
+   observed.add(foe.slot);
+   closest=Math.min(closest,Math.hypot((foe.x-c.x)/(w*.5+foe.r+18),(foe.y-c.y)/(l*.5+foe.r+20)));
+   if(foe.attackTarget)targets.add(foe.attackTarget);
+  }
+  p.hp=p.maxHp;q.step();
+ }
+ assert.ok(observed.size>=3,'the three rescue enemies entered without moving fixtures');
+ assert.ok(closest>=1,'fighters kept room beyond the hull; minimum normalized clearance '+closest);
+ assert.ok(targets.has(c)&&targets.has(p),'attack windows consider both Resolute and Rider');
 });

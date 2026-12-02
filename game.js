@@ -63,7 +63,8 @@ const arcadeTiltPanel=document.getElementById('arcade-tilt-panel'),
  arcadeTiltToggle=document.getElementById('arcade-tilt-toggle'),
  arcadeTiltCenter=document.getElementById('arcade-tilt-center'),
  arcadeTiltStatus=document.getElementById('arcade-tilt-status');
-const arcadeTilt={enabled:false,request:0,center:null,sample:null,timer:null};
+const arcadeTilt={enabled:false,request:0,center:null,sample:null,timer:null,axes:[0,0],captureOnClose:false};
+const arcadeTiltMaxAge=350,arcadeTiltEngage=4.5,arcadeTiltRelease=3;
 const arcadeTiltIdle='Hold the phone where you want neutral, then turn on tilt.';
 const arcadeTiltUnavailable='No motion data. Use touch controls or try enabling tilt again.';
 function arcadeTiltMessage(message){
@@ -75,12 +76,12 @@ function arcadeTiltMessage(message){
  if(arcadeTiltCenter)arcadeTiltCenter.disabled=!arcadeTilt.center;
 }
 function clearArcadeTiltSample(){
- arcadeTilt.sample=null;
+ arcadeTilt.sample=null;arcadeTilt.axes=[0,0];
 }
 function stopArcadeTilt(message=arcadeTiltIdle){
  ++arcadeTilt.request;
  window.clearTimeout(arcadeTilt.timer);arcadeTilt.timer=null;
- arcadeTilt.enabled=false;arcadeTilt.center=null;clearArcadeTiltSample();
+ arcadeTilt.enabled=false;arcadeTilt.center=null;arcadeTilt.captureOnClose=false;clearArcadeTiltSample();
  window.removeEventListener?.('deviceorientation',readArcadeTilt);
  if(arcadeTiltToggle)arcadeTiltToggle.disabled=false;
  arcadeTiltMessage(message);
@@ -89,13 +90,32 @@ function arcadeTiltAngle(){
  const angle=window.screen?.orientation?.angle??window.orientation??0;
  return (angle%360+360)%360;
 }
-function readArcadeTilt({beta,gamma}){
+// Device orientation uses intrinsic Z-X'-Y" angles. Compare attitudes in the
+// neutral phone's own frame so an Euler wrap near upright cannot peg thrust.
+function arcadeTiltAttitude(alpha,beta,gamma){
+ const k=Math.PI/360, z=(Number.isFinite(alpha)?alpha:0)*k,x=beta*k,y=gamma*k;
+ const [cz,sz,cx,sx,cy,sy]=[Math.cos(z),Math.sin(z),Math.cos(x),Math.sin(x),Math.cos(y),Math.sin(y)];
+ return [cz*cx*cy-sz*sx*sy,cz*sx*cy-sz*cx*sy,cz*cx*sy+sz*sx*cy,sz*cx*cy+cz*sx*sy];
+}
+function arcadeTiltRelative(center,sample){
+ const [w,x,y,z]=center.attitude,[v,a,b,c]=sample.attitude;
+ const qw=w*v+x*a+y*b+z*c;
+ const qx=w*a-x*v-y*c+z*b,qy=w*b+x*c-y*v-z*a,qz=w*c-x*b+y*a-z*v;
+ const size=Math.hypot(qx,qy,qz);
+ if(size<1e-8)return [0,0];
+ const factor=2*Math.atan2(size,Math.abs(qw))*180/Math.PI/size*(qw<0?-1:1);
+ return [qy*factor,qx*factor];
+}
+function arcadeTiltFresh(sample){
+ return !!sample&&sample.angle===arcadeTiltAngle()&&audioClock()-sample.at<=arcadeTiltMaxAge;
+}
+function readArcadeTilt({alpha,beta,gamma}){
  if(!arcadeTilt.enabled||!arcadeRun||document.hidden)return;
  if(!Number.isFinite(beta)||!Number.isFinite(gamma)){clearArcadeTiltSample();return;}
- const sample={beta,gamma,angle:arcadeTiltAngle()};
+ const sample={attitude:arcadeTiltAttitude(alpha,beta,gamma),angle:arcadeTiltAngle(),at:audioClock()};
  arcadeTilt.sample=sample;
  if(!arcadeTilt.center||arcadeTilt.center.angle!==sample.angle){
-  arcadeTilt.center=sample;
+  arcadeTilt.center=sample;arcadeTilt.axes=[0,0];
   window.clearTimeout(arcadeTilt.timer);arcadeTilt.timer=null;
   arcadeTiltMessage('Tilt on · Tap Recenter to reset neutral.');
  }
@@ -120,7 +140,7 @@ arcadeTiltToggle?.addEventListener('click',async event=>{
  }
  if(request!==arcadeTilt.request||!arcadeRun)return;
  arcadeTiltToggle.disabled=false;
- arcadeTilt.enabled=true;
+ arcadeTilt.enabled=true;arcadeTilt.captureOnClose=!!arenaSettings?.open;
  arcadeTiltMessage('Hold the phone still to set neutral…');
  window.addEventListener('deviceorientation',readArcadeTilt);
  arcadeTilt.timer=window.setTimeout(()=>{
@@ -129,21 +149,28 @@ arcadeTiltToggle?.addEventListener('click',async event=>{
 });
 arcadeTiltCenter?.addEventListener('click',event=>{
  if(!event.isTrusted||!arcadeRun||!arcadeTilt.enabled)return;
- arcadeTilt.center=arcadeTilt.sample;
+ arcadeTilt.center=arcadeTiltFresh(arcadeTilt.sample)?arcadeTilt.sample:null;
+ arcadeTilt.axes=[0,0];arcadeTilt.captureOnClose=!!arenaSettings?.open;
  arcadeTiltMessage(arcadeTilt.center?'Neutral reset.':'Hold the phone still to set neutral…');
 });
-window.addEventListener('orientationchange',clearArcadeTiltSample);
-window.screen?.orientation?.addEventListener?.('change',clearArcadeTiltSample);
+arenaSettings?.addEventListener('toggle',()=>{
+ arcadeTilt.axes=[0,0];
+ if(arenaSettings.open||!arcadeTilt.enabled||!arcadeTilt.captureOnClose)return;
+ arcadeTilt.captureOnClose=false;
+ arcadeTilt.center=arcadeTiltFresh(arcadeTilt.sample)?arcadeTilt.sample:null;
+ arcadeTiltMessage(arcadeTilt.center?'Tilt on · Tap Recenter to reset neutral.':'Hold the phone still to set neutral…');
+});
+function rotateArcadeTilt(){clearArcadeTiltSample();if(arcadeTilt.enabled)arcadeTilt.center=null;}
+window.addEventListener('orientationchange',rotateArcadeTilt);
+window.screen?.orientation?.addEventListener?.('change',rotateArcadeTilt);
 function arcadeTiltInput(){
  const {enabled,center,sample}=arcadeTilt;
  if(!arcadeRun||!enabled||!center||!sample||state!=='play'||document.hidden||
     arenaSettings?.open||playerIngress||arcadeCruising()||arcadeTurretActive()||
-    sample.angle!==arcadeTiltAngle()||center.angle!==sample.angle)return [0,0];
- const x=sample.gamma-center.gamma;
- const y=(sample.beta-center.beta+540)%360-180;
- const a=sample.angle*Math.PI/180;
- const binary=value=>Math.abs(value)>=3?Math.sign(value):0;
- return [binary(x*Math.cos(a)+y*Math.sin(a)),binary(y*Math.cos(a)-x*Math.sin(a))];
+    !arcadeTiltFresh(sample)||center.angle!==sample.angle)return arcadeTilt.axes=[0,0];
+ const [x,y]=arcadeTiltRelative(center,sample),a=sample.angle*Math.PI/180;
+ const binary=(value,previous)=>Math.abs(value)>=(Math.sign(value)===previous?arcadeTiltRelease:arcadeTiltEngage)?Math.sign(value):0;
+ return arcadeTilt.axes=[binary(x*Math.cos(a)+y*Math.sin(a),arcadeTilt.axes[0]),binary(y*Math.cos(a)-x*Math.sin(a),arcadeTilt.axes[1])];
 }
 const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockAction=document.getElementById('arcade-dock-action'),arcadeTurretSwitch=document.getElementById('arcade-turret-switch');
 const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout=document.getElementById('vandul-duel-readout'),asteroidSwitch=document.getElementById('asteroid-cover-on');
@@ -6892,7 +6919,7 @@ function updateDuelCountdown(){
     arcadeCruising()?'AUTOPILOT · '+(arcadeRun.phase==='warmup'?'Scouting':'Clear flight')+' · Stage '+(arcadeRun.restStage??1)+' in '+Math.ceil(arcadeRun.until)+'s':
     label+(arcadeTurretActive()?' · ':' · MANUAL FLIGHT · ')+
     (combat?(arcadeRun.defence?(arcadeTurretActive()?'Your turret · ':'Protect the Resolute · '):arcadeRun.rescue?'Help the Resolute · ':'')+'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
-     'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s')+
+     (arcadeRun.phase==='approach'&&n===1?'QUICK TILT TEST · First enemy in ':'Alien Swarm ahead · ')+Math.ceil(arcadeRun.until)+'s')+
     (elapsed<(arcadeRun.repairUntil??0)?' · Hull restored':'');
    if(duelCountdownBadge.textContent!==copy)duelCountdownBadge.textContent=copy;
   }
@@ -7726,7 +7753,7 @@ function advanceArcade(dt){
    delete run.restStage;
    if(rest===3){run.phase='gaps';run.gapIndex=0;run.gapPlan=makeArcadeGapPlan();for(const rock of asteroids)rock.arcadeRetiring=true;startArcadeGap(run);}
    else{
-    Object.assign(run,{phase:'approach',until:arcadeWaves[run.nextWave-1].lead});
+    Object.assign(run,{phase:'approach',until:run.phase==='warmup'?20:arcadeWaves[run.nextWave-1].lead});
     if(rest===2)addArcadeSideCover();
    }
    clearInput();endWingRadio();syncArrivalControls();liveFocus();

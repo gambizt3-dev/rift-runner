@@ -32,10 +32,10 @@ test('Arcade tilt is opt-in, binary on both axes, and leaves aim and shooting al
  await q.click(toggle);q.orientation(20,5);
  assert.match(q.el[status].textContent,/Tilt on/);
  [x,y]=movement(q,18,7,[-30,0]);assert.ok(x<0&&x>-30);near(y,0);
- const softly=movement(q,16,9),strongly=movement(q,-40,45);
+ const softly=movement(q,14,11),strongly=movement(q,-40,45);
  near(softly[0],strongly[0]);near(softly[1],strongly[1]);
  assert.ok(softly[0]>0&&softly[1]<0);
- [x,y]=movement(q,24,1);assert.ok(x<0&&y>0);
+ [x,y]=movement(q,26,-1);assert.ok(x<0&&y>0);
  [x,y]=movement(q,27,5,[0,-90]);assert.ok(y>-90,'reverse counters existing forward velocity');
  q.orientation(20,25);
  const p=q.inspect().p,aim=p.aim,before=q.inspect().practiceShots;
@@ -52,13 +52,13 @@ test('landscape axes and recenter follow the current grip; no stored tilt after 
  await launch(q);handoff(q);
  await q.click(toggle);q.orientation(20,4);
  q.rotateScreen(90);q.orientation(22,7);
- let [x,y]=movement(q,26,11);assert.ok(x>0&&y<0);
+ let [x,y]=movement(q,29,14);assert.ok(x>0&&y<0);
  q.click(center);
- [x,y]=movement(q,26,11);near(x,0);near(y,0);
+ [x,y]=movement(q,29,14);near(x,0);near(y,0);
  q.rotateScreen(270);q.orientation(-175,-7);
- [x,y]=movement(q,179,-11);assert.ok(x>0&&y<0);
+ [x,y]=movement(q,177,-15);assert.ok(x>0&&y<0);
  q.el['arena-settings'].open=true;
- [x,y]=movement(q,179,-11);near(x,0);near(y,0);
+ [x,y]=movement(q,177,-15);near(x,0);near(y,0);
  q.el['arena-settings'].open=false;
  q.click('return-main-menu');
  assert.equal(q.el[panel].hidden,true);
@@ -98,4 +98,34 @@ test('permission reply after exit cannot activate a new run; autopilot and pause
  const [side]=movement(q,20,20);assert.ok(side>0);
  q.key('keydown','KeyP');q.orientation(20,-30);
  const px=p.x,py=p.y;q.step(20);near(p.x,px);near(p.y,py);
+});
+
+test('returning within neutral cuts thrust; stale samples never hold it on',async()=>{
+ const q=setup({motionSensor:{},fieldSeed:41,initialHe3:null});
+ await launch(q);handoff(q);await q.click(toggle);q.orientation(82,0);
+ const p=q.inspect().p;
+ const active=movement(q,73,0);assert.ok(active[1]<0);assert.equal(p.mainThrustActive,true);
+ movement(q,80,0,[0,-40]);assert.equal(p.mainThrustActive,false,'neutral releases engine without killing momentum');
+ assert.ok(p.vy<0,'ship keeps coasting');
+ movement(q,72,0,[0,-40]);assert.equal(p.mainThrustActive,true);
+ q.advanceTimers(400);q.step(2);assert.equal(p.mainThrustActive,false,'no sample means no thrust');
+ assert.ok(p.vy<0);
+ q.key('keydown','ShiftLeft');q.step(2);assert.equal(p.mainThrustActive,true,'manual thrust still works');
+ q.key('keyup','ShiftLeft');
+});
+test('equivalent near-upright Euler readings cannot latch thrust; closing settings finalizes grip',async()=>{
+ const q=setup({motionSensor:{},fieldSeed:41,initialHe3:null});
+ await launch(q);handoff(q);
+ q.el['arena-settings'].open=true;
+ await q.click(toggle);q.orientation(65,0,0);
+ q.orientation(88,0,0);
+ q.el['arena-settings'].open=false;q.el['arena-settings'].handlers.toggle();
+ let [,y]=movement(q,88,0);near(y,0);
+ const p=q.inspect().p;
+ q.orientation(92,0,0);q.step(2);assert.equal(p.mainThrustActive,false,'four degrees is still below engagement');
+ q.orientation(96,0,0);q.step(2);assert.ok(p.vy>0,'backward tilt gives counter-thrust through upright');
+ q.orientation(89,0,0);q.step(2);assert.equal(p.mainThrustActive,false);
+ q.orientation(89,90,0);q.click(center);
+ q.orientation(91,-90,180);q.step(2);
+ assert.equal(p.mainThrustActive,false,'the same grip represented across the Euler boundary is still neutral');
 });

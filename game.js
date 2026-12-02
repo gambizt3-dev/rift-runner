@@ -6823,6 +6823,7 @@ function updateDuelCountdown(){
     arcadeRun.phase==='launch-out'?'AUTOPILOT · LAUNCHING FROM RESOLUTE':
     arcadeRun.phase==='victory-cruise'?'AUTOPILOT · SECTOR CLEAR · EXITING COMBAT AREA':
     arcadeCruising()?(arcadeLocksFlight()?'AUTOPILOT':'MANUAL FLIGHT')+' · '+(arcadeRun.phase==='warmup'?'Scouting':'Clear flight')+' · Stage '+(arcadeRun.restStage??1)+' in '+Math.ceil(arcadeRun.until)+'s':
+    (arcadeRun.phase==='approach'&&n===1)?'TEST FLIGHT · First enemy in '+Math.ceil(arcadeRun.until)+'s'+(elapsed<(arcadeRun.repairUntil??0)?' · Hull restored':''):
     label+(arcadeTurretActive()?' · ':' · MANUAL FLIGHT · ')+
     (combat?(arcadeRun.defence?(arcadeTurretActive()?'Your turret · ':'Protect the Resolute · '):arcadeRun.rescue?'Help the Resolute · ':'')+'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
      'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s')+
@@ -7026,13 +7027,14 @@ function menu(title,copy,action,label,kicker){
  if(playerLoss&&action!=='loss-return')return;
  overlay.hidden=false;overlay.innerHTML='<p class="rift-kicker">'+kicker+'</p><h2>'+title+'</h2><p>'+copy+'</p>'+button(label,action,action==='start'?'start':'');
 }
-function clearInput({resetBurstCooldown=false,preserveDockVoice=false}={}){
+function clearInput({resetBurstCooldown=false,preserveDockVoice=false,preserveWeapons=false}={}){
  surgeTap=null;surgeUntil=0;surgeLowUntil=0;
  if(!preserveDockVoice){dropLandingRequest();stopDockVoice();if(capitalShip)capitalShip.commsUntil=0;if(dockingComms)dockingComms.hidden=true;}
- stopBallisticHold();stopFirePointer();stopNativePreview();cancelEngineTest();stopThruster();stopProjectileVoices();
+ if(!preserveWeapons){stopBallisticHold();stopFirePointer();stopProjectileVoices();}
+ stopNativePreview();cancelEngineTest();stopThruster();
  if(p){p.dockQueuedUntil=0;p.gimbalTarget=undefined;p.gimbalPoint=null;}
  // Interrupt a volley without waiving its recovery; only a field reset starts fresh.
- lastGunTap=null;cancelFireBurst(resetBurstCooldown);
+ if(!preserveWeapons){lastGunTap=null;cancelFireBurst(resetBurstCooldown);}
  const release=[[movePad,movePtr?.id],[movePad,thrustPtr?.id],[aimPad,aimPtr?.id]];
  keys.clear();movePtr=null;thrustPtr=null;moveKey=null;movePulse=null;aimPtr=null;autoLock=null;
  testThrustHeld=0;testThrustLatched=false;
@@ -7119,14 +7121,14 @@ function enterMainMenu(abandonQuest=false,storedLoaner=false){
 function syncArrivalControls(){
  refreshSoundActivation?.();
  syncPauseControl();
- const locked=!!playerIngress||arcadeLocksFlight();
+ const locked=!!playerIngress||arcadeLocksFlight(),openingWeapons=arcadeOpeningWeapons();
  if(arenaSettings){
   arenaSettings.inert=false;
  }
  if(resetFieldButton)resetFieldButton.disabled=locked||!!flightMode.supplyRun||!!privateCrossRun;
- if(arrivalDeck)arrivalDeck.inert=locked||capitalLocked();
- if(arrivalRack)arrivalRack.inert=locked||capitalLocked();
- if(movePad)movePad.inert=arcadeTurretActive();
+ if(arrivalDeck)arrivalDeck.inert=(locked&&!openingWeapons)||capitalLocked();
+ if(arrivalRack)arrivalRack.inert=(locked&&!openingWeapons)||capitalLocked();
+ if(aimPad)aimPad.inert=openingWeapons;
  syncWingmanCommands();updateCapitalHud();updateEscortHud();updateWingRadio();arcadeTurretHud();
 }
 const characterGenerationKey='rift-runner.character-generation.v1';
@@ -7134,7 +7136,7 @@ const characterGenerationKey='rift-runner.character-generation.v1';
 // fitted player, flight controls, physics, and weapons through start().
 const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits:false,quest:null,allies:'none'});
 const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
-const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4,arcadeWaveBreak=30;
+const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4,arcadeWaveBreak=30,arcadeTestFlight=20;
 function arcadeWaveBreakLeft(run=arcadeRun){return Math.max(0,(run?.waveReadyAt??0)-elapsed);}
 function beginArcadeWaveBreak(run){run.waveReadyAt=elapsed+arcadeWaveBreak;}
 function armArcadeRadio(cues){
@@ -7177,6 +7179,9 @@ function arcadeWaveLabel(number){
 }
 function arcadeManualCountdown(){return ['rest','rescue-rest','rescue-reveal','fifth-rest','dock-ready'].includes(arcadeRun?.phase);}
 function arcadeLocksFlight(){return arcadeCruising()&&!arcadeManualCountdown();}
+// The opening radio stays on autopilot, but Rider can ready or fire the fitted guns.
+function arcadeOpeningWeapons(){return arcadeRun?.phase==='warmup'&&!playerIngress;}
+function arcadeLocksWeapons(){return arcadeLocksFlight()&&!arcadeOpeningWeapons();}
 function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-transit','rescue-reveal','belt-transit','fifth-rest','dock-ready','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
 const arcadeRescueRadio=[
  {speaker:'rook',start:.45,fade:4.45,end:4.75,text:'Rook: Mayday, this is Resolute. Three hostiles inbound. We have no fighter cover.'},
@@ -7264,7 +7269,7 @@ function startArcadeDefence(){
 function arcadeTurretHud(){
  const active=arcadeTurretActive();
  if(arenaScreen){if(active)arenaScreen.dataset.arcadeTurret='true';else delete arenaScreen.dataset.arcadeTurret;}
- if(movePad)movePad.inert=active;
+ if(movePad)movePad.inert=active||arcadeOpeningWeapons();
  if(arcadeTurretSwitch){
   arcadeTurretSwitch.hidden=!active;
   if(active)arcadeTurretSwitch.textContent=arcadeRun.turretMount===1?'Switch to left turret':'Switch to right turret';
@@ -7367,8 +7372,13 @@ function flyArcadeCruise(dt){
  p.vx*=1-blend;p.vy+=( -speed-p.vy)*blend;
  p.x+=p.vx*dt;p.y=Math.max(arena.top+p.r+arcadePilotNorthBuffer,p.y+p.vy*dt);wall(p);
  p.mainThrustActive=true;arcadeRun.scroll+=speed*dt;
- for(const rock of asteroids)advanceArcadeRock(rock,arcadeScroll*dt,dt);
+ const openingWeapons=arcadeOpeningWeapons();
+ for(const rock of asteroids){
+  if(openingWeapons){rock.prevX=rock.x;rock.prevY=rock.y;rock.hitGlow=Math.max(0,rock.hitGlow-dt);}
+  advanceArcadeRock(rock,arcadeScroll*dt,dt);
+ }
  retireArcadeRocks();
+ if(openingWeapons)sweepProjectiles(dt,asteroids,asteroids);
  simulateFlightPower(dt,false);beginShieldPower();endShieldPower(dt);advanceShieldClock(dt);showFlightPower();updateHud();
 }
 const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeHullMultiplier=1.5;
@@ -7645,15 +7655,15 @@ function advanceArcade(dt){
     duelWave=run.nextWave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;
     run.phase='combat';entrySpacing=0;clearInput();endWingRadio();syncArrivalControls();liveFocus();updateDuelCountdown();return;
    }
-   const rest=run.restStage;
+   const rest=run.restStage,openingWeapons=arcadeOpeningWeapons();
    if(rest===3&&arcadeWaveBreakLeft(run)>1e-8){run.until=arcadeWaveBreakLeft(run);return;}
    delete run.restStage;
    if(rest===3){run.phase='gaps';run.gapIndex=0;run.gapPlan=makeArcadeGapPlan();for(const rock of asteroids)rock.arcadeRetiring=true;startArcadeGap(run);}
    else{
-    Object.assign(run,{phase:'approach',until:arcadeWaves[run.nextWave-1].lead});
+    Object.assign(run,{phase:'approach',until:openingWeapons?arcadeTestFlight:arcadeWaves[run.nextWave-1].lead});
     if(rest===2)addArcadeSideCover();
    }
-   clearInput();endWingRadio();syncArrivalControls();liveFocus();
+   clearInput({preserveWeapons:openingWeapons});endWingRadio();syncArrivalControls();liveFocus();
   }
   updateDuelCountdown();return;
  }
@@ -10512,7 +10522,7 @@ function cancelFireBurst(reset=false){
 }
 function pressFire(kind,id=null){
  if(arcadeTurretActive()){fireArcadeTurret();return;}
- if(arcadeLocksFlight()||flightMode.simWatch)return;
+ if(arcadeLocksWeapons()||flightMode.simWatch)return;
  if(onlineBattle){if(p.hp>0)onlineTap=true;return;}
  if(scaleFlyWeaponsLocked()||fighterBattle&&(fighterBattle.result||fighterBattle.phase!=='combat'))return;
  if(state!=='play'||capitalLocked()||document.hidden||fireBurst||burstCooldown>0)return;
@@ -10739,7 +10749,7 @@ function queuePlayerProjectile(shot){
 }
 function fireShot(angle=null,heading=null,burst=false,pairSpread=0,pairPoint=p.gimbalPoint){
  if(arcadeTurretActive())return false;
- if(arcadeLocksFlight()||sereinCinema()||missionBorderOn()||onlineBattle||scaleFlyWeaponsLocked()||fighterBattle&&(fighterBattle.result||fighterBattle.phase!=='combat'||p.y>fighterCrossLayout().south))return false;
+ if(arcadeLocksWeapons()||sereinCinema()||missionBorderOn()||onlineBattle||scaleFlyWeaponsLocked()||fighterBattle&&(fighterBattle.result||fighterBattle.phase!=='combat'||p.y>fighterCrossLayout().south))return false;
  if(state!=='play'||capitalLocked()||document.hidden)return;
  const weapon=fighterLoadout.weapon,gun=mountedGun();
  if(!gun||!spendShotHe3(volleyHe3(gun)))return false;

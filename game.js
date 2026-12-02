@@ -59,6 +59,92 @@ const dockPortrait=document.getElementById('dockmaster-portrait'),dockSurprisedP
 const escortHud=document.getElementById('escort-hud'),escortAction=document.getElementById('escort-action'),escortStatus=document.getElementById('escort-status');
 const redGrinStageReadout=document.getElementById('red-grin-stage-readout');
 let arcadeRun=null;
+const arcadeTiltPanel=document.getElementById('arcade-tilt-panel'),
+ arcadeTiltToggle=document.getElementById('arcade-tilt-toggle'),
+ arcadeTiltCenter=document.getElementById('arcade-tilt-center'),
+ arcadeTiltStatus=document.getElementById('arcade-tilt-status');
+const arcadeTilt={enabled:false,request:0,center:null,sample:null,timer:null};
+const arcadeTiltIdle='Hold the phone where you want neutral, then turn on tilt.';
+const arcadeTiltUnavailable='No motion data. Use touch controls or try enabling tilt again.';
+function arcadeTiltMessage(message){
+ if(arcadeTiltStatus)arcadeTiltStatus.textContent=message;
+ if(arcadeTiltToggle){
+  arcadeTiltToggle.textContent=arcadeTilt.enabled?'Turn tilt off':'Turn tilt on';
+  arcadeTiltToggle.setAttribute('aria-pressed',String(arcadeTilt.enabled));
+ }
+ if(arcadeTiltCenter)arcadeTiltCenter.disabled=!arcadeTilt.center;
+}
+function clearArcadeTiltSample(){
+ arcadeTilt.sample=null;
+}
+function stopArcadeTilt(message=arcadeTiltIdle){
+ ++arcadeTilt.request;
+ window.clearTimeout(arcadeTilt.timer);arcadeTilt.timer=null;
+ arcadeTilt.enabled=false;arcadeTilt.center=null;clearArcadeTiltSample();
+ window.removeEventListener?.('deviceorientation',readArcadeTilt);
+ if(arcadeTiltToggle)arcadeTiltToggle.disabled=false;
+ arcadeTiltMessage(message);
+}
+function arcadeTiltAngle(){
+ const angle=window.screen?.orientation?.angle??window.orientation??0;
+ return (angle%360+360)%360;
+}
+function readArcadeTilt({beta,gamma}){
+ if(!arcadeTilt.enabled||!arcadeRun||document.hidden)return;
+ if(!Number.isFinite(beta)||!Number.isFinite(gamma)){clearArcadeTiltSample();return;}
+ const sample={beta,gamma,angle:arcadeTiltAngle()};
+ arcadeTilt.sample=sample;
+ if(!arcadeTilt.center||arcadeTilt.center.angle!==sample.angle){
+  arcadeTilt.center=sample;
+  window.clearTimeout(arcadeTilt.timer);arcadeTilt.timer=null;
+  arcadeTiltMessage('Tilt on · Tap Recenter to reset neutral.');
+ }
+}
+arcadeTiltToggle?.addEventListener('click',async event=>{
+ if(!event.isTrusted||!arcadeRun)return;
+ if(arcadeTilt.enabled){stopArcadeTilt();return;}
+ const sensor=window.DeviceOrientationEvent;
+ if(!sensor||window.isSecureContext===false){stopArcadeTilt(arcadeTiltUnavailable);return;}
+ const request=++arcadeTilt.request;
+ arcadeTiltToggle.disabled=true;
+ arcadeTiltMessage('Waiting for motion permission…');
+ try{
+  // The permission call must run inside this trusted tap (before awaiting).
+  if(typeof sensor.requestPermission==='function'&&await sensor.requestPermission()!=='granted'){
+   if(request===arcadeTilt.request)stopArcadeTilt('Motion permission denied. Touch controls still work.');
+   return;
+  }
+ }catch{
+  if(request===arcadeTilt.request)stopArcadeTilt('Could not enable motion. Touch controls still work.');
+  return;
+ }
+ if(request!==arcadeTilt.request||!arcadeRun)return;
+ arcadeTiltToggle.disabled=false;
+ arcadeTilt.enabled=true;
+ arcadeTiltMessage('Hold the phone still to set neutral…');
+ window.addEventListener('deviceorientation',readArcadeTilt);
+ arcadeTilt.timer=window.setTimeout(()=>{
+  if(request===arcadeTilt.request&&!arcadeTilt.center)stopArcadeTilt(arcadeTiltUnavailable);
+ },1800);
+});
+arcadeTiltCenter?.addEventListener('click',event=>{
+ if(!event.isTrusted||!arcadeRun||!arcadeTilt.enabled)return;
+ arcadeTilt.center=arcadeTilt.sample;
+ arcadeTiltMessage(arcadeTilt.center?'Neutral reset.':'Hold the phone still to set neutral…');
+});
+window.addEventListener('orientationchange',clearArcadeTiltSample);
+window.screen?.orientation?.addEventListener?.('change',clearArcadeTiltSample);
+function arcadeTiltInput(){
+ const {enabled,center,sample}=arcadeTilt;
+ if(!arcadeRun||!enabled||!center||!sample||state!=='play'||document.hidden||
+    arenaSettings?.open||playerIngress||arcadeCruising()||arcadeTurretActive()||
+    sample.angle!==arcadeTiltAngle()||center.angle!==sample.angle)return [0,0];
+ const x=sample.gamma-center.gamma;
+ const y=(sample.beta-center.beta+540)%360-180;
+ const a=sample.angle*Math.PI/180;
+ const binary=value=>Math.abs(value)>=3?Math.sign(value):0;
+ return [binary(x*Math.cos(a)+y*Math.sin(a)),binary(y*Math.cos(a)-x*Math.sin(a))];
+}
 const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockAction=document.getElementById('arcade-dock-action'),arcadeTurretSwitch=document.getElementById('arcade-turret-switch');
 const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout=document.getElementById('vandul-duel-readout'),asteroidSwitch=document.getElementById('asteroid-cover-on');
 const wingmanFormationButton=document.getElementById('wingman-formation');
@@ -2747,7 +2833,8 @@ function updateThruster(){
   startThruster(.08+.10*u*u);return;
  }
  const input=movePtr??moveKey;
- const directed=arcadeRun?!!arcadeStrafe():input?(input.thrust||input.x!==0||input.y!==0):has('KeyA')!==has('KeyD')||has('KeyW')!==has('KeyS');
+ const [tiltSide,tiltNose]=arcadeRun?arcadeTiltInput():[0,0];
+ const directed=arcadeRun?!!(arcadeStrafe()||tiltSide||tiltNose):input?(input.thrust||input.x!==0||input.y!==0):has('KeyA')!==has('KeyD')||has('KeyW')!==has('KeyS');
  const flight=state==='play'&&!supplyZone?.docked&&(surgeActive()||freighterBoostHeld()||(arcadeRun?holdsMainThrust():thrustPtr||shiftThrustHeld())||directed);
  if(flight){
   // The freighter's loud engine can mask the score; mix its thrust into the
@@ -7005,7 +7092,7 @@ function menu(title,copy,action,label,kicker){
  overlay.hidden=false;overlay.innerHTML='<p class="rift-kicker">'+kicker+'</p><h2>'+title+'</h2><p>'+copy+'</p>'+button(label,action,action==='start'?'start':'');
 }
 function clearInput({resetBurstCooldown=false,preserveDockVoice=false}={}){
- surgeTap=null;surgeUntil=0;surgeLowUntil=0;
+ surgeTap=null;surgeUntil=0;surgeLowUntil=0;clearArcadeTiltSample();
  if(!preserveDockVoice){dropLandingRequest();stopDockVoice();if(capitalShip)capitalShip.commsUntil=0;if(dockingComms)dockingComms.hidden=true;}
  stopBallisticHold();stopFirePointer();stopNativePreview();cancelEngineTest();stopThruster();stopProjectileVoices();
  if(p){p.dockQueuedUntil=0;p.gimbalTarget=undefined;p.gimbalPoint=null;}
@@ -7042,6 +7129,8 @@ function resetField(delayOpeningWave=false){
 function showGameScreen(active){
  refreshSoundActivation?.();
  const simWatch=active&&!!flightMode.simWatch,arcade=active&&!!arcadeRun;
+ if(arcadeTiltPanel)arcadeTiltPanel.hidden=!arcade;
+ if(!arcade&&(arcadeTilt.enabled||arcadeTiltToggle?.disabled))stopArcadeTilt();
  if(!arcade&&arenaScreen)delete arenaScreen.dataset.arcadeTurret;
  if(movePad){
   if(arcade)movePad.dataset.arcade='true';else delete movePad.dataset.arcade;
@@ -10268,7 +10357,7 @@ window.addEventListener('blur',()=>{
 document.addEventListener('visibilitychange',()=>{
  if(flightMode.scaleFly){last=0;if(document.hidden)clearInput();}
  if(document.hidden){
-  keys.delete('ShiftLeft');keys.delete('ShiftRight');resetReleasedThrust();
+  clearArcadeTiltSample();keys.delete('ShiftLeft');keys.delete('ShiftRight');resetReleasedThrust();
   if(formationStage&&formationStage!=='ready')resetHangarFormation();
   cancelBoarding();cancelCapitalHangarApproach();flushBattleDamage();parkAudio();
  }else{
@@ -10290,7 +10379,7 @@ function refreshBuildDisplays(){
 }
 window.addEventListener('storage',refreshBuildDisplays);
 window.addEventListener('rift:walletchange',refreshBuildDisplays);
-window.addEventListener('pagehide',()=>{if(onlineSession){onlineSession.close();onlineSession=null;}cancelBoarding();clearHangarMissionCall();cancelCapitalHangarApproach();flushBattleDamage();routeParked=true;endWingRadio();parkAudio();});
+window.addEventListener('pagehide',()=>{clearArcadeTiltSample();if(onlineSession){onlineSession.close();onlineSession=null;}cancelBoarding();clearHangarMissionCall();cancelCapitalHangarApproach();flushBattleDamage();routeParked=true;endWingRadio();parkAudio();});
 window.addEventListener('pageshow',event=>{if(event?.persisted&&onlineBattle&&!onlineSession){window.location?.reload?.();return;}refreshBuildDisplays();routeParked=false;if(missionDeparture||flightMode.scaleFly)last=0;enterLinkedCarrierRoute();restoreForegroundAudio();});
 function fieldPoint(e){
  const box=canvas.getBoundingClientRect();
@@ -13502,10 +13591,13 @@ function simulate(dt){
   }
  }
  if(flightMode.directorPreview&&directorFlight?.frozen)return;
- const watching=!!flightMode.simWatch,move=watching?null:liveTrim(),boosted=!watching&&!fleetReturnAuto&&(surgeActive()||freighterBoostHeld()),mainThrust=!watching&&!fleetReturnAuto&&(holdsMainThrust()||boosted);
- const strafe=arcadeRun?arcadeStrafe():0;
- const x=watching||fleetReturnAuto?0:arcadeRun?-Math.sin(p.aim)*strafe:move?.x??(Number(has('KeyD'))-Number(has('KeyA')));
- const y=watching||fleetReturnAuto?0:arcadeRun?Math.cos(p.aim)*strafe:move?.y??(Number(has('KeyS'))-Number(has('KeyW')));
+ const [tiltSide,tiltNose]=arcadeRun?arcadeTiltInput():[0,0];
+ const watching=!!flightMode.simWatch,move=watching?null:liveTrim(),boosted=!watching&&!fleetReturnAuto&&(surgeActive()||freighterBoostHeld());
+ const mainThrust=!watching&&!fleetReturnAuto&&(holdsMainThrust()||boosted||tiltNose<0);
+ // The existing buttons win on their own axis; tilt never moves the aim.
+ const strafe=arcadeRun?(arcadeStrafe()||tiltSide):0,reverse=tiltNose>0&&!mainThrust?1:0;
+ const x=watching||fleetReturnAuto?0:arcadeRun?-Math.sin(p.aim)*strafe-Math.cos(p.aim)*reverse:move?.x??(Number(has('KeyD'))-Number(has('KeyA')));
+ const y=watching||fleetReturnAuto?0:arcadeRun?Math.cos(p.aim)*strafe-Math.sin(p.aim)*reverse:move?.y??(Number(has('KeyS'))-Number(has('KeyW')));
  const manual=mainThrust||!!(x||y);
  if(manual&&capitalShip?.playerEscort)capitalShip.playerEscort=null;
  if(scaleFlyShips){stepScaleFlyHelm(dt,x,y,mainThrust);if(dt>0){stepScaleFlyGuns(scaleFlyShips,dt);stepScaleFlyLanding(scaleFlyShips,dt);stepScaleFlyLaunch(scaleFlyShips,dt);}}
@@ -15336,7 +15428,7 @@ function paintHover(ship,t){
   const {clock,duration}=missionBorderOn(),u=clock/duration;
   g.save();g.globalAlpha*=.44+.46*u*u;g.scale(1,.40+.62*u*u);paintMainExhaust(t);g.restore();
  }
- if(!stationBerthing&&!berthing&&ship===p&&ship.mainThrustActive&&(holdsMainThrust()||surgeActive()||freighterBoostHeld())&&state==='play'&&!document.hidden){
+ if(!stationBerthing&&!berthing&&ship===p&&ship.mainThrustActive&&(holdsMainThrust()||surgeActive()||freighterBoostHeld()||arcadeRun&&arcadeTiltInput()[1]<0)&&state==='play'&&!document.hidden){
   if(surgeActive()||freighterBoostHeld()){g.save();g.scale(1.22,1.22);paintMainExhaust(t);g.restore();}
   else paintMainExhaust(t);
  }

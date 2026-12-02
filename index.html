@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=arcade-resolute-cannon-2" defer></script>
+<script src="game.js?v=arcade-tilt-dev-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -909,6 +909,13 @@
  <button type="button" id="flight-view-focus" aria-pressed="false" title="Zoom in for ship detail">Focus</button>
 </div>
 
+<div id="arcade-tilt-panel" role="group" aria-label="Arcade tilt controls" hidden>
+ <div class="audio-tests">
+  <button class="sound-test" id="arcade-tilt-toggle" type="button" aria-pressed="false" aria-describedby="arcade-tilt-status">Turn tilt on</button>
+  <button class="sound-test" id="arcade-tilt-center" type="button" disabled>Recenter</button>
+ </div>
+ <div class="sound-feedback" id="arcade-tilt-status" role="status">Hold the phone where you want neutral, then turn on tilt.</div>
+</div>
 <button id="freighter-view-open" class="hangar-entry arena-menu-entry" type="button" hidden>Cockpit view</button>
 <button id="return-main-menu" class="hangar-entry arena-menu-entry" type="button" aria-label="Return to Carrier" title="End this run and return to the Carrier">Return to Carrier</button>
 <div id="flight-details" class="flight-details" role="group" aria-label="Flight details">

@@ -129,3 +129,16 @@ test('equivalent near-upright Euler readings cannot latch thrust; closing settin
  q.orientation(91,-90,180);q.step(2);
  assert.equal(p.mainThrustActive,false,'the same grip represented across the Euler boundary is still neutral');
 });
+
+test('right strafe survives a visible iPhone focus loss but background still pauses',async()=>{
+ const q=setup({motionSensor:{},fieldSeed:41,initialHe3:null});
+ await launch(q);handoff(q);
+ const {p}=q.inspect();Object.assign(p,{x:480,y:1100,aim:-Math.PI/2,vx:0,vy:0});
+ q.pointer('pointerdown',6,'move-pad',260,380,{target:q.moveButtons.e});
+ q.blur();assert.equal(q.inspect().state,'play','foreground blur does not pause a touch strafe');
+ q.step(8);assert.ok(p.vx>0,'right touch moves the fighter right');
+ q.pointer('pointerup',6,'move-pad');q.blur();assert.equal(q.inspect().state,'play','blur just after a quick tap does not pause');
+ q.hide(true);assert.equal(q.inspect().state,'pause','actual backgrounding still pauses');
+ q.hide(false);if(q.inspect().state==='pause')q.choose('resume');
+ q.key('keydown','KeyP');assert.equal(q.inspect().state,'pause','explicit pause is unchanged');
+});

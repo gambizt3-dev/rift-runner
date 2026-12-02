@@ -39,7 +39,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=arcade-tilt-dev-2" defer></script>
+<script src="game.js?v=arcade-tilt-dev-3" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -57,6 +57,7 @@
  #move-pad[data-arcade]>[data-move]:not([data-move="w"]):not([data-move="e"]){display:none}
  #move-pad[data-arcade]>[data-move="w"]{order:-1}
  #move-pad[data-arcade]>[data-move="e"]{order:1}
+ #move-pad[data-arcade],#move-pad[data-arcade]>button{touch-action:none;-webkit-touch-callout:none;user-select:none}
  @media(pointer:coarse),(hover:none){
   .flight-deck .move-side:has(>#move-pad[data-arcade])>#fire-button{height:88px;margin-block-end:7px}
  }

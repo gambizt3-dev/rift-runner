@@ -7118,7 +7118,9 @@ function menu(title,copy,action,label,kicker){
  if(playerLoss&&action!=='loss-return')return;
  overlay.hidden=false;overlay.innerHTML='<p class="rift-kicker">'+kicker+'</p><h2>'+title+'</h2><p>'+copy+'</p>'+button(label,action,action==='start'?'start':'');
 }
+let arcadeStrafeTouchAt=-Infinity;
 function clearInput({resetBurstCooldown=false,preserveDockVoice=false}={}){
+ arcadeStrafeTouchAt=-Infinity;
  surgeTap=null;surgeUntil=0;surgeLowUntil=0;clearArcadeTiltSample();
  if(!preserveDockVoice){dropLandingRequest();stopDockVoice();if(capitalShip)capitalShip.commsUntil=0;if(dockingComms)dockingComms.hidden=true;}
  stopBallisticHold();stopFirePointer();stopNativePreview();cancelEngineTest();stopThruster();stopProjectileVoices();
@@ -10375,6 +10377,9 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{
  if(hangarDialog?.open){cancelBoarding();cancelHangarPress();}
  if(galaxyOverlayActive()||cargoBayOn())return;
+ // iOS can briefly blur a visible web view during a touch interaction.
+ // A real background change still pauses through visibilitychange/pagehide.
+ if(arcadeRun&&state==='play'&&!document.hidden&&(movePtr?.touch||audioClock()-arcadeStrafeTouchAt<320))return;
  clearInput();
  // Free Fly is a no-save test. Safari can drop window focus during normal
  // touch interaction; release the controls without throwing up a pause menu.
@@ -10473,6 +10478,7 @@ if(movePad){
   if(arcadeRun&&!button)return;
   const thrust=!!button&&button===mainThrustButton;
   if(thrust?thrustPtr:movePtr)return;
+  if(arcadeRun&&!thrust&&e.pointerType==='touch')arcadeStrafeTouchAt=audioClock();
   e.preventDefault();inputSource(true);unlockAudio(undefined,e);movePulse=null;
   const press={id:e.pointerId,held:0,touch:e.pointerType==='touch',...moveValue(button)};
   if(thrust){if(!holdsPhysicalThrust())pressSurge(e,'pointer');thrustPtr=press;}else movePtr=press;
@@ -10490,6 +10496,7 @@ if(movePad){
  const endMove=(e,id=e.pointerId)=>{
   const pressed=thrustPtr?.id===id?thrustPtr:movePtr?.id===id?movePtr:null;
   if(!pressed)return;
+  if(arcadeRun&&pressed.touch&&!pressed.thrust)arcadeStrafeTouchAt=audioClock();
   if(pressed.thrust){if(!['pointerup','touchend'].includes(e.type))surgeTap=null;thrustPtr=null;resetReleasedThrust();}else movePtr=null;
   try{movePad.releasePointerCapture?.(pressed.id);}catch{}
   if((e.type==='pointerup'||e.type==='touchend')&&state==='play'){

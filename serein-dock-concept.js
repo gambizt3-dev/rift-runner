@@ -9,6 +9,40 @@ const canvas=document.querySelector('#deck'),ctx=canvas.getContext('2d'),status=
 const boundary=[[47,427],[94,325],[232,219],[346,172],[405,301],[483,366],[479,552],[443,601],[317,711],[205,809],[171,868],[150,955],[78,1028],[34,1080],[34,938],[42,797],[36,666],[41,528]];
 function inside(x,y){if(x>=223&&x<=300&&y>=174&&y<=250)return true;let yes=false;for(let i=0,j=boundary.length-1;i<boundary.length;j=i++){const [a,b]=boundary[i],[c,d]=boundary[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes;}return yes;}
 const asset=url=>{const image=new Image();image.src=url;return image;};
+// Serein's mission lighting is a render treatment, not a replacement asset.
+const cargoPropTones=new WeakMap();
+function gradeCargoProp(data){
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3])continue;
+  const r=data[i],g=data[i+1],b=data[i+2],y=.213*r+.715*g+.072*b;
+  const emitter=g>170&&b>178&&g-r>55&&b-r>61&&g>b*.71;
+  if(emitter)continue;
+  const warmWhite=y>165&&b>145&&r>=g&&g>=b&&r-b>5;
+  const ochre=!warmWhite&&r>120&&r-b>34&&g-b>23&&g>r*.48;
+  const blue=b>r+23&&b>g+10;
+  const keep=ochre?.46:blue?.38:warmWhite?.20:.57;
+  const light=ochre?y*.88:warmWhite?y*.91:blue?y*.96:y;
+  data[i]=light+(r-y)*keep-(warmWhite?5:0);
+  data[i+1]=light+(g-y)*keep+(warmWhite?1:0);
+  data[i+2]=light+(b-y)*keep+(warmWhite?7:blue?4:0);
+ }
+}
+function cargoPropImage(image){
+ if(!cargoMission||!image)return image;
+ if(cargoPropTones.has(image))return cargoPropTones.get(image);
+ const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+ if(!w||!h)return image;
+ try{
+  const plate=document.createElement('canvas');plate.width=w;plate.height=h;
+  const tone=plate.getContext('2d',{willReadFrequently:true});if(!tone)return image;
+  tone.drawImage(image,0,0);const frame=tone.getImageData(0,0,w,h);
+  gradeCargoProp(frame.data);tone.putImageData(frame,0,0);cargoPropTones.set(image,plate);
+  return plate;
+ }catch{
+  // Leave the scene playable if the browser disallows pixel reads.
+  cargoPropTones.set(image,image);return image;
+ }
+}
 const floor=asset('./serein-deck-lit-fixtures.webp'),ring=asset('./serein-ring-opening-selected.webp'),walker=asset('./mechanic-training-v3-npc16-walk.webp'),pass=asset('./mechanic-training-v3-npc16-pass-unified.webp'),idle=asset('./npc-storage-pilot-crew-aligned.webp');
 let avatarIdx=-1;try{const v=JSON.parse(localStorage.getItem('rift-runner.pilot-profile.v1'));avatarIdx=['aya','ellis','nia'].indexOf(v?.avatar);if(avatarIdx<0)avatarIdx=['npc17','npc18','npc19'].indexOf(v?.npcId);}catch{}
 const grip=asset('./serein-mechanic-grip.webp'),frontPush=asset('./serein-mechanic-front-push.webp');
@@ -344,11 +378,12 @@ function drawForkWheels(face,img,x0,y0,w,h,travel){
 }
 function drivePaint(p){
  const face=p.driveFace??2,img=forkViews[face];
- if(!img.naturalWidth){ctx.drawImage(p.image,...artRect(p));return;}
+ if(!img.naturalWidth){ctx.drawImage(cargoPropImage(p.image),...artRect(p));return;}
  const [a,b]=forkAnchor(),k=1/PLATFORM_SCALE;
  const [ox,oy,w,h]=[[-27,-59,54,88],[-58,-67,94,72],[-36,-67,94,72],[-27,-67,54,72]][face];
- ctx.drawImage(img,a+ox*k,b+oy*k,w*k,h*k);
- drawForkWheels(face,img,a+ox*k,b+oy*k,w*k,h*k,p.rollDistance??0);
+ const sceneImage=cargoPropImage(img);
+ ctx.drawImage(sceneImage,a+ox*k,b+oy*k,w*k,h*k);
+ drawForkWheels(face,sceneImage,a+ox*k,b+oy*k,w*k,h*k,p.rollDistance??0);
  localLamp(a+(ox+w*[.50,.69,.33,.50][face])*k,b+(oy+6)*k,15,'255,176,62',.52);
 }
 function beginBoard(){
@@ -535,14 +570,14 @@ function landingDeflection(t){
 }
 function paintFreighter(rect,extension=1,compression=0){
  const f=freighterLayers;
- if(!f){ctx.drawImage(props[0].image,...rect);return;}
+ if(!f){ctx.drawImage(cargoPropImage(props[0].image),...rect);return;}
  const [x,y,w,h]=rect,kx=w/f.w,ky=h/f.h;
  if(extension>0)for(const {sprite,x:sx,y:sy,sw,sh} of f.gear){
   const height=Math.max(ky,sh*extension*ky-compression);
   const visible=Math.min(sh,height/ky);
-  ctx.drawImage(sprite,0,sh-visible,sw,visible,x+sx*kx,y+sy*ky,sw*kx,height);
+  ctx.drawImage(cargoPropImage(sprite),0,sh-visible,sw,visible,x+sx*kx,y+sy*ky,sw*kx,height);
  }
- ctx.drawImage(f.body,...rect);
+ ctx.drawImage(cargoPropImage(f.body),...rect);
 }
 function paintStrutAir(t,rect){
  const age=t-strutVaporAt,f=freighterLayers;
@@ -980,7 +1015,7 @@ function paintBayDelivery(t){
  if(bare||!feed)return;
  const {prop,at}=feed,u=Math.max(0,Math.min(1,(t-at)/720)),k=u*u*(3-2*u);
  ctx.save();traceBayClip([...bayMouth.slice(0,3),[334,213],[334,278],[218,278],bayMouth[3]]);
- ctx.globalAlpha=Math.min(1,u*6);ctx.drawImage(prop.image,...artRect(prop,-26*(1-k),-42*(1-k)));ctx.restore();
+ ctx.globalAlpha=Math.min(1,u*6);ctx.drawImage(cargoPropImage(prop.image),...artRect(prop,-26*(1-k),-42*(1-k)));ctx.restore();
 }
 let stars=Array.from({length:94},(_,i)=>[((i*2017)%997)/997,((i*2879)%991)/991,(i%7+2)/18]);
 let lookX=0;
@@ -1074,8 +1109,8 @@ function paintCargoWorkLight(){
  ctx.restore();
  localLamp(469,365,22,'206,215,207',.34,.65);
 }
-// Grade only the environment. Keep the crew, cargo, and interaction overlays
-// out of the grade so their silhouettes stay readable on a small screen.
+// Grade the deck separately from props so fixtures and actor contrast remain
+// readable. Dialogue, markers, and lights do not use either texture grade.
 let cargoDeckTone=null;
 function neutralizeSereinMetal(g,w,h,color=.34){
  const frame=g.getImageData(0,0,w,h),data=frame.data;
@@ -1351,8 +1386,8 @@ function draw(t){
   if(!p){paintDockActor(moving,t);continue;}
   if(p===forklift){drivePaint(p);continue;}
   if(selected===p){ctx.strokeStyle=cargoMission?'#c4a37f':'#ffd16c';ctx.lineWidth=2;const [a,b,ew,eh]=box(p);ctx.strokeRect(a-3,b-3,ew+6,eh+6);}
-  if(loadingProp?.prop===p){const u=Math.min(1,(t-loadingProp.at)/450);ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(p.image,...artRect(p,0,16*u));ctx.restore();}else {if(p===props[0]){const impact=landingDeflection(t),rect=artRect(p,0,impact);paintFreighter(rect,1,impact);paintPropLights(p,0,impact,rect);}else{const rect=artRect(p),smoking=p===bayWorker&&workerSmoking(t)&&smokingWorker.naturalWidth,pointing=p===bayWorker&&workerPointing(t)&&pointingWorker.naturalWidth;
- if(pointing){const pw=rect[3]*pointingWorker.naturalWidth/pointingWorker.naturalHeight;ctx.drawImage(pointingWorker,p.feet[0]-pw*.345,rect[1],pw,rect[3]);}else if(smoking){paintSmokingWorker(p,rect,t);}else if(p===bayWorker&&workerBlinking(t)&&blinkWorker.naturalWidth){ctx.drawImage(blinkWorker,...rect);}else if(p===bayWorker&&workerLooksDown(t)&&southWorker.naturalWidth){ctx.drawImage(southWorker,...rect);}else if(p.flipX){ctx.save();ctx.translate(rect[0]+rect[2],rect[1]);ctx.scale(-1,1);ctx.drawImage(p.image,0,0,rect[2],rect[3]);ctx.restore();}else ctx.drawImage(p.image,...rect);paintPropLights(p);}}
+  if(loadingProp?.prop===p){const u=Math.min(1,(t-loadingProp.at)/450);ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(cargoPropImage(p.image),...artRect(p,0,16*u));ctx.restore();}else {if(p===props[0]){const impact=landingDeflection(t),rect=artRect(p,0,impact);paintFreighter(rect,1,impact);paintPropLights(p,0,impact,rect);}else{const rect=artRect(p),smoking=p===bayWorker&&workerSmoking(t)&&smokingWorker.naturalWidth,pointing=p===bayWorker&&workerPointing(t)&&pointingWorker.naturalWidth;
+ if(pointing){const pw=rect[3]*pointingWorker.naturalWidth/pointingWorker.naturalHeight;ctx.drawImage(pointingWorker,p.feet[0]-pw*.345,rect[1],pw,rect[3]);}else if(smoking){paintSmokingWorker(p,rect,t);}else if(p===bayWorker&&workerBlinking(t)&&blinkWorker.naturalWidth){ctx.drawImage(blinkWorker,...rect);}else if(p===bayWorker&&workerLooksDown(t)&&southWorker.naturalWidth){ctx.drawImage(southWorker,...rect);}else if(p.flipX){ctx.save();ctx.translate(rect[0]+rect[2],rect[1]);ctx.scale(-1,1);ctx.drawImage(p===bayWorker?p.image:cargoPropImage(p.image),0,0,rect[2],rect[3]);ctx.restore();}else ctx.drawImage(p===bayWorker?p.image:cargoPropImage(p.image),...rect);paintPropLights(p);}}
  }
  paintLaunchedShip(t);paintCargoTarget(t,true);
  if(!bare&&t-strutVaporAt<strutVaporMs)paintStrutAir(t,artRect(props[0]));

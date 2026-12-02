@@ -36,3 +36,24 @@ test('the live mission removes sweeping neon while the standalone concept keeps 
  assert.match(s,/ctx\.drawImage\(cargoDeckTone\?\?floor,0,0,W,H\);paintDeckLamps\(t\)/);
  assert.match(s,/cargoMission\?\.12:\.80\);\s*if\(!cargoMission\)paintRingPulses/);
 });
+
+test('the dock selectively grades prop copies, leaves emitters bright and preserves alpha',()=>{
+ const rgba=[244,174,35,255, 26,111,246,238, 239,219,186,255, 38,199,245,255, 0,0,0,0];
+ let reads=0;const output=new Uint8ClampedArray(rgba);
+ const ctx={drawImage(){},getImageData(){reads++;return {data:output};},putImageData(){}};
+ const document={createElement:()=>({getContext:()=>ctx})};
+ const snippet=source('const cargoPropTones','const floor=');
+ const create=cargoMission=>vm.runInNewContext(snippet+';cargoPropImage',{cargoMission,document});
+ const asset={naturalWidth:5,naturalHeight:1};
+ const mission=create(true),concept=create(false);
+ assert.notEqual(mission(asset),asset,'mission draws a cache copy');
+ assert.equal(mission(asset),mission(asset));assert.equal(reads,1,'one pixel pass per source, not per frame');
+ assert.ok(output[0]<210&&output[0]-output[2]<120,'safety paint becomes muted ochre');
+ assert.ok(output[6]-output[4]<120,'blue canisters become slate blue');
+ assert.ok(output[10]>=output[8],'warm freighter panels become cooler off-white');
+ assert.deepEqual([...output.slice(12)],[...rgba.slice(12)],'cyan emitter and transparent pixel are untouched');
+ assert.deepEqual([output[3],output[7],output[11]],[255,238,255]);
+ assert.equal(concept(asset),asset);assert.equal(reads,1,'standalone art is untouched');
+ assert.match(s,/paintPropLights\(p\);/);
+ assert.match(s,/p===bayWorker\?p.image:cargoPropImage\(p.image\)/);
+});

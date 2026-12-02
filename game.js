@@ -5528,6 +5528,12 @@ function loadPegasusDetail(){
  }
  return pegasusDetailArt;
 }
+function preloadArcadePegasus(){
+ if(!capitalArt.has(pegasusCapital.id)&&typeof window.Image==='function'){
+  const art=new window.Image();art.src=pegasusCapital.art;capitalArt.set(pegasusCapital.id,art);
+ }
+ return capitalArt.get(pegasusCapital.id);
+}
 function capitalCoursePose(distance,course=capitalCourse){
  const {x,y,halfRun,radius}=course;
  const line=2*halfRun,arc=Math.PI*radius,s=((distance%(2*(line+arc)))+2*(line+arc))%(2*(line+arc));
@@ -7552,6 +7558,13 @@ function placeArcadePegasusLaunch(age){
  snapAim(pose.aim);
 }
 function advanceArcadePegasusLaunch(dt){
+ const art=preloadArcadePegasus(),detail=loadPegasusDetail();
+ const ready=im=>im?.complete&&im.naturalWidth>0;
+ if(typeof art?.decode==='function'&&!ready(art)&&!ready(detail)&&!motion?.matches){
+  const wait=arcadeRun.pegasusArtWait=(arcadeRun.pegasusArtWait??0)+dt;
+  if(wait<2.2){arcadeRun.waitingOnPegasus=true;return;}
+ }
+ arcadeRun.waitingOnPegasus=false;
  const age=playerIngress.elapsed=motion?.matches?arcadePegasusLaunchSeconds:Math.min(arcadePegasusLaunchSeconds,playerIngress.elapsed+dt);
  placeArcadePegasusLaunch(age);
  arcadeRun.scroll+=arcadeScroll*dt;
@@ -7563,7 +7576,7 @@ function advanceArcadePegasusLaunch(dt){
 }
 function paintArcadePegasus(t,camera){
  const pose=arcadeRun?.pegasusLaunch;
- if(!pose||!['ingress','warmup'].includes(arcadeRun.phase))return;
+ if(!pose||arcadeRun.waitingOnPegasus||!['ingress','warmup'].includes(arcadeRun.phase))return;
  const inBay=arcadeRun.phase==='ingress',age=arcadeRun.pegasusLeftAt??=t;
  if(inBay)arcadeRun.pegasusLeftAt=t;
  const separation=inBay?0:Math.max(0,t-age);
@@ -8701,7 +8714,12 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
  if(!custom&&(persistsBattleDamage()||mode.trackOwnedHealth||mode.id==='free-flight')){p.hp=Math.min(p.maxHp,hullDamage(raw)?.hullHp??p.maxHp);updateHud();}
  if(cinematic){
   playerIngress={elapsed:0};
-  if(arcadeRun){loadPegasusDetail();placeArcadePegasusLaunch(0);}
+  if(arcadeRun){
+   const art=preloadArcadePegasus();
+   loadPegasusDetail();
+   arcadeRun.waitingOnPegasus=typeof art?.decode==='function'&&!(art.complete&&art.naturalWidth>0)&&!motion?.matches;
+   placeArcadePegasusLaunch(0);
+  }
   else p.y=carrierArrival.fromY;
  }
  if(duel&&allies==='squadron'){
@@ -17807,7 +17825,7 @@ function draw(t){
  if(leena)paintSupplyCivilianTraffic([leena],camera,false);
  paintWingman(activeSereinEscort());
  if(supplyZone){paintSereinReturnBeacons(supplyZone,camera,elapsed);paintSereinReturnObjective(supplyZone,camera);}
- if(!isCrossWatch()&&!(flightMode.simWatch&&fighterBattle)&&p&&!riftBroken.has(p)&&!arcadeTurretActive()&&!(arcadeRun?.bay&&['dock-in','launch-out'].includes(arcadeRun.phase)&&arcadeBayPose().under)&&(!scaleFlyShips||scaleFlyShips.fighterSector===scaleFlyShips.sector)){const q=supplyZone?supplyLocal(supplyZone,p.x,p.y):null;
+ if(!isCrossWatch()&&!(flightMode.simWatch&&fighterBattle)&&p&&!arcadeRun?.waitingOnPegasus&&!riftBroken.has(p)&&!arcadeTurretActive()&&!(arcadeRun?.bay&&['dock-in','launch-out'].includes(arcadeRun.phase)&&arcadeBayPose().under)&&(!scaleFlyShips||scaleFlyShips.fighterSector===scaleFlyShips.sector)){const q=supplyZone?supplyLocal(supplyZone,p.x,p.y):null;
   const under=q&&q.x>supplyZone.inner&&q.x<supplyZone.outer&&Math.abs(q.y)<supplyZone.gateHalf;
   g.save();if(under)g.globalAlpha=.30;
   if(p.arcadeDockScale&&p.arcadeDockScale<1){const z=p.arcadeDockScale;g.translate(p.x*(1-z),p.y*(1-z));g.scale(z,z);}

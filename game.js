@@ -7788,7 +7788,6 @@ let redGrinConvoy=null,scaleFlyShips=null,fighterBattle=null;
 const fighterBattleFlight=Object.freeze({...practiceFlight,id:'fighter-battle',fighterBattle:true,hangarTrial:true,loaner:starterHullId});
 const largeBattleFlight=Object.freeze({...fighterBattleFlight,id:'large-scale-battle',largeBattle:true});
 const scaleFlyFlight=Object.freeze({...practiceFlight,id:'scale-free-fly',scaleFly:true,hangarTrial:true,loaner:starterHullId});
-const civilianCrosswindSandbox=Object.freeze({...scaleFlyFlight,civilianCrosswind:true});
 const redGrinSoloFlight=Object.freeze({...practiceFlight,id:'red-grin-solo',redGrinSolo:true,loaner:starterHullId});
 const redGrinEscortFlight=Object.freeze({...redGrinSoloFlight,id:'red-grin-escort',redGrinEscort:true});
 const vandulFlight=Object.freeze({id:'vandul',duel:true,hull:'battle',credits:true,quest:'intercept',allies:'none'});
@@ -9961,7 +9960,6 @@ hangarEscort?.addEventListener('click',event=>launchRedGrinSimulator(event,redGr
 const hangarScaleFly=document.getElementById('hangar-scale-free-fly');
 if(hangarScaleFly)hangarScaleFly.disabled=!window.RiftFrigateHulls?.crosswind;
 hangarScaleFly?.addEventListener('click',event=>launchRedGrinSimulator(event,scaleFlyFlight));
-document.getElementById('hangar-scale-fly-civilian')?.addEventListener('click',event=>launchRedGrinSimulator(event,civilianCrosswindSandbox));
 document.getElementById('hangar-fighter-battle')?.addEventListener('click',event=>launchRedGrinSimulator(event,fighterBattleFlight));
 const hangarLargeBattle=document.getElementById('hangar-large-scale-battle');
 if(hangarLargeBattle)hangarLargeBattle.disabled=!window.RiftFrigateHulls?.crosswind;
@@ -16050,6 +16048,23 @@ const scaleFlyView=document.getElementById('scale-fly-overview');
 const scaleFlyHelmMenu=document.getElementById('scale-fly-helm');
 const stockResoluteToggle=document.getElementById('scale-stock-resolute');
 const crosswindArtLink=document.getElementById('scale-crosswind-art');
+const crosswindRefitButton=document.getElementById('scale-crosswind-refit');
+function canRefitSandboxCrosswind(ship){
+ return !!ship?.testOutboardTurrets&&ship.hp===0&&state==='play'&&!flightMode.simWatch;
+}
+crosswindRefitButton?.addEventListener('click',event=>{
+ const s=scaleFlyShips,h=scaleFlyHelm();
+ if(!event.isTrusted||document.hidden||!canRefitSandboxCrosswind(h)||!h.helmBroadside)return;
+ clearInput();
+ // Restore this test hull in place. Never write pilot data or reset other ships.
+ Object.assign(h,{hp:h.maxHp,shield:h.shieldMax,shieldCollapseUntil:0,shieldWholeBreak:null,
+  scaleRechargeElapsed:0,shieldRipples:[],invMass:1/h.profile.mass,
+  impactInvI:16/(h.profile.mass*(s.lengths[h.group]**2+s.widths[h.group]**2)),
+  wanted:h.yaw,edgeBlocked:false,edgeAssist:false});
+ Object.assign(h.drive,{chargeAt:null,note:0,boostUntil:0,readyAt:0});
+ Object.assign(h.helmBroadside,window.RiftRedGrinBroadside.state());
+ syncScaleFlyHelm();liveFocus();
+});
 stockResoluteToggle?.addEventListener('click',event=>{
  const c=scaleFlyShips?.corvette;if(!event.isTrusted||state!=='play'||!c||flightMode.simWatch)return;
  const current=resolutePaintOrder.indexOf(c.resoluteLivery??'navy');
@@ -16725,6 +16740,7 @@ function syncScaleFlyHelm(){
  renderFlightModuleReadout(helm?.flightModules??p?.flightModules);
  syncResoluteLiveryButton(s?.corvette);
  if(crosswindArtLink)crosswindArtLink.hidden=!(s?.frigate?.testOutboardTurrets&&(s.overview||helm===s.frigate));
+ if(crosswindRefitButton)crosswindRefitButton.hidden=!canRefitSandboxCrosswind(helm);
  if(arenaScreen){
   if(s&&scaleFlyWeaponsLocked())arenaScreen.dataset.scaleWeaponsLocked='true';
   else delete arenaScreen.dataset.scaleWeaponsLocked;
@@ -16835,10 +16851,10 @@ function makeScaleFlyLineup(){
  const [fc,ff,fr,fb]=factors;
  const carrier={x:scaleFlyField.offsetX+590,y:stern-fc.y*fc.stern,aim:-Math.PI/2,vessel:pegasusCapital,
   pads:[],pad:-1,phase:'flight',deckCrew:[]};
- const civilian=flightMode.civilianCrosswind===true;
- const crosswindId=civilian?'crosswind-civilian':'crosswind',crosswindName=civilian?'Crosswind Civilian':'Crosswind';
- const frigate={x:scaleFlyField.offsetX+1350,y:stern-ff.y*ff.stern,heading:0,scaleFly:true,shipId:crosswindId,
-  testOutboardTurrets:!civilian&&flightMode.id===scaleFlyFlight.id&&!flightMode.simWatch};
+ // The fitted hull is the one playable Crosswind in Sandbox. Its
+ // predecessor remains in the Ship Archive under the civilian ID.
+ const frigate={x:scaleFlyField.offsetX+1350,y:stern-ff.y*ff.stern,heading:0,scaleFly:true,shipId:'crosswind',
+  testOutboardTurrets:flightMode.id===scaleFlyFlight.id&&!flightMode.simWatch};
  if(frigate.testOutboardTurrets)loadCrosswindConcept();
  const corvette={x:scaleFlyField.offsetX+1720,y:stern-fr.y*fr.stern,heading:0,resoluteCombat:true,scaleFly:true};
  const bifrost={x:carrier.x-720,y:stern-fb.y*fb.stern,aim:-Math.PI/2,vessel:bifrostCapital,pads:[],pad:-1,phase:'flight',deckCrew:[]};
@@ -16871,7 +16887,7 @@ function makeScaleFlyLineup(){
   ...shipDefinitions.get('pegasus').pads.map(([x,y],i)=>authored(carrier,0,'Pegasus',i+1,x,y,46,60)),
   ...bifrostPads.map(([x,y],i)=>point(bifrost,3,'Bifrost',i+1,x*fb.x,y*fb.y,30*fb.x,38*fb.y)),
   ...crosswindFlightGeometry.pads.map(([x,y],i)=>({
-   ...authored(frigate,1,crosswindName,i+1,x,y,92,88),
+   ...authored(frigate,1,'Crosswind',i+1,x,y,92,88),
    approachWidth:[43,52,54,46][i]*scaleFlyArt[1].scale
   })),
   {...point(corvette,2,'Resolute',1,widths[2]/2+18,0,42,64),approachWidth:50,approachHeight:88}
@@ -16894,11 +16910,11 @@ function makeScaleFlyLineup(){
  // Match the regular Pegasus touchdown scale on every comparison pad.
  const parkedScale=capitalBerth.parkScale,fleet=[carrier,frigate,corvette,bifrost],hulls=[carrierCells,frigateCells,corvetteCells,bifrostCells];
  for(const [group,h] of fleet.entries()){
-  const spec=factors[group],id=['pegasus','crosswind','resolute','bifrost'][group],moduleId=group===1?crosswindId:id;
+  const spec=factors[group],id=['pegasus','crosswind','resolute','bifrost'][group];
   // Keep Resolute's larger practice-only reserve, raised by the same 5× multiplier.
   const capacity=h===corvette?resoluteShieldReserve:scaleCapitalPower.capacity;
   const skill=h===corvette?{spec:astralShieldModule,readyAt:0}:null;
-  const modules=flightModuleFit(moduleId,null,{drive:civilian&&group===1?{...spec.handling,name:crosswindName}:spec.handling,generator:{rate:scaleCapitalPower.generation},storage:{capacity},jump:scaleFlyDriveModule},
+  const modules=flightModuleFit(id,null,{drive:spec.handling,generator:{rate:scaleCapitalPower.generation},storage:{capacity},jump:scaleFlyDriveModule},
    {shield:skill?'astral-shield':id==='crosswind'?'frigate-shield-generator':'carrier-deflector',secondaryShield:skill?'reactive-shield':null,jump:'capital-hyperdrive'});
   const profile=modules?.drive?.spec??spec.handling;
   const shieldCapacity=skill?.spec.capacity??spec.shield;
@@ -16908,7 +16924,7 @@ function makeScaleFlyLineup(){
    obj.lx=obj.x-h.x;obj.ly=obj.y-h.y;
   }
  }
- if(!civilian)frigate.helmBroadside=window.RiftRedGrinBroadside?.state();
+ frigate.helmBroadside=window.RiftRedGrinBroadside?.state();
  corvette.resoluteGuns=resoluteMounts.map(m=>({yaw:m.rest,readyAt:0}));
  return {carrier,frigate,corvette,bifrost,fleet,helm:-1,sector:0,fighterSector:0,helmShots:[],broadsideSmoke:[],targets:[
   {x:2025,y:590,sector:0},{x:2385,y:1050,sector:0},

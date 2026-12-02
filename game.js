@@ -7231,7 +7231,7 @@ function startArcadeDefence(){
  run.defence=true;run.onTurret=true;run.turretReadyAt=elapsed;
  if(boarding){
   run.repairPod=null;
-  craft.hp=Math.max(craft.hp,48);run.turretFocusAt=elapsed;
+  craft.hp=Math.max(craft.hp,48);run.turretFocusAt=elapsed;run.turretSwayCenter=craft.x;
   p.arcadeDockScale=1;snapAim(-Math.PI/2);
  }
  Object.assign(p,{x:craft.x,y:craft.y,vx:0,vy:0});
@@ -7248,24 +7248,55 @@ function arcadeTurretHud(){
   fireButton.textContent='FIRE CANNON';fireButton.setAttribute('aria-label','Fire Resolute forward twin cannon');
  }
 }
+// Arcade's player cannon is the port-forward mount. Traverse only into its
+// clear outboard sector; the inside barrel clips the traced hull near zero yaw.
+const arcadePortTurretArc=[-105*Math.PI/180,-12*Math.PI/180];
+function arcadePortTurretYaw(craft){
+ return clamp(headingDelta(0,p.aim-craft.heading+Math.PI/2),...arcadePortTurretArc);
+}
+function arcadeResoluteShotClear(craft,tip,angle){
+ const scale=resoluteFlightLength/459,sx=craft.worldScale?.x??1,sy=craft.worldScale?.y??1;
+ const rotate=resoluteOffset({x:0,y:0},-craft.heading,tip.x-craft.x,tip.y-craft.y);
+ const x=320+rotate.x/(scale*sx),y=354.5+rotate.y/(scale*sy);
+ const dx=Math.cos(angle-craft.heading)/sx,dy=Math.sin(angle-craft.heading)/sy;
+ for(let i=0;i<resoluteTrace.length;i++){
+  const [ax,ay]=resoluteTrace[i],[bx,by]=resoluteTrace[(i+1)%resoluteTrace.length];
+  const ex=bx-ax,ey=by-ay,den=dx*ey-dy*ex;
+  if(Math.abs(den)<1e-8)continue;
+  const qx=ax-x,qy=ay-y,t=(qx*ey-qy*ex)/den,u=(qx*dy-qy*dx)/den;
+  if(t>=0&&u>=0&&u<=1)return false;
+ }
+ return true;
+}
+function playArcadeCannonFire(){
+ // Reuse the cannon recording; build the bass resonance only for this cue.
+ if(!playEventFx('cannon',.82)&&!playShotSample('ballistic',.55))cannonCrack(.65);
+ tone('sine',148,63,.24,.23);
+ tone('triangle',235,108,.16,.12,.012);
+}
 function fireArcadeTurret(){
  const run=arcadeRun,c=run.rescue.craft;
  if(state!=='play'||run.phase!=='combat'||!c.hp||document.hidden||elapsed<run.turretReadyAt)return;
  const slot=resoluteMounts[0],gunsOnHull=c.resoluteGuns??=resoluteMounts.map(s=>({yaw:s.rest,readyAt:0}));
- const yaw=p.aim-c.heading+Math.PI/2;gunsOnHull[0].yaw=yaw;
+ const yaw=arcadePortTurretYaw(c);gunsOnHull[0].yaw=yaw;
  const pose=resoluteGunPose(c,slot,yaw),speed=resoluteTwinGun.speed;
+ const salvo=pose.tips.map((tip,barrel)=>({tip,a:resoluteBarrelBearing(pose.angle,barrel)}));
+ if(salvo.some(({tip,a})=>!arcadeResoluteShotClear(c,tip,a)))return;
  run.turretReadyAt=elapsed+Math.max(.5,resoluteTwinGun.cycle);
- for(let barrel=0;barrel<pose.tips.length;barrel++){
-  const tip=pose.tips[barrel],a=resoluteBarrelBearing(pose.angle,barrel);
+ for(const {tip,a} of salvo){
   shots.push({...tip,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,a,weapon:'ballistic',damage:resoluteTwinGun.damage,ally:true,owner:c,
    allyRole:'resolute',resoluteMount:slot.id,arcadeTurretShot:true});
   burstRing(tip.x,tip.y,18,guns.ballistic.ring);practiceShots++;
  }
- playShotSample('ballistic',.88);kick(.13);
+ playArcadeCannonFire();kick(.13);
 }
 function stepArcadeDefence(dt){
  const c=arcadeRun.rescue.craft,ty=Math.max(arcadeResoluteSector.centerY-230,c.y-(arcadeRun.defence?37:20)*dt);
- const tx=clamp(c.x+Math.sin(elapsed*.65)*18*dt,arena.left+112,arena.right-112);
+ const run=arcadeRun,age=Math.max(0,elapsed-run.turretFocusAt);
+ const drift=run.onTurret&&Number.isFinite(run.turretSwayCenter)?
+  run.turretSwayCenter+68*Math.sin(age*Math.PI/12)*smoothBerth(clamp(age/2.4,0,1)):
+  c.x+Math.sin(elapsed*.65)*18*dt;
+ const tx=clamp(drift,arena.left+112,arena.right-112);
  placeArcadeResolute(c,tx,ty,dt);
 }
 function endArcadeRescue(){
@@ -7313,14 +7344,23 @@ function arcadeCannonPivot(){
  return resoluteGunPose(arcadeRun.rescue.craft,resoluteMounts[0],0).pivot;
 }
 function arcadeCamera(anchor){
- let zoom=arcadeCameraZoom;
+ let zoom=arcadeCameraZoom,turretBlend=0,craft;
  if(arcadeTurretActive()){
-  const blend=motion?.matches?1:smoothBerth(clamp((elapsed-arcadeRun.turretFocusAt)/.72,0,1)),pivot=arcadeCannonPivot();
-  zoom+=.72*blend;
-  anchor={x:anchor.x+(pivot.x-anchor.x)*blend,y:anchor.y+(pivot.y-anchor.y)*blend};
+  turretBlend=motion?.matches?1:smoothBerth(clamp((elapsed-arcadeRun.turretFocusAt)/.72,0,1));
+  const pivot=arcadeCannonPivot(),compact=viewW/hiDpi<=650;
+  craft=arcadeRun.rescue.craft;
+  zoom+=(compact ? -.05 : .27)*turretBlend;
+  anchor={x:anchor.x+(pivot.x-anchor.x)*turretBlend,y:anchor.y+(pivot.y-anchor.y)*turretBlend};
  }
  const w=frameW/zoom,h=frameH/zoom;
- const x=arena.right-arena.left<=w?launch.x-w/2:clamp(anchor.x-w/2,arena.left,arena.right-w);
+ let left=anchor.x-w/2;
+ if(craft){
+  // Leave the open port-side firing lane in view without cropping the hull.
+  const hullRight=craft.x+(393-320)*(resoluteFlightLength/459)*(craft.worldScale?.x??1);
+  const tacticalLeft=Math.max(left-w*.20*turretBlend,hullRight-w*.96);
+  left+=(tacticalLeft-left)*turretBlend;
+ }
+ const x=arena.right-arena.left<=w?launch.x-w/2:clamp(left,arena.left,arena.right-w);
  const y=clamp(anchor.y-h*.70,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
  return {x,y,w,h,zoom};
 }
@@ -14447,6 +14487,7 @@ function advanceResoluteGun(dt,rivals,obstacles){
  const cover=[...obstacles,...(ship.hull??[]),p,...livingAllies()],targets=[...rivals,...drones],claimed=new Set();
  const fire=(slot,pose,barrel,target)=>{
   const tip=pose.tips[barrel],a=resoluteBarrelBearing(pose.angle,barrel),speed=resoluteTwinGun.speed;
+  if(arcadeRun?.rescue?.craft===craft&&!arcadeResoluteShotClear(craft,tip,a))return;
   shots.push({...tip,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,a,weapon:'ballistic',damage:resoluteTwinGun.damage,ally:true,owner:ship,allyRole:'resolute',
    resoluteMount:slot.id,...(target.resoluteDrone?{resoluteDrill:drill}:{})});
   burstRing(tip.x,tip.y,resoluteTwinGun.effects.muzzleRing,guns.ballistic.ring);
@@ -14459,7 +14500,7 @@ function advanceResoluteGun(dt,rivals,obstacles){
  };
  for(const [i,slot] of resoluteMounts.entries()){
   const gun=turrets[i];
-  if(i===0&&arcadeTurretActive()&&craft===arcadeRun.rescue.craft){gun.pending=null;gun.yaw=p.aim-craft.heading+Math.PI/2;continue;}
+  if(i===0&&arcadeTurretActive()&&craft===arcadeRun.rescue.craft){gun.pending=null;gun.yaw=arcadePortTurretYaw(craft);continue;}
   const mount=resoluteOffset(craft,craft.heading,(slot.x-320)*sourceScale*sx,(slot.y-354.5)*sourceScale*sy);
   if(gun.pending){
    const {at,barrel,target}=gun.pending;
@@ -15476,7 +15517,7 @@ function drawGimbalAim(){
 }
 function arcadeCannonAimGuide(){
  const craft=arcadeRun.rescue.craft;
- const {tips,angle}=resoluteGunPose(craft,resoluteMounts[0],p.aim-craft.heading+Math.PI/2);
+ const {tips,angle}=resoluteGunPose(craft,resoluteMounts[0],arcadePortTurretYaw(craft));
  return {x:(tips[0].x+tips[1].x)/2,y:(tips[0].y+tips[1].y)/2,angle};
 }
 function drawAim(){

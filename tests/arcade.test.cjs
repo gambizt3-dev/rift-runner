@@ -115,10 +115,10 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().p.maxHp,20,"the HP boost is scoped to Arcade");
 });
 
-test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',()=>{
+test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',async()=>{
  const aimPaint=[];
- const q=setup({initialHe3:null,fieldSeed:2713,aimPaint,pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
- q.menuAction('arcade');
+ const q=setup({initialHe3:null,fieldSeed:2713,aimPaint,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ q.menuAction('arcade');await tick();
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
  assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3],[2,3,4],[2,4,4],[2,5,5],[2,6,5]]);
@@ -174,15 +174,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
    assert.equal(q.el['fire-button'].disabled,false);
    assert.equal(q.el['arena-screen'].dataset.arcadeTurret,'true');
-   assert.equal(s.camera.zoom,1.95);
-   assert.ok(s.camera.x+s.camera.w/2<craft.x-30,'camera follows the port cannon, not the hull center');
+   assert.ok(Math.abs(s.camera.zoom-1.18)<1e-8,'compact view pulls back without moving off the turret');
+   const hullFraction=(craft.x-s.camera.x)/s.camera.w;
+   assert.ok(hullFraction>.74&&hullFraction<.9,'ship sits near the right edge; the port firing lane has room');
    assert.ok(s.camera.y+s.camera.h*.70<craft.y-40,'camera is centered ahead on the forward mount');
    assert.equal(q.el['move-pad'].inert,true);
    q.key('keydown','KeyE'); q.key('keyup','KeyE');
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
    const defenceEnemies=[...s.vanduls];
-   const y=craft.y;
+   const y=craft.y,x=craft.x;
    aimPaint.length=0;q.step(14);
+   assert.ok(Math.abs(craft.x-x)>.01&&Math.abs(craft.x-x)<5,'slow lateral movement follows the corvette through turret waves');
    assert.ok(craft.y<=y,'Resolute keeps its own flight path');
    assert.equal(p.x,craft.x);
    assert.equal(p.y,craft.y);
@@ -192,15 +194,21 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     for(const v of q.inspect().vanduls)Object.assign(v,{hp:1,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
     until(q,x=>x.elapsed>=arcadeRun.turretReadyAt||x.arcadeRun.phase!=='combat',180);
     if(foe.hp<=0||arcadeRun.phase!=='combat')continue;
-    p.aim=-Math.PI/2;
+    p.aim=i===6?Math.PI*.89:0;
+    aimPaint.length=0;q.step();
+    const notesBefore=q.fallbackNotes.length;
     q.click('fire-button');
     const cannonBolts=q.inspect().shots.filter(b=>b.arcadeTurretShot).slice(-2);
     const bolt=cannonBolts.at(-1);
     assert.ok(bolt&&bolt.owner===craft,'player uses a real Resolute shell '+JSON.stringify([arcadeRun.phase,craft.hp,arcadeRun.onTurret,q.inspect().elapsed,arcadeRun.turretReadyAt,q.inspect().vanduls.length]));
+    assert.equal(cannonBolts.length,2);
+    const boundary=craft.heading-(i===6?195:102)*Math.PI/180;
+    assert.ok(cannonBolts.every(b=>Math.abs(Math.atan2(Math.sin(b.a-boundary),Math.cos(b.a-boundary)))<.10),'both rounds stay in the port sector when commanded at the hull or past the stern');
+    if(i===4&&!turretHits)assert.ok(q.fallbackNotes.slice(notesBefore).some(n=>n.type==='sine'&&n.frequency.sets[0]?.[0]===148),'the manual cannon adds bass on firing');
     if(!turretHits){
      const ring=aimPaint.findLast(a=>a.color==='#ffe0aa'&&a.r===6);
      const centerX=(cannonBolts[0].x+bolt.x)*.5,centerY=(cannonBolts[0].y+bolt.y)*.5;
-     assert.ok(ring&&Math.abs(centerX-ring.x)<.8&&centerY-ring.y>40&&centerY-ring.y<46,
+     assert.ok(ring&&Math.abs(Math.hypot(centerX-ring.x,centerY-ring.y)-43)<.9&&Math.abs(Math.atan2(ring.y-centerY,ring.x-centerX)-Math.atan2(Math.sin(boundary),Math.cos(boundary)))<.08,
       'the actual rendered aimer follows the live barrel tips, not the hull center');
     }
     Object.assign(foe,{x:bolt.x+bolt.vx*.071,y:bolt.y+bolt.vy*.071,vx:0,vy:0});
@@ -212,7 +220,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(rest.arcadeRun.nextWave,i+2);
     assert.equal(rest.arcadeRun.rescue.craft,craft);
     assert.equal(rest.arcadeRun.onTurret,true);
-    assert.equal(rest.camera.zoom,1.95);
+    assert.ok(Math.abs(rest.camera.zoom-1.18)<1e-8);
     assert.equal(rest.vanduls.length,0);
     assert.ok(rest.arcadeRun.until>=29.9);
     assert.equal(q.el['fire-button'].disabled,true);

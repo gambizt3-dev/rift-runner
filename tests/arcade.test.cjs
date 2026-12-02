@@ -213,7 +213,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const view=q.inspect().camera,hullFraction=(craft.x-view.x)/view.w;
    assert.ok(side===-1?hullFraction>.74&&hullFraction<.9:hullFraction>.10&&hullFraction<.26,
     'the camera puts the hull opposite the firing lane of the selected turret');
-   assert.ok(s.camera.y+s.camera.h*.70<craft.y-40,'camera is centered ahead on the forward mount');
+   const pivot=q.inspect().arcadeCannonPivot();
+   assert.ok(pivot.y>view.y+view.h*.48&&pivot.y<view.y+view.h*.78,'camera keeps the selected gun visible even at lower bearings');
    assert.equal(q.el['move-pad'].inert,true);
    q.key('keydown','KeyE'); q.key('keyup','KeyE');
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
@@ -230,7 +231,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     for(const v of q.inspect().vanduls)Object.assign(v,{hp:1,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
     until(q,x=>x.elapsed>=arcadeRun.turretReadyAt||x.arcadeRun.phase!=='combat',180);
     if(foe.hp<=0||arcadeRun.phase!=='combat')continue;
-    p.aim=i===6?Math.PI*.11:side===1?Math.PI:0;
+    p.aim=craft.heading+(i===6?side*170:-side*45)*Math.PI/180-Math.PI/2;
     aimPaint.length=0;q.step();
     const notesBefore=q.fallbackNotes.length;
     q.click('fire-button');
@@ -238,7 +239,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     const bolt=cannonBolts.at(-1);
     assert.ok(bolt&&bolt.owner===craft,'player uses a real Resolute shell '+JSON.stringify([arcadeRun.phase,craft.hp,arcadeRun.onTurret,q.inspect().elapsed,arcadeRun.turretReadyAt,q.inspect().vanduls.length]));
     assert.equal(cannonBolts.length,2);
-    const expectedYaw=(i===6?105:12)*side;
+    const expectedYaw=(i===6?145:12)*side;
     const boundary=craft.heading+(expectedYaw-90)*Math.PI/180;
     assert.ok(cannonBolts.every(b=>b.resoluteMount===(side===1?'starboard-forward':'port-forward')));
     assert.ok(cannonBolts.every(b=>Math.abs(Math.atan2(Math.sin(b.a-boundary),Math.cos(b.a-boundary)))<.10),'both rounds stay on the selected outer side when commanded toward the hull or past the limit');
@@ -624,11 +625,11 @@ test('a narrow portrait Wave 5 naturally presents all hostiles to the two forwar
  until(q,()=>!q.el['arcade-dock-action'].hidden);
  q.click('arcade-dock-action');
  const s=until(q,x=>x.arcadeRun.onTurret&&x.arcadeRun.phase==='combat'),c=s.arcadeRun.rescue.craft;
- const seen=new Set(),admitted=new Map();let lo=c.x,hi=c.x,nextSwap=0;
+ const seen=new Set(),admitted=new Map();let lo=c.x,hi=c.x,nextSwap=0,minYaw=0,maxYaw=0;
  for(let i=0;i<1900;i++){
   const {camera,vanduls,state,elapsed}=q.inspect();
   if(state!=='play')break;
-  lo=Math.min(lo,c.x);hi=Math.max(hi,c.x);
+  lo=Math.min(lo,c.x);hi=Math.max(hi,c.x);minYaw=Math.min(minYaw,c.heading);maxYaw=Math.max(maxYaw,c.heading);
   for(const v of vanduls){
    admitted.set(v.slot,v);
    if(seen.has(v.slot)||v.arcadeEntry||v.hp<=0)continue;
@@ -643,7 +644,8 @@ test('a narrow portrait Wave 5 naturally presents all hostiles to the two forwar
  }
  assert.equal(admitted.size,4);
  assert.ok([...admitted].every(([slot,v])=>v.hp<=0||seen.has(slot)),JSON.stringify({seen:[...seen],enemies:[...admitted].map(([slot,v])=>[slot,v.hp,Math.round(v.x),Math.round(v.y)])}));
- assert.ok(hi-lo>115,'the new camera follows both ends of the slow side-to-side pass');
+ assert.ok(hi-lo>115,'the camera follows both ends of the weave');
+ assert.ok(minYaw<-.18&&maxYaw>.18,'the hull turns into both sides of its S-curve');
 });
 
 test('Arcade Resolute keeps its layered shield and hull separate; crew activates Astral on a real break',()=>{
@@ -708,4 +710,51 @@ test('rescue attackers stay off the hull and alternate riders; countdown leaves 
  assert.ok(observed.size>=3,'the three rescue enemies entered without moving fixtures');
  assert.ok(closest>=1,'fighters kept room beyond the hull; minimum normalized clearance '+closest);
  assert.ok(targets.has(c)&&targets.has(p),'attack windows consider both Resolute and Rider');
+});
+
+test('critical smoking fighters wobble on all headings without moving their physical pose',()=>{
+ const q=setup({fieldSeed:307,initialHe3:null});q.menuAction('arcade');
+ const s=until(q,x=>x.arcadeRun.phase==='approach'),{p,arcadeDamageWobble:wobble}=s;
+ for(const bearing of [-Math.PI/2,0,Math.PI/2,Math.PI]){
+  p.hp=p.maxHp*.25;p.aim=bearing;
+  const before=[p.x,p.y,p.aim,p.vx,p.vy];
+  const offsets=Array.from({length:12},(_,i)=>wobble(p,i*.1));
+  assert.ok(offsets.some(w=>w[0]>.9&&w[2]>0)&&offsets.some(w=>w[0]<-.9&&w[2]<0));
+  assert.deepEqual([p.x,p.y,p.aim,p.vx,p.vy],before);
+  p.hp+=.01;assert.ok(wobble(p,.5).every(v=>v===0));
+ }
+ const foe=until(q,x=>x.vanduls.length).vanduls[0];
+ foe.hp=foe.maxHp*.25;assert.ok(wobble(foe,.4).some(x=>x!==0));
+ foe.hp=0;assert.ok(wobble(foe,.4).every(v=>v===0));
+ q.click('return-main-menu');q.choose('practice');const next=q.inspect().p;
+ next.hp=next.maxHp*.25;assert.ok(wobble(next,.4).every(v=>v===0));
+});
+test('both aft turrets fire real clear rounds when the Resolute has enemies off its stern',()=>{
+ const q=setup({fieldSeed:804,initialHe3:null,canvasBox:{width:390,height:480,left:0,top:0}});
+ q.menuAction('arcade');
+ for(let wave=1;wave<=4;wave++){
+  until(q,x=>x.duelWave===wave&&x.arcadeRun.phase==='combat'&&x.vanduls.some(v=>v.hp>0));
+  while(q.inspect().arcadeRun.phase==='combat'){
+   const s=until(q,x=>x.arcadeRun.phase!=='combat'||x.vanduls.some(v=>v.hp>0));
+   if(s.arcadeRun.phase==='combat')shoot(q,s.vanduls.find(v=>v.hp>0));
+  }
+ }
+ until(q,()=>!q.el['arcade-dock-action'].hidden);q.click('arcade-dock-action');
+ const s=until(q,x=>x.arcadeRun.onTurret&&x.vanduls.filter(v=>v.hp>0).length>=2);
+ const c=s.arcadeRun.rescue.craft,foes=s.vanduls.filter(v=>v.hp>0).slice(0,2);
+ const mounts=new Set();
+ for(let step=0;step<150&&mounts.size<2;step++){
+  for(const [i,side] of [-1,1].entries()){
+   const v=foes[i],u=Math.cos(c.heading),w=Math.sin(c.heading);
+   Object.assign(v,{x:c.x+side*225*u-145*w,y:c.y+side*225*w+145*u,
+     hp:1000,arcadeEntry:false,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
+  }
+  q.step();
+  for(const round of q.inspect().shots){
+   if(round.owner!==c||!round.resoluteMount?.endsWith('-aft'))continue;
+   mounts.add(round.resoluteMount);
+   assert.ok(s.arcadeResoluteShotClear(c,round,round.a),'aft shells never cross the hull');
+  }
+ }
+ assert.deepEqual([...mounts].sort(),['port-aft','starboard-aft']);
 });

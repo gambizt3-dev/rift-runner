@@ -7287,7 +7287,7 @@ const arcadeTurretStations=[{mount:0,side:-1},{mount:1,side:1}];
 function arcadeTurretStation(run=arcadeRun){return arcadeTurretStations[run?.turretMount??0];}
 function arcadeTurretYaw(craft,station=arcadeTurretStation()){
  const side=station.side;
- return side*clamp(side*headingDelta(0,p.aim-craft.heading+Math.PI/2),12*Math.PI/180,105*Math.PI/180);
+ return side*clamp(side*headingDelta(0,p.aim-craft.heading+Math.PI/2),12*Math.PI/180,145*Math.PI/180);
 }
 function arcadeTurretViewMount(run){
  if(!Number.isFinite(run.turretSwapAt))return run.turretMount??0;
@@ -7317,6 +7317,11 @@ function arcadeResoluteShotClear(craft,tip,angle){
   if(t>=0&&u>=0&&u<=1)return false;
  }
  return true;
+}
+function arcadeResoluteSalvoClear(craft,pose){
+ const {spreadMin,spreadMax}=resoluteTwinGun;
+ return pose.tips.every((tip,i)=>[spreadMin,spreadMax].every(spread=>
+  arcadeResoluteShotClear(craft,tip,pose.angle+(i?1:-1)*spread*Math.PI/180)));
 }
 function playArcadeCannonFire(){
  // Reuse the cannon recording; build the bass resonance only for this cue.
@@ -7348,6 +7353,11 @@ function stepArcadeDefence(dt){
   run.turretSwayCenter+68*Math.sin(age*Math.PI/12)*smoothBerth(clamp(age/2.4,0,1)):
   c.x+Math.sin(elapsed*.65)*18*dt;
  const tx=clamp(drift,arena.left+112,arena.right-112);
+ // Turn the nose into the S-curve instead of sliding sideways.
+ if(run.onTurret&&dt>0){
+  const course=Math.atan2((tx-c.x)/dt,37);
+  c.heading+=clamp(headingDelta(c.heading,course),-dt*.45,dt*.45);
+ }
  placeArcadeResolute(c,tx,ty,dt);
 }
 function endArcadeRescue(){
@@ -7388,13 +7398,15 @@ function arcadeCannonPivot(index=arcadeTurretStation().mount){
  return resoluteGunPose(arcadeRun.rescue.craft,resoluteMounts[index],0).pivot;
 }
 function arcadeCamera(anchor){
- let zoom=arcadeCameraZoom,turretBlend=0,mountView=0,craft;
+ let zoom=arcadeCameraZoom,turretBlend=0,mountView=0,vertical=.70,craft;
  if(arcadeTurretActive()){
   turretBlend=motion?.matches?1:smoothBerth(clamp((elapsed-arcadeRun.turretFocusAt)/.72,0,1));
   mountView=arcadeTurretViewMount(arcadeRun);
   const a=arcadeCannonPivot(0),b=arcadeCannonPivot(1),compact=viewW/hiDpi<=650;
   const pivot={x:a.x+(b.x-a.x)*mountView,y:a.y+(b.y-a.y)*mountView};
   craft=arcadeRun.rescue.craft;
+  const bore=craft.heading+arcadeTurretYaw(craft)-Math.PI/2;
+  vertical-=.16*turretBlend*Math.max(0,Math.sin(bore));
   zoom+=(compact ? -.05 : .27)*turretBlend;
   anchor={x:anchor.x+(pivot.x-anchor.x)*turretBlend,y:anchor.y+(pivot.y-anchor.y)*turretBlend};
  }
@@ -7408,7 +7420,7 @@ function arcadeCamera(anchor){
   left+=((min<=max?clamp(tacticalLeft,min,max):tacticalLeft)-left)*turretBlend;
  }
  const x=arena.right-arena.left<=w?launch.x-w/2:clamp(left,arena.left,arena.right-w);
- const y=clamp(anchor.y-h*.70,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
+ const y=clamp(anchor.y-h*vertical,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
  return {x,y,w,h,zoom};
 }
 function arcadeEntryY(){
@@ -14355,7 +14367,7 @@ function resoluteDamageStage(craft){
  if(craft.hp*10<=craft.maxHp*3)return 'semi-plus';
  return craft.hp*5<=craft.maxHp*3?'semi':'clean';
 }
-function paintResoluteArt(turrets,livery='navy',damageStage='clean'){
+function paintResoluteArt(turrets,livery='navy',damageStage='clean',mounts=resoluteMounts){
  const stock=livery==='civilian';
  if(resoluteArt===undefined){
   resoluteArt=typeof window.Image==='function'?new window.Image():null;
@@ -14385,7 +14397,7 @@ function paintResoluteArt(turrets,livery='navy',damageStage='clean'){
  g.drawImage(hull,246,125,147,459);
  g.restore();
  // Place each detachable SVG at its own painted socket after the hull clip is restored.
- if(resoluteTurretArt?.complete&&resoluteTurretArt.naturalWidth>0)resoluteMounts.forEach((mount,i)=>{
+ if(resoluteTurretArt?.complete&&resoluteTurretArt.naturalWidth>0)mounts.forEach((mount,i)=>{
   g.save();g.scale(unit,unit);g.translate(mount.x-ox,mount.y-oy);g.rotate(turrets?.[i]?.yaw??mount.rest);
   g.drawImage(resoluteTurretArt,-resoluteTurretWidth/2,-101*resoluteTurretWidth/160,resoluteTurretWidth,148*resoluteTurretWidth/160);g.restore();
  });
@@ -14454,6 +14466,9 @@ const resoluteMounts=[
  {id:'port-aft',x:275,y:428,rest:-.64,lane:[-205,48]},
  {id:'starboard-aft',x:364,y:428,rest:.64,lane:[58,220]}
 ];
+// Arcade's aft gun sockets are outboard on the armored shoulders. The
+// drawing and both muzzle origins use the same sockets.
+const arcadeResoluteMounts=resoluteMounts.map((slot,i)=>i<2?slot:{...slot,x:i===2?255:385});
 function canRunResoluteDrill(){
  return state==='play'&&p.hp>0&&capitalShip?.phase==='flight'&&!capitalShip.transfer&&!capitalShip.resoluteDock&&!pendingCarrierSortie&&
   flightMode.id==='free-flight'&&Boolean(resoluteFormation(capitalShip,elapsed));
@@ -14684,7 +14699,9 @@ function advanceResoluteGun(dt,rivals,obstacles){
  }
  const turrets=ship.resoluteGuns??=resoluteMounts.map(m=>({yaw:m.rest,readyAt:0}));
  const sourceScale=resoluteFlightLength/459,sx=craft.worldScale?.x??1,sy=craft.worldScale?.y??1;
- const cover=[...obstacles,...(ship.hull??[]),p,...livingAllies()],targets=[...rivals,...drones],claimed=new Set();
+ const arcade=arcadeRun?.rescue?.craft===craft,mounts=arcade?arcadeResoluteMounts:resoluteMounts;
+ const cover=[...obstacles,...(ship.hull??[]),...(arcadeTurretActive()&&arcade?[]:[p]),...livingAllies()],targets=[...rivals,...drones],claimed=new Set();
+ const aimAt=(mount,target)=>{const a=bearing(mount,target)-craft.heading;return Math.atan2(Math.sin(a)/sy,Math.cos(a)/sx)+Math.PI/2;};
  const fire=(slot,pose,barrel,target)=>{
   const tip=pose.tips[barrel],a=resoluteBarrelBearing(pose.angle,barrel),speed=resoluteTwinGun.speed;
   if(arcadeRun?.rescue?.craft===craft&&!arcadeResoluteShotClear(craft,tip,a))return;
@@ -14698,7 +14715,7 @@ function advanceResoluteGun(dt,rivals,obstacles){
    else if(elapsed>=(ship.resoluteEchoAt??0)){ship.resoluteEchoAt=elapsed+.24;playShotSample('ballistic',volume*.22,true);}
   }
  };
- for(const [i,slot] of resoluteMounts.entries()){
+ for(const [i,slot] of mounts.entries()){
   const gun=turrets[i];
   if(arcadeTurretActive()&&craft===arcadeRun.rescue.craft&&i===arcadeTurretStation().mount){gun.pending=null;gun.yaw=arcadeTurretYaw(craft);continue;}
   const mount=resoluteOffset(craft,craft.heading,(slot.x-320)*sourceScale*sx,(slot.y-354.5)*sourceScale*sy);
@@ -14714,17 +14731,20 @@ function advanceResoluteGun(dt,rivals,obstacles){
   for(const candidate of targets){
    const r=Math.hypot(candidate.x-mount.x,candidate.y-mount.y);
    if(candidate.hp<=0||candidate.arcadeEntry||r>=420||firstSightCover(mount,candidate,cover,3))continue;
+   if(arcade){
+    const pose=resoluteGunPose(craft,slot,aimAt(mount,candidate));
+    if(!arcadeResoluteSalvoClear(craft,pose)||pose.tips.some(tip=>firstSightCover(tip,candidate,cover,3)))continue;
+   }
    const priority=r+(claimed.has(candidate)?600:0)+(candidate===drones[i]?-430:0);
    if(priority<score){target=candidate;score=priority;}
   }
   if(target)claimed.add(target);
-  const bearingLocal=target?bearing(mount,target)-craft.heading:0;
-  const desired=target?Math.atan2(Math.sin(bearingLocal)/sy,Math.cos(bearingLocal)/sx)+Math.PI/2:slot.rest;
+  const desired=target?aimAt(mount,target):slot.rest;
   const turn=headingDelta(gun.yaw,desired);
   gun.yaw+=clamp(turn,-dt*2.4,dt*2.4);
   if(!target||Math.abs(turn)>.075||elapsed<gun.readyAt)continue;
   const pose=resoluteGunPose(craft,slot,gun.yaw),lead=gun.nextLead??0;
-  if(pose.tips.some(tip=>firstSightCover(tip,target,cover,3)))continue;
+  if((arcade&&!arcadeResoluteSalvoClear(craft,pose))||pose.tips.some(tip=>firstSightCover(tip,target,cover,3)))continue;
   gun.readyAt=elapsed+resoluteTwinGun.cycle;
   gun.nextLead=1-lead;gun.pending={at:elapsed+resoluteTwinGun.barrelGap,barrel:1-lead,target};
   fire(slot,pose,lead,target);
@@ -14733,7 +14753,8 @@ function advanceResoluteGun(dt,rivals,obstacles){
 function paintResolute(ship,t,camera){
  const corvette=ship.resoluteCombat?ship:resoluteFormation(ship,t);
  if(!corvette||corvette.hp===0||!withinCamera(corvette,camera,(corvette.worldScale?.length??resoluteFlightLength)/2))return;
- g.save();g.translate(corvette.x,corvette.y);g.rotate(corvette.heading);
+ const [wobbleX,wobbleY,roll]=arcadeDamageWobble(corvette,t);
+ g.save();g.translate(corvette.x+wobbleX,corvette.y+wobbleY);g.rotate(corvette.heading+roll);
  if(corvette.worldScale){
   g.save();g.scale(corvette.worldScale.x,corvette.worldScale.y);paintResolutePads(ship.resoluteDock,true);g.restore();
  }else paintResolutePads(ship.resoluteDock);
@@ -14753,7 +14774,7 @@ function paintResolute(ship,t,camera){
   g.fillStyle=engine;g.fillRect(-19,81,8,28);g.fillRect(11,81,8,28);
  }
  const hullState=ship.resoluteCombat?ship:ship.resoluteEscort;
- if(!paintResoluteArt(ship.resoluteGuns,ship.resoluteLivery,resoluteDamageStage(hullState))){
+ if(!paintResoluteArt(ship.resoluteGuns,ship.resoluteLivery,resoluteDamageStage(hullState),ship.arcadeRescue?arcadeResoluteMounts:resoluteMounts)){
  // While the original art loads, use the existing simplified silhouette.
  const outline=[[-4,-90],[4,-90],[11,-67],[24,-48],[31,-28],[31,39],[22,55],[22,85],[11,90],
   [9,62],[-9,62],[-11,90],[-22,85],[-22,55],[-31,39],[-31,-28],[-24,-48],[-11,-67]];
@@ -15334,12 +15355,21 @@ function resetDamageSmoke(){carrierLaunchPlume.length=0;damageSmoke.length=0;dam
 function smokeEligible(ship){
  return ship&&Number.isFinite(ship.hp)&&Number.isFinite(ship.maxHp)&&ship.maxHp>0&&ship.hp>0&&ship.hp<ship.maxHp*.5;
 }
+const noArcadeWobble=[0,0,0];
+function arcadeDamageWobble(ship,t){
+ if(!arcadeRun||motion?.matches||!smokeEligible(ship)||ship.hp*4>ship.maxHp)return noArcadeWobble;
+ const capital=ship.arcadeRescue,phase=t*(capital?3.7:8.1)+(ship.slot??0)*2.39+(ship===p?.7:0);
+ const strength=.68+.32*(1-4*ship.hp/ship.maxHp);
+ return [Math.sin(phase)*strength*(capital?3:4.6),Math.cos(phase*1.37)*strength*(capital?2:3.2),
+  (.68*Math.sin(phase)+.32*Math.sin(phase*1.83))*strength*(capital?.055:.15)];
+}
 function emitDamageSmoke(ship,heading,size,reduced,armadaRole){
  if(!smokeEligible(ship)||!Number.isFinite(heading)||!Number.isFinite(ship.x)||!Number.isFinite(ship.y))return;
- const serial=++damageSmokeSerial,ux=Math.cos(heading),uy=Math.sin(heading);
+ const [wobbleX,wobbleY,roll]=arcadeDamageWobble(ship,elapsed);
+ const serial=++damageSmokeSerial,ux=Math.cos(heading+roll),uy=Math.sin(heading+roll);
  const severity=1-ship.hp/ship.maxHp,drift=Math.sin(serial*2.399)*size;
  const aft=riftFourFlightLength*.39*size,life=(reduced?.83:1.65)*Math.min(size,1.25);
- damageSmoke.push({x:ship.x-ux*aft,y:ship.y-uy*aft,r:(6+severity*5)*Math.sqrt(size),life,born:elapsed,armadaRole,
+ damageSmoke.push({x:ship.x+wobbleX-ux*aft,y:ship.y+wobbleY-uy*aft,r:(6+severity*5)*Math.sqrt(size),life,born:elapsed,armadaRole,
   vx:-ux*11-uy*drift*5,vy:-uy*11+ux*drift*5});
 }
 function advanceDamageSmoke(dt){
@@ -15495,7 +15525,8 @@ function paintHover(ship,t){
  const height=8*lift+(lively?hoverBob(t,pose?.speed??0):0),push=lively?recoil*35:0;
  if(ship===p&&supplyZone)paintSupplyCraftShadow(supplyZone,ship,lift,size);
  else if(lift>0)softShadow(x+4*lift,y+7*lift,31*size,23*size,.68*lift);
- g.save();g.translate(x-Math.cos(a)*push,y-height-Math.sin(a)*push);g.rotate(a+Math.PI/2+fighterTumbleAngle(ship));
+ const [wobbleX,wobbleY,roll]=arcadeDamageWobble(ship,t);
+ g.save();g.translate(x+wobbleX-Math.cos(a)*push,y+wobbleY-height-Math.sin(a)*push);g.rotate(a+Math.PI/2+fighterTumbleAngle(ship)+roll);
  if(storage>0)g.globalAlpha=capitalShip.deckCrew.length?
   1-smoothBerth((storage-.26)/.27):1-smoothBerth((storage-.70)/.30);
  if(lift>0){
@@ -15547,8 +15578,9 @@ function paintAsteroid(body){
  }
  g.restore();
 }
-function paintArcadeSilhouette(ship){
- g.save();g.translate(ship.x,ship.y);g.rotate(vandulHullAngle(ship));
+function paintArcadeSilhouette(ship,t){
+ const [wobbleX,wobbleY,roll]=arcadeDamageWobble(ship,t);
+ g.save();g.translate(ship.x+wobbleX,ship.y+wobbleY);g.rotate(vandulHullAngle(ship)+roll);
  g.fillStyle='#1c193cbb';g.strokeStyle='#baace39a';g.lineWidth=1.5;
  poly([[-24,-15],[-12,-9],[0,-3],[12,-9],[24,-15],[21,8],[13,14],[0,17],[-13,14],[-21,8]]);
  g.restore();
@@ -15557,7 +15589,8 @@ function paintVandulBody(ship,t){
  const {x,y,hitGlow}=ship,lively=!motion?.matches&&(state==='play'||state==='watch'),pose=flightVisuals.get(ship);
  const bank=lively?(pose?.bank??0):0,offset=lively?hoverBob(t+(ship.slot??1)*.10,pose?.speed??0):0;
  softShadow(x+4,y+6,27,24,.65);
- g.save();g.translate(x,y-offset);g.rotate(vandulHullAngle(ship));
+ const [wobbleX,wobbleY,roll]=arcadeDamageWobble(ship,t);
+ g.save();g.translate(x+wobbleX,y+wobbleY-offset);g.rotate(vandulHullAngle(ship)+roll);
  if(Math.abs(bank)>=.025)g.transform(1-.09*Math.abs(bank),0,.14*bank,1,0,0);
  if(ship.rivalEdge){
   if(!paintFighterArt(bank,1,stockFighterId,ship))paintFallbackFighter(1);
@@ -15780,7 +15813,8 @@ function paintWingExhaust(hull,burn,t,size=1){
 function paintWingman(a){
  if(!a||riftBroken.has(a)||state==='depart'||state==='complete')return;
  softShadow(a.x+4,a.y+7,31,23,.68);
- g.save();g.translate(a.x,a.y-8);g.rotate(a.aim+Math.PI/2+fighterTumbleAngle(a));
+ const [wobbleX,wobbleY,roll]=arcadeDamageWobble(a,elapsed);
+ g.save();g.translate(a.x+wobbleX,a.y+wobbleY-8);g.rotate(a.aim+Math.PI/2+fighterTumbleAngle(a)+roll);
  const lead=a.role==='lead',marker=lead?'#ffe1a0':'#a8e9ff';
  g.strokeStyle=a.hp?marker:'#7a726d';g.lineWidth=1.6;
  const boost=a.crossPass?.exhaust??0;
@@ -17531,7 +17565,7 @@ function draw(t){
  for(const rival of rivals){
   if(!drawn(rival))continue;
   if(playerCanSee(rival,blockers))paintVandul(rival,t);
-  else if(arcadeRun&&firstSightCover(p,rival,blockers)?.asteroid)paintArcadeSilhouette(rival);
+  else if(arcadeRun&&firstSightCover(p,rival,blockers)?.asteroid)paintArcadeSilhouette(rival,t);
   else if(thermalContact(p,rival))paintThermalContact(rival);
   else paintVandulContact(rival);
  }

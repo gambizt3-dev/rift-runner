@@ -57,3 +57,20 @@ test('the dock selectively grades prop copies, leaves emitters bright and preser
  assert.match(s,/paintPropLights\(p\);/);
  assert.match(s,/p===bayWorker\?p.image:cargoPropImage\(p.image\)/);
 });
+
+test('Serein cargo sky has independent points and steady camera parallax',()=>{
+ const layers=vm.runInNewContext(source('const stars=','let lookX=')+source('function paintDockSky','function paintRingMeteors')+';({cargoStars,paintDockSky})',{
+  cargoMission:true,motionPreference:{matches:false},ctx:{fillRect(){},beginPath(){},arc(){},fill(){}}
+ });
+ assert.equal(layers.cargoStars.length,122);
+ const points=Array.from(layers.cargoStars,({u,v})=>[u,v]);
+ const areas=new Set(points.map(([u,v])=>Math.floor(u*4)+':'+Math.floor(v*4)));
+ assert.equal(areas.size,16);
+ // The previous stars repeated one direction/distance between every pair.
+ const steps=new Set(points.slice(1).map(([u,v],i)=>[(u-points[i][0]).toFixed(2),(v-points[i][1]).toFixed(2)].join(':')));
+ assert.ok(steps.size>100);
+ assert.match(s,/paintDockSky\(w,h,t,flightReveal,camX,camY\)/);
+ assert.match(s,/if\(!cargoMission\)paintRingMeteors/);
+ assert.match(s,/neutralizeSereinMetal\(g,plate.width,plate.height,.70\)/);
+ assert.match(s,/rgba\(14,32,56,.24\)/);
+});

@@ -1017,7 +1017,19 @@ function paintBayDelivery(t){
  ctx.save();traceBayClip([...bayMouth.slice(0,3),[334,213],[334,278],[218,278],bayMouth[3]]);
  ctx.globalAlpha=Math.min(1,u*6);ctx.drawImage(cargoPropImage(prop.image),...artRect(prop,-26*(1-k),-42*(1-k)));ctx.restore();
 }
-let stars=Array.from({length:94},(_,i)=>[((i*2017)%997)/997,((i*2879)%991)/991,(i%7+2)/18]);
+const stars=Array.from({length:94},(_,i)=>[((i*2017)%997)/997,((i*2879)%991)/991,(i%7+2)/18]);
+// Independent, stable seeds break the old diagonal lattice. Keep depth in
+// screen pixels so the dock camera's world zoom can't stretch the stars.
+function dockStarHash(n){
+ n=Math.imul(n^(n>>>16),0x45d9f3b);
+ n=Math.imul(n^(n>>>16),0x45d9f3b);
+ return ((n^(n>>>16))>>>0)/4294967296;
+}
+const cargoStars=Array.from({length:122},(_,i)=>{
+ const seed=i*7+391,weight=dockStarHash(seed+3),near=weight>.89;
+ return {u:dockStarHash(seed),v:dockStarHash(seed+1),r:near?.68+.37*weight:.28+.42*weight,
+  alpha:near?.55+.23*weight:.15+.30*weight,depth:near?.040:.019,pale:dockStarHash(seed+2)>.34};
+});
 let lookX=0;
 const overlookRail=[[345,459],[366,483],[552,479],[601,443],[711,317],[809,205]];
 function overlookX(y){
@@ -1182,9 +1194,9 @@ function makeStationDepthPlate(image,scale){
  plate.height=Math.max(1,Math.round((image.naturalHeight||image.height)*scale));
  const g=plate.getContext('2d');
  g.imageSmoothingQuality='high';g.drawImage(image,0,0,plate.width,plate.height);
- if(scale===1)neutralizeSereinMetal(g,plate.width,plate.height);
+ if(scale===1)neutralizeSereinMetal(g,plate.width,plate.height,.70);
  g.globalCompositeOperation='source-atop';
- g.fillStyle=scale===1?'rgba(23,25,28,.23)':'rgba(17,19,22,.12)';
+ g.fillStyle=scale===1?'rgba(14,32,56,.24)':'rgba(12,23,40,.10)';
  g.fillRect(0,0,plate.width,plate.height);
  return plate;
 }
@@ -1252,8 +1264,17 @@ function extendRingLayer(image){
  g.putImageData(result,0,0);
  return {image:out,width:ow/iw,height:oh/ih,top:padTop/ih,skyEdge};
 }
-function paintDockSky(w,h,t,flightReveal){
- ctx.fillStyle='#050c18';ctx.fillRect(0,0,w,h);
+function paintDockSky(w,h,t,flightReveal,camX=0,camY=0){
+ ctx.fillStyle=cargoMission?'#071325':'#050c18';ctx.fillRect(0,0,w,h);
+ if(cargoMission){
+  const still=motionPreference.matches,wrap=(v,size)=>(v%size+size)%size;
+  for(const {u,v,r,alpha,depth,pale} of cargoStars){
+   const x=wrap(u*w-(still?0:camX*depth),w),y=wrap(v*h-(still?0:camY*depth),h);
+   ctx.fillStyle='rgba('+(pale?'190,216,248,':'221,225,233,')+alpha+')';
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  return;
+ }
  const still=motionPreference.matches;
  for(const [i,[u,v,a]] of stars.entries()){
   const bright=i%6===0,level=Math.min(.94,a+flightReveal*(bright?.56:.26));
@@ -1374,8 +1395,8 @@ function draw(t){
  view.ox=-camX*s;view.oy=-camY*s+Math.max(0,(h-H*s)/2);view.drawScale=s;
  const k=1/PLATFORM_SCALE;
  const bx=(camX+w/(2*s))*(1-k)+camX*.14*k,by=(camY+h/(2*s))*(1-k)+camY*.14*k;
- ctx.setTransform(dpr,0,0,dpr,0,0);paintDockSky(w,h,t,flightReveal);
- paintRingMeteors(w,h,t,view.ox+bx*s,view.oy+by*s,W*k*s,H*k*s);
+ ctx.setTransform(dpr,0,0,dpr,0,0);paintDockSky(w,h,t,flightReveal,camX,camY);
+ if(!cargoMission)paintRingMeteors(w,h,t,view.ox+bx*s,view.oy+by*s,W*k*s,H*k*s);
  if(Math.abs(view.tilt)>.00001){ctx.translate(w*.5,h*.55);ctx.rotate(view.tilt);ctx.translate(-w*.5,-h*.55);}
  ctx.translate(view.ox,view.oy);ctx.scale(s,s);ctx.imageSmoothingQuality='high';paintStationDepth(bx,by,k,t);ctx.drawImage(cargoDeckTone??floor,0,0,W,H);paintDeckLamps(t);paintPadWash(t);paintBayDelivery(t);
  paintCargoTarget(t,false);

@@ -20,10 +20,15 @@ for(const carrier of ['Pegasus','Bifrost'])test(carrier+' landing rolls both num
  v.capitalShip.phase='docked';f.step(200);a.deepEqual(starts,[[7,2,200]]);
  a.deepEqual(f.values(),[String(vals.metals),String(vals.he3)]);a.match(f.states.textContent,/Projected stock/);
  v.state='menu';v.hangarDialog.open=true;
- f.step(1325);a.equal(f.tally.parentElement,f.slot);a.deepEqual(f.values(),[String(vals.metals+20),String(vals.he3+30)]);
- f.step(2450);a.deepEqual(f.values(),[String(vals.metals+40),String(vals.he3+60)]);a.equal(saved.victoryAt,undefined);a.deepEqual(commits,[]);
- f.step(7400);a.equal(f.tally.hidden,true);
- a.equal(f.step(240200),'rolling');a.equal(f.tally.hidden,false);a.equal(commits.length,1);
+ f.step(8800);a.equal(f.tally.parentElement,f.slot);a.deepEqual(f.values(),[String(vals.metals),String(vals.he3)]);
+ a.equal(f.states.textContent,'Counting cargo…');
+ for(let t=8925;t<=10675;t+=125)f.step(t);
+ a.deepEqual(f.values(),[String(vals.metals+20),String(vals.he3+30)]);
+ for(let t=10800;t<=12050;t+=125)f.step(t);
+ a.deepEqual(f.values(),[String(vals.metals+40),String(vals.he3+60)]);a.equal(saved.victoryAt,undefined);a.deepEqual(commits,[]);
+ f.step(18000);a.equal(f.tally.hidden,true);
+ a.equal(f.step(240200),'done');a.equal(f.tally.hidden,false);a.equal(commits.length,1);
+ a.deepEqual(f.values(),[String(vals.metals+40),String(vals.he3+60)]);
  a.equal(f.step(242450),'done');a.equal(f.states.textContent,'Cargo transferred');a.equal(commits.length,1);
 });
 test('replay does not award or display stock; reduced motion still shows exact totals',()=>{
@@ -34,5 +39,20 @@ test('replay does not award or display stock; reduced motion still shows exact t
 test('a late stock fetch gets a visible count-up; missing data never invents stock',()=>{
  const f=fixture({stockAvailable:false});f.v.capitalShip.phase='docked';f.v.capitalShip.supplyStock.pending=true;f.step(200);
  f.v.hangarDialog.open=true;f.step(300);f.v.capitalShip.supplyStock.pending=false;f.step(3900);
- a.equal(f.tally.hidden,false);a.deepEqual(f.values(),['0','0']);f.step(6150);a.deepEqual(f.values(),['40','60']);
+ a.equal(f.tally.hidden,false);a.deepEqual(f.values(),['0','0']);for(let t=4025;t<=7150;t+=125)f.step(t);a.deepEqual(f.values(),['40','60']);
+});
+
+test('first Hangar entry counts a transfer confirmed in the cockpit and pauses in background',()=>{
+ const f=fixture({reduced:true});const {v}=f;
+ v.capitalShip.phase='docked';f.step(1000);
+ f.step(241000);f.step(243500);a.deepEqual(f.values(),['440','360']);
+ v.state='menu';v.hangarDialog.open=true;
+ f.step(247000);a.deepEqual(f.values(),['400','300']);
+ for(let t=247125;t<=248250;t+=125)f.step(t);
+ a.deepEqual(f.values(),['410','315']);
+ v.document.hidden=true;f.step(248375);a.equal(f.tally.hidden,true);
+ v.document.hidden=false;f.step(259000);a.deepEqual(f.values(),['410','315']);
+ for(let t=259125;t<=261000;t+=125)f.step(t);
+ a.deepEqual(f.values(),['440','360']);a.equal(f.states.textContent,'Cargo transferred');
+ a.equal(f.commits.length,1);
 });

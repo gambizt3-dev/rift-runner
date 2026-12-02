@@ -4751,6 +4751,17 @@ const supplyTally=document.getElementById('supply-unload-tally'),supplyTallyStat
 const supplyTallyRows=[...supplyTally?.querySelectorAll('[data-resource]')??[]].map(row=>({key:row.dataset.resource,total:row.querySelector('strong'),delta:row.querySelector('small')}));
 const validStock=n=>Number.isSafeInteger(n)&&n>=0;
 const supplyTallyFormat=new Intl.NumberFormat('en-US');
+const hangarCargoCountLead=500,hangarCargoCountMs=2700;
+function hangarCargoCount(job,visible,eligible,now){
+ const roll=job.hangarRoll;
+ if(!visible||!eligible){if(roll)roll.last=null;return null;}
+ if(!roll){job.hangarRoll={last:now,age:0};return 0;}
+ // Do not burn through the count when the browser is backgrounded.
+ if(roll.last!==null)roll.age+=Math.min(250,Math.max(0,now-roll.last));
+ roll.last=now;
+ const value=Math.min(1,Math.max(0,(roll.age-hangarCargoCountLead)/hangarCargoCountMs));
+ return motion?.matches&&value<1?Math.floor(value*4)/4:value;
+}
 function fetchSupplyStock(ship){
  if(ship.supplyStock)return;
  const stock=ship.supplyStock={pending:true,base:null};
@@ -4766,12 +4777,12 @@ function fetchSupplyStock(ship){
 }
 const supplyTallyRetry=document.getElementById('supply-unload-retry'),supplyTallyProgress=document.getElementById('supply-unload-progress');
 let supplyUnloadDisplay=null,hangarUnloadPeek=null;
-function hangarUnloadVisibility(previous,job,phase,now){
+function hangarUnloadVisibility(previous,job,phase,now,counting=false){
  // Keep the overlay visible through each count-up and preserve Retry on failure.
- const beat=phase==='rolling'||phase==='done'?'confirmed':job.landingRollAt!==null?'landing':'waiting';
+ const beat=counting?'hangar-count':phase==='rolling'||phase==='done'?'confirmed':job.hangarRoll||job.landingRollAt!==null?'landing':'waiting';
  const next=previous?.job===job&&previous.beat===beat?previous:{job,beat,since:now};
  const age=now-next.since;
- return {next,hidden:phase!=='failed'&&age>=5500,fading:phase!=='failed'&&age>=5000};
+ return {next,hidden:!counting&&phase!=='failed'&&age>=5500,fading:!counting&&phase!=='failed'&&age>=5000};
 }
 function syncSupplyUnloadDisplay(){
  const c=capitalShip,cockpit=!supplyZone&&state==='play'&&flightMode.supplyRun&&c?.supplyReturned&&c.phase==='docked'&&!c.berthMove&&!routeParked;
@@ -4779,6 +4790,7 @@ function syncSupplyUnloadDisplay(){
  if(c?.supplyReplay||flightMode.supplyReplay){if(supplyTally)supplyTally.hidden=true;return cockpit?'replay-done':null;}
  const host=inHangar?document.getElementById('hangar-unload-slot'):supplyHud;
  if(supplyTally&&host&&supplyTally.parentElement!==host)host.append(supplyTally);
+ if(!inHangar||document.hidden){if(supplyUnloadDisplay?.hangarRoll)supplyUnloadDisplay.hangarRoll.last=null;}
  if((!cockpit&&!inHangar)||document.hidden){if(supplyTally)supplyTally.hidden=true;return null;}
  const m=supplyOrder(),mission=window.RiftMissions,gen=currentCharacterGeneration();
  if(!m?.cargoAt||!mission?.startSupplyUnload){if(supplyTally)supplyTally.hidden=true;return null;}
@@ -4810,16 +4822,24 @@ function syncSupplyUnloadDisplay(){
  const countProgress=at=>at===null||motion?.matches?1:Math.min(1,Math.max(0,(now-at)/2250));
  const progress=delivery?countProgress(job.rollAt):0;
  const preview=!delivery&&!job.failed&&job.landingRollAt!==null?m.cargoManifest??mission.supplyManifest:null;
- const displayProgress=preview?countProgress(job.landingRollAt):progress;
- const phase=job.failed?'failed':delivery?(progress<1?'rolling':'done'):'unloading';
+ // The flight HUD can finish its beat before the player opens the Hangar.
+ // Start the Hangar's own visual count on first visible entry, even if the
+ // server already confirmed this fresh transfer. This never awards cargo.
+ const hangarManifest=!job.failed&&started&&!job.supplyStock?.pending&&(delivery||preview);
+ const freshHangarCargo=!!hangarManifest&&(!m.victoryAt||!!job.hangarRoll||now-m.victoryAt<120000);
+ const hangarProgress=hangarCargoCount(job,inHangar,freshHangarCargo,performance.now());
+ const counting=inHangar&&hangarProgress!==null&&hangarProgress<1;
+ const displayProgress=hangarProgress??(preview?countProgress(job.landingRollAt):progress);
+ const phase=job.failed?'failed':delivery?((inHangar?displayProgress:progress)<1?'rolling':'done'):'unloading';
  const left=started?Math.max(0,Math.ceil((started+hold-now)/1000)):Math.ceil(hold/1000);
  const clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  if(supplyTally){
-  const peek=inHangar?hangarUnloadVisibility(hangarUnloadPeek,job,phase,performance.now()):null;
+  const peek=inHangar?hangarUnloadVisibility(hangarUnloadPeek,job,phase,performance.now(),counting):null;
   if(peek)hangarUnloadPeek=peek.next;
   supplyTally.hidden=peek?.hidden??false;
   supplyTally.toggleAttribute('data-unload-fading',!!peek?.fading&&!peek.hidden);
   supplyTally.dataset.phase=phase;
+  supplyTally.toggleAttribute('data-hangar-counting',counting);
   for(const {key,total,delta} of supplyTallyRows){
    const cargo=(delivery??preview)?.[key];
    const gain=Math.floor((validStock(cargo)?cargo:0)*displayProgress),base=job.supplyStock?.base?.[key],hasBase=validStock(base);
@@ -4827,7 +4847,7 @@ function syncSupplyUnloadDisplay(){
    if(total.textContent!==amount)total.textContent=amount;
    if(delta.textContent!==deltaText)delta.textContent=deltaText;
   }
-  const msg={unloading:(preview?'Projected stock · ':'')+'Unloading '+clock,rolling:'Updating stock…',done:'Cargo transferred',failed:'Cargo not saved'}[phase];
+  const msg=counting?'Counting cargo…':{unloading:(preview?'Projected stock · ':'')+'Unloading '+clock,rolling:'Updating stock…',done:'Cargo transferred',failed:'Cargo not saved'}[phase];
   if(supplyTallyState.textContent!==msg)supplyTallyState.textContent=msg;
   if(supplyTallyRetry)supplyTallyRetry.hidden=phase!=='failed';
   if(supplyTallyProgress){supplyTallyProgress.hidden=phase!=='unloading';supplyTallyProgress.value=hold*(1-left/Math.ceil(hold/1000))/1000;}

@@ -7,8 +7,10 @@ all with stable `rifter-*` IDs and shared baseline tuning and reference art.
 Sterling and A-Alkine use their unchanged base-game weapon IDs. The Arcade loaner has 30 hull HP
 (50% over stock), with a 680-unit-wide arena and a wider camera view.
 
-The intro follows Pegasus into the asteroid field. The Rift-4 lifts from an
-aft pad at 33% scale, clears the hull, and continues north at normal size.
+The intro follows Pegasus into the asteroid field for five seconds before
+the Rift-4 lifts from the aft pad at 33% scale and eases into full-size flight.
+After the briefing and logo, the player has ten seconds of manual test flight
+before the first enemy.
 Admiral Bishop's two captioned comms explain the lost northbound wing. The
 Rift Rider logo follows the briefing. The existing Allies Formation Theme
 (AUD-032) scores the opening and fades into the standard flight music when

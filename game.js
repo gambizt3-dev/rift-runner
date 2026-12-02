@@ -7181,7 +7181,7 @@ const characterGenerationKey='rift-runner.character-generation.v1';
 // fitted player, flight controls, physics, and weapons through start().
 const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits:false,quest:null,allies:'none'});
 const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
-const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4,arcadeWaveBreak=25,arcadeTestFlight=20;
+const arcadeSceneSpacing=4,arcadeRadioLead=3.15,arcadeRadioTail=1.4,arcadeWaveBreak=25,arcadeTestFlight=10;
 function arcadeWaveBreakLeft(run=arcadeRun){return Math.max(0,(run?.waveReadyAt??0)-elapsed);}
 function beginArcadeWaveBreak(run){run.waveReadyAt=elapsed+arcadeWaveBreak;}
 function armArcadeRadio(cues){
@@ -7517,7 +7517,7 @@ function arcadeCamera(anchor){
   vertical=.70-.11*entry;
  }else if(!arcadeTurretActive())vertical+=arcadeRun.northLook??0;
  if(playerIngress&&arcadeRun.phase==='ingress'){
-  const blend=smoothBerth((playerIngress.elapsed/arcadePegasusLaunchSeconds-.51)/.49);
+  const blend=smoothBerth((arcadePegasusLiftProgress(playerIngress.elapsed)-.51)/.49);
   const launchZoom=Math.min(.9,frameW/290,frameH/450);
   zoom=launchZoom+(zoom-launchZoom)*blend;
   vertical=.52+.18*blend;
@@ -7536,11 +7536,13 @@ function arcadeCamera(anchor){
  const y=clamp(anchor.y-h*vertical,arena.top-edge,Math.max(arena.top-edge,arena.bottom+edge-h));
  return {x,y,w,h,zoom};
 }
-const arcadePegasusLaunchSeconds=carrierArrival.seconds;
+const arcadePegasusLeadIn=5,arcadePegasusLiftoff=4.4;
+const arcadePegasusLaunchSeconds=arcadePegasusLeadIn+arcadePegasusLiftoff;
+function arcadePegasusLiftProgress(age){return clamp((age-arcadePegasusLeadIn)/arcadePegasusLiftoff,0,1);}
 function arcadePegasusPose(age){
- const u=clamp(age/arcadePegasusLaunchSeconds,0,1);
- const hullScale=.83,midX=launch.x+35,midY=launch.y+225-u*135;
- const lift=smoothBerth((u-.17)/.44),clear=smoothBerth((u-.49)/.51);
+ const u=arcadePegasusLiftProgress(age);
+ const hullScale=.83,midX=launch.x+35,midY=launch.y+225-clamp(age/arcadePegasusLaunchSeconds,0,1)*135;
+ const lift=smoothBerth(u/.64),clear=smoothBerth((u-.49)/.51);
  // Use Pegasus's aft port runway, slide clear, then climb into the flight lane.
  const [px,py]=shipDefinitions.get('pegasus').pads[2];
  const pad=[(px/512-.5)*capitalCourse.width,(py/768-.5)*capitalCourse.height];
@@ -7565,10 +7567,13 @@ function advanceArcadePegasusLaunch(dt){
   if(wait<2.2){arcadeRun.waitingOnPegasus=true;return;}
  }
  arcadeRun.waitingOnPegasus=false;
- const age=playerIngress.elapsed=motion?.matches?arcadePegasusLaunchSeconds:Math.min(arcadePegasusLaunchSeconds,playerIngress.elapsed+dt);
+ const previousAge=playerIngress.elapsed;
+ const age=playerIngress.elapsed=motion?.matches?arcadePegasusLaunchSeconds:Math.min(arcadePegasusLaunchSeconds,previousAge+dt);
  placeArcadePegasusLaunch(age);
- arcadeRun.scroll+=arcadeScroll*dt;
- for(const rock of asteroids)advanceArcadeRock(rock,arcadeScroll*dt,dt);
+ // Stretch the opening's scenery motion without changing its total travel.
+ const driftDt=motion?.matches?dt:(age-previousAge)*carrierArrival.seconds/arcadePegasusLaunchSeconds;
+ arcadeRun.scroll+=arcadeScroll*driftDt;
+ for(const rock of asteroids)advanceArcadeRock(rock,arcadeScroll*driftDt,driftDt);
  if(age<arcadePegasusLaunchSeconds){updateFlightVisual(p,dt,p.speed,true);return;}
  playerIngress=null;state='play';duelCountdown=0;Object.assign(p,launch,{arcadeDockScale:1});
  beginArcadeBriefing();clearInput();last=0;

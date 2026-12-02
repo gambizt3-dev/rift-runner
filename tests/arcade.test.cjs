@@ -76,6 +76,18 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.choose('resume');q.hide(true);q.step(120);assert.equal(p.y,yPaused);
  q.hide(false);
  if(q.inspect().state==='pause')q.choose('resume');
+ // After 40 active frames, advance to just before the five-second carrier lead-in ends.
+ q.step(250);
+ const approachPad=arcadeRun.pegasusLaunch;
+ assert.equal(arcadeRun.phase,'ingress');
+ assert.equal(p.arcadeDockScale,.33);
+ assert.equal(p.x,approachPad.carrierX+approachPad.pad[0]*approachPad.hullScale,'Rider stays on the pad through the lead-in');
+ assert.ok(approachPad.carrierY<pad.carrierY,'Pegasus keeps moving during its lead-in');
+ q.step(102);
+ const liftPose=arcadeRun.pegasusLaunch;
+ assert.equal(arcadeRun.phase,'ingress','liftoff is a separate visible beat');
+ assert.ok(p.x<liftPose.carrierX+liftPose.pad[0]*liftPose.hullScale,'the fighter glides off the port pad');
+ assert.ok(p.arcadeDockScale<1,'Rider is not full-size mid-liftoff');
  until(q,x=>x.arcadeRun.phase==='warmup');
  assert.match(q.el['vandul-countdown'].textContent,/AUTOPILOT.*Stage 1 in/);
  assert.equal(p.arcadeDockScale,1);
@@ -119,7 +131,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.el['aim-pad'].inert,false,'manual heading unlocked in approach');
  assert.equal(q.el['arcade-opening-logo'].hidden,true);
  assert.equal(q.el['wing-radio'].hidden,true);
- assert.match(q.el['vandul-countdown'].textContent,/TEST FLIGHT.*First enemy in 20s/);
+ assert.match(q.el['vandul-countdown'].textContent,/TEST FLIGHT.*First enemy in 10s/);
  assert.equal(q.el['arcade-wave-banner'].hidden,false);
  assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 1 · Wave 1/2');
  const centerX=p.x;
@@ -131,10 +143,10 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.key('keydown','KeyD');q.step(35);q.key('keyup','KeyD');
  assert.ok(p.x>480,'manual trim is restored');
  const testSeconds=q.inspect().arcadeRun.until;
- assert.ok(testSeconds>19);
+ assert.ok(testSeconds>9);
  const nearContact=until(q,x=>x.arcadeRun.until<.08);
  assert.equal(nearContact.arcadeRun.phase,'approach');
- assert.equal(nearContact.vanduls.length,0,'no hostiles enter during the 20 second test flight');
+ assert.equal(nearContact.vanduls.length,0,'no hostiles enter during the 10 second test flight');
  const firstContact=until(q,x=>x.vanduls.length>0);
  assert.equal(firstContact.duelWave,1);
  q.key('keydown','KeyR');

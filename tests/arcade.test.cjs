@@ -358,11 +358,16 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(arrival.arcadeRun.sector,'resolute');
    assert.notEqual(arrival.arena.top,12,'rescue is in a distinct playfield');
    assert.equal(arrival.wreckage,null);
-   assert.equal(arrival.activeWrecks.length+arrival.archivedWrecks.length+arrival.asteroids.length,0);
+   assert.equal(arrival.activeWrecks.length+arrival.archivedWrecks.length,0);
+   assert.ok(arrival.asteroids.every(a=>a.arcadeRescueDebris),'old belt rocks do not transfer into the rescue');
    assert.ok(hull.y-half>arrival.camera.y&&hull.y+half<arrival.camera.y+arrival.camera.h,'Resolute begins wholly inside the view');
    assert.ok(hull.y-half>arrival.arena.top+400,'Resolute begins well inside the playfield');
    assert.ok(arrival.p.y>hull.y);
    assert.equal(arrival.vanduls.length,0);
+   const passing=arrival.asteroids.find(a=>a.arcadeRescueDebris);
+   assert.ok(passing,'a rock is present for the Resolute arrival');
+   until(q,()=>passing.arcadeClear>0);
+   assert.ok(Math.abs(passing.vx)>60,'the capital hull sweeps it clear');
    assert.ok(arrival.arcadeRun.until>5,'time to see the corvette before enemies enter');
    assert.equal(q.el['wing-radio'].hidden,true);
   }
@@ -383,8 +388,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     const startX=rock.x,startY=rock.y,elapsed=stage.elapsed;
     Object.assign(rock,{vx:80,vy:90,spin:1});
     q.step(10);
-    assert.equal(rock.x,startX);
-    assert.ok(Math.abs((rock.y-startY)-(q.inspect().elapsed-elapsed)*rock.arcadeDown)<.01);
+    assert.ok(rock.mass>40&&rock.inertia>rock.mass*500,'grown rocks gain weight and rotational inertia');
+    assert.ok(rock.x>startX&&rock.x<startX+8,'impact drift layers onto the southbound path');
+    assert.ok(rock.y-startY>(q.inspect().elapsed-elapsed)*rock.arcadeDown);
    }
   }
  }
@@ -814,4 +820,50 @@ test('Pegasus launch plays the Allies Formation Theme under the briefing',async(
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
  assert.equal(q.musicVoices.length,1);
  q.click('return-main-menu');assert.equal(q.musicVoices[0].disconnected,true);
+});
+
+test('Arcade asteroids spin around their bodies, move on a shot and move more on a fighter ram',()=>{
+ const q=setup({fieldSeed:837});q.menuAction('arcade');
+ const {p,asteroids}=until(q,s=>s.arcadeRun.phase==='approach');
+ const rock=asteroids.find(a=>a.profile.tile===0),larger=asteroids.find(a=>a.profile.tile===2);
+ assert.ok(larger.mass>rock.mass&&larger.inertia>rock.inertia);
+ const angle=rock.angle; q.step(8);assert.notEqual(rock.angle,angle,'unhit rocks gently roll');
+ asteroids.splice(0,asteroids.length,rock);
+ Object.assign(rock,{x:600,y:780,vx:0,vy:0});
+ Object.assign(p,{x:500,y:771,aim:0,vx:0,vy:0});
+ q.change('ballistic');q.click('fire-button');
+ until(q,()=>rock.hitGlow>0,40);
+ assert.ok(rock.vx>0&&rock.spin!==0,'an off-centre ballistic hit creates translation and spin');
+ q.step(15);const shotTravel=rock.x-600;
+ assert.ok(shotTravel>0&&shotTravel<8);
+ Object.assign(rock,{x:600,y:780,vx:0,vy:0});
+ Object.assign(p,{x:600-rock.r-p.r-2,y:780,aim:0,vx:208,vy:0});
+ q.step(15);
+ assert.ok(rock.x-600>shotTravel,'a fighter ram moves the rock farther than one shot');
+});
+
+test('Arcade score crossfades at broad scene changes and keeps playing through waves',async()=>{
+ const fleet={route:'./allies-formation-theme.m4a',data:Buffer.from('test fleet score'),duration:71};
+ const flight={route:'./normal-flight-theme.m4a',data:Buffer.from('test flight score'),duration:130};
+ const q=setup({extraMusicAssets:[fleet,flight],musicFetch:async url=>({
+  ok:true,arrayBuffer:async()=>Uint8Array.from(url===fleet.route?fleet.data:flight.data).buffer
+ })});
+ q.menuAction('arcade');await tick();
+ assert.equal(q.musicVoices.length,1);
+ const [a]=q.musicVoices;
+ until(q,x=>x.arcadeRun.phase==='approach');await tick();
+ assert.equal(q.musicVoices.length,2);
+ const b=q.musicVoices[1];
+ assert.ok(a.stops.at(-1)>b.startAt+1.7,'opening music overlaps the start of flight music');
+ assert.ok(b.level.gain.ramps.some(([v,t])=>v===.20&&t>=b.startAt+1.7));
+ until(q,x=>x.vandul);
+ assert.equal(q.musicVoices.length,2,'Wave 1 does not restart music');
+ const run=q.inspect().arcadeRun;
+ // The full-run fixture exercises sector travel; isolate this music transition.
+ run.sector='resolute';q.step();
+ assert.equal(q.musicVoices.length,3);
+ const c=q.musicVoices[2];
+ assert.ok(b.stops.at(-1)>c.startAt+1.7,'the Resolute cue overlaps flight music');
+ q.click('return-main-menu');
+ assert.ok(c.disconnected&&b.disconnected,'leaving the game also silences its fade tails');
 });

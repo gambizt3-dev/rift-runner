@@ -20,7 +20,7 @@ test('the walkable archive contains distinct playable source files, not draft sp
 test('Arcade tab previews only Arcade recordings and automatically includes tagged voice takes',()=>{
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync(root+'audio-room-catalog.js','utf8'),ctx);
  const catalog=ctx.window.RiftAudioArchive;
- assert.deepEqual(Array.from(catalog.filter(a=>a.collection==='arcade'),a=>a.id),['AUD-033','AUD-069']);
+ assert.deepEqual(Array.from(catalog.filter(a=>a.collection==='arcade'),a=>a.id),['AUD-032','AUD-033','AUD-069']);
  const node=()=>({
   attrs:{},children:[],dataset:{},events:{},style:{getPropertyValue:()=> '50%'},
   addEventListener(name,handler){this.events[name]=handler;},
@@ -41,7 +41,7 @@ test('Arcade tab previews only Arcade recordings and automatically includes tagg
   return {...ids,stations,assetIds:()=>ids.clips.children.map(c=>c.dataset.assetId)};
  };
  const base=run(catalog);
- assert.deepEqual(base.assetIds(),['AUD-033','AUD-069']);
+ assert.deepEqual(base.assetIds(),['AUD-032','AUD-033','AUD-069']);
  assert.match(base['collection-note'].textContent,/hasn’t been added yet/);
  base.search.value='aud-069';base.search.events.input();assert.deepEqual(base.assetIds(),['AUD-069']);
  base.clips.children[0].children[0].events.click();assert.equal(base.preview.src,'./resolute-cannon-impact.mp3');assert.equal(base.preview.paused,false);

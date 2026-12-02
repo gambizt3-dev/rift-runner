@@ -43,3 +43,14 @@ as `arcade.repair-pod`, using an existing crate sprite.
 - Reinforcement encounters, further stages, standalone packaging and the
   live release are deferred. A friend-test on actual phones and balance
   tuning are separate from the automated checks.
+
+Arcade asteroid art pivots on its opaque-pixel centroid. A larger radius gives
+more mass and rotational inertia: shots nudge, fighter rams push farther, and
+Resolute sends rocks aside without interrupting its course. Asteroid gates
+allow only small offsets so the intended flight gaps remain open.
+
+The Pegasus launch and Resolute arrival use shallow cinematic framing without
+lengthening the existing handoff or hiding the controls. Music crossfades
+between the shared formation cue (AUD-032) and flight cue at sector beats;
+ordinary waves, docking and turret changes do not restart the score. Bishop
+and other comms stay captioned until approved recordings are available.

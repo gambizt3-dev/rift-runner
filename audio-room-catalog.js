@@ -32,7 +32,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-029", "file": "rr-sfx-shield-1.mp3", "title": "Shield 1", "category": "effects"},
  {"id": "AUD-030", "file": "rr-sfx-shield-bypass-1.mp3", "title": "Shield Bypass 1", "category": "effects"},
  {"id": "AUD-031", "file": "rr-sfx-story-1.mp3", "title": "Story 1", "category": "effects"},
- {"id": "AUD-032", "file": "allies-formation-theme.m4a", "title": "Allies Formation Theme", "category": "music"},
+ {"id": "AUD-032", "file": "allies-formation-theme.m4a", "title": "Allies Formation Theme", "category": "music", "collection": "arcade"},
  {"id": "AUD-033", "file": "arena-background-1.mp3", "title": "Arena Background 1", "category": "music", "collection": "arcade"},
  {"id": "AUD-034", "file": "boss-battle-theme.m4a", "title": "Boss Battle Theme", "category": "music"},
  {"id": "AUD-035", "file": "normal-flight-theme.m4a", "title": "Normal Flight Theme", "category": "music"},

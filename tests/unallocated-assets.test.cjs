@@ -1,0 +1,34 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),root=__dirname+'/../';
+const run=(file,ctx)=>vm.runInNewContext(fs.readFileSync(root+file,'utf8'),ctx);
+test('unallocated catalog has unique stable IDs and real archive files',()=>{
+ const ctx={window:{}};run('assets/unallocated/catalog.js',ctx);run('audio-room-catalog.js',ctx);
+ const registered=new Set(ctx.window.RiftAudioArchive.map(a=>a.id));
+ const paths=new Set();
+ for(const {id,file,title,kind} of ctx.window.RiftUnallocatedAssets){
+  assert.match(id,/^[a-z0-9][a-z0-9_.-]+$/i);
+  assert.ok(!registered.has(id),'asset must not be both allocated and unallocated');
+  assert.ok(!paths.has(file),'duplicate file');
+  registered.add(id);paths.add(file);
+  assert.ok(title.trim()); assert.ok(['audio','image','video','other'].includes(kind));
+  if(kind==='audio')assert.match(id,/^AUD-\d{3,}$/);
+  assert.match(file,/^[a-z0-9][a-z0-9_. -]*$/i);
+  assert.ok(fs.statSync(root+'assets/unallocated/'+file).size>0);
+ }
+ for(const file of ['index.html','audio-room.html'])assert.match(fs.readFileSync(root+file,'utf8'),/href=".\/unallocated-assets.html"/);
+});
+test('unallocated entries can be found by ID and display a label beside it',()=>{
+ const node=()=>({dataset:{},children:[],events:{},value:'',
+  append(...els){this.children.push(...els);},replaceChildren(){this.children=[];},
+  addEventListener(k,v){this.events[k]=v;},setAttribute(){}});
+ const [list,search,status]=[node(),node(),node()];
+ const ids={'unallocated-assets':list,'asset-search':search,'asset-results':status};
+ run('unallocated-assets.js',{document:{getElementById:id=>ids[id],createElement:node},window:{RiftUnallocatedAssets:[
+  {id:'AUD-999',title:'Comms',file:'Comms take.mp3',kind:'audio'},
+  {id:'prop001',title:'Cargo',file:'crate.webp',kind:'image'}
+ ]}});
+ assert.equal(list.children.length,2);
+ search.value='AUD-999';search.events.input();assert.equal(list.children.length,1);
+ assert.equal(list.children[0].children[1].textContent,'AUD-999 · Not yet allocated · Audio');
+ assert.equal(list.children[0].children[2].src,'./assets/unallocated/Comms%20take.mp3');
+ search.value='missing';search.events.input();assert.equal(status.textContent,'No assets match.');
+});

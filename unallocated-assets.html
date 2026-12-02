@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unallocated Assets · Rift Runner</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#121a23;color:#edf4fc}
+body{margin:0}main{max-width:48rem;margin:auto;padding:1.25rem}
+a{color:#a9d9ff} label{display:block;margin:1.2rem 0 .4rem}
+input{font:inherit;padding:.7rem;background:#182532;color:inherit;border:1px solid #63809a;border-radius:.4rem;width:min(24rem,90%)}
+ul{padding:0;list-style:none}li{padding:1rem;background:#182532;border:1px solid #486078;border-radius:.4rem;margin:.75rem 0;overflow-wrap:anywhere}
+p{line-height:1.5}.asset-meta{display:block;margin:.35rem 0 .8rem;color:#c3d6e9}
+img{display:block;max-width:min(100%,18rem);max-height:14rem;object-fit:contain}
+audio,video{display:block;max-width:100%}
+</style>
+<script defer src="./assets/unallocated/catalog.js"></script>
+<script defer src="./unallocated-assets.js"></script>
+<main>
+ <a href="./index.html">Back to Rift Runner</a>
+ <h1>Unallocated Assets</h1>
+ <p>Base-game storage for assets that haven’t been assigned to a mode or scene.</p>
+ <label for="asset-search">Search by ID, name, or kind</label>
+ <input id="asset-search" type="search">
+ <p id="asset-results" aria-live="polite"></p>
+ <ul id="unallocated-assets"></ul>
+ <noscript>Enable JavaScript to browse this archive.</noscript>
+</main>
+</html>

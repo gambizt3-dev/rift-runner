@@ -281,7 +281,7 @@
           }
         },
         "hotMic": {
-          "file": "Serein-Hot-Mic-Angry-Man.mp3",
+          "file": "Serein-Hot-Mic-Angry-Man-Game-Mix.mp3",
           "seconds": 5.746939,
           "beats": [
             [

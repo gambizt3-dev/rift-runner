@@ -61,16 +61,16 @@ test('mission radio triggers read edited captions from the same script without c
   ctx.elapsed=25;f.advanceSupplyDockRadio(zone);
   assert.equal(zone.call.phase,'station');
   const cue=f.supplyRadioCue('dock',zone);
-  assert.equal(calls.shift().url,'./'+D.sereinCue('dock',isBifrost).file);
+  assert.equal(calls.shift().url,isBifrost?null:'./'+D.sereinCue('dock',false).file);
   if(!isBifrost)assert.equal(D.sereinBeat(cue,4.78)[1],edit);
   ctx.elapsed=zone.call.replyAt;f.advanceSupplyDockRadio(zone);assert.equal(zone.cleared,true);
-  f.beginSupplyFarewell(zone);assert.equal(calls.shift().url,'./'+D.sereinCue('farewell',isBifrost).file);
+  f.beginSupplyFarewell(zone);assert.equal(calls.shift().url,isBifrost?null:'./'+D.sereinCue('farewell',false).file);
   ctx.elapsed=zone.farewell.replyAt+1;f.advanceSupplyHotMic(zone);assert.equal(calls.length,0);
   zone.departedCargoBerth=true;f.advanceSupplyHotMic(zone);assert.equal(calls.length,0);
   ctx.elapsed=zone.farewell.complaintAt;f.advanceSupplyHotMic(zone);
-  const complaint=calls.shift();assert.equal(complaint.url,'./'+D.sereinCue('hot-mic',isBifrost).file);assert.equal(complaint.gain,.4);
+  const complaint=calls.shift();assert.equal(complaint.url,'./'+D.sereinCue('hot-mic',isBifrost).file);assert.equal(complaint.gain,.92);
   ctx.elapsed=zone.farewell.replyAt;f.advanceSupplyHotMic(zone);
   ctx.elapsed=zone.farewell.apologyAt;f.advanceSupplyHotMic(zone);
-  assert.equal(calls.shift().url,'./'+D.sereinCue('apology',isBifrost).file);
+  assert.equal(calls.shift().url,isBifrost?null:'./'+D.sereinCue('apology',false).file);
  }
 });

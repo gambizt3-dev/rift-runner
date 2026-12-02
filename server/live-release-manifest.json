@@ -616,7 +616,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a2d9286da30fc506167961c23d40dffea0b4cef90a0937cc05f4a65fc303fcdf"
+      "sha256": "5300fce52405ba336f54ee5c50dad452bb2c94efa812d2479e061c8080b87fda"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -631,7 +631,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "8dbedf3b96fdd5ac0650a06704f7f54ab66ef08c7ca5082304d4671448d5db02"
+      "sha256": "980d45a00f43aa31a44d5059c6c9a19fdcc56ead08cc0f1d24d638ff3ac1de67"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -1481,12 +1481,12 @@
     "/serein-dock-concept.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "35243413c34f8b10aaa6fee65e416f321c284a0f04132515cca993a51cc85394"
+      "sha256": "3d9c8ea008e007c22946dd00d2397698ddae6daa9e5d95934cecc5582127b43c"
     },
     "/serein-dock-concept.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "45e009def67c19927cf4afa8b42c0b3e24dd6113765461fa68b5be3ddd495b6a"
+      "sha256": "2a8f2e00b7c30b8930d2a06cefd90eb060fca0ccbfae84007bed4b4635e5587c"
     },
     "/Serein-Dock-Night-Shift.mp3": {
       "type": "audio/mpeg",
@@ -1831,7 +1831,7 @@
     "/story-book.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "620983a4e24b1ee933be6f107e1b774148b6b6f7551539368b9c5d0ff67d2b52"
+      "sha256": "edeb328bdf99edc919e590a322100642bee42282e0e4e285c3093dc14f59e979"
     },
     "/style.css": {
       "type": "text/css; charset=utf-8",
@@ -1987,6 +1987,11 @@
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
       "sha256": "a5647cad43a8460aca07a65404f2e2ffe25dd3b6ee30a6be8092b29dcd853529"
+    },
+    "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "a43f1b148876e4c963ac43c673d0d5d45ba08ba59a5d08ef58132e2d7fa61809"
     }
   },
   "redirects": {

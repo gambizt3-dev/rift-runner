@@ -24,7 +24,7 @@ In **Repository → Audio Room → Arcade**, preview Arcade voice recordings, mu
 | Escort | In-flight “Look ahead” / Serein reveal | `serein-escort-look-ahead.mp3` ← “that is Serein.” Silent during the return; do not play outbound cues again there. |
 | Tessa | Pegasus route traffic, docking, farewell and apology | `Tessa-Serein-Traffic-Clearance.mp3`, `Tessa-Serein-Docking-Clearance.mp3`, `Serein-Farewell.mp3`, `Tessa-Serein-Hot-Mic-Apology.mp3`. |
 | Tessa | Bifrost route traffic, docking, farewell and apology | Text-only; the Pegasus recordings name the wrong carrier. The historical draft takes are not approved for playback. |
-| Hot mic (second voice) | Departure exchange | `Serein-Hot-Mic-Angry-Man.mp3`. |
+| Hot mic (second voice) | Departure exchange | `Serein-Hot-Mic-Angry-Man-Game-Mix.mp3` (+9 dB playback mix of the archived AUD-065 original, `Serein-Hot-Mic-Angry-Man.mp3`). |
 | Leena | Passing inbound in the Battle Fleet Map during return, captioned “Pegasus Pilot” | `serein-leena-pegasus-load.mp3` ← Andy’s `Leena peg load.mp3`. |
 | Player | Serein approach call | `Pilot-Serein-Approach-Male.mp3` / `Pilot-Serein-Approach-Female.mp3`. |
 | Player | Serein dock request | `Pilot-Serein-Dock-Request-Male.mp3`; no matching female clip identified. |

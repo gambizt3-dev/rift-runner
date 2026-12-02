@@ -3967,7 +3967,7 @@ function syncSereinCinemaAudio(){
 }
 function warmSupplyDepartureRadio(context=audio){
  if(leenaTrafficClip)readySupplyRadio(leenaTrafficClip,context);
- for(const src of ['./Serein-Farewell.mp3','./Serein-Hot-Mic-Angry-Man.mp3','./Tessa-Serein-Hot-Mic-Apology.mp3'])readySupplyRadio(src,context);
+ for(const src of ['./Serein-Farewell.mp3','./Serein-Hot-Mic-Angry-Man-Game-Mix.mp3','./Tessa-Serein-Hot-Mic-Apology.mp3'])readySupplyRadio(src,context);
 }
 function warmSereinCinema(){
  warmSupplyDepartureRadio();
@@ -4031,12 +4031,15 @@ function sereinReturnExitRange(zone,q){
  return {forward:world.y-target.y,side:world.x-target.x};
 }
 const sereinReturnRadioReady=zone=>!zone.farewell||zone.farewell.closed===true;
+const sereinReturnCruiseLimit=(zone,top)=>zone?.station?.id==='serein-resupply'&&
+ zone.departedCargoBerth&&zone.cargo&&!zone.visit?Math.min(top*.75,84):null;
 function sereinReturnGateReady(zone,q){
- if(!zone.departedCargoBerth||!zone.returnEscort)return null;
+ if(!zone.departedCargoBerth)return null;
+ if(!zone.returnEscort&&sereinReturnCruiseLimit(zone,100)==null)return null;
  // Keep the return route navigable even after flying off the narrow airlock line.
  if(q.x>=zone.outer+60*zone.unit)zone.exitArmed=true;
  else if(q.x<=zone.inner)zone.exitArmed=false;
-  if(!zone.exitArmed||!zone.returnEscort.joined||!sereinReturnRadioReady(zone))return false;
+  if(!zone.exitArmed||(zone.returnEscort&&!zone.returnEscort.joined)||!sereinReturnRadioReady(zone))return false;
  const {forward,side}=sereinReturnExitRange(zone,q);
  return forward>=0&&Math.abs(side)<=320*zone.unit;
 }
@@ -4144,10 +4147,8 @@ function updateSereinLeenaTraffic(){
  if(active&&!z.leena&&Math.hypot(p.vx,p.vy)>=16&&!landingRequest&&elapsed>=(capitalShip.commsUntil??0)&&!supplyDockVoice){
   const farewell=capitalShip.supplyDepartureRadio?.farewell;
   const tessaHasTheChannel=!!(farewell&&!farewell.closed);
-  const speed=Math.hypot(p.vx,p.vy),dx=p.vx/speed,dy=p.vy/speed;
-  const x=p.x+dx*180+dy*91,y=p.y+dy*180-dx*91;
-  if(!tessaHasTheChannel&&x>=arena.left+22&&x<=arena.right-22&&y>=arena.top+22&&y<=arena.bottom-22&&leenaTrafficVoiceReady(z)){
-   const pass=z.leena={x,y,dx,dy,at:elapsed,warnUntil:elapsed+4.8,until:elapsed+13,audio:null};
+  if(!tessaHasTheChannel&&leenaTrafficVoiceReady(z)){
+   const pass=z.leena=beginLeenaPass(p,z.fighter,flightCamera(),elapsed);
    if(leenaTrafficClip){
     const voice=playPreparedSupplyRadio(leenaTrafficClip,()=>{pass.audio=null;});
     if(voice){pass.audio=voice;pass.warnUntil=elapsed+Math.max(4.8,voice.duration+.15);window.RiftRadioCodec?.lead(voice.context,master);}
@@ -4165,12 +4166,33 @@ function updateSereinLeenaTraffic(){
  // Local, decorative traffic only: no roster, collision body, or saved ship ID.
  if(z?.leena&&elapsed>=z.leena.until){z.leena.audio?.pause();z.leena={done:true};}
 }
+// Local screen-relative choreography: Leena yields; pilot and escort keep their controls.
+function beginLeenaPass(pilot,escort,camera,time){
+ const left=clamp(pilot.x-camera.x+36,170,480),right=clamp(camera.x+camera.w-pilot.x+36,170,480);
+ const up=pilot.y-camera.y,down=camera.y+camera.h-pilot.y;
+ const sign=down<146?-1:up<146?1:(escort?.y??pilot.y)>pilot.y?-1:1;
+ const seconds=Math.max(17,(left+right)/26);
+ return {left,right,sign,at:time,warnUntil:time+4.8,until:time+seconds,audio:null};
+}
+function leenaPassPosition(pass,pilot,escort,time){
+ const progress=clamp((time-pass.at)/(pass.until-pass.at),0,1);
+ const x=pilot.x-pass.left+(pass.left+pass.right)*progress;
+ let lane=66+75*smoothBerth((progress-.08)/.34)*(1-smoothBerth((progress-.70)/.27));
+ for(const body of [pilot,escort]){
+  if(!body)continue;
+  const near=smoothBerth((245-Math.abs(x-body.x))/115);
+  const clearance=Math.max(141,(body.y-pilot.y)*pass.sign+126);
+  lane=Math.max(lane,66+(clearance-66)*near);
+ }
+ return {x,y:pilot.y+pass.sign*lane};
+}
 function sereinLeenaTrafficCraft(actor,time){
  const pass=actor?.leena;
  if(!pass||pass.done||time>=pass.until)return null;
- const age=Math.max(0,time-pass.at),travel=Math.max(0,age-.55)*34;
- return {x:pass.x-pass.dx*travel,y:pass.y-pass.dy*travel,aim:Math.atan2(-pass.dy,-pass.dx),
-  scale:.82,deck:false,lift:1,art:civilianFreighter.id,opacity:smoothBerth(age/.3)*smoothBerth((pass.until-time)/1.6)};
+ const age=Math.max(0,time-pass.at),pose=leenaPassPosition(pass,p,actor.fighter,time);
+ const next=leenaPassPosition(pass,p,actor.fighter,time+.2);
+ return {...pose,aim:Math.atan2(next.y-pose.y,next.x-pose.x),
+  scale:.82,deck:false,lift:1,art:civilianFreighter.id,opacity:smoothBerth(age/.55)*smoothBerth((pass.until-time)/1.6)};
 }
 function activeSereinEscort(){
  const cinema=sereinCinema();if(cinema?.escort)return cinema.escort;
@@ -4254,7 +4276,7 @@ function openSereinCargoBay(z){
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Serein cargo bay');
   panel.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0a1420;';
   iframe.title='Serein cargo bay';iframe.style.cssText='width:100%;height:100%;border:0;display:block';
-  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=worker-retry-1#'+token;
+  iframe.src='./serein-dock-concept.html?cargo-bay=1&v=worker-mix-1#'+token;
   notice.style.cssText='position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#e8f6ff;background:#0a1420;font:16px system-ui';
   const readout=document.createElement('output');readout.textContent='Opening Serein cargo bay…';notice.setAttribute('role','status');
   back.type='button';back.textContent='Back to cockpit';back.onclick=()=>{if(sereinCargoScene?.token===token){closeSereinCargoBay(true);}};
@@ -4451,7 +4473,7 @@ const supplyRadioCue=(phase,zone)=>window.RiftDirector?.sereinCue(phase,zone?.tr
 const recordedSupplyVoice=cue=>typeof cue?.file==='string'&&!/-Draft\.mp3$/i.test(cue.file)?'./'+cue.file:null;
 const playSupplyRadioCue=(request,phase,zone,open=true)=>{
  const cue=supplyRadioCue(phase,zone);
- playSupplyDockVoice(request,recordedSupplyVoice(cue),cue?.seconds??0,open,phase==='hot-mic'?.40:.92);
+ playSupplyDockVoice(request,recordedSupplyVoice(cue),cue?.seconds??0,open,.92);
 };
 const supplyDockPortrait=document.getElementById('supply-dockmaster-call')?.querySelector('img');
 const tessaExpression=document.getElementById('serein-tessa-expression');
@@ -4593,6 +4615,10 @@ function releaseSupplyCraft(z){
  if(airlock){z.exitArmed=true;z.airlockOutbound=true;}
  const pad=pose??z.dockedPad??z.berth,heading=pose?.heading??z.angle+(pad.outward??0);
  if(!z.dockedPad&&z.cargo&&!z.visit){
+  if(!z.departedCargoBerth&&z.station?.id==='serein-resupply'&&z.southExitY!=null){
+   const runout=620;
+   z.southExitY+=runout;arena.bottom+=runout;
+  }
   z.departedCargoBerth=true;
   stageSereinReturnEscort(z);
   beginSupplyFarewell(z);
@@ -13617,6 +13643,9 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
   }
   if(p.mainMomentum&&Math.hypot(p.vx,p.vy)<=mainThrustRules.settle)p.mainMomentum=false;
  }
+ // Loaded Serein return only: let the freighter keep moving during the whole exchange.
+ const returnCruise=sereinReturnCruiseLimit(supplyZone,p.speed);
+ if(returnCruise!==null)capVelocity(p,returnCruise);
  const travelY=p.vy*dt;
  p.x+=p.vx*dt;p.y+=travelY;p.wallFx=Math.max(0,p.wallFx-dt);
  // In Arcade, the lead edge follows the pilot instead of acting as a wall.

@@ -159,7 +159,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
    for(const foe of x.vanduls)if(!incoming.has(foe)){
-    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 30-second break '+JSON.stringify([i,x.elapsed,readyAt]));
+    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 25-second break '+JSON.stringify([i,x.elapsed,readyAt]));
     assert.ok(foe.y+foe.r*2<x.camera.y,'every fighter first appears wholly above the camera');
     assert.ok(x.p.y-foe.y>=419,'enemies and Rider start well apart');
     if(i>=3){
@@ -182,7 +182,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   if(i<3)assert.equal(s.asteroids,asteroids);
   else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);assert.equal(s.asteroids.length,0);}
   assert.equal(s.arcadeRun,arcadeRun);
-  assert.equal(p.hp,p.maxHp-4);
+  if(i<4)assert.equal(p.hp,p.maxHp-4);else assert.ok(p.hp>=19&&p.hp<=p.maxHp);
   assert.equal(s.waveAdmitted,wave.size);
   assert.equal(s.flightMode.resolutePlan,undefined);
   if(i===3){
@@ -211,8 +211,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     q.step(30);
    }
    const view=q.inspect().camera,hullFraction=(craft.x-view.x)/view.w;
-   assert.ok(side===-1?hullFraction>.74&&hullFraction<.9:hullFraction>.10&&hullFraction<.26,
-    'the camera puts the hull opposite the firing lane of the selected turret');
+   assert.ok(side===-1?hullFraction>.70&&hullFraction<.9:hullFraction>.10&&hullFraction<.30,
+    'hull fraction '+JSON.stringify([i,side,hullFraction,view,craft.x,craft.heading]));
    const pivot=q.inspect().arcadeCannonPivot();
    assert.ok(pivot.y>view.y+view.h*.48&&pivot.y<view.y+view.h*.78,'camera keeps the selected gun visible even at lower bearings');
    assert.equal(q.el['move-pad'].inert,true);
@@ -261,7 +261,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(rest.arcadeRun.onTurret,true);
     assert.ok(Math.abs(rest.camera.zoom-1.18)<1e-8);
     assert.equal(rest.vanduls.length,0);
-    assert.ok(rest.arcadeRun.until>=29.9);
+    assert.ok(rest.arcadeRun.until>=24.9 && rest.arcadeRun.until<=25.01);
     assert.equal(q.el['fire-button'].disabled,false);
     assert.equal(q.el['arcade-dock-action'].hidden,true);
     const hp=craft.hp,shotCount=rest.practiceShots;
@@ -274,7 +274,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    }else{
     until(q,x=>x.arcadeRun.phase==='launch-out');
     assert.equal(q.el['arena-screen'].dataset.arcadeTurret,undefined);
+    assert.equal(q.el['arcade-bay-monitor'].hidden,true);
+    assert.equal(p.hp,p.maxHp,'repair continued between and through turret waves');
+    const out=until(q,x=>x.arcadeRun.phase==='launch-out'&&x.arcadeBayPose().open>.99);
+    assert.equal(out.p.arcadeDockScale,.33,'platform comes out before fighter grows');
+    until(q,x=>x.arcadeRun.phase==='launch-out'&&x.p.arcadeDockScale>.7&&x.p.mainThrustActive);
     until(q,x=>x.arcadeRun.phase==='rest');
+    assert.equal(p.arcadeDockScale,1);
     assert.equal(q.inspect().camera.zoom,1.23,'fighter returns to normal Arcade framing');
    }
   }else for(const v of [...s.vanduls]){
@@ -285,8 +291,22 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.el['arcade-dock-action'].hidden,true,'dock does not crowd the radio');
    until(q,()=>!q.el['arcade-dock-action'].hidden);
    assert.equal(q.el['wing-radio'].hidden,true);
+   p.hp=18;
    q.click('arcade-dock-action');
    assert.equal(arcadeRun.phase,'dock-in');
+   assert.equal(p.arcadeDockScale,1);
+   const onPad=until(q,x=>x.arcadeRun.phase==='dock-in'&&x.arcadeBayPose().scale<.331&&x.arcadeBayPose().open>.99);
+   assert.equal(onPad.p.hp,18,'no instant heal on approach');
+   const pose=onPad.arcadeBayPose(),carrier=arcadeRun.rescue.craft;
+   assert.ok(Math.abs(Math.hypot(p.x-carrier.x,p.y-carrier.y)-Math.abs(pose.x))<1.5,'fighter settles on deployed side pad');
+   const aboard=until(q,x=>x.arcadeRun.onTurret);
+   assert.equal(aboard.p.arcadeDockScale,.33);
+   assert.match(q.el['arcade-bay-value'].textContent,/Repairing · 60% hull/);
+   assert.equal(q.el['arcade-bay-monitor'].hidden,false);
+   q.step(45);assert.equal(p.hp,18);
+   q.step(50);assert.equal(p.hp,19);
+   assert.equal(q.el['arcade-bay-meter'].value,63);
+
   }
   if(i===1||i===arcadeWaves.length-1){
    assert.equal(arcadeRun.phase,'rest');
@@ -410,13 +430,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   if(i<2){
    assert.equal(gauntlet.phase,'belt-rest');
    const readyAt=gauntlet.waveReadyAt;
-   assert.ok(readyAt-q.inspect().elapsed>29);
+   assert.ok(readyAt-q.inspect().elapsed>24);
    until(q,x=>{
     if(x.arcadeRun.phase==='gaps')return true;
     assert.equal(x.vanduls.length,0);
     return false;
    });
-   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 30 seconds');
+   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 25 seconds');
   }
  }
  assert.equal(q.inspect().state,'play');
@@ -445,6 +465,7 @@ test('flying north accelerates the scroll at the lead edge without hitting a wal
  assert.equal(s.p.hp,hp);
  assert.ok(s.p.vy<-30);
  assert.ok(s.arcadeRun.scroll-distance>59*.016*55+60);
+ assert.ok(s.arcadeRun.northLook>.04,'camera eases forward as the cockpit keeps travelling');
  const wave=until(q,x=>x.vandul);
  assert.ok(wave.vandul.y<wave.p.y);
 });

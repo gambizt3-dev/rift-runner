@@ -181,7 +181,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
 
 test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',async()=>{
  const aimPaint=[];
- const q=setup({initialHe3:null,fieldSeed:2713,aimPaint,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');await tick();
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
@@ -196,7 +196,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const previousY=new Map();let lastEntryAt=-Infinity;
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
-   if(i===4){
+   if(i>=4){
     if(x.elapsed-repairAt<1.30)assert.equal(p.hp,18,'repair cannot tick instantly');
     if(!q.el['wing-radio'].hidden){
      rookLine ||= /ambush/.test(q.el['wing-radio-caption'].textContent);
@@ -223,7 +223,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    return incoming.size===wave.size&&x.vanduls.every(foe=>!foe.arcadeEntry);
   });
   assert.ok(q.el['vandul-countdown'].textContent.includes(i>=4?'Wave '+(i+1)+' · Resolute defence':i===3?'Wave 4 · Resolute rescue':`Stage ${wave.stage} · Wave ${wave.wave}/2`));
-  if(i===4){assert.ok(rookLine&&repairLine,'turret wave keeps both repair comms cues');assert.ok(p.hp>18);}
+  if(i===4){assert.ok(rookLine,'the expedition story is told on the turret');assert.ok(p.hp>18);assert.ok(arcadeRun.resoluteWing.some(w=>w.repair>.46));}
   assert.equal(s.p,p);
   if(i<3)assert.equal(s.asteroids,asteroids);
   else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);assert.equal(s.asteroids.length,0);}
@@ -351,6 +351,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(aboard.arcadeRun.onTurret,true);
    assert.match(q.el['arcade-bay-value'].textContent,/Repairing · 60% hull/);
    assert.equal(q.el['arcade-bay-monitor'].hidden,false);
+   assert.equal(arcadeRun.resoluteWing.length,2);
+   assert.ok(arcadeRun.resoluteWing.every(b=>b.status==='approach'));
+   assert.match(q.el['arcade-wing-repair'].textContent,/Bison-2.*Inbound/);
    repairAt=aboard.elapsed;
    assert.equal(q.el['fire-button'].disabled,false,'story does not lock the turret');
 
@@ -425,7 +428,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  }
  assert.equal(all.size,arcadeWaves.reduce((sum,wave)=>sum+wave.size,0));
  assert.equal(arcadeRun.rescue,null);
- assert.equal(q.inspect().formationEscorts.length,0);
+ assert.ok(repairLine,'Rift Rider asks the mechanic to hurry without pausing flight');
+ assert.equal(q.inspect().formationEscorts.length,2);
+ assert.ok(q.inspect().formationEscorts.every(s=>s.arcadeWing&&s.fit.hull==='stocky-light-fighter'&&s.hp===s.maxHp),JSON.stringify(q.inspect().formationEscorts.map(s=>[s.arcadeWing,s.fit.hull,s.hp,s.maxHp])));
  const gauntlet=q.inspect().arcadeRun;
  assert.equal(gauntlet.phase,'gaps');assert.equal(gauntlet.sector,'belt');
  assert.equal(q.inspect().arena.top,12);assert.equal(q.inspect().activeWrecks.length+q.inspect().archivedWrecks.length,0);
@@ -507,6 +512,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
+ assert.ok(finale.formationEscorts.every(s=>s.fit.weapons.length>0),'repaired Bison-2 wingmen can support the final fight');
+ for(const wing of finale.formationEscorts)wing.fit={...wing.fit,weapons:[]};
  assert.equal(boss.maxHp,48);
  assert.equal(boss.shield,20);
  assert.match(q.el['vandul-countdown'].textContent,/Shield 20\/20/);

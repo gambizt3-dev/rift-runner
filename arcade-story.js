@@ -35,13 +35,15 @@
    line('rook',.4,5,'Rook: Dock with us and take the forward turret. We’ll patch your fighter.')
   ],
   repair:[
-   line('rook',.35,6.4,'Rook: Rift Rider, that scout led us into an ambush. The others took cover in the belt.'),
-   line('contractor',6.66,13.05,'Rift Rider: Hey, mechanic, hurry up with my ship! Free advice: if it flies and the seat’s still bolted down, call it done.','grin')
+   line('rook',.25,3.6,'Rook: Two damaged Bison-2s inbound. Cover them while they dock.'),
+   line('rook',3.85,9.5,'Rook: Rift Rider, that scout led us into an ambush. The others took cover in the belt.'),
+   line('contractor',9.72,16.2,'Rift Rider: Hey, mechanic, hurry up with my ship! Free advice: if it flies and the seat’s still bolted down, call it done.','grin')
   ],
   wrecks:[
-   line('contractor',.4,4,'Rift Rider: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
-   line('rook',4.2,7.7,'Rook: Expedition ships. Some made it into the belt.'),
-   line('bishop',7.9,11.4,'Bishop: Take the gaps. Follow their beacon.')
+   line('rook',.4,3.8,'Rook: Resolute flight, form up on Rift Rider.'),
+   line('contractor',4,7.6,'Rift Rider: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
+   line('rook',7.8,11.3,'Rook: Expedition ships. Some made it into the belt.'),
+   line('bishop',11.55,15,'Bishop: Take the gaps. Follow their beacon.')
   ],
   rally:[
    line('contractor',.1,3.6,'Rift Rider: Found our people. The Varuk are running to a hideout.','focused'),

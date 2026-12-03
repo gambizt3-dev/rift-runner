@@ -36,7 +36,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  userVoiceFree(c[key]);
  }
  assert.match(c.opening[1].text,/mercenary wing, Rift Rider/);
- assert.match(c.repair[1].text,/hurry up with my ship/);
+ assert.match(c.repair[2].text,/hurry up with my ship/);
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}

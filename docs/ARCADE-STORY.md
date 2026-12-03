@@ -7,3 +7,5 @@ Arcade Storage is linked under Repository. `arcade-story.js` is the source of th
 No Story pilot identity, save, crew art, campaign enemy module or Navy uniform is replaced. No new speech audio or voice substitutions. The callable Resolute limit break outside this scripted rescue is a separate feature.
 
 The standard regroup window is eight seconds; authored story lines can continue while flying or firing. The docked repair scene plays on the turret without locking it. Military reinforcements fly Bison-2s. The Varuk Corvette uses a 20-point shield before its 48-point hull. The new Arcade-only Bishop art and Rift-3 cockpit portraits keep the original portrait versions in Storage.
+
+Two damaged Pegasus Bison-2s dock during the turret defence and repair on the same clock. They launch with the player as Resolute Flight, stay in echelon through the belt, and support the final engagement. Arcade loaners and campaign data remain separate.

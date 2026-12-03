@@ -548,7 +548,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const boss=finale.arcadeRun.varuk;
  assert.ok(finale.formationEscorts.every(s=>s.fit.weapons.length>0),'repaired Bison-2 wingmen can support the final fight');
  for(const wing of finale.formationEscorts)wing.fireWait=1e6;
- assert.equal(boss.maxHp,48);
+ assert.equal(boss.maxHp,160);
  assert.ok(finale.asteroids.filter(a=>a.arcadeGate&&!a.arcadeGateRow).length>=6,'corvette fight stays within a cave wall');
  assert.equal(boss.shield,20);
  assert.match(q.el['vandul-countdown'].textContent,/Shield 20\/20/);
@@ -571,12 +571,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  for(let j=0;j<120&&boss.hp>0;j++)fireAtBoss();
  assert.equal(boss.shield,0);assert.equal(boss.hp,0);
  const gate=until(q,x=>x.arcadeRun.phase==='stargate').arcadeRun.stargate;
- assert.equal(gate.shield,18);assert.equal(gate.hp,84);
+ assert.equal(gate.shield,18);assert.equal(gate.hp,210);
  until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));
  assert.ok(gate.shield>0,'Resolute has not fired during its call yet');
  until(q,()=>gate.shield===0);
- assert.ok(gate.supportOn>0&&gate.hp===84,'Resolute strips the shield without destroying the gate for Rider');
+ assert.ok(gate.supportOn>0&&gate.hp===210,'Resolute strips the shield without destroying the gate for Rider');
  assert.ok(gate.launches>=2,'fighters launch from the aperture during the attack');
+ assert.equal(q.inspect().camera.zoom,.82,'siege pulls back only after the gate reveal');
  q.inspect().p.hp=999;
  const wingStart=until(q,()=>gate.pegasusAt!==undefined);
  assert.equal(wingStart.formationEscorts.filter(ship=>ship.arcadeWing&&ship.role==='wingman').length,2);
@@ -584,7 +585,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const fullWing=until(q,x=>x.formationEscorts.filter(ship=>ship.allyShip&&ship.fit.weapons.length).length===7);
  assert.equal(fullWing.formationEscorts.filter(ship=>ship.role==='pegasus-wing').length,5);
  until(q,()=>gate.volley>=2);
- until(q,()=>gate.hp<84);
+ until(q,()=>gate.hp<210);
  assert.ok(gate.hp>0,'fighters stand off and leave the finishing shot to Rider');
   const events=[],queue=q.inspect().queueArcadeStargate;
  queue({b:{x:gate.x,y:gate.y-125},dx:0,dy:100,end:1},gate,events);
@@ -596,6 +597,14 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   q.click('fire-button');q.step(42);
  }
  assert.equal(gate.hp,0,'player fire destroys the unshielded stargate');
+ const launched=gate.launches;
+ for(let i=0;i<18;i++){
+  const remaining=q.inspect().vanduls.find(ship=>ship.arcadeGateFighter&&ship.hp>0);
+  if(!remaining)break;
+  assert.equal(q.inspect().arcadeRun.phase,'stargate','surviving fighters block victory');
+  shoot(q,remaining);
+ }
+ assert.equal(gate.launches,launched,'a destroyed gate never launches again');
  until(q,x=>x.arcadeRun.phase==='victory-cruise');
  until(q,()=>!q.el['wing-radio'].hidden&&/turning back/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(arcadeRun.phase,'victory-cruise');

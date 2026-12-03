@@ -141,7 +141,7 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "17023a4421c896dcd78fe90ad743cab4c2d4c82c8fee2cdda7fbf49420b7e6ae"
+      "sha256": "26784bef8878305ffbb53849a89619e56859918c4e9c84ac1a9a33acc9a7ee21"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
@@ -2157,6 +2157,11 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "8b7454e441735bd952e30840950f7ba75cd54c0adb5759da5f16dc7c2d1e5773"
+    },
+    "/arcade-art/silver-hair-mechanic-baggy.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "943992d60cc372eada746c31e8e89b1485896b475707cf0b2983fab671876b9b"
     }
   },
   "redirects": {

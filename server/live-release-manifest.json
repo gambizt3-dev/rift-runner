@@ -141,7 +141,7 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "11a645c13a85444be815a42e7cd30242338fc5ea715a0389af8375f209a7fd7e"
+      "sha256": "17023a4421c896dcd78fe90ad743cab4c2d4c82c8fee2cdda7fbf49420b7e6ae"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
@@ -2147,6 +2147,16 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "1bdc7b6b4768cffea2ffb65139c30fe46b416098005adfea272f8048e3e1e2a5"
+    },
+    "/arcade-art/silver-hair-mechanic.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "bbc474d99f830a49de8e9d7dfdf2b8168bad5ace421113861fc430bfe3ceebe9"
+    },
+    "/arcade-art/silver-hair-mercenary-straight.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8b7454e441735bd952e30840950f7ba75cd54c0adb5759da5f16dc7c2d1e5773"
     }
   },
   "redirects": {

@@ -9,6 +9,22 @@ function until(q,predicate,frames=3600){
  for(let n=0;n<frames;n++){const state=q.inspect();if(predicate(state))return state;q.step();}
  assert.fail('Timed out: '+q.el['vandul-countdown'].textContent+' '+JSON.stringify([q.inspect().state,q.inspect().p.x,q.inspect().p.y,q.inspect().p.hp,q.inspect().arcadeRun?.gap?.y]));
 }
+function assertStageFlight(q,destination){
+ const from=until(q,x=>x.arcadeRun.phase===destination+'-transit');
+ const {x,y}=from.camera,launchY=from.p.y,scroll=from.arcadeRun.scroll;
+ const leaving=until(q,v=>v.arcadeRun.phase===destination+'-transit'&&v.p.y<v.camera.y);
+ assert.equal(leaving.camera.x,x);assert.equal(leaving.camera.y,y);
+ assert.ok(leaving.p.y<launchY&&leaving.p.mainThrustActive);
+ assert.ok(leaving.arcadeRun.scroll>scroll,'the stars keep moving during departure');
+ const arrived=until(q,v=>v.arcadeRun.phase==='edge-arrival');
+ const entryY=arrived.p.y,entryCamera=arrived.camera;
+ assert.equal(arrived.arcadeRun.edgeFlight.next,destination);
+ assert.ok(entryY>entryCamera.y+entryCamera.h+arrived.p.r,'fighter starts fully below the viewport');
+ const crossing=until(q,v=>v.arcadeRun.phase==='edge-arrival'&&v.p.y<v.camera.y+v.camera.h-v.p.r);
+ assert.equal(crossing.camera.y,entryCamera.y);
+ assert.ok(crossing.p.y<entryY&&crossing.p.mainThrustActive,'fighter visibly flies north through the bottom edge');
+ assert.equal(crossing.vanduls.length,0,'no enemy enters during the handoff');
+}
 function shoot(q,target){
  // Place the combatants in a clear firing lane; damage and wave completion
  // still come from the normal fire button and swept projectile simulation.
@@ -300,6 +316,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     const out=until(q,x=>x.arcadeRun.phase==='launch-out'&&x.arcadeBayPose().open>.99);
     assert.equal(out.p.arcadeDockScale,.33,'platform comes out before fighter grows');
     until(q,x=>x.arcadeRun.phase==='launch-out'&&x.p.arcadeDockScale>.7&&x.p.mainThrustActive);
+    assertStageFlight(q,'belt');
     until(q,x=>x.arcadeRun.phase==='rest');
     assert.equal(p.arcadeDockScale,1);
     assert.equal(q.inspect().camera.zoom,1.23,'fighter returns to normal Arcade framing');
@@ -338,6 +355,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    until(q,()=>!q.el['wing-radio'].hidden&&text.test(q.el['wing-radio-caption'].textContent));
    assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');
    assert.equal(q.inspect().vanduls.length,0);
+   if(i===1)assertStageFlight(q,'stage');
    until(q,x=>i===1?x.arcadeRun.phase==='approach':x.arcadeRun.phase==='gaps');
    assert.equal(q.el['wing-radio'].hidden,true);
   }
@@ -353,6 +371,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const beforeTransfer=q.inspect();
    assert.equal(beforeTransfer.arena.top,12);
    assert.ok(beforeTransfer.asteroids.length>0);
+   assertStageFlight(q,'rescue');
    const arrival=until(q,x=>x.arcadeRun.phase==='rescue-reveal');
    const hull=arrival.arcadeRun.rescue.craft,half=arrival.resoluteFlightLength*.5;
    assert.equal(arrival.arcadeRun.sector,'resolute');

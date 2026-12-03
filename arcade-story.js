@@ -45,6 +45,14 @@
    line('rook',7.8,11.3,'Rook: Expedition ships. Some made it into the belt.'),
    line('bishop',11.55,15,'Bishop: Take the gaps. Follow their beacon.')
   ],
+  cave:[
+   line('bishop',.2,3.98,'Bishop: Rift Rider, pull back. Pegasus can’t fit in that tunnel.'),
+   line('contractor',4.18,7.85,'Rift Rider: Their beacon’s still ahead. My Rift-3 fits. I’m going in.','serious')
+  ],
+  cache:[
+   line('contractor',.3,4.25,'Rift Rider: There’s a whole fleet in here. No pilots. They’re lined up to launch.','surprised'),
+   line('rook',4.45,8.1,'Rook: Hit one in each rack. The whole rack should go.')
+  ],
   rally:[
    line('contractor',.1,3.6,'Rift Rider: Found our people. The Varuk are running to a hideout.','focused'),
    line('varuk',3.8,6.75,'Varuk Commander: Advance ships, rally on my signal.'),

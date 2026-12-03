@@ -439,10 +439,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  for(const [i,rock] of rowRocks.entries())for(const other of rowRocks.slice(i+1))
   assert.ok(Math.abs(rock.x-other.x)-rock.r-other.r>=56,'rock hulls have spaced clearance');
  assert.equal(gauntlet.gap.lane.right-gauntlet.gap.lane.left,150);
- assert.match(q.el['vandul-countdown'].textContent,/Stage 3.*1\/3.*GAP.*FLANK/);
- assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 3 · Wave 1/3');
+ assert.match(q.el['vandul-countdown'].textContent,/Stage 3.*1\/5.*GAP.*FLANK/);
+ assert.equal(q.el['arcade-wave-banner'].textContent,'Cave 1/5 · Cave Mouth');
  const before=gauntlet.gap;
- assert.deepEqual(Array.from(gauntlet.gapPlan,g=>g.label).sort(),['CENTER','LEFT','RIGHT']);
+ assert.deepEqual(Array.from(gauntlet.gapPlan,g=>g.name),['Cave Mouth','Broken Shelf','Outer Chamber','Deep Channel','Inner Gate']);
+ assert.deepEqual(Array.from(gauntlet.gapPlan.slice(0,3),g=>g.label).sort(),['CENTER','LEFT','RIGHT']);
  assert.ok(new Set(gauntlet.gapPlan.map(g=>g.down)).size>1);
  assert.ok(gauntlet.gapPlan.every(g=>g.down>=24&&g.down<29),'only Stage 3 drifts at the slower speed');
  // Meeting the face of a rock rather than the gap does not advance.
@@ -454,8 +455,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   return false;
  },5500);
  assert.equal(gauntlet.gapIndex,0);
- for(let i=0;i<3;i++){
-  const gap=gauntlet.gap;
+ for(let i=0;i<gauntlet.gapPlan.length;i++){
+  const gap=gauntlet.gap,plan=gauntlet.gapPlan[i];
+  const ribs=q.inspect().asteroids.filter(a=>a.arcadeCaveRib&&a.arcadeGateRow===gap);
+  assert.ok(ribs.length>=2*plan.ribs);
+  assert.ok(ribs.every(a=>Math.abs(a.x-gap.center)-a.r>gap.width/2));
+  assert.ok(ribs.every(a=>a.y+a.profile.drawSize*.71<q.inspect().camera.y),'wall rocks enter offscreen');
+  assert.ok(gap.width>p.r*4,'the tightest passage still fits the fighter');
   const lane=i===1?(gap.lane.left+gap.lane.right)/2:gap.center;
   Object.assign(p,{x:lane,vx:0,vy:0,aim:-Math.PI/2});
   if(i===1){
@@ -488,19 +494,40 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   until(q,()=>!gap.guard.arcadeEntry);
   shoot(q,gap.guard);
   until(q,()=>gauntlet.gapIndex>i);
-  if(i<2){
+  if(i<gauntlet.gapPlan.length-1){
    assert.equal(gauntlet.phase,'belt-rest');
    const readyAt=gauntlet.waveReadyAt;
    assert.ok(readyAt-q.inspect().elapsed>7.6);
+   let withdraw=false,pushOn=false;
    until(q,x=>{
+    if(i===2&&!q.el['wing-radio'].hidden){
+     withdraw ||= /Pegasus can’t fit/.test(q.el['wing-radio-caption'].textContent);
+     pushOn ||= /I’m going in/.test(q.el['wing-radio-caption'].textContent);
+    }
     if(x.arcadeRun.phase==='gaps')return true;
     assert.equal(x.vanduls.length,0);
     return false;
    });
    assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 8 seconds');
+   if(i===2)assert.ok(withdraw&&pushOn,'Bishop orders a withdrawal and Rider continues into the cave');
   }
  }
  assert.equal(q.inspect().state,'play');
+ const depot=until(q,x=>x.arcadeRun.phase==='cave-cache').arcadeRun.caveDepot;
+ assert.equal(depot.ships.length,20);
+ assert.equal(new Set(depot.ships.map(s=>s.group)).size,4);
+ assert.ok(depot.ships.every(s=>s.y+s.r<q.inspect().camera.y),'dormant fleet arrives ahead, not in the cockpit');
+ until(q,()=>depot.y>=depot.hold);
+ for(const group of [2,3,0,1]){
+  const targets=depot.ships.filter(s=>s.group===group);
+  assert.ok(targets.every(s=>s.hp===1),'untouched racks stay ready');
+  for(const target of targets.toReversed()){
+   if(targets.every(s=>!s.hp))break;
+   Object.assign(p,{x:target.x,y:target.y+52,vx:0,vy:0,aim:-Math.PI/2});
+   q.click('fire-button');q.step(50);
+  }
+  assert.ok(targets.every(s=>!s.hp),'real blaster hits detonate rack '+group);
+ }
  const rally=until(q,x=>x.arcadeRun.phase==='finale-rally');
  assert.equal(rally.arcadeRun.named,false);
  assert.equal(rally.vanduls.length,0);
@@ -515,6 +542,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(finale.formationEscorts.every(s=>s.fit.weapons.length>0),'repaired Bison-2 wingmen can support the final fight');
  for(const wing of finale.formationEscorts)wing.fit={...wing.fit,weapons:[]};
  assert.equal(boss.maxHp,48);
+ assert.ok(finale.asteroids.filter(a=>a.arcadeGate&&!a.arcadeGateRow).length>=6,'corvette fight stays within a cave wall');
  assert.equal(boss.shield,20);
  assert.match(q.el['vandul-countdown'].textContent,/Shield 20\/20/);
  assert.ok(boss.y+100<finale.camera.y,'corvette enters from outside the view');

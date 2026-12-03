@@ -1846,7 +1846,7 @@ function stepArcadeSuspense(run){
   run.audioSeed=(Math.imul(n,1664525)+1013904223)>>>0;
   return run.audioSeed/4294967296;
  };
- const fighting=['combat','hideout','stargate'].includes(run.phase)&&activeVanduls().some(ship=>ship.hp>0);
+ const fighting=run.phase==='combat'&&activeVanduls().some(ship=>ship.hp>0);
  if(!fighting||!battleAudioOpen()){
   stopArcadeSuspense();run.suspenseAt=null;return;
  }
@@ -1969,13 +1969,15 @@ function prepareFleetMusic(context){
 function arcadeMusicCue(){
  if(!arcadeRun)return null;
  if(['ingress','warmup'].includes(arcadeRun.phase))return 'pegasus';
- if(arcadeRun.phase==='stargate')return 'stargate';
+ if(['hideout','stargate'].includes(arcadeRun.phase))return 'boss-finale';
  return arcadeRun.sector==='resolute'?'resolute':'flight';
 }
 function syncArenaMusic(){
  if(!canPlayArenaMusic()){stopArenaMusic();return;}
- const context=audio,zone=sereinFlightCue()??(supplyZone&&(supplyZone.musicSighted||sereinStoryStation(supplyZone))?supplyZone:null),boss=arenaBossMusicTarget()??(arcadeRun?.phase==='stargate'?arcadeRun.stargate:null);
- if(flightMode.redGrinSolo||arcadeRun?.phase==='stargate'){prepareBossMusic(context);if(arcadeRun)prepareSupplyStationMusic(context);}
+ const context=audio,zone=sereinFlightCue()??(supplyZone&&(supplyZone.musicSighted||sereinStoryStation(supplyZone))?supplyZone:null);
+ const arcadeBoss=arcadeMusicCue()==='boss-finale';
+ const boss=arenaBossMusicTarget()??(arcadeBoss?arcadeRun:null);
+ if(flightMode.redGrinSolo||arcadeBoss||arcadeRun?.phase==='finale-rally')prepareBossMusic(context);
  const bossReady=!!(boss&&bossMusicAsset?.context===context&&bossMusicAsset.buffer);
  if(zone?.musicDone){if(arenaMusic)stopArenaMusic(.32);return;}
  if(zone&&!supplyStationMusicAsset?.buffer)prepareSupplyStationMusic(context);
@@ -1989,7 +1991,7 @@ function syncArenaMusic(){
  if(opening&&!fleetReady&&fleetMusicAsset?.context===context&&!fleetMusicAsset.settled
     &&arcadeRun.phase==='ingress'&&(playerIngress?.elapsed??0)<1.6)return;
  const supplyFleet=flightMode.supplyRun&&capitalShip&&!supplyZone;
- const arcadeCue=cue?(fleetReady||cue==='stargate'&&bossReady?cue:'flight'):null;
+ const arcadeCue=cue?(fleetReady||arcadeBoss&&bossReady?cue:'flight'):null;
  const target=opening&&fleetReady ? .39 : cue==='resolute'&&fleetReady ? .29 : bossReady ? .28 : custom ? .32 : supplyFleet ? .49 : flightMode.id==='free-flight'&&capitalShip ? freeFlightMusicGain : arenaMusicGain;
  if(arenaMusic&&arenaMusic.arcadeCue===arcadeCue&&arenaMusic.opening===!!(opening&&fleetReady)&&arenaMusic.baseGain===target&&(bossReady?arenaMusic.boss===boss:!arenaMusic.boss&&(custom?arenaMusic.zone===zone:!arenaMusic.zone&&!!arenaMusic.formation===fleetReady)))return;
  let token=bossReady?bossMusicAsset:custom?supplyStationMusicAsset:fleetReady?fleetMusicAsset:arenaMusicAsset;
@@ -8504,7 +8506,8 @@ function stepArcadeBattleDrum(run){
  run.battleDrumAt??=elapsed+.85;
  if(elapsed<run.battleDrumAt)return;
  const clip=eventFxContext===audio&&eventFxBuffers.get('heavyHull');
- if(!clip||!playEventFx('heavyHull',wingRadio?.hidden===false?.30:.52)){run.battleDrumAt=elapsed+.25;return;}
+ const gain=wingRadio?.hidden===false?.28:arcadeMusicCue()==='boss-finale'?.40:.52;
+ if(!clip||!playEventFx('heavyHull',gain)){run.battleDrumAt=elapsed+.25;return;}
  run.battleDrumAt=elapsed+clip.duration+1.5; // AUD-016: leave a 1.5 second breath, not overlapping playback.
 }
 function advanceArcade(dt){

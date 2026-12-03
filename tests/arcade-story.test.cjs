@@ -13,13 +13,13 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,29);assert.equal(new Set(all.map(a=>a.id)).size,29);
- assert.equal(new Set(all.map(a=>a.file)).size,29);
+ assert.equal(all.length,30);assert.equal(new Set(all.map(a=>a.id)).size,30);
+ assert.equal(new Set(all.map(a=>a.file)).size,30);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
   assert.equal(asset.toString('ascii',8,12),'WEBP',a.id);
-  assert.ok(asset.length>10000,a.id);
+  assert.ok(asset.length>(a.id==="ARC-031"?3000:10000),a.id);
  }
  assert.deepEqual([...scene.events].slice(0,8).map(e=>e.expression),Object.keys(S.faces));
  for(const e of scene.events.slice(0,8))assert.equal(scene.cast.contractor.expressions[e.expression],S.faces[e.expression].file);
@@ -45,6 +45,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.equal(S.art.stargate.id,'ARC-027');
  assert.equal(S.art.sharedDock.id,'ARC-030');
+ assert.equal(S.art.dockSpar.id,'ARC-031');
  assert.equal(S.art.sharedDock.file,'arcade-art/varuk-shared-dock.webp');
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });

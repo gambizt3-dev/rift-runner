@@ -7,6 +7,7 @@
  const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-hud.webp',name:'Rift Rider · Rift-3 intercom'});
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
+  dockSpar:{id:'ARC-031',file:dir+'varuk-dockyard-spar.webp',name:'Varuk dockyard spar · open-space clamps'},
   sharedDock:{id:'ARC-030',file:dir+'varuk-shared-dock.webp',name:'Varuk shared docking platform · five berths and circular hub'},
   stargate:{id:'ARC-027',file:dir+'varuk-stargate.webp',name:'Varuk Stargate · 80% built'},
   bishop:{id:'ARC-026',file:dir+'bishop-anime.webp',name:'Admiral Bishop · Arcade intercom'},
@@ -56,7 +57,7 @@
    line('resolute-two',6.66,7.86,'Two: Right behind you.')
   ],
   cache:[
-   line('contractor',.3,4.25,'Rift Rider: Forty fighters. No pilots. Two banks of launch platforms.','surprised'),
+   line('contractor',.3,4.25,'Rift Rider: Forty fighters. No pilots. Some are still clamped to the dockyard spars.','surprised'),
    line('rook',4.45,8.1,'Rook: Clear the first bank, then move up to the second.')
   ],
   rally:[

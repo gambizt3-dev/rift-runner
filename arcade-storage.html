@@ -21,7 +21,7 @@
 <section><h2>Contractor · Profile archive</h2><div class="grid" id="profile"></div></section>
 <section><h2>Varuk Fleet and Stargate</h2><p>Blade-free corvette; twin violet pulses. Damage and wreck sprites share the same combat hull profile. The unfinished gate uses one registered texture, rendered as separate top and bottom layers.</p><div class="grid" id="enemy"></div></section>
 <section><h2>Stargate battle audio</h2><p><a href="./audio-room.html">Audio Room</a> · AUD-034 Boss Battle Theme plays continuously from the corvette through the Stargate fight. Combat drums sit beneath the score and comms. Uses the existing Resolute cannon impact for the shield break.</p><p>Wreckage fly-through · AUD-009 Enemy 1. Five pulses spaced three seconds apart, under the radio and before first enemy contact. Active combat · AUD-016 Heavyhull 1, with short gaps that vary by encounter.</p></section>
-</main><script src="./arcade-story.js?v=13-varuk-dock"></script><script>
+</main><script src="./arcade-story.js?v=14-varuk-dockyard"></script><script>
 const library=window.RiftArcadeStory;
 function show(id,assets){
  const list=document.getElementById(id);
@@ -34,5 +34,5 @@ const a=library.art;
 show('old-faces',Object.values(library.archivedFaces));
 show('navy-faces',[a.bishop]);
 show('profile',[a.portrait,a.alternate,a.profiles,a.angles]);
-show('enemy',[a.varuk,a.corvette,a.damaged,a.wreck,a.blueprint,a.stargate,a.sharedDock]);
+show('enemy',[a.varuk,a.corvette,a.damaged,a.wreck,a.blueprint,a.stargate,a.sharedDock,a.dockSpar]);
 </script></body></html>

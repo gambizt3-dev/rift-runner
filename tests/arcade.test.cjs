@@ -525,6 +525,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(depot.ships.every(s=>s.y+s.r<q.inspect().camera.y),'dormant fleet arrives ahead, not in the cockpit');
  const dockArt=q.sprites.find(a=>a.src?.endsWith('varuk-shared-dock.webp'));
  assert.ok(dockArt,'shared platform is preloaded with Arcade story art');
+ const sparArt=q.sprites.find(a=>a.src?.endsWith('varuk-dockyard-spar.webp'));
+ assert.ok(sparArt,'open-space docking spar is preloaded');
+ assert.deepEqual([...depot.sparLots],[2,5]);
+ assert.equal(depot.ships.filter(ship=>depot.sparLots.has(ship.group)).length,10);
+ Object.assign(sparArt,{complete:true,naturalWidth:516,naturalHeight:176});
  Object.assign(dockArt,{complete:true,naturalWidth:620,naturalHeight:257});
  until(q,()=>depot.y>=depot.hold);
  q.step();
@@ -543,6 +548,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   }
   assert.ok(targets.every(s=>!s.hp),'real blaster hits detonate rack '+group);
  }
+ const spars=q.spriteFrames.filter(f=>f.asset===sparArt);
+ assert.ok(spars.some(f=>f.translation?.[0]<depot.center)&&spars.some(f=>f.translation?.[0]>depot.center),
+  'open-space clamps are rendered in both banks; the other lots retain their decks');
+ assert.ok(spars.every(f=>f.bounds[2]===258&&f.bounds[3]===88));
  const rally=until(q,x=>x.arcadeRun.phase==='finale-rally');
  assert.equal(rally.arcadeRun.named,false);
  assert.equal(rally.vanduls.length,0);

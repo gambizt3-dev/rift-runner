@@ -7993,7 +7993,7 @@ const arcadeStoryImages=new Map();
 function loadArcadeStoryArt(){
  const assets=window.RiftArcadeStory;
  if(!assets||typeof window.Image!=='function')return;
- for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate,assets.art.sharedDock].filter(Boolean)){
+ for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate,assets.art.sharedDock,assets.art.dockSpar].filter(Boolean)){
   if(arcadeStoryImages.has(file))continue;
   const art=new window.Image();art.src='./'+file;arcadeStoryImages.set(file,art);
  }
@@ -8019,11 +8019,11 @@ function beginArcadeWreckPass(){
  arcadeRun.wreckAt=elapsed;loadRiftWreckArt();
 }
 function beginArcadeCache(run){
- // Eight shared platforms with five full hulls each, staggered into two banks.
+ // Six landing platforms and two open-space spars, five hulls per lot in two banks.
  const view=arcadeCamera(p),center=(arena.left+arena.right)/2;
  const origin=Math.min(view.y-180,p.y-430),hold=Math.max(arena.top+225,p.y-205);
  const groups=[70,-108,-335,-513].flatMap(y=>[[-144,y],[144,y]]);
- run.caveDepot={center,y:origin,hold,groups,ships:[],secondBank:false};
+ run.caveDepot={center,y:origin,hold,groups,sparLots:new Set([2,5]),ships:[],secondBank:false};
  const {ships}=run.caveDepot;
  for(const [group,[x,y]] of groups.entries())for(const [dx,dy] of [[-65,-43],[0,-43],[65,-43],[-32,36],[32,36]]){
   const sx=center+x+dx,sy=origin+y+dy;
@@ -8059,13 +8059,24 @@ function advanceArcadeCache(run,dt){
  if(!depot.ships.some(ship=>ship.hp)&&elapsed>=(depot.commsUntil??0)){run.caveDepot=null;beginArcadeRally(run);}
 }
 function paintArcadeCache(depot,camera){
- const asset=arcadeStoryImages.get(window.RiftArcadeStory?.art.sharedDock?.file);
- for(const [x,y] of depot.groups){
+ const art=window.RiftArcadeStory?.art,asset=arcadeStoryImages.get(art?.sharedDock?.file);
+ const spar=arcadeStoryImages.get(art?.dockSpar?.file);
+ for(const [group,[x,y]] of depot.groups.entries()){
   const at={x:depot.center+x,y:depot.y+y};
   if(!withinCamera(at,camera,195))continue;
   g.save();g.translate(at.x,at.y);
   if(x<0)g.scale(-1,1); // mirror the left lot so both hubs sit on the outside
-  if(asset?.complete&&asset.naturalWidth)g.drawImage(asset,-141,-86,326,166);
+  if(depot.sparLots.has(group)){
+   if(spar?.complete&&spar.naturalWidth)g.drawImage(spar,-112,-44,258,88);
+   else{
+    // Narrow structure only; the ships always float against the backdrop.
+    g.fillStyle='#4c4058';g.fillRect(-105,-5,225,10);
+    for(const x of [-65,0,65])g.fillRect(x-3,-26,6,22);
+    for(const x of [-32,32])g.fillRect(x-3,4,6,22);
+    g.beginPath();g.arc(120,0,19,0,Math.PI*2);g.fill();
+    g.lineWidth=2;g.strokeStyle='#9670ad';g.stroke();
+   }
+  }else if(asset?.complete&&asset.naturalWidth)g.drawImage(asset,-141,-86,326,166);
   else{
    // Preserve the platform silhouette and hub even while art is loading.
    g.beginPath();g.moveTo(-132,-43);g.lineTo(-94,-78);g.lineTo(80,-78);

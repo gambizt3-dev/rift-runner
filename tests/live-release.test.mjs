@@ -52,6 +52,7 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
     "/free-people-pilot-c.webp",
     "/free-people-pilot-d.webp",
     "/free-people-rift-rider-turnaround.webp",
+    "/free-people-rift-rider-intercom.webp",
     "/arcade-storage.html",
     "/arcade-story.js"
   ];

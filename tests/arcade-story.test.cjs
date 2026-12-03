@@ -9,12 +9,12 @@ const context=vm.createContext({window:{}});
 context.globalThis=context.window;
 for(const f of ['arcade-story.js','director-scenes.js'])vm.runInContext(file(f),context);
 const S=context.window.RiftArcadeStory,D=context.window.RiftDirector;
-test('Arcade storage and Director share eight authentic expression slots and the Varuk art',()=>{
+test('Arcade storage and Director share eight expression slots and the Varuk art',()=>{
  const scene=S.preview();
  D.validate(scene);
- const all=[...Object.values(S.faces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,27);assert.equal(new Set(all.map(a=>a.id)).size,27);
- assert.equal(new Set(all.map(a=>a.file)).size,27);
+ const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
+ assert.equal(all.length,28);assert.equal(new Set(all.map(a=>a.id)).size,28);
+ assert.equal(new Set(all.map(a=>a.file)).size,28);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -24,10 +24,12 @@ test('Arcade storage and Director share eight authentic expression slots and the
  assert.deepEqual([...scene.events].slice(0,8).map(e=>e.expression),Object.keys(S.faces));
  for(const e of scene.events.slice(0,8))assert.equal(scene.cast.contractor.expressions[e.expression],S.faces[e.expression].file);
  assert.equal(scene.cast.varuk.art,S.art.varuk.file);
+ assert.equal(new Set(Object.values(S.faces).map(a=>a.file)).size,1);
+ for(const cue of Object.values(S.scenes).flat().filter(l=>l.speaker==='contractor'))assert.equal(S.faces[cue.expression??'relaxed'].file,'free-people-rift-rider-intercom.webp');
  assert.match(file('index.html'),/arcade-storage\.html/);
  assert.match(file('director-mode.html'),/id="arcade-comms"/);
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);
- assert.match(file('arcade-storage.html'),/Object\.values\(library\.faces\)/);
+ assert.match(file('arcade-storage.html'),/Object\.values\(library\.previousCockpitFaces\)/);
 });
 test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  const c=S.scenes;
@@ -45,7 +47,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });
 
-test('Director rehearses all eight contractor faces and switches to the Varuk commander',async()=>{
+test('Director rehearses all eight contractor expression cues and switches to the Varuk commander',async()=>{
  const nodes=new Map(),seen=new Set();
  let now=0,step=null,writes=0;
  function node(id){
@@ -66,6 +68,6 @@ test('Director rehearses all eight contractor faces and switches to the Varuk co
  for(let i=0;i<275;i++){now+=100;step?.(now);}
  assert.match(node('status').textContent,/Rehearsal complete/);
  const assets=sandbox.window.RiftArcadeStory;
- for(const a of [...Object.values(assets.faces),assets.art.varuk])assert.ok(seen.has('./'+a.file),a.name);
+ for(const a of [assets.intercomPortrait,assets.art.varuk])assert.ok(seen.has('./'+a.file),a.name);
  assert.equal(writes,0,'preview does not save to the Director or pilot profile');
 });

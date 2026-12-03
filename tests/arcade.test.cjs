@@ -542,7 +542,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('official callsign'));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/pilot-cockpit-grin\.webp/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/free-people-rift-rider-intercom\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;

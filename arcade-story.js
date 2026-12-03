@@ -3,7 +3,9 @@
  const dir='arcade-art/';
  const moods=['relaxed','smile','laugh','grin','surprised','confused','focused','serious'];
  const archivedFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor original · '+mood}]));
- const faces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
+ const previousCockpitFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
+ const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-intercom.webp',name:'Rift Rider · Rift-3 intercom'});
+ const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
   stargate:{id:'ARC-027',file:dir+'varuk-stargate.webp',name:'Varuk Stargate · 80% built'},
   bishop:{id:'ARC-026',file:dir+'bishop-anime.webp',name:'Admiral Bishop · Arcade intercom'},
@@ -82,5 +84,5 @@
   return {id:'arcade-comms-preview',title:'Arcade: Contractor and Varuk comms',revision:1,kind:'intercom',cast:{contractor:{name:'Contractor',art:faces.relaxed.file,voice:'Contractor',expressions},varuk:{name:'Varuk Commander',art:art.varuk.file,voice:'Varuk Commander'}},events};
  };
  for(const scene of Object.values(scenes)){scene.forEach(Object.freeze);Object.freeze(scene);}
- window.RiftArcadeStory=Object.freeze({faces:Object.freeze(faces),archivedFaces:Object.freeze(archivedFaces),art:Object.freeze(art),scenes:Object.freeze(scenes),preview});
+ window.RiftArcadeStory=Object.freeze({faces:Object.freeze(faces),archivedFaces:Object.freeze(archivedFaces),previousCockpitFaces:Object.freeze(previousCockpitFaces),intercomPortrait,art:Object.freeze(art),scenes:Object.freeze(scenes),preview});
 })();

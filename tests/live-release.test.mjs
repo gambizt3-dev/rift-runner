@@ -13,6 +13,7 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
   const {default: worker} = await import(new URL('build/worker.mjs', root));
   const request = (path, init) => worker.fetch(new Request('https://game.test' + path, init), {}, {});
   const arcadeRoutes = [
+    "/arcade-art/varuk-stargate.webp",
     "/arcade-art/bishop-anime.webp",
     "/arcade-art/pilot-cockpit-confused.webp",
     "/arcade-art/pilot-cockpit-focused.webp",

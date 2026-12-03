@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight authentic expression slots and the
  const scene=S.preview();
  D.validate(scene);
  const all=[...Object.values(S.faces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,26);assert.equal(new Set(all.map(a=>a.id)).size,26);
- assert.equal(new Set(all.map(a=>a.file)).size,26);
+ assert.equal(all.length,27);assert.equal(new Set(all.map(a=>a.id)).size,27);
+ assert.equal(new Set(all.map(a=>a.file)).size,27);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -31,7 +31,7 @@ test('Arcade storage and Director share eight authentic expression slots and the
 });
 test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  const c=S.scenes;
- for(const key of ['opening','scout','mayday','boarding','repair','wrecks']){
+ for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
  userVoiceFree(c[key]);
  }
@@ -39,6 +39,9 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.repair[2].text,/hurry up with my ship/);
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
+ assert.match(c.cave[0].text,/call for reinforcements/);
+ assert.match(c.stargate[1].text,/invade New Sol/);
+ assert.equal(S.art.stargate.id,'ARC-027');
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });
 

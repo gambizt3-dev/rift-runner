@@ -10,7 +10,7 @@
 <section><h2>Naval Intercom</h2><div class="grid" id="navy-faces"></div></section>
 <section><h2>Contractor · Profile archive</h2><div class="grid" id="profile"></div></section>
 <section><h2>Varuk Corvette</h2><p>Blade-free corvette; twin violet pulses. Damage and wreck sprites share the same combat hull profile.</p><div class="grid" id="enemy"></div></section>
-</main><script src="./arcade-story.js?v=3"></script><script>
+</main><script src="./arcade-story.js?v=5"></script><script>
 const library=window.RiftArcadeStory;
 function show(id,assets){
  const list=document.getElementById(id);
@@ -22,5 +22,5 @@ const a=library.art;
 show('old-faces',Object.values(library.archivedFaces));
 show('navy-faces',[a.bishop]);
 show('profile',[a.portrait,a.alternate,a.profiles,a.angles]);
-show('enemy',[a.varuk,a.corvette,a.damaged,a.wreck,a.blueprint]);
+show('enemy',[a.varuk,a.corvette,a.damaged,a.wreck,a.blueprint,a.stargate]);
 </script></body></html>

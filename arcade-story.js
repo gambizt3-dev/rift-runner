@@ -5,6 +5,7 @@
  const archivedFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor original · '+mood}]));
  const faces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
  const art={
+  stargate:{id:'ARC-027',file:dir+'varuk-stargate.webp',name:'Varuk Stargate · cave objective'},
   bishop:{id:'ARC-026',file:dir+'bishop-anime.webp',name:'Admiral Bishop · Arcade intercom'},
   portrait:{id:'ARC-009',file:dir+'pilot-hero.webp',name:'Contractor · illustrated portrait'},
   alternate:{id:'ARC-010',file:dir+'pilot-variant.webp',name:'Contractor · helmet-in-hand portrait'},
@@ -40,14 +41,16 @@
    line('contractor',9.72,16.2,'Rift Rider: Hey, mechanic, hurry up with my ship! Free advice: if it flies and the seat’s still bolted down, call it done.','grin')
   ],
   wrecks:[
-   line('rook',.4,3.8,'Rook: Resolute flight, form up on Rift Rider.'),
-   line('contractor',4,7.6,'Rift Rider: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
-   line('rook',7.8,11.3,'Rook: Expedition ships. Some made it into the belt.'),
-   line('bishop',11.55,15,'Bishop: Take the gaps. Follow their beacon.')
+   line('resolute-one',.4,2.85,'Resolute One: Rift Rider, I’ve got your left.'),
+   line('resolute-two',3.05,5.7,'Resolute Two: On your right. Repairs are holding.'),
+   line('contractor',5.9,9.5,'Rift Rider: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
+   line('rook',9.7,13.2,'Rook: Expedition ships. Some made it into the belt.'),
+   line('bishop',13.45,16.9,'Bishop: Take the gaps. Follow their beacon.')
   ],
   cave:[
-   line('bishop',.2,3.98,'Bishop: Rift Rider, pull back. Pegasus can’t fit in that tunnel.'),
-   line('contractor',4.18,7.85,'Rift Rider: Their beacon’s still ahead. My Rift-3 fits. I’m going in.','serious')
+   line('bishop',.2,3.98,'Bishop: Rift Rider, pull back. Pegasus can’t fit. Wait while I call for reinforcements.'),
+   line('contractor',4.18,6.5,'Rift Rider: Their beacon’s ahead. I’m going in.','serious'),
+   line('resolute-two',6.66,7.86,'Two: Right behind you.')
   ],
   cache:[
    line('contractor',.3,4.25,'Rift Rider: There’s a whole fleet in here. No pilots. They’re lined up to launch.','surprised'),
@@ -58,6 +61,10 @@
    line('varuk',3.8,6.75,'Varuk Commander: Advance ships, rally on my signal.'),
    line('bishop',6.95,11,'Bishop: All wings, form on Rift Rider. That’s your official callsign now, kid.'),
    line('contractor',11.2,13.8,'Rift Rider: Copy that. On my wing.','grin')
+  ],
+  stargate:[
+   line('contractor',.25,3.85,'Rift Rider: A stargate. That’s why they brought a fleet this deep.','surprised'),
+   line('rook',4.05,8.5,'Rook: They’re opening a route to invade New Sol. I’ll drop its shield. Then it’s yours.')
   ],
   home:[
    line('rook',.25,4.3,'Rook: They’ve stopped rallying. The ships coming in are turning back.'),

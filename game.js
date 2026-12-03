@@ -64,8 +64,8 @@ const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockA
 const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout=document.getElementById('vandul-duel-readout'),asteroidSwitch=document.getElementById('asteroid-cover-on');
 const wingmanFormationButton=document.getElementById('wingman-formation');
 const wingRadio=document.getElementById('wing-radio'),wingRadioCaption=document.getElementById('wing-radio-caption');
-const wingRadioSpeakers=['leena','tomas','rook','bishop','contractor','varuk'];
-const arcadeRadioCast=new Set(['bishop','rook','contractor','varuk']);
+const wingRadioSpeakers=['leena','tomas','rook','bishop','contractor','varuk','resolute-one','resolute-two'];
+const arcadeRadioCast=new Set(['bishop','rook','contractor','varuk','resolute-one','resolute-two']);
 const wingRadioPortraits=wingRadioSpeakers.map(speaker=>document.getElementById('wing-radio-'+speaker));
 const wingRadioCues=[
  {speaker:'leena',text:'Leena here. I’m out in front. Stay with me.',start:.35,fade:3.78,end:4.1},
@@ -6869,7 +6869,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&run.phase!=='warmup'&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'New Sol holds':run.phase==='finale-rally'?'Fleet rendezvous':run.phase==='hideout'?'The Varuk Hideout':run.phase==='cave-cache'?'Unmanned fleet':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Cave '+(run.gapIndex+1)+'/'+run.gapPlan.length+' · '+run.gapPlan[run.gapIndex].name:arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'New Sol holds':run.phase==='finale-rally'?'Fleet rendezvous':run.phase==='hideout'?'The Varuk Hideout':run.phase==='cave-cache'?'Unmanned fleet':run.phase==='stargate'?'Varuk Stargate':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Cave '+(run.gapIndex+1)+'/'+run.gapPlan.length+' · '+run.gapPlan[run.gapIndex].name:arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.65;arcadeWaveBanner.textContent=label;}
  const remaining=run.bannerUntil-elapsed;
  arcadeWaveBanner.hidden=remaining<=0;
@@ -6897,6 +6897,7 @@ function updateDuelCountdown(){
     return;
    }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
+    arcadeRun.phase==='stargate'?(arcadeRun.stargate.hp?(arcadeRun.stargate.shield?'STARGATE · RESOLUTE LINING UP SHOT':'STARGATE · SHIELD DOWN · '+Math.ceil(arcadeRun.stargate.hp)+'/12 HP'):'STARGATE DESTROYED'):
     arcadeRun.phase==='cave-cache'?'HIDDEN HANGAR · UNMANNED SHIPS '+arcadeRun.caveDepot.ships.filter(s=>s.hp).length+'/20':
     arcadeRun.phase==='finale-rally'?'AUTOPILOT · FLEET RENDEZVOUS':
     arcadeRun.phase==='hideout'?'VARUK CAVE HIDEOUT · CORVETTE '+Math.ceil(arcadeRun.varuk.hp)+'/'+arcadeRun.varuk.maxHp+' HP · '+(arcadeRun.varuk.shield>0?'Shield '+Math.ceil(arcadeRun.varuk.shield)+'/'+arcadeRun.varuk.shieldMax:'Shield down'):
@@ -7949,7 +7950,7 @@ const arcadeStoryImages=new Map();
 function loadArcadeStoryArt(){
  const assets=window.RiftArcadeStory;
  if(!assets||typeof window.Image!=='function')return;
- for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck]){
+ for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate].filter(Boolean)){
   if(arcadeStoryImages.has(file))continue;
   const art=new window.Image();art.src='./'+file;arcadeStoryImages.set(file,art);
  }
@@ -8125,6 +8126,57 @@ function tickArcadeFinale(run){
  shots.push({x,y,vx:Math.cos(a)*guns.blaster.speed,vy:Math.sin(a)*guns.blaster.speed,a,weapon:'blaster',damage:2,ally:true,allyRole:'fleet-wing'});
  run.wingSupport--;run.nextSupport=elapsed+2.85;
 }
+function beginArcadeStargate(run){
+ const view=arcadeCamera(p),x=(arena.left+arena.right)/2;
+ const y=Math.min(view.y-128,p.y-385);
+ run.stargate={x,y,prevX:x,prevY:y,holdY:Math.max(arena.top+112,p.y-220),r:70,hp:12,maxHp:12,shield:18,arcadeStargate:true,supportAt:elapsed+8.65};
+ run.phase='stargate';clearInput();shots=[];vandulLasers=[];endWingRadio();
+ const lines=arcadeLines('stargate');if(lines.length){run.stargate.radioUntil=elapsed+lines.at(-1).end;armWingRadio(lines);}
+ syncArrivalControls();
+}
+function hitArcadeStargate(gate,bolt){
+ if(!gate.hp)return;
+ if(gate.shield>0){
+  playShieldStop({x:bolt.x,y:bolt.y});burstRing(bolt.x,bolt.y,16,'#cfabff');
+  return;
+ }
+ gate.hp=Math.max(0,gate.hp-bolt.damage);
+ if(gate.hp){burstRing(bolt.x,bolt.y,19,'#e6c5fd');return;}
+ gate.destroyedAt=elapsed;
+ blast(gate.x,gate.y,'#f4d6ff',34,1.1);burstRing(gate.x,gate.y,106,'#dfbafd');sound('hit');
+}
+function advanceArcadeStargate(run,dt){
+ const gate=run.stargate;
+ gate.prevY=gate.y;gate.y=Math.min(gate.holdY,gate.y+122*dt);
+ if(gate.shield>0&&gate.y>=gate.holdY&&elapsed>=gate.supportAt){
+  gate.supportOn??=elapsed;
+  if(elapsed>=gate.supportOn+.42){
+   gate.shield=0;burstRing(gate.x,gate.y,91,'#b7f6ff');playShieldStop(gate);
+  }
+ }
+ if(gate.destroyedAt!==undefined&&elapsed>=Math.max(gate.destroyedAt+1.45,gate.radioUntil??0))beginArcadeHome(run);
+}
+function paintArcadeStargate(gate,camera){
+ if(gate.supportOn!==undefined&&elapsed-gate.supportOn<.72){
+  const f=clamp((elapsed-gate.supportOn)/.42,0,1),south=camera.y+camera.h+25;
+  g.save();g.beginPath();g.moveTo(gate.x,south);g.lineTo(gate.x,south+(gate.y-south)*f);
+  g.strokeStyle='#81e9ff';g.lineWidth=14;g.globalAlpha=.57;g.stroke();g.strokeStyle='#edfcff';g.lineWidth=4;g.globalAlpha=.95;g.stroke();g.restore();
+ }
+ if(!gate.hp||!withinCamera(gate,camera,139))return;
+ g.save();g.translate(gate.x,gate.y);
+ if(!drawArcadeStoryImage(window.RiftArcadeStory?.art.stargate?.file,180,180)){
+  g.beginPath();g.arc(0,0,72,0,TAU);g.strokeStyle='#49375e';g.lineWidth=20;g.stroke();
+  g.beginPath();g.arc(0,0,58,0,TAU);g.strokeStyle='#b880f5';g.lineWidth=3;g.stroke();
+ }
+ if(gate.shield>0){
+  g.beginPath();g.arc(0,0,90,0,TAU);g.strokeStyle='#ccabf7';g.lineWidth=2;g.globalAlpha=.72;g.stroke();
+  g.fillStyle='#a568eb';g.globalAlpha=.12;g.fill();g.globalAlpha=1;
+ }
+ g.fillStyle='#281835';g.fillRect(-45,94,90,5);
+ g.fillStyle=gate.shield?'#a97cff':'#e6bcff';g.fillRect(-45,94,gate.shield?90:90*gate.hp/gate.maxHp,5);
+ g.restore();
+}
+
 function beginArcadeHome(run){
  run.phase='victory-cruise';run.until=0;run.retreatAt=elapsed;
  clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeLines('home'));
@@ -8167,6 +8219,7 @@ function paintArcadeVaruk(ship,t,wreck=false){
 function paintArcadeStoryProps(camera){
  const run=arcadeRun,age=elapsed-(run.wreckAt??-999);
  if(run.caveDepot)paintArcadeCache(run.caveDepot,camera);
+ if(run.phase==='stargate')paintArcadeStargate(run.stargate,camera);
  if(run.humanWrecks&&age<24)for(const wreck of run.humanWrecks){
   const y=wreck.y+age*61,x=wreck.x+Math.sin(age*.22)*14;
   if(!withinCamera({x,y},camera))continue;
@@ -8354,9 +8407,10 @@ function advanceArcade(dt){
   updateDuelCountdown();return;
  }
  if(run.phase==='cave-cache'){advanceArcadeCache(run,dt);updateDuelCountdown();return;}
+ if(run.phase==='stargate'){advanceArcadeStargate(run,dt);updateDuelCountdown();return;}
  if(run.phase==='hideout'){
   tickArcadeFinale(run);
-  if(!run.varuk?.hp)beginArcadeHome(run);
+  if(!run.varuk?.hp)beginArcadeStargate(run);
   updateDuelCountdown();return;
  }
  if((run.phase==='combat'||run.phase==='turret-rest')&&run.rescue&&!run.rescue.craft.hp){finishArcade(false,'Resolute lost');return;}
@@ -13080,6 +13134,7 @@ function stepWreckage(dt,obstacles){
 function hitWithPlayerShot(b,hit,earliest,dt){
  b.x+=b.vx*dt*earliest;b.y+=b.vy*dt*earliest;b.spent=true;
  if(hit.arcadeCacheDrone){hitArcadeCacheShip(hit);return;}
+ if(hit.arcadeStargate){hitArcadeStargate(hit,b);return;}
  if(hit.arcadeVaruk){
   // Inside-field shots still need to strip the shield at the hull.
   absorbArcadeVarukShield(hit,b,b.x,b.y);if(b.damage<=0)return;
@@ -13551,6 +13606,7 @@ function sweepProjectiles(dt,bodies,obstacles,fleetCorvette=null){
  for(const t of player){
   queueArcadeVarukShield(t,arcadeRun?.varuk,events);
   if(arcadeRun?.caveDepot)queueBodyContacts(t,arcadeRun.caveDepot.ships.filter(s=>s.hp),events);
+  if(arcadeRun?.stargate?.hp)queueBodyContacts(t,[arcadeRun.stargate],events);
   queueFleetShield(t,capitalShip,events);queueFleetShield(t,shotCorvette,events);
   if(fighterBattle)queueSimFrigateContact(t,events);
   if(t.b.resoluteDrill){
@@ -14752,7 +14808,7 @@ function paintFlightSpace(camera,hazeOpacity,t){
  const cave=arcadeRun?.gap;
  if(arcadeRun?.sector==='belt'&&cave){
   const progress=clamp(arcadeRun.gapIndex/Math.max(1,arcadeRun.gapPlan.length-1),0,1);
-  const inside=['cave-cache','finale-rally','hideout','victory-cruise'].includes(arcadeRun.phase);
+  const inside=['cave-cache','finale-rally','hideout','stargate','victory-cruise'].includes(arcadeRun.phase);
   const center=inside?.5:clamp((cave.center-camera.x)/camera.w,.28,.72);
   const side=g.createLinearGradient(camera.x,0,camera.x+camera.w,0);
   const opacity=inside?.59:.38+.18*progress;

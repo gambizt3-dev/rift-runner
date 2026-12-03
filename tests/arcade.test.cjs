@@ -365,7 +365,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const scroll=arcadeRun.scroll;
    const text=i===1?/dead ahead/:/Take the gaps/;
    if(i!==1)assert.equal(q.inspect().arcadeRun.humanWrecks.length,3);
-   until(q,()=>!q.el['wing-radio'].hidden&&text.test(q.el['wing-radio-caption'].textContent));
+   const heard=new Set();
+   until(q,()=>{
+    if(q.el['wing-radio'].hidden)return false;
+    heard.add(q.el['wing-radio'].dataset.speaker);
+    return text.test(q.el['wing-radio-caption'].textContent);
+   });
+   if(i!==1)assert.ok(heard.has('resolute-one')&&heard.has('resolute-two'),'both repaired wing pilots call in while airborne');
    assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');
    assert.equal(q.inspect().vanduls.length,0);
    if(i===1)assertStageFlight(q,'stage');
@@ -563,6 +569,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  fireAtBoss();assert.ok(boss.shield<shieldBefore);assert.equal(boss.hp,hullBefore,'shield blocks hull damage');
  for(let j=0;j<120&&boss.hp>0;j++)fireAtBoss();
  assert.equal(boss.shield,0);assert.equal(boss.hp,0);
+ const gate=until(q,x=>x.arcadeRun.phase==='stargate').arcadeRun.stargate;
+ assert.equal(gate.shield,18);assert.equal(gate.hp,12);
+ until(q,x=>!q.el['wing-radio'].hidden&&/drop its shield/.test(q.el['wing-radio-caption'].textContent));
+ assert.ok(gate.shield>0,'Resolute has not fired during its call yet');
+ until(q,()=>gate.shield===0);
+ assert.ok(gate.supportOn>0&&gate.hp===12,'Resolute strips the shield without destroying the gate for Rider');
+ for(let i=0;i<40&&gate.hp;i++){
+  Object.assign(p,{x:gate.x,y:gate.y+156,vx:0,vy:0,aim:-Math.PI/2});
+  q.click('fire-button');q.step(42);
+ }
+ assert.equal(gate.hp,0,'player fire destroys the unshielded stargate');
  until(q,x=>x.arcadeRun.phase==='victory-cruise');
  until(q,()=>!q.el['wing-radio'].hidden&&/turning back/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(arcadeRun.phase,'victory-cruise');

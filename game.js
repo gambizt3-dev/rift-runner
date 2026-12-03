@@ -65,6 +65,7 @@ const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout
 const wingmanFormationButton=document.getElementById('wingman-formation');
 const wingRadio=document.getElementById('wing-radio'),wingRadioCaption=document.getElementById('wing-radio-caption');
 const wingRadioSpeakers=['leena','tomas','rook','bishop','contractor','varuk'];
+const arcadeRadioCast=new Set(['bishop','rook','contractor','varuk']);
 const wingRadioPortraits=wingRadioSpeakers.map(speaker=>document.getElementById('wing-radio-'+speaker));
 const wingRadioCues=[
  {speaker:'leena',text:'Leena here. I’m out in front. Stay with me.',start:.35,fade:3.78,end:4.1},
@@ -2218,7 +2219,12 @@ function playWingRadioStatic(){
 }
 function armWingRadio(cues=wingRadioCues){
  if(!wingRadio||!wingRadioCaption)return;
- for(const image of wingRadioPortraits){if(image?.dataset.src&&!image.getAttribute('src'))image.setAttribute('src',image.dataset.src);}
+ if(arcadeRun)cues=cues.filter(cue=>arcadeRadioCast.has(cue.speaker));
+ if(!cues.length){endWingRadio();return;}
+ for(const [i,image] of wingRadioPortraits.entries()){
+  if(arcadeRun&&!arcadeRadioCast.has(wingRadioSpeakers[i])){if(image)image.hidden=true;continue;}
+  if(image?.dataset.src&&!image.getAttribute('src'))image.setAttribute('src',image.dataset.src);
+ }
  wingRadioRun={clock:0,index:-1,phase:'',cues};
 }
 function endWingRadio(){
@@ -2239,6 +2245,7 @@ function updateWingRadio(dt=0){
  const index=run.cues.findIndex(cue=>run.clock>=cue.start&&run.clock<cue.end);
  if(index===-1){wingRadio.hidden=true;return;}
  const cue=run.cues[index],phase=run.clock>=cue.fade?'fade':'receive';
+ if(arcadeRun&&!arcadeRadioCast.has(cue.speaker)){wingRadio.hidden=true;return;}
  if(run.index!==index){
   run.index=index;run.phase=phase;
   wingRadio.dataset.speaker=cue.speaker;wingRadio.dataset.phase=phase;wingRadio.hidden=false;

@@ -915,3 +915,22 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  q.click('return-main-menu');
  assert.ok(c.disconnected&&b.disconnected,'leaving the game also silences its fade tails');
 });
+
+test('Arcade rejects leaked campaign radio for both wingmates',()=>{
+ const q=setup({initialHe3:null,fieldSeed:23});
+ q.menuAction('arcade');const s=until(q,x=>x.arcadeRun.phase==='approach');
+ q.el['wing-radio-leena'].dataset.src='./wing-comms-leena.webp';
+ q.el['wing-radio-tomas'].dataset.src='./wing-comms-tomas.webp';
+ s.armWingRadio([
+  {speaker:'leena',start:0,fade:.8,end:1,text:'Should not appear'},
+  {speaker:'tomas',start:0,fade:.8,end:1,text:'Should not appear'}
+ ]);
+ q.step(10);assert.equal(q.el['wing-radio'].hidden,true);
+ assert.ok(q.el['wing-radio-leena'].hidden&&q.el['wing-radio-tomas'].hidden);
+ s.armWingRadio([
+  {speaker:'leena',start:0,fade:.8,end:1,text:'Should not appear'},
+  {speaker:'bishop',start:0,fade:.8,end:1,text:'Contractor, standby.'}
+ ]);
+ q.step(10);assert.equal(q.el['wing-radio'].dataset.speaker,'bishop');
+ assert.equal(q.el['wing-radio-caption'].textContent,'Contractor, standby.');
+});

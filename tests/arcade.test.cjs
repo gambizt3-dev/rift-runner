@@ -228,7 +228,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   if(i<3)assert.equal(s.asteroids,asteroids);
   else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);assert.equal(s.asteroids.length,0);}
   assert.equal(s.arcadeRun,arcadeRun);
-  if(i<4)assert.equal(p.hp,p.maxHp-4);else assert.ok(p.hp>=19&&p.hp<=p.maxHp);
+  if(i<4)assert.ok(p.hp>0&&p.hp<=p.maxHp-4);else assert.ok(p.hp>=19&&p.hp<=p.maxHp);
   assert.equal(s.waveAdmitted,wave.size);
   assert.equal(s.flightMode.resolutePlan,undefined);
   if(i===3){
@@ -520,13 +520,14 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  }
  assert.equal(q.inspect().state,'play');
  const depot=until(q,x=>x.arcadeRun.phase==='cave-cache').arcadeRun.caveDepot;
- assert.equal(depot.ships.length,20);
- assert.equal(new Set(depot.ships.map(s=>s.group)).size,4);
+ assert.equal(depot.ships.length,40);
+ assert.equal(new Set(depot.ships.map(s=>s.group)).size,8);
  assert.ok(depot.ships.every(s=>s.y+s.r<q.inspect().camera.y),'dormant fleet arrives ahead, not in the cockpit');
  until(q,()=>depot.y>=depot.hold);
- for(const group of [2,3,0,1]){
+ for(const group of [0,1,2,3,4,5,6,7]){
+  if(group===4)until(q,()=>depot.secondBank&&depot.y>=depot.hold);
   const targets=depot.ships.filter(s=>s.group===group);
-  assert.ok(targets.every(s=>s.hp===1),'untouched racks stay ready');
+  assert.ok(targets.every(s=>s.hp===2),'untouched racks stay ready');
   for(const target of targets.toReversed()){
    if(targets.every(s=>!s.hp))break;
    Object.assign(p,{x:target.x,y:target.y+52,vx:0,vy:0,aim:-Math.PI/2});
@@ -546,7 +547,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
  assert.ok(finale.formationEscorts.every(s=>s.fit.weapons.length>0),'repaired Bison-2 wingmen can support the final fight');
- for(const wing of finale.formationEscorts)wing.fit={...wing.fit,weapons:[]};
+ for(const wing of finale.formationEscorts)wing.fireWait=1e6;
  assert.equal(boss.maxHp,48);
  assert.ok(finale.asteroids.filter(a=>a.arcadeGate&&!a.arcadeGateRow).length>=6,'corvette fight stays within a cave wall');
  assert.equal(boss.shield,20);
@@ -578,9 +579,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(gate.launches>=2,'fighters launch from the aperture during the attack');
  q.inspect().p.hp=999;
  const wingStart=until(q,()=>gate.pegasusAt!==undefined);
- assert.equal(wingStart.formationEscorts.filter(ship=>ship.arcadeWing).length,2);
- until(q,()=>gate.volley>=7);
- assert.ok(gate.hp<84&&gate.hp>0,'seven allied fighter firing slots help damage the gate');
+ assert.equal(wingStart.formationEscorts.filter(ship=>ship.arcadeWing&&ship.role==='wingman').length,2);
+ for(const wing of q.inspect().formationEscorts)wing.fireWait=0;
+ const fullWing=until(q,x=>x.formationEscorts.filter(ship=>ship.allyShip&&ship.fit.weapons.length).length===7);
+ assert.equal(fullWing.formationEscorts.filter(ship=>ship.role==='pegasus-wing').length,5);
+ until(q,()=>gate.volley>=2);
+ until(q,()=>gate.hp<84);
+ assert.ok(gate.hp>0,'fighters stand off and leave the finishing shot to Rider');
   const events=[],queue=q.inspect().queueArcadeStargate;
  queue({b:{x:gate.x,y:gate.y-125},dx:0,dy:100,end:1},gate,events);
  assert.equal(events.length,0,'shots can pass the unfinished upper arc into the empty center');

@@ -53,8 +53,8 @@
    line('resolute-two',6.66,7.86,'Two: Right behind you.')
   ],
   cache:[
-   line('contractor',.3,4.25,'Rift Rider: There’s a whole fleet in here. No pilots. They’re lined up to launch.','surprised'),
-   line('rook',4.45,8.1,'Rook: Hit one in each rack. The whole rack should go.')
+   line('contractor',.3,4.25,'Rift Rider: Forty launch-ready fighters. No pilots. Two banks of racks.','surprised'),
+   line('rook',4.45,8.1,'Rook: Hit the racks in front. Then move up and clear the second bank.')
   ],
   rally:[
    line('contractor',.1,3.6,'Rift Rider: Found our people. The Varuk are running to a hideout.','focused'),

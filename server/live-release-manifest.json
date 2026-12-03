@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "495ea8ff2acba20a210adcd61d5fc407d30ab043c00f2e9ecadab5912c83d345"
+      "sha256": "0d4f0288cc9ba5dff1feb3361ef89ff4493f5ba202d7de909c569d5556c0fe1c"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "b7bb86a00d7f32a39bbf4f95aad67f325eb63c644884950ad5ea01dff18664fb"
+      "sha256": "d11ebaee529d4c42796677a6627a4d88d011de5c0c5121fd6a535a8fded3bcd5"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",

@@ -141,7 +141,7 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "477da1521ec1275091957ff52f9db39735d1b25e190cdc8c2faaa4ec33f2b82d"
+      "sha256": "495ea8ff2acba20a210adcd61d5fc407d30ab043c00f2e9ecadab5912c83d345"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",

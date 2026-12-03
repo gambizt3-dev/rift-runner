@@ -2423,6 +2423,7 @@ function playEventFx(name,gain=1){
 }
 let encounterCue=null;
 function stepEncounterCue(){
+ if(arcadeRun?.phase==='rest'&&arcadeRun.restStage===3){encounterCue=null;return;}
  if(!battleAudioOpen()||state!=='play'||!p?.hp||capitalLocked()||flightMode.simWatch||battleDebrief){
   encounterCue=null;return;
  }
@@ -7261,8 +7262,8 @@ const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner
 const arcadeSceneSpacing=4,arcadeRadioLead=.85,arcadeRadioTail=.6,arcadeWaveBreak=8,arcadeTestFlight=10;
 function arcadeWaveBreakLeft(run=arcadeRun){return Math.max(0,(run?.waveReadyAt??0)-elapsed);}
 function beginArcadeWaveBreak(run){run.waveReadyAt=elapsed+arcadeWaveBreak;}
-function armArcadeRadio(cues){
- let at=arcadeRadioLead,previous=null;
+function armArcadeRadio(cues,lead=arcadeRadioLead){
+ let at=lead,previous=null;
  if(!cues.length)return;
  const spaced=cues.map(cue=>{
   if(previous)at+=Math.max(.4,Math.min(1.1,(cue.start-previous.end)*2));
@@ -7659,7 +7660,10 @@ function endArcadeRescue(){
 }
 function startArcadeRest(stage){
  Object.assign(arcadeRun,{phase:'rest',restStage:stage,nextWave:stage===2?3:duelWave,until:0});
- clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeLines(stage===2?'scout':'wrecks'));arcadeRun.until=Math.max(arcadeRun.until,arcadeWaveBreakLeft());syncArrivalControls();
+ clearInput();shots=[];vandulLasers=[];endWingRadio();
+ const lead=stage===3?arcadeWreckPulseEnd:arcadeRadioLead;
+ armArcadeRadio(arcadeLines(stage===2?'scout':'wrecks'),lead);
+ arcadeRun.until=Math.max(arcadeRun.until,arcadeWaveBreakLeft(),stage===3?arcadeWreckPulseEnd:0);syncArrivalControls();
 }
 function flyArcadeCruise(dt){
  if(dt<=0)return;
@@ -7988,9 +7992,19 @@ function loadArcadeStoryArt(){
   const art=new window.Image();art.src='./'+file;arcadeStoryImages.set(file,art);
  }
 }
+const arcadeWreckPulseStart=.65,arcadeWreckPulseSpacing=3,arcadeWreckPulseCount=5;
+const arcadeWreckPulseEnd=arcadeWreckPulseStart+arcadeWreckPulseSpacing*arcadeWreckPulseCount;
+function stepArcadeWreckPulse(run){
+ if(run?.phase!=='rest'||run.restStage!==3||!Number.isFinite(run.wreckAt))return;
+ const slot=Math.floor((elapsed-run.wreckAt-arcadeWreckPulseStart+1e-7)/arcadeWreckPulseSpacing);
+ if(slot<0||slot>=arcadeWreckPulseCount||slot<=(run.wreckPulseSlot??-1))return;
+ run.wreckPulseSlot=slot;
+ if(activeVanduls().some(ship=>ship.hp>0)||vandulLasers.some(b=>b.life>0))return;
+ playEventFx('enemy',.72); // AUD-009: sparse breathing drums, not a contact call.
+}
 function beginArcadeWreckPass(){
  const {x,y,w,h}=arcadeCamera(p);
- const placements=[[-.25,-.12,'stocky-light-fighter'],[.25,-.56,'bastion-9'],[-.17,-.88,stockFighterId]];
+ const placements=[[-.25,-.12,'stocky-light-fighter'],[.25,-.82,'bastion-9'],[-.17,-1.48,stockFighterId]];
  // Staggered already-wrecked props, not combat contacts.
  arcadeRun.humanWrecks=placements.map(([side,lead,hull])=>({
   x:x+w*(.5+side),y:y+h*lead,heading:side*3.2,hull
@@ -8353,7 +8367,7 @@ function paintArcadeStoryProps(camera){
   }
  }
  if(run.humanWrecks&&age<24)for(const wreck of run.humanWrecks){
-  const y=wreck.y+age*61,x=wreck.x+Math.sin(age*.22)*14;
+  const y=wreck.y+age*48,x=wreck.x+Math.sin(age*.22)*14;
   if(!withinCamera({x,y},camera))continue;
   const sheet=fighterWreckImages.get(wreck.hull),rift=wreck.hull===stockFighterId,art=rift?riftWreckArt:sheet;
   g.save();g.translate(x,y);g.rotate(wreck.heading+(motion?.matches?0:age*.084));g.globalAlpha=clamp((24-age)/2,0,.9);
@@ -8482,9 +8496,22 @@ function paintArcadeRepair(camera){
  g.fillStyle='#c1ffd3';g.fillRect(-3,-10,6,20);g.fillRect(-10,-3,20,6);
  g.restore();
 }
+function stepArcadeBattleDrum(run){
+ const combat=['combat','gaps','hideout','stargate'].includes(run.phase);
+ const engaged=combat&&(activeVanduls().some(ship=>ship.hp>0&&!ship.arcadeEntry)||run.phase==='stargate'&&run.stargate?.hp>0);
+ if(!engaged){run.battleDrumAt=null;return;}
+ if(!battleAudioOpen())return;
+ run.battleDrumAt??=elapsed+.85;
+ if(elapsed<run.battleDrumAt)return;
+ const clip=eventFxContext===audio&&eventFxBuffers.get('heavyHull');
+ if(!clip||!playEventFx('heavyHull',wingRadio?.hidden===false?.30:.52)){run.battleDrumAt=elapsed+.25;return;}
+ run.battleDrumAt=elapsed+clip.duration+1.5; // AUD-016: leave a 1.5 second breath, not overlapping playback.
+}
 function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
+ stepArcadeBattleDrum(run);
+ stepArcadeWreckPulse(run);
  stepArcadeSuspense(run);
  if(run.onTurret)stepArcadeWingRecovery(run,dt);
  stepArcadeResoluteShields(run.rescue?.craft,dt);

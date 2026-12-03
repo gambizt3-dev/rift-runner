@@ -2270,7 +2270,7 @@ function updateWingRadio(dt=0){
   if(arcadeRun){
    const art=window.RiftArcadeStory;
    const image=wingRadioPortraits[wingRadioSpeakers.indexOf(cue.speaker)];
-   const asset=cue.speaker==='contractor'?art?.faces[cue.expression??'relaxed']:cue.speaker==='varuk'?art?.art.varuk:cue.speaker==='bishop'?art?.art.bishop:null;
+   const asset=art?.portraitForCue?.(cue);
    if(asset&&image)image.setAttribute('src','./'+asset.file);
    wingRadio.dataset.expression=cue.expression??'neutral';
   }
@@ -7368,6 +7368,7 @@ function enterArcadeBelt(){
  delete arcadeRun.edgeFlight;arcadeRun.sector='belt';
  beginArcadeEdgeEntry('belt');
 }
+function arcadeNorthMotion(){return Math.max(0,-p.vy);}
 function arcadeTurretActive(){return !!arcadeRun?.onTurret&&['combat','turret-rest'].includes(arcadeRun.phase)&&!!arcadeRun.defence;}
 // Arcade's fighter never uses the persistent carrier berth or save.
 const arcadeBay=Object.freeze({scale:.33,dock:3.9,launch:4.3,repairTick:1.35});
@@ -7424,7 +7425,7 @@ function activateArcadeResoluteWing(run){
  const fit=arcadeBisonFit();
  formationEscorts=run.resoluteWing.map((pilot,i)=>{
   const pose=arcadeWingBerthPose(pilot,run)??p;
-  const wing=makeAlliedFighter(pose.x,pose.y,wingmanFormations[i?'echelon-right':'echelon-left'],'wingman','Resolute '+(i+1),fit);
+  const wing=makeAlliedFighter(pose.x,pose.y,wingmanFormations[i?'echelon-right':'echelon-left'],'wingman','Pegasus Fighter '+(i+1),fit);
   Object.assign(wing,{arcadeWing:true,arcadeWingSlot:i,he3:fit.he3Capacity,hp:Math.max(1,Math.round(pilot.repair*fit.maxHp))});
   return wing;
  });
@@ -7993,7 +7994,7 @@ const arcadeStoryImages=new Map();
 function loadArcadeStoryArt(){
  const assets=window.RiftArcadeStory;
  if(!assets||typeof window.Image!=='function')return;
- for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate,assets.art.sharedDock,assets.art.dockSpar].filter(Boolean)){
+ for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate,assets.art.sharedDock,assets.art.dockSpar,assets.art.pegasusOne,assets.art.pegasusTwo,assets.art.helmetOff].filter(Boolean)){
   if(arcadeStoryImages.has(file))continue;
   const art=new window.Image();art.src='./'+file;arcadeStoryImages.set(file,art);
  }
@@ -8235,7 +8236,7 @@ function admitArcadePegasusWing(gate,view){
  const x=clamp(view.x+view.w*(side<0?.04:side>0?.96:.50),arena.left+fit.r+8,arena.right-fit.r-8);
  const y=clamp(view.y+view.h+45,arena.top+fit.r,arena.bottom-fit.r-6);
  if(!i)playEventFx('hyper',.48);
- const wing=makeAlliedFighter(x,y,wingmanFormations[side<0?'echelon-left':'echelon-right'],'pegasus-wing','Pegasus '+(i+1),fit);
+ const wing=makeAlliedFighter(x,y,wingmanFormations[side<0?'echelon-left':'echelon-right'],'pegasus-wing','Pegasus Fighter '+(i+3),fit);
  Object.assign(wing,{arcadeWing:true,arcadeWingSlot:slot,he3:fit.he3Capacity,fireWait:.9+i*.18});
  formationEscorts.push(wing);gate.pegasusAdmitted=i+1;
 }
@@ -8417,7 +8418,7 @@ function advanceArcadeRock(rock,distance,dt){
   // Preserve the authored gaps while allowing the sides to react visibly.
   rock.x=clamp(rock.x,rock.arcadeHomeX-8,rock.arcadeHomeX+8);return;
  }
- rock.y+=rock.arcadeDown?rock.arcadeDown*dt:distance;
+ rock.y+=rock.arcadeDown?rock.arcadeDown*dt+Math.max(0,distance-arcadeScroll*dt):distance;
  if(rock.arcadeGate||rock.arcadeRetiring)return;
  rock.x=clamp(rock.x,arena.left+rock.r,arena.right-rock.r);
  if(rock.y-rock.profile.drawSize*.71>Math.max(arena.bottom,arcadeCamera(p).y+arcadeCamera(p).h)+22){
@@ -8568,7 +8569,11 @@ function advanceArcade(dt){
   updateDuelCountdown();return;
  }
  if(run.phase==='gaps'){
-  const row=run.gap;row.y+=row.down*dt;
+  const row=run.gap,flow=run.gapFlow??0;run.gapFlow=0;
+  row.y+=row.down*dt+flow;
+  if(flow>0&&row.guard?.hp>0&&row.guard.arcadeCover){
+   row.guard.y+=flow;if(Number.isFinite(row.guard.prevY))row.guard.prevY+=flow;
+  }
   for(const rock of asteroids)if(rock.arcadeGateRow===row&&!rock.arcadeRetiring){
    const line=row.y+(rock.arcadeRowOffset??0);
    rock.y=line+clamp(rock.y-rock.arcadeRowY,-8,8);rock.arcadeRowY=line;
@@ -14619,9 +14624,17 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  let rockScroll=arcadeScroll*dt;
  if(arcadeRun){
   const lead=arena.top+p.r+arcadePilotNorthBuffer,extra=arcadeTurretActive()?0:Math.max(0,lead-p.y);
-  p.y+=extra;rockScroll+=extra;arcadeRun.scroll+=rockScroll;
+  // Fold northbound travel into the scrolling world, keeping the fighter's
+  // forward velocity and preserving authored sector handoffs.
+  const speed=arcadeTurretActive()?0:arcadeNorthMotion();
+  const target=p.mainThrustActive&&!arcadeRun.rescue?Math.min(145,speed*.68):0;
+  const previousFlow=arcadeRun.forwardFlow??0;
+  arcadeRun.forwardFlow=previousFlow+(target-previousFlow)*(1-Math.exp(-6*dt));
+  const flow=arcadeRun.forwardFlow*dt;
+  p.y+=extra;rockScroll+=Math.max(extra,flow);arcadeRun.scroll+=rockScroll;
+  if(arcadeRun.phase==='gaps')arcadeRun.gapFlow=(arcadeRun.gapFlow??0)+Math.min(48,arcadeRun.forwardFlow*.52)*dt;
   const ahead=motion?.matches||arcadeTurretActive()?0:
-   .12*smoothBerth(1-(p.y-lead)/158)*smoothBerth(-p.vy/135);
+   (.045+.095*smoothBerth(1-(p.y-lead)/172))*smoothBerth(speed/125);
   const previous=arcadeRun.northLook??0;
   arcadeRun.northLook=previous+(ahead-previous)*(1-Math.exp(-3.8*dt));
   // While flying the fighter, carry contacts and their shots through the

@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,30);assert.equal(new Set(all.map(a=>a.id)).size,30);
- assert.equal(new Set(all.map(a=>a.file)).size,30);
+ assert.equal(all.length,34);assert.equal(new Set(all.map(a=>a.id)).size,34);
+ assert.equal(new Set(all.map(a=>a.file)).size,34);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -25,7 +25,11 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  for(const e of scene.events.slice(0,8))assert.equal(scene.cast.contractor.expressions[e.expression],S.faces[e.expression].file);
  assert.equal(scene.cast.varuk.art,S.art.varuk.file);
  assert.equal(new Set(Object.values(S.faces).map(a=>a.file)).size,1);
- for(const cue of Object.values(S.scenes).flat().filter(l=>l.speaker==='contractor'))assert.equal(S.faces[cue.expression??'relaxed'].file,'free-people-rift-rider-hud.webp');
+ for(const cue of Object.values(S.scenes).flat().filter(l=>l.speaker==='contractor')){
+  const wanted=cue===S.scenes.home.at(-1)?S.art.helmetOff.file:'free-people-rift-rider-front.webp';
+  assert.equal(S.portraitForCue(cue).file,wanted);
+ }
+ for(const cue of S.scenes.wrecks.slice(0,2))assert.match(S.portraitForCue(cue).file,/pegasus-fighter-/);
  assert.match(file('index.html'),/arcade-storage\.html/);
  assert.match(file('director-mode.html'),/id="arcade-comms"/);
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);

@@ -371,7 +371,12 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     heard.add(q.el['wing-radio'].dataset.speaker);
     return text.test(q.el['wing-radio-caption'].textContent);
    });
-   if(i!==1)assert.ok(heard.has('resolute-one')&&heard.has('resolute-two'),'both repaired wing pilots call in while airborne');
+   if(i!==1){
+    assert.ok(heard.has('resolute-one')&&heard.has('resolute-two'),'both repaired wing pilots call in while airborne');
+    assert.match(q.el['wing-radio-resolute-one'].getAttribute('src'),/pegasus-fighter-one/);
+    assert.match(q.el['wing-radio-resolute-two'].getAttribute('src'),/pegasus-fighter-two/);
+    assert.deepEqual(q.inspect().formationEscorts.filter(ship=>ship.arcadeWing).map(x=>x.displayName).join(','),'Pegasus Fighter 1,Pegasus Fighter 2');
+   }
    assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');
    assert.equal(q.inspect().vanduls.length,0);
    if(i===1)assertStageFlight(q,'stage');
@@ -474,7 +479,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const gate=q.inspect().asteroids.find(a=>a.arcadeGateRow===gap),y=gate.y,rowY=gap.y,x=gate.x,at=q.inspect().elapsed;
    q.key('keydown','ShiftLeft');q.step(15);
    assert.equal(gate.x,x);
-   assert.ok(Math.abs((gate.y-y)-(q.inspect().elapsed-at)*gap.down)<.01,JSON.stringify([y,rowY,gate.y,gap.y,gap.down,q.inspect().elapsed-at,gate.arcadeRetiring,gauntlet.gap===gap]));
+   const base=(q.inspect().elapsed-at)*gap.down;
+   assert.ok(gate.y-y>base+.25&&gate.y-y<base+48*(q.inspect().elapsed-at),
+    'thrust speeds up the cave rock line without destroying its authored slow drift');
    assert.equal(gate.y,gap.y);
   }
   const g=until(q,x=>!!x.arcadeRun.gap.guard,2300);
@@ -559,7 +566,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('official callsign'));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/free-people-rift-rider-hud\.webp/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/free-people-rift-rider-front\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
@@ -631,6 +638,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(arcadeRun.phase,'victory-cruise');
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
  assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
+ until(q,()=>!q.el['wing-radio'].hidden&&/Bringing them home/.test(q.el['wing-radio-caption'].textContent));
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-helmet-off/);
  const cruiseFrom=arcadeRun.scroll;
  until(q,x=>x.state==='complete');
  assert.ok(arcadeRun.scroll>cruiseFrom,'results follow a real fly-out');
@@ -656,6 +665,21 @@ test('flying north accelerates the scroll at the lead edge without hitting a wal
  assert.ok(s.arcadeRun.northLook>.04,'camera eases forward as the cockpit keeps travelling');
  const wave=until(q,x=>x.vandul);
  assert.ok(wave.vandul.y<wave.p.y);
+});
+
+test('northbound speed moves rocks south before the rolling edge, while sideways travel does not',()=>{
+ const drift=(vx,vy)=>{
+  const q=setup({fieldSeed:608});q.menuAction('arcade');
+  const s=until(q,x=>x.arcadeRun.phase==='approach');
+  Object.assign(s.p,{x:480,y:900,vx,vy,aim:-Math.PI/2});
+  const rock=s.asteroids[0];Object.assign(rock,{x:760,y:468,vx:0,vy:0,arcadeDown:36});
+  if(vy<0)q.key('keydown','ShiftLeft');
+  q.step(15);
+  if(vy<0)q.key('keyup','ShiftLeft');
+  return rock.y-468;
+ };
+ assert.ok(drift(0,-135)>drift(0,0)+7,'north travel accelerates even a custom large-rock drift');
+ assert.ok(Math.abs(drift(135,0)-drift(0,0))<.02,'sideways travel does not speed the starfield');
 });
 
 test('shared damage causes Arcade defeat and replay without Career repair or navigation',()=>{

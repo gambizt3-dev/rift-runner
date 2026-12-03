@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "cdadd61e8dcaa42c0d57d670076720200f0d70efaa48c3172dee0adffe3b654a"
+      "sha256": "da6927a0d10f3b59549635672d7774fa4f1cbb3072fca7106fe38a173702d6e0"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "489d8aeaeed4fa79081a34cffd6d8ee67909b916b767bb0882124d96e0cb9b55"
+      "sha256": "41f48d25edc7c1da4936342500cd9deeb3aa124e59e27996012fdf344400cef2"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "de892431b9ae5438ba0b8296c95a8326c64f89200bb21dcb58e06b0e94bbd07e"
+      "sha256": "43371c5de6eb5d205c4cb8d0326464383eef3766e22f2c7733ceee0569695967"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "1f2b629ca27743fe37a771510dbe0274a6fc3ecbb8ac08ce189ea3f6fd849163"
+      "sha256": "01ebd775a71e717228c41dca8b6546a16cea8f39b3885dcca99480906a702000"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "955b7f12e1fba9340ee5132d11d010967b72b49747b95b03da795e621fbb9d7f"
+      "sha256": "3fcc2d0ace453db792914ddf32f4a142d44ab3e36e7e853ba61d405fad80325f"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2166,7 +2166,7 @@
     "/free-people-character-archive.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "5aa0bce0147635bcb93acfc0264062fa7a8865d853b30031ee0b3b053f2e8396"
+      "sha256": "4955a862b10357212794560ffea348a4d1734d0480b213a3be6fd819f6174314"
     },
     "/free-people-pilot-a.webp": {
       "type": "image/webp",
@@ -2212,6 +2212,26 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "d597c2d9a610f3215e3f07b4dd23a3a781c09ab3791e4415a142da03cfcf2f77"
+    },
+    "/free-people-rift-rider-front.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "52b308f5246250a75891475101fe772f9761e4979402b01e50255f3bd4c5d443"
+    },
+    "/arcade-art/rift-rider-helmet-off.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "809e5360609340c5b37e4f4a5dec865d077238b4b8c85d74bb29aa08bb426676"
+    },
+    "/arcade-art/pegasus-fighter-one.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8abc96ccc43ffe1ddbface71de39e1cfed55ee64aa0ba2a833b39f552f2862f6"
+    },
+    "/arcade-art/pegasus-fighter-two.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "36f0da07ddbbc1d6c348f88134c40a2c4e9035d2ac6c215a06a4f38b34ba95a6"
     }
   },
   "redirects": {

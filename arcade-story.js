@@ -4,9 +4,14 @@
  const moods=['relaxed','smile','laugh','grin','surprised','confused','focused','serious'];
  const archivedFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor original · '+mood}]));
  const previousCockpitFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
- const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-hud.webp',name:'Rift Rider · Rift-3 intercom'});
+ const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-front.webp',name:'Rift Rider · Rift-3 intercom'});
+ const helmetOff=Object.freeze({id:'ARC-034',file:dir+'rift-rider-helmet-off.webp',name:'NPC26 · Rift Rider helmet-off sign-off'});
+ const previousIntercom=Object.freeze({id:'ARC-035',file:'free-people-rift-rider-hud.webp',name:'NPC26 · previous angled HUD portrait'});
+ const pegasusOne=Object.freeze({id:'ARC-032',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · comms'});
+ const pegasusTwo=Object.freeze({id:'ARC-033',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · comms'});
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
+  pegasusOne,pegasusTwo,helmetOff,previousIntercom,
   dockSpar:{id:'ARC-031',file:dir+'varuk-dockyard-spar.webp',name:'Varuk dockyard spar · open-space clamps'},
   sharedDock:{id:'ARC-030',file:dir+'varuk-shared-dock.webp',name:'Varuk shared docking platform · five berths and circular hub'},
   stargate:{id:'ARC-027',file:dir+'varuk-stargate.webp',name:'Varuk Stargate · 80% built'},
@@ -21,7 +26,7 @@
   wreck:{id:'ARC-016',file:dir+'varuk-corvette-wreck.webp',name:'Varuk Corvette · disabled hull'},
   blueprint:{id:'ARC-017',file:dir+'varuk-blueprint.webp',name:'Varuk Corvette · design reference'}
  };
- const line=(speaker,start,end,text,expression)=>({speaker,start,fade:end-.25,end,text,expression});
+ const line=(speaker,start,end,text,expression,portrait)=>({speaker,start,fade:end-.25,end,text,expression,portrait});
  const scenes={
   opening:[
    line('bishop',.45,4.35,'Bishop: An alien ship crossed into New Sol. My Navy wings are tied up.'),
@@ -45,8 +50,8 @@
    line('contractor',9.72,16.2,'Rift Rider: Chief, hurry up with my ship. If it flies and the seat’s bolted down, I’ll take it.','grin')
   ],
   wrecks:[
-   line('resolute-one',.4,2.85,'Resolute One: Rift Rider, I’ve got your left.'),
-   line('resolute-two',3.05,5.7,'Resolute Two: On your right. Repairs are holding.'),
+   line('resolute-one',.4,2.85,'Pegasus Fighter 1: Rift Rider, I’ve got your left.'),
+   line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.'),
    line('contractor',5.9,9.5,'Rift Rider: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
    line('rook',9.7,13.2,'Rook: Expedition ships. Some made it into the belt.'),
    line('bishop',13.45,16.9,'Bishop: Take the gaps. Follow their beacon.')
@@ -54,7 +59,7 @@
   cave:[
    line('bishop',.2,3.98,'Bishop: Rift Rider, pull back. Pegasus can’t fit. Wait while I call for reinforcements.'),
    line('contractor',4.18,6.5,'Rift Rider: Their beacon’s ahead. I’m going in.','serious'),
-   line('resolute-two',6.66,7.86,'Two: Right behind you.')
+   line('resolute-two',6.66,7.86,'Pegasus Fighter 2: Right behind you.')
   ],
   cache:[
    line('contractor',.3,4.25,'Rift Rider: Forty fighters. No pilots. Some are still clamped to the dockyard spars.','surprised'),
@@ -75,17 +80,20 @@
    line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.')
   ],
   gateArrival:[
-   line('resolute-one',.25,3.2,'Resolute One: Seven on your wing, Rider.')
+   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Seven on your wing, Rider.')
   ],
   gateCleanup:[
-   line('resolute-one',.25,3.2,'Resolute One: Gate’s down. Clear the remaining fighters.')
+   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Gate’s down. Clear the remaining fighters.')
   ],
   home:[
    line('rook',.25,4.3,'Rook: They’ve stopped rallying. The ships coming in are turning back.'),
    line('bishop',4.55,8.5,'Bishop: New Sol holds. Bring our people home, Rift Rider.'),
-   line('contractor',8.75,11,'Rift Rider: Bringing them home.','relaxed')
+   line('contractor',8.75,11,'Rift Rider: Bringing them home.','relaxed','helmet-off')
   ]
  };
+ const portraitForCue=cue=>cue.speaker==='contractor'?(cue.portrait==='helmet-off'?helmetOff:faces[cue.expression??'relaxed']):
+  cue.speaker==='resolute-one'?pegasusOne:cue.speaker==='resolute-two'?pegasusTwo:
+  cue.speaker==='varuk'?art.varuk:cue.speaker==='bishop'?art.bishop:null;
  const expressions=Object.fromEntries(Object.entries(faces).map(([key,asset])=>[key,asset.file]));
  const preview=()=>{
   const events=Object.entries(faces).map(([expression,a],i)=>({id:'arcade-pilot-'+expression,type:'dialogue',speaker:'contractor',expression,text:['I’m ready when you are.','Well, this should be fun.','Ha! I owe you one.','Piece of cake.','Whoa. That’s a big ship.','That beacon’s moving?','All right. Stay with me.','Get our people clear.'][i],at:i*2.7,duration:2.45}));
@@ -93,5 +101,5 @@
   return {id:'arcade-comms-preview',title:'Arcade: Contractor and Varuk comms',revision:1,kind:'intercom',cast:{contractor:{name:'Contractor',art:faces.relaxed.file,voice:'Contractor',expressions},varuk:{name:'Varuk Commander',art:art.varuk.file,voice:'Varuk Commander'}},events};
  };
  for(const scene of Object.values(scenes)){scene.forEach(Object.freeze);Object.freeze(scene);}
- window.RiftArcadeStory=Object.freeze({faces:Object.freeze(faces),archivedFaces:Object.freeze(archivedFaces),previousCockpitFaces:Object.freeze(previousCockpitFaces),intercomPortrait,art:Object.freeze(art),scenes:Object.freeze(scenes),preview});
+ window.RiftArcadeStory=Object.freeze({faces:Object.freeze(faces),archivedFaces:Object.freeze(archivedFaces),previousCockpitFaces:Object.freeze(previousCockpitFaces),intercomPortrait,portraitForCue,art:Object.freeze(art),scenes:Object.freeze(scenes),preview});
 })();

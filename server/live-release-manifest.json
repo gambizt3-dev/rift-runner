@@ -1096,7 +1096,7 @@
     "/npc-storage-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "14a2033678aa61d24f58f4533cd17eb9de1be399c17c1ea25d74c41cbf458229"
+      "sha256": "2e569eb5fd43e652861e54138b814ae4ada8c5511c711463a7b445cf00bbde9e"
     },
     "/npc-storage-room.js": {
       "type": "application/javascript; charset=utf-8",
@@ -2162,6 +2162,36 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "943992d60cc372eada746c31e8e89b1485896b475707cf0b2983fab671876b9b"
+    },
+    "/free-people-character-archive.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "d5a1bd6282da0b39f65e37fd2a5893acf8131273bee0eca48fe5e336cb10d47d"
+    },
+    "/free-people-pilot-a.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "434a929bea7d417f2c040a18e82b6f38dde72bab72423f7fdd17784ad1f067c4"
+    },
+    "/free-people-pilot-b.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "6abfc20d4d5f23e081a30dc6068c699cbd80ae8db7777d10880850702508920c"
+    },
+    "/free-people-pilot-c.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "051eb402df09c568fcf53a1c43bdb7e8472dc4ef53fa5338f506d043ef59184c"
+    },
+    "/free-people-pilot-d.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "141d1fe28e311f600e38d5df68331c628684da63db52e76238299f6a75b0e212"
+    },
+    "/free-people-rift-rider-turnaround.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3d26e574ca423838285f57a3fcdd687633579f75c21b615417884b0ed84fc228"
     }
   },
   "redirects": {

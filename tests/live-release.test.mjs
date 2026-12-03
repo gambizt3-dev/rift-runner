@@ -45,6 +45,13 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
     "/arcade-art/silver-hair-mechanic.webp",
     "/arcade-art/silver-hair-mercenary-straight.webp",
     "/arcade-art/silver-hair-mechanic-baggy.webp",
+    "/npc-storage-room.html",
+    "/free-people-character-archive.html",
+    "/free-people-pilot-a.webp",
+    "/free-people-pilot-b.webp",
+    "/free-people-pilot-c.webp",
+    "/free-people-pilot-d.webp",
+    "/free-people-rift-rider-turnaround.webp",
     "/arcade-storage.html",
     "/arcade-story.js"
   ];
@@ -72,4 +79,13 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
   assert.equal(audio.status, 206);
   assert.equal((await audio.arrayBuffer()).byteLength, 8);
   assert.equal((await request('/missing-file')).status, 404);
+});
+
+test('main game NPC Storage links to four Free People portraits and the chosen Rift Rider', () => {
+  const read = name => readFileSync(new URL(name, root), 'utf8');
+  assert.ok(read('npc-storage-room.html').includes('./free-people-character-archive.html'));
+  const gallery = read('free-people-character-archive.html');
+  for (const id of ['npc25', 'npc26', 'npc27', 'npc28']) assert.ok(gallery.includes('id="' + id + '"'), id);
+  assert.ok(gallery.includes('NPC26 · Rift Rider · B'));
+  assert.ok(gallery.includes('./free-people-rift-rider-turnaround.webp'));
 });

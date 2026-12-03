@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,28);assert.equal(new Set(all.map(a=>a.id)).size,28);
- assert.equal(new Set(all.map(a=>a.file)).size,28);
+ assert.equal(all.length,29);assert.equal(new Set(all.map(a=>a.id)).size,29);
+ assert.equal(new Set(all.map(a=>a.file)).size,29);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -44,6 +44,8 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.equal(S.art.stargate.id,'ARC-027');
+ assert.equal(S.art.sharedDock.id,'ARC-030');
+ assert.equal(S.art.sharedDock.file,'arcade-art/varuk-shared-dock.webp');
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });
 

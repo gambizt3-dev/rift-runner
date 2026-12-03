@@ -181,7 +181,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
 
 test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',async()=>{
  const aimPaint=[];
- const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,sprite:true,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');await tick();
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
@@ -523,7 +523,15 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(depot.ships.length,40);
  assert.equal(new Set(depot.ships.map(s=>s.group)).size,8);
  assert.ok(depot.ships.every(s=>s.y+s.r<q.inspect().camera.y),'dormant fleet arrives ahead, not in the cockpit');
+ const dockArt=q.sprites.find(a=>a.src?.endsWith('varuk-shared-dock.webp'));
+ assert.ok(dockArt,'shared platform is preloaded with Arcade story art');
+ Object.assign(dockArt,{complete:true,naturalWidth:620,naturalHeight:257});
  until(q,()=>depot.y>=depot.hold);
+ q.step();
+ const pads=q.spriteFrames.filter(f=>f.asset===dockArt);
+ assert.ok(pads.some(f=>f.translation?.[0]<depot.center)&&pads.some(f=>f.translation?.[0]>depot.center),
+  'both sides render the shared dock art in the cave cache');
+ assert.ok(pads.every(f=>f.bounds[2]===326&&f.bounds[3]===166));
  for(const group of [0,1,2,3,4,5,6,7]){
   if(group===4)until(q,()=>depot.secondBank&&depot.y>=depot.hold);
   const targets=depot.ships.filter(s=>s.group===group);

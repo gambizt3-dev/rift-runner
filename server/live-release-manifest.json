@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "e2898ca593f78122b3226f95cbb3617954c1a82c60ac213efcc3c712b30911fc"
+      "sha256": "616193f81169b9c02346f1b21d3284833bb0cf93f53134eb76e5bc100c68c68f"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "9e8e065f29ff8c704d97f163d886aa9909ecf4ecc30ce0cb6a827d1a2bb967fe"
+      "sha256": "5b69261084f3cea9ca2351c2f9b3f570e544d73013eedc22e3e2e28e1244a07e"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "7ef1e0e93716f501e586e11ea0ef7241b279ed4c49d11c228ea6470f158e7998"
+      "sha256": "a8f502c2981f34dc8795b4671ed1eb384a416ca5e0caa8b198b4e0065388c459"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a7e23e7b90a16b095f3cc72dd1d51b6a5d8c56539790e775d219aae85cc37982"
+      "sha256": "a6cb8ec9ee757c9e36ba21f13ee41fbaf040b384f696b3a46185e5ee888ca196"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "eec9e624a62d1fa6bd264b170307d091f6bc7b492bd6fc1c4c6ad022cdce28e3"
+      "sha256": "528eb28db790346577963153d1261171c86429b14b6fa563136fe791e4aa1390"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2202,6 +2202,11 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "25ba2cb30bb275493607226d6a885aa55648ab48294b6cdae556be466f76ac16"
+    },
+    "/arcade-art/varuk-shared-dock.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "290e055a2873eb78904f9971a6e9c76a82ef44ab2240b40bad28a2329fd32022"
     }
   },
   "redirects": {

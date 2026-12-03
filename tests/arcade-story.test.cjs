@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,34);assert.equal(new Set(all.map(a=>a.id)).size,34);
- assert.equal(new Set(all.map(a=>a.file)).size,34);
+ assert.equal(all.length,36);assert.equal(new Set(all.map(a=>a.id)).size,36);
+ assert.equal(new Set(all.map(a=>a.file)).size,36);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -29,7 +29,7 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
   const wanted=cue===S.scenes.home.at(-1)?S.art.helmetOff.file:'free-people-rift-rider-front.webp';
   assert.equal(S.portraitForCue(cue).file,wanted);
  }
- for(const cue of S.scenes.wrecks.slice(0,2))assert.match(S.portraitForCue(cue).file,/pegasus-fighter-/);
+ for(const cue of S.scenes.wrecks.slice(0,2))assert.match(S.portraitForCue(cue).file,/pegasus-navy-/);
  assert.match(file('index.html'),/arcade-storage\.html/);
  assert.match(file('director-mode.html'),/id="arcade-comms"/);
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);
@@ -77,4 +77,15 @@ test('Director rehearses all eight contractor expression cues and switches to th
  const assets=sandbox.window.RiftArcadeStory;
  for(const a of [assets.intercomPortrait,assets.art.varuk])assert.ok(seen.has('./'+a.file),a.name);
  assert.equal(writes,0,'preview does not save to the Director or pilot profile');
+});
+
+test('Arcade distinguishes the Republic Navy and Free People comms without altering cue timing',()=>{
+ const html=file('index.html');
+ assert.match(html, /wing-radio-faction--navy[^<]*><svg[^>]+aria-hidden="true">.*Republic Navy<\/span>/);
+ assert.match(html, /wing-radio-faction--free[^<]*><svg[^>]+aria-hidden="true">.*Free People<\/span>/);
+ assert.match(html, /#arena-screen:has\(#move-pad\[data-arcade\]\) #wing-radio\[data-speaker="contractor"\]/);
+ assert.match(html, /\[data-speaker="resolute-one"\],\[data-speaker="resolute-two"\]/);
+ assert.notEqual(S.art.pegasusOne.file,S.art.previousPegasusOne.file);
+ assert.notEqual(S.art.pegasusTwo.file,S.art.previousPegasusTwo.file);
+ assert.equal(S.intercomPortrait.file,'free-people-rift-rider-front.webp');
 });

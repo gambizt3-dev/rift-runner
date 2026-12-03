@@ -7,11 +7,13 @@
  const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-front.webp',name:'Rift Rider · Rift-3 intercom'});
  const helmetOff=Object.freeze({id:'ARC-034',file:dir+'rift-rider-helmet-off.webp',name:'NPC26 · Rift Rider helmet-off sign-off'});
  const previousIntercom=Object.freeze({id:'ARC-035',file:'free-people-rift-rider-hud.webp',name:'NPC26 · previous angled HUD portrait'});
- const pegasusOne=Object.freeze({id:'ARC-032',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · comms'});
- const pegasusTwo=Object.freeze({id:'ARC-033',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · comms'});
+ const pegasusOne=Object.freeze({id:'ARC-032',file:dir+'pegasus-navy-one.webp',name:'Pegasus Fighter 1 · comms'});
+ const pegasusTwo=Object.freeze({id:'ARC-033',file:dir+'pegasus-navy-two.webp',name:'Pegasus Fighter 2 · comms'});
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
   pegasusOne,pegasusTwo,helmetOff,previousIntercom,
+  previousPegasusOne:{id:'ARC-036',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · original olive gear'},
+  previousPegasusTwo:{id:'ARC-037',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · original olive gear'},
   dockSpar:{id:'ARC-031',file:dir+'varuk-dockyard-spar.webp',name:'Varuk dockyard spar · open-space clamps'},
   sharedDock:{id:'ARC-030',file:dir+'varuk-shared-dock.webp',name:'Varuk shared docking platform · five berths and circular hub'},
   stargate:{id:'ARC-027',file:dir+'varuk-stargate.webp',name:'Varuk Stargate · 80% built'},

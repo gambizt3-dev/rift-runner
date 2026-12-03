@@ -19,7 +19,7 @@
 <script src="ballistic-sfx.js?v=13" defer></script>
 <script src="ballistic-burst-echo-sfx.js?v=2" defer></script>
 <script src="./story-book.js?v=serein-player-cake-2-worker-mix-1" defer></script>
-<script src="./arcade-story.js?v=15-arcade-front-comms" defer></script>
+<script src="./arcade-story.js?v=16-arcade-faction-comms" defer></script>
 <script src="./director-scenes.js?v=serein-shared-radio-1" defer></script>
 <script src="./pilot-missions.js?v=repair-pegasus-route-1" defer></script>
 <script src="wing-rendezvous.js?v=story-book-1" defer></script>
@@ -73,6 +73,30 @@
   inset-block-start:clamp(72px,15%,110px);inset-inline-start:12px;max-inline-size:min(74vw,330px);z-index:8;padding:5px 9px 5px 5px;gap:8px
  }
  #arena-screen:has(#move-pad[data-arcade]) #wing-radio-caption{font-size:clamp(11px,3vw,14px);line-height:1.3}
+ .wing-radio-faction{display:none}
+ .wing-radio-copy{min-width:0}
+ #arena-screen:has(#move-pad[data-arcade]) #wing-radio:is([data-speaker="bishop"],[data-speaker="resolute-one"],[data-speaker="resolute-two"]){
+  border-color:#bd8b48;border-radius:3px;background:linear-gradient(115deg,#261e15f5,#141419f5);
+  box-shadow:inset 3px 0 #e7ad64,0 4px 18px #0008;
+ }
+ #arena-screen:has(#move-pad[data-arcade]) #wing-radio:is([data-speaker="bishop"],[data-speaker="resolute-one"],[data-speaker="resolute-two"]) .docking-comms-portrait{
+  border-color:#f2c58b;border-radius:2px;background-color:#443322;
+ }
+ #arena-screen:has(#move-pad[data-arcade]) #wing-radio[data-speaker="contractor"]{
+  border-color:#6ac4eb;border-radius:11px 2px 11px 2px;background:linear-gradient(115deg,#0d293df5,#0a192bf5);
+  box-shadow:inset 3px 0 #78d5fa,0 4px 18px #0008;
+ }
+ #arena-screen:has(#move-pad[data-arcade]) #wing-radio[data-speaker="contractor"] .docking-comms-portrait{
+  border-color:#87daf9;border-radius:8px 2px 8px 2px;background-color:#123750;
+ }
+ #arena-screen:has(#move-pad[data-arcade]) #wing-radio:is([data-speaker="bishop"],[data-speaker="resolute-one"],[data-speaker="resolute-two"]) .wing-radio-faction--navy,
+ #arena-screen:has(#move-pad[data-arcade]) #wing-radio[data-speaker="contractor"] .wing-radio-faction--free{
+  display:flex;align-items:center;gap:.42em;margin-bottom:3px;
+  font:800 clamp(8px,2.1vw,10px)/1.2 system-ui,sans-serif;letter-spacing:.10em;text-transform:uppercase;
+ }
+ .wing-radio-faction svg{width:1.18em;height:1em;flex:none;fill:currentColor}
+ .wing-radio-faction--navy{color:#ffce92}
+ .wing-radio-faction--free{color:#9be4ff}
  #arena-screen[data-arcade-turret] #move-pad{display:none}
  #arcade-bay-monitor:not([hidden]){display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:5px;margin-top:5px;padding:4px 5px;box-sizing:border-box;width:100%;border:1px solid #477972;border-radius:5px;background:#0f252d;color:#dcfaf4;font:700 10px/1.15 system-ui}
  #arcade-bay-monitor img{width:26px;height:26px;object-fit:contain}
@@ -813,8 +837,12 @@
 <aside id="serein-leena-traffic" role="status" aria-label="Pegasus pilot on intercom" hidden><img src="./serein-leena-flyby-auburn.webp" alt=""><div><strong>PEGASUS PILOT</strong><div id="serein-leena-copy"></div></div></aside>
 <aside id="serein-escort-radio" role="status" aria-label="Escort communications" hidden><span class="story-voice-face" id="serein-escort-portrait" aria-hidden="true" hidden></span><img id="serein-player-portrait" aria-hidden="true" alt="" hidden><div data-radio-lines><strong id="serein-radio-speaker">COMMS · NAVY ESCORT</strong><span id="serein-escort-copy"></span></div></aside>
 <aside class="docking-comms wing-radio" id="wing-radio" aria-label="Wing radio" hidden>
- <span class="docking-comms-portrait" aria-hidden="true"><img id="wing-radio-leena" data-src="./wing-comms-leena.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-tomas" data-src="./wing-comms-tomas.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-bishop" data-src="./admiral-bishop-intercom.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-rook" data-src="./captain-imani-rook-relit.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-contractor" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-varuk" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-resolute-one" data-src="./arcade-art/pegasus-fighter-one.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-resolute-two" data-src="./arcade-art/pegasus-fighter-two.webp" alt="" width="256" height="256" decoding="async" hidden></span>
- <span id="wing-radio-caption" role="status" aria-atomic="true"></span>
+ <span class="docking-comms-portrait" aria-hidden="true"><img id="wing-radio-leena" data-src="./wing-comms-leena.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-tomas" data-src="./wing-comms-tomas.webp?v=193" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-bishop" data-src="./admiral-bishop-intercom.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-rook" data-src="./captain-imani-rook-relit.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-contractor" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-varuk" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-resolute-one" data-src="./arcade-art/pegasus-navy-one.webp" alt="" width="256" height="256" decoding="async" hidden><img id="wing-radio-resolute-two" data-src="./arcade-art/pegasus-navy-two.webp" alt="" width="256" height="256" decoding="async" hidden></span>
+ <span class="wing-radio-copy">
+  <span class="wing-radio-faction wing-radio-faction--navy"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="M1 3l8 3 2-3 2 3 8-3-3 7-5 2-2 3-2-3-5-2z"/></svg>Republic Navy</span>
+  <span class="wing-radio-faction wing-radio-faction--free"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="M11 0l2 6 6-2-4 5 5 3-6 1-3 5-3-5-6-1 5-3-4-5 6 2z"/></svg>Free People</span>
+  <span id="wing-radio-caption" role="status" aria-atomic="true"></span>
+ </span>
 </aside>
 <button id="wingman-formation" type="button" aria-pressed="true" aria-describedby="wingman-commands-guide" hidden disabled>Formation</button>
 <output id="vandul-countdown" role="status" aria-atomic="true" hidden></output>

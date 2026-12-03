@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "da6927a0d10f3b59549635672d7774fa4f1cbb3072fca7106fe38a173702d6e0"
+      "sha256": "962f18daa9eb00448c38503c477d485d226e965c9b984969358b5934750df057"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "41f48d25edc7c1da4936342500cd9deeb3aa124e59e27996012fdf344400cef2"
+      "sha256": "7ee324e46886b432f88bfba64b1e132f79caeb39820fb177f1492d275e682cdf"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "43371c5de6eb5d205c4cb8d0326464383eef3766e22f2c7733ceee0569695967"
+      "sha256": "e1025bfffa2dec8e8f50e3fea1cd7f0225f55c803069e27e701939390df7fdfc"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "3fcc2d0ace453db792914ddf32f4a142d44ab3e36e7e853ba61d405fad80325f"
+      "sha256": "3394d85c968e05103113b93926335484f4d95da0b51e54a66c3d506c7643f762"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2232,6 +2232,16 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "36f0da07ddbbc1d6c348f88134c40a2c4e9035d2ac6c215a06a4f38b34ba95a6"
+    },
+    "/arcade-art/pegasus-navy-one.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c14c16c6f300948fbdd31c4f656c0707bbcdbdbe3c5c84a3513e5f92c9ad57d0"
+    },
+    "/arcade-art/pegasus-navy-two.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0d6bfb659a7a328729036f5babfd5b574359c6f6c78272c7395dee79c21807ca"
     }
   },
   "redirects": {

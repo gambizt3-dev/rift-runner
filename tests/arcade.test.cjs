@@ -373,8 +373,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    });
    if(i!==1){
     assert.ok(heard.has('resolute-one')&&heard.has('resolute-two'),'both repaired wing pilots call in while airborne');
-    assert.match(q.el['wing-radio-resolute-one'].getAttribute('src'),/pegasus-fighter-one/);
-    assert.match(q.el['wing-radio-resolute-two'].getAttribute('src'),/pegasus-fighter-two/);
+    assert.match(q.el['wing-radio-resolute-one'].getAttribute('src'),/pegasus-navy-one/);
+    assert.match(q.el['wing-radio-resolute-two'].getAttribute('src'),/pegasus-navy-two/);
     assert.deepEqual(q.inspect().formationEscorts.filter(ship=>ship.arcadeWing).map(x=>x.displayName).join(','),'Pegasus Fighter 1,Pegasus Fighter 2');
    }
    assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');

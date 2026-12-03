@@ -39,8 +39,8 @@
   ],
   repair:[
    line('rook',.25,3.6,'Rook: Two damaged Bison-2s inbound. Cover them while they dock.'),
-   line('rook',3.85,9.5,'Rook: Rift Rider, that scout led us into an ambush. The others took cover in the belt.'),
-   line('contractor',9.72,16.2,'Rift Rider: Hey, mechanic, hurry up with my ship! Free advice: if it flies and the seat’s still bolted down, call it done.','grin')
+   line('rook',3.85,9.5,'Rook: We lost the scout in the ambush. The others ran for the belt.'),
+   line('contractor',9.72,16.2,'Rift Rider: Chief, hurry up with my ship. If it flies and the seat’s bolted down, I’ll take it.','grin')
   ],
   wrecks:[
    line('resolute-one',.4,2.85,'Resolute One: Rift Rider, I’ve got your left.'),
@@ -66,10 +66,17 @@
   ],
   stargate:[
    line('contractor',.25,3.85,'Rift Rider: A stargate. Look at that gap. They haven’t finished it.','surprised'),
-   line('rook',4.05,8.5,'Rook: That gate is for the invasion fleet. Resolute can crack the shield. Keep those fighters off us.'),
-   line('contractor',10.55,13.6,'Rift Rider: Shield’s down. This thing can take a hit.','focused'),
-   line('bishop',14.05,17.9,'Bishop: Pegasus wing, you’re cleared in. Put everything you have on that gate.'),
-   line('resolute-one',18.2,21.05,'Resolute One: Seven on your wing, Rider. Call the shot.')
+   line('rook',4.05,8.5,'Rook: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
+  ],
+  gateSupport:[
+   line('contractor',.25,2.55,'Rift Rider: Shield’s down. Now’s our shot.','focused'),
+   line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.')
+  ],
+  gateArrival:[
+   line('resolute-one',.25,3.2,'Resolute One: Seven on your wing, Rider.')
+  ],
+  gateCleanup:[
+   line('resolute-one',.25,3.2,'Resolute One: Gate’s down. Clear the remaining fighters.')
   ],
   home:[
    line('rook',.25,4.3,'Rook: They’ve stopped rallying. The ships coming in are turning back.'),

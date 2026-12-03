@@ -148,9 +148,9 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.el['aim-pad'].inert,false,'manual heading unlocked in approach');
  assert.equal(q.el['arcade-opening-logo'].hidden,true);
  assert.equal(q.el['wing-radio'].hidden,true);
- assert.match(q.el['vandul-countdown'].textContent,/TEST FLIGHT.*First enemy in 10s/);
+ assert.match(q.el['vandul-countdown'].textContent,/TEST FLIGHT.*First enemy in 8s/);
  assert.equal(q.el['arcade-wave-banner'].hidden,false);
- assert.equal(q.el['arcade-wave-banner'].textContent,'Stage 1 · Wave 1/2');
+ assert.equal(q.el['arcade-wave-banner'].textContent,'Wave 1 · First contact');
  const centerX=p.x;
  p.x=q.inspect().arena.left+30;const leftView=q.inspect().camera.x;
  p.x=q.inspect().arena.right-30;const rightView=q.inspect().camera.x;
@@ -160,10 +160,10 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.key('keydown','KeyD');q.step(35);q.key('keyup','KeyD');
  assert.ok(p.x>480,'manual trim is restored');
  const testSeconds=q.inspect().arcadeRun.until;
- assert.ok(testSeconds>9);
+ assert.ok(testSeconds>7);
  const nearContact=until(q,x=>x.arcadeRun.until<.08);
  assert.equal(nearContact.arcadeRun.phase,'approach');
- assert.equal(nearContact.vanduls.length,0,'no hostiles enter during the 10 second test flight');
+ assert.equal(nearContact.vanduls.length,0,'no hostiles enter during the eight-second test flight');
  const firstContact=until(q,x=>x.vanduls.length>0);
  assert.equal(firstContact.duelWave,1);
  q.key('keydown','KeyR');
@@ -204,14 +204,14 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     }
    }
    for(const foe of x.vanduls)if(!incoming.has(foe)){
-    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 8-second break '+JSON.stringify([i,x.elapsed,readyAt]));
+    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns before its regroup deadline '+JSON.stringify([i,x.elapsed,readyAt]));
     assert.ok(foe.y+foe.r*2<x.camera.y,'every fighter first appears wholly above the camera');
     assert.ok(x.p.y-foe.y>=419,'enemies and Rider start well apart');
     if(i>=3){
      assert.ok(foe.y+foe.r*2<x.arcadeRun.rescue.craft.y-x.resoluteFlightLength*.5-240,'nothing spawns alongside Resolute');
      assert.ok(foe.arcadeEntrySpeed>=78&&foe.arcadeEntrySpeed<98,'measured entry speed');
-     assert.ok(foe.arcadeAttackGrace>=3.8&&foe.arcadeAttackGrace<5.4,'post-entry fire warning');
-     assert.ok(x.elapsed-lastEntryAt>=2.49,'entrances are individually spaced');
+     assert.ok(i===7?foe.arcadeAttackGrace>=2.7&&foe.arcadeAttackGrace<3.4:foe.arcadeAttackGrace>=3.8&&foe.arcadeAttackGrace<5.4,'post-entry fire warning');
+     assert.ok(x.elapsed-lastEntryAt>=(i===7?1.54:i===5?1.94:2.44),'entrances are individually spaced');
      lastEntryAt=x.elapsed;
     }
     assert.ok(!all.has(foe));all.add(foe);incoming.add(foe);
@@ -222,7 +222,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    }
    return incoming.size===wave.size&&x.vanduls.every(foe=>!foe.arcadeEntry);
   });
-  assert.ok(q.el['vandul-countdown'].textContent.includes(i>=4?'Wave '+(i+1)+' · Resolute defence':i===3?'Wave 4 · Resolute rescue':`Stage ${wave.stage} · Wave ${wave.wave}/2`));
+  assert.ok(q.el['vandul-countdown'].textContent.includes(i>=4?'Wave '+(i+1)+' · Resolute defence':i===3?'Wave 4 · Resolute rescue':['Wave 1 · First contact','Wave 2 · Flanking pair','Wave 3 · Belt scouts'][i]));
   if(i===4){assert.ok(rookLine,'the expedition story is told on the turret');assert.ok(p.hp>18);assert.ok(arcadeRun.resoluteWing.some(w=>w.repair>.46));}
   assert.equal(s.p,p);
   if(i<3)assert.equal(s.asteroids,asteroids);
@@ -307,7 +307,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(rest.arcadeRun.onTurret,true);
     assert.ok(Math.abs(rest.camera.zoom-1.18)<1e-8);
     assert.equal(rest.vanduls.length,0);
-    assert.ok(rest.arcadeRun.until>=7.9 && rest.arcadeRun.until<=8.01);
+    assert.ok(Math.abs(rest.arcadeRun.until-[5,6,7][i-4])<.10);
     assert.equal(q.el['fire-button'].disabled,false);
     assert.equal(q.el['arcade-dock-action'].hidden,true);
     const hp=craft.hp,shotCount=rest.practiceShots;
@@ -503,7 +503,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   if(i<gauntlet.gapPlan.length-1){
    assert.equal(gauntlet.phase,'belt-rest');
    const readyAt=gauntlet.waveReadyAt;
-   assert.ok(readyAt-q.inspect().elapsed>7.6);
+   assert.ok(readyAt-q.inspect().elapsed>[4,5,8,5][i]-.4);
    let withdraw=false,pushOn=false;
    until(q,x=>{
     if(i===2&&!q.el['wing-radio'].hidden){
@@ -514,7 +514,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(x.vanduls.length,0);
     return false;
    });
-   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 8 seconds');
+   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows respect their regroup deadlines');
    if(i===2)assert.ok(withdraw&&pushOn,'Bishop orders a withdrawal and Rider continues into the cave');
   }
  }
@@ -575,6 +575,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));
  assert.ok(gate.shield>0,'Resolute has not fired during its call yet');
  until(q,()=>gate.shield===0);
+ until(q,()=>!q.el['wing-radio'].hidden&&/Shield’s down\. Now’s/.test(q.el['wing-radio-caption'].textContent));
+ assert.equal(gate.shield,0,'Rider reports shield down only after the actual impact');
  assert.ok(gate.supportOn>0&&gate.hp===210,'Resolute strips the shield without destroying the gate for Rider');
  assert.ok(gate.launches>=2,'fighters launch from the aperture during the attack');
  assert.equal(q.inspect().camera.zoom,.82,'siege pulls back only after the gate reveal');
@@ -584,6 +586,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  for(const wing of q.inspect().formationEscorts)wing.fireWait=0;
  const fullWing=until(q,x=>x.formationEscorts.filter(ship=>ship.allyShip&&ship.fit.weapons.length).length===7);
  assert.equal(fullWing.formationEscorts.filter(ship=>ship.role==='pegasus-wing').length,5);
+ until(q,()=>!q.el['wing-radio'].hidden&&/Seven on your wing/.test(q.el['wing-radio-caption'].textContent));
+ assert.equal(gate.pegasusAdmitted,5,'wing count follows actual arrivals');
  until(q,()=>gate.volley>=2);
  until(q,()=>gate.hp<210);
  assert.ok(gate.hp>0,'fighters stand off and leave the finishing shot to Rider');
@@ -991,6 +995,8 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  q.menuAction('arcade');await tick();
  assert.equal(q.musicVoices.length,1);
  const [a]=q.musicVoices;
+ until(q,()=>!q.el['wing-radio'].hidden);
+ q.step(2);assert.ok(a.level.output.gain.targets.some(([v])=>v===.63),'Arcade comms duck the playing score without replacing its source');
  until(q,x=>x.arcadeRun.phase==='approach');await tick();
  assert.equal(q.musicVoices.length,2);
  const b=q.musicVoices[1];
@@ -1026,3 +1032,4 @@ test('Arcade rejects leaked campaign radio for both wingmates',()=>{
  q.step(10);assert.equal(q.el['wing-radio'].dataset.speaker,'bishop');
  assert.equal(q.el['wing-radio-caption'].textContent,'Contractor, standby.');
 });
+

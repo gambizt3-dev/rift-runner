@@ -144,7 +144,7 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
    if(name==='music'?!musicDecodePending:name==='thruster'?!thrusterDecodePending:name==='echo'?!echoDecodePending:!decodePending){item.finish();return Promise.resolve(decoded);}
   }
   close(){this.state='closed';return Promise.resolve();}
-  createGain(){return {...record(),context:this,gain:param()};}
+  createGain(){return {...record(),context:this,gain:param(),connect(node){this.output=node;}};}
   createBiquadFilter(){return {...record(),frequency:param()};}
   createOscillator(){return {...record(),frequency:param(),stops:[],start(t){
    this.begins=t;

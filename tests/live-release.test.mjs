@@ -12,6 +12,31 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
   assert.equal(build.status, 0, build.stderr);
   const {default: worker} = await import(new URL('build/worker.mjs', root));
   const request = (path, init) => worker.fetch(new Request('https://game.test' + path, init), {}, {});
+  const arcadeRoutes = [
+    "/arcade-art/pilot-angles.webp",
+    "/arcade-art/pilot-confused.webp",
+    "/arcade-art/pilot-focused.webp",
+    "/arcade-art/pilot-grin.webp",
+    "/arcade-art/pilot-hero.webp",
+    "/arcade-art/pilot-laugh.webp",
+    "/arcade-art/pilot-profiles.webp",
+    "/arcade-art/pilot-relaxed.webp",
+    "/arcade-art/pilot-serious.webp",
+    "/arcade-art/pilot-smile.webp",
+    "/arcade-art/pilot-surprised.webp",
+    "/arcade-art/pilot-variant.webp",
+    "/arcade-art/varuk-blueprint.webp",
+    "/arcade-art/varuk-comms.webp",
+    "/arcade-art/varuk-corvette-damaged.webp",
+    "/arcade-art/varuk-corvette-wreck.webp",
+    "/arcade-art/varuk-corvette.webp",
+    "/arcade-storage.html",
+    "/arcade-story.js"
+  ];
+  for (const route of arcadeRoutes) {
+    assert.ok(manifest.files[route], 'Missing Arcade release route: ' + route);
+    assert.equal(digest(readFileSync(new URL(route.slice(1), root))), manifest.files[route].sha256, route);
+  }
   const home = await request('/');
   assert.equal(home.status, 200);
   assert.equal(home.headers.get('cache-control'), 'no-store');

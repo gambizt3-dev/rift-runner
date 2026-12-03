@@ -3,6 +3,101 @@
   "sourceSha256": "9fd2adc9eaeab94d61368a86c5eca2adfd9d19fed23207f4b327891231c7021a",
   "workerBodySha256": "ec9b2f3f774b6599cc34c5a804db351962029705508c860210864d57e7e91653",
   "files": {
+    "/arcade-art/pilot-angles.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "f29e6ac2a36651e5afa006b443297f01029dd6b87200cfc84dc70a8efae5392c"
+    },
+    "/arcade-art/pilot-confused.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "67c86eb4284b89aa4032c5cdc1421c3e3dd0b35aa399e5ebde4929a6e5ec951f"
+    },
+    "/arcade-art/pilot-focused.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "76fd1178c0d285743080c2d3ba409a741f077f3d92e43bd3594dbaaff5adb756"
+    },
+    "/arcade-art/pilot-grin.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "94f9f179075be80c194b6448df9abed98e04888908f0cd0ed5745e137294993d"
+    },
+    "/arcade-art/pilot-hero.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "19abf7b39e9695140a1e610cc653a3ad197c9d5a401a8a7b29ad1e204e933e30"
+    },
+    "/arcade-art/pilot-laugh.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "ffc188fd5b095c4a604bae910595dbf005a8d635856886823089a918b3a0b092"
+    },
+    "/arcade-art/pilot-profiles.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4cdcef34ec07be5edf1cb72f5e3f77e1a81cc052dd3d43f189b7ded84dbbd323"
+    },
+    "/arcade-art/pilot-relaxed.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "55647105630bd3c01405a82338433d93149be10ffb601674b874f487d232debc"
+    },
+    "/arcade-art/pilot-serious.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "54908186f86806d4bcfbc773acd765e52fa4afd0f6c77330dc8295753c237fb3"
+    },
+    "/arcade-art/pilot-smile.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "631a9f7d9020a9ed976a2d5c313b5bc570f7e3d66754b6c15c7ada8094c6ba7f"
+    },
+    "/arcade-art/pilot-surprised.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "373d7c6cbb4f5cbfc89a5b0e1ebd0b21c61648e11a439b3860fa3497e64ac9f2"
+    },
+    "/arcade-art/pilot-variant.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "3eff2a3ab5fef276bb200ef80b80a93b6e937439feaef516c17815b6fa4c9ba1"
+    },
+    "/arcade-art/varuk-blueprint.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "25fc45fcbb96f76d476ed2afabfc808e479e1521c593c17166ce3f773b9d2167"
+    },
+    "/arcade-art/varuk-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "04b5cfecdfc8b866e65caf651de1c7c84d8705eed103dee60e95c3951852036d"
+    },
+    "/arcade-art/varuk-corvette-damaged.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "18f2f8197fc3f32d038b8b3420f5d7adc6010a305654cf2a7b7a0a1e17c1132f"
+    },
+    "/arcade-art/varuk-corvette-wreck.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a4923c23c3757a3a91844807bcf5bb661172ad77a8bf147a424180c0c5634ae2"
+    },
+    "/arcade-art/varuk-corvette.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "509211622e76a387b0fd567239738224a315cd49e0e6a773981d50436438ffab"
+    },
+    "/arcade-storage.html": {
+      "type": "text/html; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "3be515cfcd6119382606559495394ba290d913553c23eb98d7a0d16d473054a4"
+    },
+    "/arcade-story.js": {
+      "type": "application/javascript; charset=utf-8",
+      "encoding": "raw",
+      "sha256": "5de35a29a04d6de542a2e431ae6f44170b801a047648d283e1ac9e436db29038"
+    },
     "/admiral-adaline.webp": {
       "type": "image/webp",
       "encoding": "raw",

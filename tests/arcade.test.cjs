@@ -126,9 +126,10 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'the logo never covers Bishop');
  assert.equal(q.el['wing-radio-bishop'].hidden,false);
+ assert.match(q.el['wing-radio-bishop'].getAttribute('src'),/bishop-anime\.webp/);
  assert.match(q.el['wing-radio-caption'].textContent,/alien ship crossed into New Sol/);
- until(q,()=>!q.el['wing-radio'].hidden&&/sent a force north/.test(q.el['wing-radio-caption'].textContent));
- assert.match(q.el['wing-radio-caption'].textContent,/They’ve gone quiet/);
+ until(q,()=>!q.el['wing-radio'].hidden&&/northbound force/.test(q.el['wing-radio-caption'].textContent));
+ assert.match(q.el['wing-radio-caption'].textContent,/mercenary wing, Rift Rider/);
  assert.equal(q.inspect().vanduls.length,0);
  const beforeTap=q.inspect().practiceShots;
  q.click('gun-blaster',{detail:1,pointerType:'touch'});
@@ -187,7 +188,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3],[2,3,4],[2,4,4],[2,5,5],[2,6,5]]);
  assert.ok(arcadeWaves[1].hp<arcadeWaves[2].hp);
  assert.ok(arcadeWaves[1].grace>arcadeWaves[2].grace);
- const all=new Set();let boardedCraft;
+ const all=new Set();let boardedCraft,repairAt=0,repairLine=false,rookLine=false;
  for(const [i,wave] of arcadeWaves.entries()){
   const incoming=new Set();
   const readyAt=i?arcadeRun.waveReadyAt:0;
@@ -195,8 +196,15 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const previousY=new Map();let lastEntryAt=-Infinity;
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
+   if(i===4){
+    if(x.elapsed-repairAt<1.30)assert.equal(p.hp,18,'repair cannot tick instantly');
+    if(!q.el['wing-radio'].hidden){
+     rookLine ||= /ambush/.test(q.el['wing-radio-caption'].textContent);
+     repairLine ||= /hurry up with my ship/.test(q.el['wing-radio-caption'].textContent);
+    }
+   }
    for(const foe of x.vanduls)if(!incoming.has(foe)){
-    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 25-second break '+JSON.stringify([i,x.elapsed,readyAt]));
+    assert.ok(x.elapsed>=readyAt-1e-8,'no fighter spawns inside the 8-second break '+JSON.stringify([i,x.elapsed,readyAt]));
     assert.ok(foe.y+foe.r*2<x.camera.y,'every fighter first appears wholly above the camera');
     assert.ok(x.p.y-foe.y>=419,'enemies and Rider start well apart');
     if(i>=3){
@@ -215,6 +223,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    return incoming.size===wave.size&&x.vanduls.every(foe=>!foe.arcadeEntry);
   });
   assert.ok(q.el['vandul-countdown'].textContent.includes(i>=4?'Wave '+(i+1)+' · Resolute defence':i===3?'Wave 4 · Resolute rescue':`Stage ${wave.stage} · Wave ${wave.wave}/2`));
+  if(i===4){assert.ok(rookLine&&repairLine,'turret wave keeps both repair comms cues');assert.ok(p.hp>18);}
   assert.equal(s.p,p);
   if(i<3)assert.equal(s.asteroids,asteroids);
   else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);assert.equal(s.asteroids.length,0);}
@@ -298,7 +307,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(rest.arcadeRun.onTurret,true);
     assert.ok(Math.abs(rest.camera.zoom-1.18)<1e-8);
     assert.equal(rest.vanduls.length,0);
-    assert.ok(rest.arcadeRun.until>=24.9 && rest.arcadeRun.until<=25.01);
+    assert.ok(rest.arcadeRun.until>=7.9 && rest.arcadeRun.until<=8.01);
     assert.equal(q.el['fire-button'].disabled,false);
     assert.equal(q.el['arcade-dock-action'].hidden,true);
     const hp=craft.hp,shotCount=rest.practiceShots;
@@ -339,11 +348,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.ok(Math.abs(Math.hypot(p.x-carrier.x,p.y-carrier.y)-Math.abs(pose.x))<1.5,'fighter settles on deployed side pad');
    const aboard=until(q,x=>x.arcadeRun.onTurret);
    assert.equal(aboard.p.arcadeDockScale,.33);
+   assert.equal(aboard.arcadeRun.onTurret,true);
    assert.match(q.el['arcade-bay-value'].textContent,/Repairing · 60% hull/);
    assert.equal(q.el['arcade-bay-monitor'].hidden,false);
-   q.step(45);assert.equal(p.hp,18);
-   q.step(50);assert.equal(p.hp,19);
-   assert.equal(q.el['arcade-bay-meter'].value,63);
+   repairAt=aboard.elapsed;
+   assert.equal(q.el['fire-button'].disabled,false,'story does not lock the turret');
 
   }
   if(i===1||i===arcadeWaves.length-1){
@@ -477,13 +486,13 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   if(i<2){
    assert.equal(gauntlet.phase,'belt-rest');
    const readyAt=gauntlet.waveReadyAt;
-   assert.ok(readyAt-q.inspect().elapsed>24);
+   assert.ok(readyAt-q.inspect().elapsed>7.6);
    until(q,x=>{
     if(x.arcadeRun.phase==='gaps')return true;
     assert.equal(x.vanduls.length,0);
     return false;
    });
-   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 25 seconds');
+   assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows regroup for 8 seconds');
   }
  }
  assert.equal(q.inspect().state,'play');
@@ -492,13 +501,15 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(rally.vanduls.length,0);
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='varuk');
  assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
- until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('From here on'));
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('official callsign'));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/pilot-grin\.webp/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/pilot-cockpit-grin\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
- assert.equal(boss.maxHp,24);
+ assert.equal(boss.maxHp,48);
+ assert.equal(boss.shield,20);
+ assert.match(q.el['vandul-countdown'].textContent,/Shield 20\/20/);
  assert.ok(boss.y+100<finale.camera.y,'corvette enters from outside the view');
  assert.ok(finale.p.y-boss.y>=419);
  until(q,()=>!boss.arcadeEntry);
@@ -506,13 +517,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(canFire.vandulLasers.filter(b=>b.owner===boss).every(b=>b.damage===2),'the corvette can deal hostile damage');
  assert.ok(Number.isFinite(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},0,100,0,-100)));
  assert.equal(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},95,100,0,-200),null,'shot outside the long hull misses');
- Object.assign(boss,{x:480,y:820,vx:0,vy:0,varukReady:1e9});
- Object.assign(p,{x:480,y:900,vx:0,vy:0,aim:-Math.PI/2});
- q.click('fire-button');
- until(q,()=>boss.hp<24,32);
- assert.ok(boss.hp>0,'the full-strength boss takes more than one hit');
- q.step(35);
- shoot(q,boss);
+ finale.arcadeRun.wingSupport=0;
+ const fireAtBoss=()=>{
+  Object.assign(boss,{x:480,y:704,vx:0,vy:0,varukReady:1e9,aim:Math.PI/2});
+  Object.assign(p,{x:480,y:900,vx:0,vy:0,aim:-Math.PI/2});
+  q.click('fire-button');q.step(40);
+ };
+ const shieldBefore=boss.shield,hullBefore=boss.hp;
+ assert.ok(shieldBefore>0);
+ fireAtBoss();assert.ok(boss.shield<shieldBefore);assert.equal(boss.hp,hullBefore,'shield blocks hull damage');
+ for(let j=0;j<120&&boss.hp>0;j++)fireAtBoss();
+ assert.equal(boss.shield,0);assert.equal(boss.hp,0);
  until(q,x=>x.arcadeRun.phase==='victory-cruise');
  until(q,()=>!q.el['wing-radio'].hidden&&/turning back/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(arcadeRun.phase,'victory-cruise');

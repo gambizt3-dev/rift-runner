@@ -12,9 +12,9 @@ const S=context.window.RiftArcadeStory,D=context.window.RiftDirector;
 test('Arcade storage and Director share eight authentic expression slots and the Varuk art',()=>{
  const scene=S.preview();
  D.validate(scene);
- const all=[...Object.values(S.faces),...Object.values(S.art)];
- assert.equal(all.length,17);assert.equal(new Set(all.map(a=>a.id)).size,17);
- assert.equal(new Set(all.map(a=>a.file)).size,17);
+ const all=[...Object.values(S.faces),...Object.values(S.archivedFaces),...Object.values(S.art)];
+ assert.equal(all.length,26);assert.equal(new Set(all.map(a=>a.id)).size,26);
+ assert.equal(new Set(all.map(a=>a.file)).size,26);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -29,13 +29,15 @@ test('Arcade storage and Director share eight authentic expression slots and the
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);
  assert.match(file('arcade-storage.html'),/Object\.values\(library\.faces\)/);
 });
-test('Rift Rider is earned at the fleet rally, with no other Story pilots or synthetic dialogue',()=>{
+test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  const c=S.scenes;
- for(const key of ['opening','scout','mayday','boarding','wrecks']){
-  assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/Rift Rider|TAL|Alpha/i.test(l.text)));
+ for(const key of ['opening','scout','mayday','boarding','repair','wrecks']){
+  assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
  userVoiceFree(c[key]);
  }
- assert.match(c.rally.find(l=>l.speaker==='bishop').text,/From here on, you’re Rift Rider/);
+ assert.match(c.opening[1].text,/mercenary wing, Rift Rider/);
+ assert.match(c.repair[1].text,/hurry up with my ship/);
+ assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });

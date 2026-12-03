@@ -3,6 +3,51 @@
   "sourceSha256": "9fd2adc9eaeab94d61368a86c5eca2adfd9d19fed23207f4b327891231c7021a",
   "workerBodySha256": "ec9b2f3f774b6599cc34c5a804db351962029705508c860210864d57e7e91653",
   "files": {
+    "/arcade-art/bishop-anime.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "53710d66f472e8b5958ae052866a223b9133f86eb59af054b77b6d15911c9ba9"
+    },
+    "/arcade-art/pilot-cockpit-confused.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "bf21cab6fea5f4f77024363078d26df82b10dc53a75a9981a7a5842a3858c2d3"
+    },
+    "/arcade-art/pilot-cockpit-focused.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c736c69923ecaa785beafff885edeab07e3c11aa9172519fbd18fd3f3bf7deae"
+    },
+    "/arcade-art/pilot-cockpit-grin.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "01ade2c2762f3be9905c196fd4070b0642e1934aa632dd2d118c638d47fc81ee"
+    },
+    "/arcade-art/pilot-cockpit-laugh.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "4c7eebb28eea52f2b8101fdb88d637324a78cdf2ba27ad5075240f2f3801b141"
+    },
+    "/arcade-art/pilot-cockpit-relaxed.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "d03e2957da79e43ded98aa3b80a0f5cb0760e477fa9d3ae97f49a3fdf7868f45"
+    },
+    "/arcade-art/pilot-cockpit-serious.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "191b2637d971e59073269cdc472ad5c4a980303c518988cd2b6f6609d13abfd3"
+    },
+    "/arcade-art/pilot-cockpit-smile.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "5fc80ce9f23c3a5950e3e1550c5b3a89e8488b56e93c73b87e4130b6f3d08a0b"
+    },
+    "/arcade-art/pilot-cockpit-surprised.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "9333047679bda974a9930b78edafd1aa7df1aac9d6295432f6af33f483e42e98"
+    },
     "/arcade-art/pilot-angles.webp": {
       "type": "image/webp",
       "encoding": "raw",
@@ -91,12 +136,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "3be515cfcd6119382606559495394ba290d913553c23eb98d7a0d16d473054a4"
+      "sha256": "5ef43a7afc8eb2735754b74ccc8e99897540e7a8ed3735136e81fa4e2ec16fc8"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "5de35a29a04d6de542a2e431ae6f44170b801a047648d283e1ac9e436db29038"
+      "sha256": "0454fc62082c6a9f3d2f2bb7a004808c68e0dbbf5e23612890300803708ecd14"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",

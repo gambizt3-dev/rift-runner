@@ -6,7 +6,7 @@
     "/arcade-art/varuk-stargate.webp": {
       "type": "image/webp",
       "encoding": "raw",
-      "sha256": "3ae39741a1c82f376596bdaf11ba698aa40b2dbb4f5e2fbb45b7f5eb6fd40090"
+      "sha256": "2fa232a19b622c675bb19e519a5d1bef96e7738c21380ce2752fbf4a1b009fa5"
     },
     "/arcade-art/bishop-anime.webp": {
       "type": "image/webp",
@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "31e55e596c99fbf104c897925629568292a3e20237087873588caf5b99715fb4"
+      "sha256": "477da1521ec1275091957ff52f9db39735d1b25e190cdc8c2faaa4ec33f2b82d"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "8344e2dd67698618857b6901cfdb3986d79143133fdb5b65970bbba17bb1a9cd"
+      "sha256": "b7bb86a00d7f32a39bbf4f95aad67f325eb63c644884950ad5ea01dff18664fb"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",

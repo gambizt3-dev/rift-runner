@@ -570,12 +570,23 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  for(let j=0;j<120&&boss.hp>0;j++)fireAtBoss();
  assert.equal(boss.shield,0);assert.equal(boss.hp,0);
  const gate=until(q,x=>x.arcadeRun.phase==='stargate').arcadeRun.stargate;
- assert.equal(gate.shield,18);assert.equal(gate.hp,12);
- until(q,x=>!q.el['wing-radio'].hidden&&/drop its shield/.test(q.el['wing-radio-caption'].textContent));
+ assert.equal(gate.shield,18);assert.equal(gate.hp,84);
+ until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));
  assert.ok(gate.shield>0,'Resolute has not fired during its call yet');
  until(q,()=>gate.shield===0);
- assert.ok(gate.supportOn>0&&gate.hp===12,'Resolute strips the shield without destroying the gate for Rider');
- for(let i=0;i<40&&gate.hp;i++){
+ assert.ok(gate.supportOn>0&&gate.hp===84,'Resolute strips the shield without destroying the gate for Rider');
+ assert.ok(gate.launches>=2,'fighters launch from the aperture during the attack');
+ q.inspect().p.hp=999;
+ const wingStart=until(q,()=>gate.pegasusAt!==undefined);
+ assert.equal(wingStart.formationEscorts.filter(ship=>ship.arcadeWing).length,2);
+ until(q,()=>gate.volley>=7);
+ assert.ok(gate.hp<84&&gate.hp>0,'seven allied fighter firing slots help damage the gate');
+  const events=[],queue=q.inspect().queueArcadeStargate;
+ queue({b:{x:gate.x,y:gate.y-125},dx:0,dy:100,end:1},gate,events);
+ assert.equal(events.length,0,'shots can pass the unfinished upper arc into the empty center');
+ queue({b:{x:gate.x,y:gate.y+125},dx:0,dy:-100,end:1},gate,events);
+ assert.equal(events.length,1,'the built lower rim takes projectile hits');
+ for(let i=0;i<140&&gate.hp;i++){
   Object.assign(p,{x:gate.x,y:gate.y+156,vx:0,vy:0,aim:-Math.PI/2});
   q.click('fire-button');q.step(42);
  }

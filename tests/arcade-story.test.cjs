@@ -39,3 +39,28 @@ test('Rift Rider is earned at the fleet rally, with no other Story pilots or syn
  assert.match(c.home[0].text,/turning back/);
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });
+
+test('Director rehearses all eight contractor faces and switches to the Varuk commander',async()=>{
+ const nodes=new Map(),seen=new Set();
+ let now=0,step=null,writes=0;
+ function node(id){
+  if(!nodes.has(id)){
+   const n={hidden:true,value:"",style:{},children:[],append(...xs){this.children.push(...xs);},replaceChildren(){this.children=[];},removeAttribute(k){delete this[k];}};
+   if(id==='portrait')Object.defineProperty(n,'src',{set(value){seen.add(value);}});
+   nodes.set(id,n);
+  }
+  return nodes.get(id);
+ }
+ const sandbox={window:{},document:{hidden:false,getElementById:node,createElement:()=>({append(){},setAttribute(){}})},
+  localStorage:{getItem:()=>null,setItem:()=>{writes++;}},performance:{now:()=>now},
+  requestAnimationFrame:cb=>{step=cb;return 1;},cancelAnimationFrame:()=>{}};
+ sandbox.globalThis=sandbox.window;
+ for(const f of ['arcade-story.js','director-scenes.js','director-studio.js'])vm.runInNewContext(file(f),sandbox);
+ await node('arcade-comms').onclick();
+ await node('run').onclick();
+ for(let i=0;i<275;i++){now+=100;step?.(now);}
+ assert.match(node('status').textContent,/Rehearsal complete/);
+ const assets=sandbox.window.RiftArcadeStory;
+ for(const a of [...Object.values(assets.faces),assets.art.varuk])assert.ok(seen.has('./'+a.file),a.name);
+ assert.equal(writes,0,'preview does not save to the Director or pilot profile');
+});

@@ -42,7 +42,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
  assert.match(c.cave[0].text,/call for reinforcements/);
- assert.match(c.stargate[1].text,/invade New Sol/);
+ assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.equal(S.art.stargate.id,'ARC-027');
  function userVoiceFree(lines){for(const l of lines)assert.equal(l.recording,undefined);}
 });

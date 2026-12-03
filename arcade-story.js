@@ -1,0 +1,61 @@
+'use strict';
+(()=>{
+ const dir='arcade-art/';
+ const moods=['relaxed','smile','laugh','grin','surprised','confused','focused','serious'];
+ const faces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor · '+mood}]));
+ const art={
+  portrait:{id:'ARC-009',file:dir+'pilot-hero.webp',name:'Contractor · illustrated portrait'},
+  alternate:{id:'ARC-010',file:dir+'pilot-variant.webp',name:'Contractor · helmet-in-hand portrait'},
+  profiles:{id:'ARC-011',file:dir+'pilot-profiles.webp',name:'Contractor · full-body turnaround'},
+  angles:{id:'ARC-012',file:dir+'pilot-angles.webp',name:'Contractor · head angles'},
+  varuk:{id:'ARC-013',file:dir+'varuk-comms.webp',name:'Varuk commander · intercom'},
+  corvette:{id:'ARC-014',file:dir+'varuk-corvette.webp',name:'Varuk Corvette · overhead hull'},
+  damaged:{id:'ARC-015',file:dir+'varuk-corvette-damaged.webp',name:'Varuk Corvette · damaged hull'},
+  wreck:{id:'ARC-016',file:dir+'varuk-corvette-wreck.webp',name:'Varuk Corvette · disabled hull'},
+  blueprint:{id:'ARC-017',file:dir+'varuk-blueprint.webp',name:'Varuk Corvette · design reference'}
+ };
+ const line=(speaker,start,end,text,expression)=>({speaker,start,fade:end-.25,end,text,expression});
+ const scenes={
+  opening:[
+   line('bishop',.45,3.6,'Bishop: An alien ship crossed into New Sol.'),
+   line('bishop',3.78,6.8,'Bishop: We sent a force north. They’ve gone quiet. Find them.'),
+   line('contractor',7.02,8.87,'Pilot: I’m on it, Admiral.','smile')
+  ],
+  scout:[
+   line('contractor',.4,3.5,'Pilot: First group’s clear. That was almost fun.','grin'),
+   line('bishop',3.8,7.2,'Bishop: Keep moving. More contacts dead ahead.')
+  ],
+  mayday:[
+   line('rook',.45,4.75,'Rook: Mayday, this is Resolute. Three hostiles inbound. No fighter cover.'),
+   line('contractor',4.9,7.4,'Pilot: You’re not alone anymore.','focused'),
+   line('bishop',7.6,10.6,'Bishop: Pilot, you’re their only backup. Break up that attack.')
+  ],
+  boarding:[
+   line('rook',.4,5,'Rook: Dock with us and take the forward turret. We’ll patch your fighter.')
+  ],
+  wrecks:[
+   line('contractor',.4,4,'Pilot: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
+   line('rook',4.2,7.7,'Rook: Expedition ships. Some made it into the belt.'),
+   line('bishop',7.9,11.4,'Bishop: Take the gaps. Follow their beacon.')
+  ],
+  rally:[
+   line('contractor',.1,3.6,'Pilot: Found our people. The Varuk are running to a hideout.','focused'),
+   line('varuk',3.8,6.75,'Varuk Commander: Advance ships, rally on my signal.'),
+   line('bishop',6.95,11,'Bishop: All wings, form on that pilot. You found them, kid. From here on, you’re Rift Rider.'),
+   line('contractor',11.2,13.8,'Rift Rider: Copy that. On my wing.','grin')
+  ],
+  home:[
+   line('rook',.25,4.3,'Rook: They’ve stopped rallying. The ships coming in are turning back.'),
+   line('bishop',4.55,8.5,'Bishop: New Sol holds. Bring our people home, Rift Rider.'),
+   line('contractor',8.75,11,'Rift Rider: Bringing them home.','relaxed')
+  ]
+ };
+ const expressions=Object.fromEntries(Object.entries(faces).map(([key,asset])=>[key,asset.file]));
+ const preview=()=>{
+  const events=Object.entries(faces).map(([expression,a],i)=>({id:'arcade-pilot-'+expression,type:'dialogue',speaker:'contractor',expression,text:['I’m ready when you are.','Well, this should be fun.','Ha! I owe you one.','Piece of cake.','Whoa. That’s a big ship.','That beacon’s moving?','All right. Stay with me.','Get our people clear.'][i],at:i*2.7,duration:2.45}));
+  events.push({id:'arcade-varuk-rally',type:'dialogue',speaker:'varuk',expression:'neutral',text:'Advance ships, rally on my signal.',at:21.6,duration:3});
+  return {id:'arcade-comms-preview',title:'Arcade: Contractor and Varuk comms',revision:1,kind:'intercom',cast:{contractor:{name:'Contractor',art:faces.relaxed.file,voice:'Contractor',expressions},varuk:{name:'Varuk Commander',art:art.varuk.file,voice:'Varuk Commander'}},events};
+ };
+ for(const scene of Object.values(scenes)){scene.forEach(Object.freeze);Object.freeze(scene);}
+ window.RiftArcadeStory=Object.freeze({faces:Object.freeze(faces),art:Object.freeze(art),scenes:Object.freeze(scenes),preview});
+})();

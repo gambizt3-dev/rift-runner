@@ -126,9 +126,9 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'the logo never covers Bishop');
  assert.equal(q.el['wing-radio-bishop'].hidden,false);
- assert.match(q.el['wing-radio-caption'].textContent,/alien vessel crossed into our system/);
- until(q,()=>!q.el['wing-radio'].hidden&&/northbound wing/.test(q.el['wing-radio-caption'].textContent));
- assert.match(q.el['wing-radio-caption'].textContent,/Head north and find our people/);
+ assert.match(q.el['wing-radio-caption'].textContent,/alien ship crossed into New Sol/);
+ until(q,()=>!q.el['wing-radio'].hidden&&/sent a force north/.test(q.el['wing-radio-caption'].textContent));
+ assert.match(q.el['wing-radio-caption'].textContent,/They’ve gone quiet/);
  assert.equal(q.inspect().vanduls.length,0);
  const beforeTap=q.inspect().practiceShots;
  q.click('gun-blaster',{detail:1,pointerType:'touch'});
@@ -227,7 +227,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.ok(arcadeRun.rescue.craft.hp<arcadeRun.rescue.craft.maxHp);
    assert.equal(s.formationEscorts.length,0,'Rider alone responds');
    assert.ok(s.vanduls.every(foe=>foe.arcadeRescue));
-   assert.match(q.el['vandul-countdown'].textContent,/Help the Resolute.*Alien Swarm/);
+   assert.match(q.el['vandul-countdown'].textContent,/Help the Resolute.*Varuk/);
   }
   if(i>=4){
    const craft=arcadeRun.rescue.craft;
@@ -352,6 +352,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.inspect().vanduls.length,0);
    const scroll=arcadeRun.scroll;
    const text=i===1?/dead ahead/:/Take the gaps/;
+   if(i!==1)assert.equal(q.inspect().arcadeRun.humanWrecks.length,3);
    until(q,()=>!q.el['wing-radio'].hidden&&text.test(q.el['wing-radio-caption'].textContent));
    assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');
    assert.equal(q.inspect().vanduls.length,0);
@@ -365,7 +366,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='rook');
    assert.equal(q.el['wing-radio-rook'].hidden,false);
    assert.match(q.el['wing-radio-caption'].textContent,/Mayday.*Three hostiles/);
-   until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='leena');
+   until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
    assert.match(q.el['wing-radio-caption'].textContent,/only backup/);
    assert.equal(q.inspect().vanduls.length,0);
    const beforeTransfer=q.inspect();
@@ -486,6 +487,34 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   }
  }
  assert.equal(q.inspect().state,'play');
+ const rally=until(q,x=>x.arcadeRun.phase==='finale-rally');
+ assert.equal(rally.arcadeRun.named,false);
+ assert.equal(rally.vanduls.length,0);
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='varuk');
+ assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('From here on'));
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/pilot-grin\.webp/);
+ const finale=until(q,x=>x.arcadeRun.phase==='hideout');
+ assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
+ const boss=finale.arcadeRun.varuk;
+ assert.equal(boss.maxHp,24);
+ assert.ok(boss.y+100<finale.camera.y,'corvette enters from outside the view');
+ assert.ok(finale.p.y-boss.y>=419);
+ until(q,()=>!boss.arcadeEntry);
+ const canFire=until(q,x=>x.vandulLasers.some(b=>b.owner===boss),1400);
+ assert.ok(canFire.vandulLasers.filter(b=>b.owner===boss).every(b=>b.damage===2),'the corvette can deal hostile damage');
+ assert.ok(Number.isFinite(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},0,100,0,-100)));
+ assert.equal(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},95,100,0,-200),null,'shot outside the long hull misses');
+ Object.assign(boss,{x:480,y:820,vx:0,vy:0,varukReady:1e9});
+ Object.assign(p,{x:480,y:900,vx:0,vy:0,aim:-Math.PI/2});
+ q.click('fire-button');
+ until(q,()=>boss.hp<24,32);
+ assert.ok(boss.hp>0,'the full-strength boss takes more than one hit');
+ q.step(35);
+ shoot(q,boss);
+ until(q,x=>x.arcadeRun.phase==='victory-cruise');
+ until(q,()=>!q.el['wing-radio'].hidden&&/turning back/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(arcadeRun.phase,'victory-cruise');
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
  assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
@@ -524,7 +553,7 @@ test('shared damage causes Arcade defeat and replay without Career repair or nav
  p.hp=1;
  q.inspect().vandulLasers.push({x:p.x,y:p.y-29,vx:0,vy:1500,a:Math.PI/2,life:1,damage:8,owner:vandul});
  until(q,x=>x.state==='disabled',20);
- assert.match(q.el.overlay.innerHTML,/Rift Rider down.*Restart Arcade/);
+ assert.match(q.el.overlay.innerHTML,/Fighter down.*Restart Arcade/);
  assert.deepEqual(destinations,[]);
  q.choose('reset');assert.equal(q.inspect().arcadeRun.nextWave,1);
  assert.equal(q.inspect().p.hp,q.inspect().p.maxHp);

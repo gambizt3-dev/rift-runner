@@ -64,7 +64,7 @@ const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockA
 const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout=document.getElementById('vandul-duel-readout'),asteroidSwitch=document.getElementById('asteroid-cover-on');
 const wingmanFormationButton=document.getElementById('wingman-formation');
 const wingRadio=document.getElementById('wing-radio'),wingRadioCaption=document.getElementById('wing-radio-caption');
-const wingRadioSpeakers=['leena','tomas','rook','bishop'];
+const wingRadioSpeakers=['leena','tomas','rook','bishop','contractor','varuk'];
 const wingRadioPortraits=wingRadioSpeakers.map(speaker=>document.getElementById('wing-radio-'+speaker));
 const wingRadioCues=[
  {speaker:'leena',text:'Leena here. I’m out in front. Stay with me.',start:.35,fade:3.78,end:4.1},
@@ -2243,6 +2243,13 @@ function updateWingRadio(dt=0){
   run.index=index;run.phase=phase;
   wingRadio.dataset.speaker=cue.speaker;wingRadio.dataset.phase=phase;wingRadio.hidden=false;
   for(const [i,image] of wingRadioPortraits.entries()){if(image)image.hidden=wingRadioSpeakers[i]!==cue.speaker;}
+  if(arcadeRun){
+   const art=window.RiftArcadeStory;
+   const image=wingRadioPortraits[wingRadioSpeakers.indexOf(cue.speaker)];
+   const asset=cue.speaker==='contractor'?art?.faces[cue.expression??'relaxed']:cue.speaker==='varuk'?art?.art.varuk:null;
+   if(asset&&image)image.setAttribute('src','./'+asset.file);
+   wingRadio.dataset.expression=cue.expression??'neutral';
+  }
   wingRadioCaption.textContent=cue.text;playWingRadioStatic();
  }else if(run.phase!==phase){
   run.phase=phase;
@@ -6855,7 +6862,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&run.phase!=='warmup'&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'Sector clear':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'New Sol holds':run.phase==='finale-rally'?'Fleet rendezvous':run.phase==='hideout'?'The Varuk Hideout':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Stage 3 · Wave '+(run.gapIndex+1)+'/3':arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.65;arcadeWaveBanner.textContent=label;}
  const remaining=run.bannerUntil-elapsed;
  arcadeWaveBanner.hidden=remaining<=0;
@@ -6883,6 +6890,8 @@ function updateDuelCountdown(){
     return;
    }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
+    arcadeRun.phase==='finale-rally'?'AUTOPILOT · FLEET RENDEZVOUS':
+    arcadeRun.phase==='hideout'?'VARUK HIDEOUT · CORVETTE '+Math.ceil(arcadeRun.varuk.hp)+'/'+arcadeRun.varuk.maxHp+' HP':
     (arcadeRun.phase==='rescue-rest'||arcadeRun.phase==='rescue-transit'||arcadeRun.phase==='rescue-reveal')?(arcadeLocksFlight()?'AUTOPILOT':'MANUAL FLIGHT')+' · RESPONDING TO RESOLUTE':
     arcadeRun.phase==='belt-transit'?'AUTOPILOT · ENTERING ASTEROID BELT':
     arcadeRun.phase==='stage-transit'?'AUTOPILOT · LEAVING SCOUT SECTOR':
@@ -6896,8 +6905,8 @@ function updateDuelCountdown(){
     arcadeCruising()?(arcadeLocksFlight()?'AUTOPILOT':'MANUAL FLIGHT')+' · '+(arcadeRun.phase==='warmup'?'Scouting':'Clear flight')+' · Stage '+(arcadeRun.restStage??1)+' in '+Math.ceil(arcadeRun.until)+'s':
     (arcadeRun.phase==='approach'&&n===1)?'TEST FLIGHT · First enemy in '+Math.ceil(arcadeRun.until)+'s'+(elapsed<(arcadeRun.repairUntil??0)?' · Hull restored':''):
     label+(arcadeTurretActive()?' · ':' · MANUAL FLIGHT · ')+
-    (combat?(arcadeRun.defence?(arcadeTurretActive()?'Your turret · ':'Protect the Resolute · '):arcadeRun.rescue?'Help the Resolute · ':'')+'Alien Swarm: '+(vanduls.length+waitingVanduls())+' left':
-     'Alien Swarm ahead · '+Math.ceil(arcadeRun.until)+'s')+
+    (combat?(arcadeRun.defence?(arcadeTurretActive()?'Your turret · ':'Protect the Resolute · '):arcadeRun.rescue?'Help the Resolute · ':'')+'Varuk: '+(vanduls.length+waitingVanduls())+' left':
+     'Varuk scouts ahead · '+Math.ceil(arcadeRun.until)+'s')+
     (elapsed<(arcadeRun.repairUntil??0)?' · Hull restored':'');
    const shield=arcadeRun.rescue?.craft;
    const status=copy+(shield?.hp>0&&(combat||arcadeTurretActive())?' · '+arcadeShieldStatus(shield):'');
@@ -7212,6 +7221,7 @@ function arcadeWaveBreakLeft(run=arcadeRun){return Math.max(0,(run?.waveReadyAt?
 function beginArcadeWaveBreak(run){run.waveReadyAt=elapsed+arcadeWaveBreak;}
 function armArcadeRadio(cues){
  let at=arcadeRadioLead,previous=null;
+ if(!cues.length)return;
  const spaced=cues.map(cue=>{
   if(previous)at+=Math.max(.75,(cue.start-previous.end)*arcadeSceneSpacing);
   const duration=Math.max(cue.end-cue.start,cue.text.length/19+1);
@@ -7220,22 +7230,14 @@ function armArcadeRadio(cues){
  });
  armWingRadio(spaced);arcadeRun.until=at+arcadeRadioTail;
 }
-const arcadeWarmupRadio=Object.freeze([
- {speaker:'bishop',start:.45,fade:4.25,end:4.5,text:'An alien vessel crossed into our system. The other wings are searching the surrounding sectors.'},
- {speaker:'bishop',start:4.63,fade:8.38,end:8.68,text:'We lost contact with the northbound wing. Head north and find our people, Rider.'},
-].map(Object.freeze));
+const arcadeLines=key=>window.RiftArcadeStory?.scenes[key]??[];
 // Preserve the existing time and world position at the manual handoff.
 const arcadeOpeningDuration=12.156315789473684;
 function beginArcadeBriefing(){
  Object.assign(arcadeRun,{phase:'warmup',until:arcadeOpeningDuration,openingLogoDuration:3.12});
- armWingRadio(arcadeWarmupRadio);
+ const lines=arcadeLines('opening');if(lines.length)armWingRadio(lines);
+ loadArcadeStoryArt();
 }
-const arcadeRestRadio=Object.freeze({
- 2:[{speaker:'tomas',start:.4,fade:3.5,end:3.8,text:'Tomas: Pegasus, enemy ships cleared. Rider is moving up.'},
-    {speaker:'leena',start:3.9,fade:6.9,end:7.2,text:'Leena: Copy. Enemy spotted dead ahead, Rider.'}],
- 3:[{speaker:'leena',start:.4,fade:3.5,end:3.8,text:'Leena: Pegasus, the Swarm is down. We’re approaching an asteroid belt.'},
-    {speaker:'tomas',start:3.9,fade:6.9,end:7.2,text:'Tomas: Copy. Take the gaps, Rider. Watch for ships behind the rocks.'}],
-});
 // Arcade moves through a scrolling reference frame. Encounter, hull, weapons,
 // shields and contacts still live in this same locally bounded flight runtime.
 const arcadeWaves=Object.freeze([
@@ -7259,14 +7261,10 @@ function arcadeLocksFlight(){return arcadeCruising()&&!arcadeManualCountdown();}
 // The opening radio stays on autopilot, but Rider can ready or fire the fitted guns.
 function arcadeOpeningWeapons(){return arcadeRun?.phase==='warmup'&&!playerIngress;}
 function arcadeLocksWeapons(){return arcadeLocksFlight()&&!arcadeOpeningWeapons();}
-function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-transit','rescue-reveal','belt-transit','stage-transit','edge-arrival','fifth-rest','dock-ready','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
-const arcadeRescueRadio=[
- {speaker:'rook',start:.45,fade:4.45,end:4.75,text:'Rook: Mayday, this is Resolute. Three hostiles inbound. We have no fighter cover.'},
- {speaker:'leena',start:4.9,fade:8.3,end:8.65,text:'Leena: Resolute, we copy. Rider, you’re the only backup. Break up that attack.'},
-];
+function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-transit','rescue-reveal','belt-transit','stage-transit','edge-arrival','finale-rally','fifth-rest','dock-ready','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
- clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeRescueRadio);syncArrivalControls();
+ clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeLines('mayday'));syncArrivalControls();
 }
 // Arcade sectors swap local scenery and bounds, not the run or fitted ship.
 const arcadeExitTime=1.65,arcadeEntryTime=2.2,arcadeStartSpacing=420,arcadeResoluteSector={left:56,right:904,top:-240,bottom:1330,centerY:665};
@@ -7301,7 +7299,7 @@ function finishArcadeEdgeEntry(){
  if(next==='rescue'){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
  }else if(next==='belt'){
-  startArcadeRest(3);
+  startArcadeRest(3);beginArcadeWreckPass();
  }else{
   Object.assign(run,{phase:'approach',until:arcadeWaves[run.nextWave-1].lead});
   addArcadeSideCover();
@@ -7395,7 +7393,7 @@ function startArcadeDefenceRest(){
  if(!run.rescue?.craft.hp){finishArcade(false,'Resolute lost');return;}
  Object.assign(run,{phase:'fifth-rest',nextWave:5,until:0});
  clearInput();shots=[];vandulLasers=[];endWingRadio();
- armArcadeRadio([{speaker:'rook',start:.4,fade:4.7,end:5,text:'Rook: Thanks, Rider. Dock with us and take the forward turret. More contacts inbound.'}]);
+ armArcadeRadio(arcadeLines('boarding'));
  syncArrivalControls();
 }
 function placeArcadeResolute(craft,x,y,dt){
@@ -7540,7 +7538,7 @@ function endArcadeRescue(){
 }
 function startArcadeRest(stage){
  Object.assign(arcadeRun,{phase:'rest',restStage:stage,nextWave:stage===2?3:duelWave,until:0});
- clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeRestRadio[stage]);arcadeRun.until=Math.max(arcadeRun.until,arcadeWaveBreakLeft());syncArrivalControls();
+ clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeLines(stage===2?'scout':'wrecks'));arcadeRun.until=Math.max(arcadeRun.until,arcadeWaveBreakLeft());syncArrivalControls();
 }
 function flyArcadeCruise(dt){
  if(dt<=0)return;
@@ -7766,7 +7764,7 @@ function startArcadeGap(run,defeated=false){
  const flank= center-launch.x>18||(Math.abs(center-launch.x)<=18&&run.gapIndex%2===0)?'LEFT':'RIGHT',shoulder=150;
  const leftEdge=arena.left+(flank==='LEFT'?shoulder:0),rightEdge=arena.right-(flank==='RIGHT'?shoulder:0);
  const lane=flank==='LEFT'?{left:arena.left,right:leftEdge}:{left:rightEdge,right:arena.right};
- run.gap={center,y,down,passed:false,defeated,flank,lane};
+ run.gap={center,y,down,passed:false,defeated,flank,lane,final:run.gapIndex===run.gapPlan.length-1};
  for(const [left,right] of [[leftEdge,center-arcadeGapWidth/2],[center+arcadeGapWidth/2,rightEdge]]){
   const separation=14*arcadeSceneSpacing,n=Math.ceil((right-left+separation)/310),r=(right-left-separation*(n-1))/(n*2);
   for(let i=0;i<n;i++){
@@ -7821,6 +7819,7 @@ function advanceArcadeGap(run){
   }
   row.awaitingGuard=true;
   if(row.guard&&!row.defeated)row.guard.arcadeCover=null;
+
  }
  if(!row.guard&&!row.defeated){
   // The safe pocket can be occluded at extreme headings. Do not award a
@@ -7830,13 +7829,171 @@ function advanceArcadeGap(run){
  if(!row.defeated)return;
  run.gapIndex++;
  if(run.gapIndex===run.gapPlan.length){
-  run.phase='victory-cruise';run.until=5;
-  clearInput();shots=[];vandulLasers=[];syncArrivalControls();
+  beginArcadeRally(run);
  }else{
   beginArcadeWaveBreak(run);run.phase='belt-rest';
   clearInput();shots=[];vandulLasers=[];syncArrivalControls();
  }
 }
+// Arcade-only story staging. No campaign definitions or pilot saves are used.
+const arcadeStoryImages=new Map();
+function loadArcadeStoryArt(){
+ const assets=window.RiftArcadeStory;
+ if(!assets||typeof window.Image!=='function')return;
+ for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.corvette,assets.art.damaged,assets.art.wreck]){
+  if(arcadeStoryImages.has(file))continue;
+  const art=new window.Image();art.src='./'+file;arcadeStoryImages.set(file,art);
+ }
+}
+function beginArcadeWreckPass(){
+ const {x,y,w,h}=arcadeCamera(p);
+ const placements=[[-.25,-.12,'stocky-light-fighter'],[.25,-.56,'bastion-9'],[-.17,-.88,stockFighterId]];
+ // Staggered already-wrecked props, not combat contacts.
+ arcadeRun.humanWrecks=placements.map(([side,lead,hull])=>({
+  x:x+w*(.5+side),y:y+h*lead,heading:side*3.2,hull
+ }));
+ arcadeRun.wreckAt=elapsed;loadRiftWreckArt();
+}
+function beginArcadeRally(run){
+ Object.assign(run,{phase:'finale-rally',named:false,fleetAt:elapsed+7,until:0});
+ clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeLines('rally'));
+ run.until=Math.max(run.until,6);
+ run.fleetAt=elapsed+run.until*.60;
+ syncArrivalControls();
+}
+const arcadeVarukLength=178,arcadeVarukWidth=78;
+function fitArcadeVaruk(ship){
+ Object.assign(ship,{arcadeVaruk:true,hp:24,maxHp:24,weight:196,invMass:1/196,r:42,
+  arcadeEntry:true,arcadeEntrySpeed:88,nextLaser:duelClock+3,varukReady:duelClock+3,arcadeAttackGrace:2.8,
+  prevX:ship.x,prevY:ship.y});
+}
+function launchArcadeFinale(run){
+ const view=arcadeCamera(p),x=clamp((view.x+view.w/2+p.x)*.5,arena.left+100,arena.right-100),
+  y=Math.min(view.y-arcadeVarukLength,p.y-arcadeStartSpacing);
+ admitVandul(x,y,0,88,null,Math.PI/2,true);
+ run.varuk=vanduls.at(-1);
+ if(!run.varuk){finishArcade(false,'No contact');return;}
+ fitArcadeEnemy(run.varuk,1);fitArcadeVaruk(run.varuk);
+ Object.assign(run,{phase:'hideout',named:true,finaleAt:elapsed,wingSupport:4,nextSupport:elapsed+5});
+ p.vx=0;p.vy=-40;endWingRadio();clearInput();syncArrivalControls();liveFocus();
+}
+function arcadeVarukHitTime(ship,x,y,vx,vy){
+ const cos=Math.cos(ship.aim),sin=Math.sin(ship.aim);
+ let first=null;
+ for(const [stem,r] of [[-51,20],[-23,34],[12,39],[45,26],[66,13]]){
+  const t=sweptCircle(x-stem*cos,y-stem*sin,vx,vy,r+2);
+  if(t!==null&&(first===null||t<first))first=t;
+ }
+ return first;
+}
+function arcadeVarukContact(player,ship,fx){
+ const cos=Math.cos(ship.aim),sin=Math.sin(ship.aim);
+ for(const [stem,r] of [[-51,19],[-23,28],[12,36],[45,24],[66,12]]){
+  const ox=stem*cos,oy=stem*sin;
+  const part={x:ship.x+ox,y:ship.y+oy,r,vx:ship.vx,vy:ship.vy,spin:ship.spin,wallFx:ship.wallFx,hitGlow:ship.hitGlow,invMass:ship.invMass};
+  contact(player,part,fx);ship.x=part.x-ox;ship.y=part.y-oy;
+  Object.assign(ship,{vx:part.vx,vy:part.vy,spin:part.spin,wallFx:part.wallFx,hitGlow:part.hitGlow});
+ }
+}
+function steerArcadeVaruk(ship,dt,obstacles){
+ const sight=updateVandulSight(ship,obstacles,duelClock+dt,false);
+ const theta=bearing(ship,p),nx=Math.cos(theta),ny=Math.sin(theta);
+ const d=Math.hypot(p.x-ship.x,p.y-ship.y),closing=clamp((d-238)*.58,-86,80);
+ const td=34*Math.sin(duelClock*.72),vx=nx*closing-ny*td,vy=ny*closing+nx*td;
+ const clear=firstSightCover(ship,{x:ship.x+vx*.65,y:ship.y+vy*.65},obstacles,44);
+ const retreat=d<153;
+ queueHeading(ship,sight||retreat?theta:Math.PI/2);
+ steerVelocity(ship,clear?-ny*62:vx,clear?nx*62:vy,retreat?156:102,dt);
+ ship.seesPlayer=!!sight;
+}
+function fireArcadeVaruk(ship,obstacles,end){
+ const target=updateVandulSight(ship,obstacles,end,true);
+ if(!target||ship.varukReady>end||!noseReady(ship,bearing(ship,target))||firstSightCover(ship,target,obstacles,5))return;
+ const bearingToTarget=bearing(ship,target),distance=Math.hypot(target.x-ship.x,target.y-ship.y);
+ if(distance<115||distance>520)return;
+ for(const side of [-1,1]){
+  const a=bearingToTarget+side*.12,u=Math.cos(a),v=Math.sin(a);
+  const x=ship.x+Math.cos(ship.aim)*74-Math.sin(ship.aim)*side*15,
+   y=ship.y+Math.sin(ship.aim)*74+Math.cos(ship.aim)*side*15;
+  vandulLasers.push({x,y,vx:u*280,vy:v*280,a,aim:a,bonus:0,kind:vandulProfile.laser.kind,damage:2,life:2,owner:ship,firedAt:end});
+  burstRing(x,y,15,'#d5a7ff');
+ }
+ ship.varukReady=end+(ship.hp<=12?2.45:3.45);ship.arcadeFiringAt=elapsed;
+ sound('vandul-shot');
+}
+function tickArcadeFinale(run){
+ // Supporting wing fire is real but bounded, so the player fights the boss.
+ if(run.wingSupport<=0||elapsed<run.nextSupport||!run.varuk?.hp||run.varuk.arcadeEntry||run.varuk.hp<=12)return;
+ const target=run.varuk,camera=arcadeCamera(p),side=run.wingSupport%2?1:-1;
+ const x=clamp(p.x+side*camera.w*.27,arena.left+24,arena.right-24),y=p.y+36;
+ if(firstSightCover({x,y},target,visionBlockers(),4))return;
+ const a=Math.atan2(target.y-y,target.x-x);
+ shots.push({x,y,vx:Math.cos(a)*guns.blaster.speed,vy:Math.sin(a)*guns.blaster.speed,a,weapon:'blaster',damage:2,ally:true,allyRole:'fleet-wing'});
+ run.wingSupport--;run.nextSupport=elapsed+2.85;
+}
+function beginArcadeHome(run){
+ run.phase='victory-cruise';run.until=0;run.retreatAt=elapsed;
+ clearInput();shots=[];vandulLasers=[];endWingRadio();armArcadeRadio(arcadeLines('home'));
+ run.until=Math.max(run.until,5);syncArrivalControls();
+}
+function breakArcadeVaruk(ship){
+ arcadeRun.varukWreck={x:ship.x,y:ship.y,aim:ship.aim,at:elapsed,drift:ship.vx*.11};
+ blast(ship.x,ship.y,'#bea5dd',28,1.2);burstRing(ship.x,ship.y,104,'#dec9ff');
+}
+function drawArcadeStoryImage(file,w,h){
+ const art=arcadeStoryImages.get(file);
+ if(!art?.complete||!art.naturalWidth)return false;
+ g.drawImage(art,-w/2,-h/2,w,h);return true;
+}
+function paintArcadeVaruk(ship,t,wreck=false){
+ const art=window.RiftArcadeStory?.art,age=elapsed-(ship.arcadeFiringAt??-99);
+ const file=wreck?art?.wreck.file:ship.hp<=12?art?.damaged.file:art?.corvette.file;
+ g.save();g.translate(ship.x,ship.y);g.rotate(ship.aim+Math.PI/2);
+ if(!drawArcadeStoryImage(file,arcadeVarukWidth,arcadeVarukLength)){
+  g.fillStyle=wreck?'#2c283a':ship.hp<=12?'#51364f':'#302447';g.strokeStyle='#ad84d6';g.lineWidth=2;
+  poly([[0,-87],[22,-51],[46,9],[37,44],[24,77],[0,70],[-24,77],[-37,44],[-46,9],[-22,-51]]);
+  g.fillStyle='#b36ff4';g.fillRect(-10,-47,20,5);g.fillRect(-17,65,34,4);
+ }
+ if(!wreck&&age<.21){g.fillStyle='#eee4ff';g.globalAlpha=1-age/.21;g.fillRect(-17,-82,5,12);g.fillRect(12,-82,5,12);}
+ g.restore();
+ if(wreck||ship.arcadeEntry)return;
+ g.save();g.textAlign='center';g.font='700 12px system-ui';g.strokeStyle='#1a1128';g.lineWidth=3;g.fillStyle='#eed5ff';
+ const label='VARUK CORVETTE · '+Math.ceil(ship.hp)+' HP';g.strokeText(label,ship.x,ship.y+104);g.fillText(label,ship.x,ship.y+104);g.restore();
+}
+function paintArcadeStoryProps(camera){
+ const run=arcadeRun,age=elapsed-(run.wreckAt??-999);
+ if(run.humanWrecks&&age<24)for(const wreck of run.humanWrecks){
+  const y=wreck.y+age*61,x=wreck.x+Math.sin(age*.22)*14;
+  if(!withinCamera({x,y},camera))continue;
+  const sheet=fighterWreckImages.get(wreck.hull),rift=wreck.hull===stockFighterId,art=rift?riftWreckArt:sheet;
+  g.save();g.translate(x,y);g.rotate(wreck.heading+(motion?.matches?0:age*.084));g.globalAlpha=clamp((24-age)/2,0,.9);
+  if(art?.complete&&art.naturalWidth>0){
+   if(rift)g.drawImage(art,0,0,160,160,-44,-44,88,88);else g.drawImage(art,-40,-38,80,76);
+  }else{g.fillStyle='#344555';g.strokeStyle='#768091';g.lineWidth=1;poly([[-33,-21],[-12,-9],[3,-29],[20,7],[36,19],[-7,22],[-24,8]]);}
+  g.restore();
+ }
+ if(run.varukWreck){
+  const v=run.varukWreck,t=elapsed-v.at;
+  if(t<5)paintArcadeVaruk({...v,x:v.x+v.drift*t,y:v.y+49*t,aim:v.aim+t*.14},t,true);
+ }
+ if(['finale-rally','hideout'].includes(run.phase)&&elapsed>=run.fleetAt){
+  const t=elapsed-run.fleetAt,mix=smoothBerth(t/3.4);
+  for(const [i,side] of [-1,1,-1,1].entries()){
+   if(i>1&&camera.w<320)continue;
+   const x=camera.x+camera.w*(.5+side*(i<2?.27:.39)),
+    y=camera.y+camera.h*(1.16-.55*mix+(i>1?.12:0))+Math.sin(t*1.2+i)*7;
+   g.save();g.translate(x,y);if(!paintFighterArt(0,.82,stockFighterId))paintFallbackFighter(.82);g.restore();
+  }
+ }
+ if(run.phase==='victory-cruise'&&run.retreatAt!==undefined&&vandulSprite?.complete&&vandulSprite.naturalWidth){
+  const t=elapsed-run.retreatAt;
+  for(const [i,side] of [-1,1].entries()){
+   const x=camera.x+camera.w*(.46+side*(.22+t*.15)),y=camera.y+camera.h*(.56-i*.13)-t*63;
+   g.save();g.translate(x,y);g.rotate(side*.8);g.drawImage(vandulSprite,-27,-27,54,54);g.restore();
+  }
+ }
+}
+
 function advanceArcadeRock(rock,distance,dt){
  const clearing=(rock.arcadeClear??0)>0;
  rock.arcadeClear=Math.max(0,(rock.arcadeClear??0)-dt);
@@ -7958,6 +8115,7 @@ function advanceArcade(dt){
   run.until=Math.max(0,run.until-dt);
   if(run.until<=1e-8){
    if(run.phase==='victory-cruise'){finishArcade(true);return;}
+   if(run.phase==='finale-rally'){launchArcadeFinale(run);updateDuelCountdown();return;}
    if(run.phase==='fifth-rest'){run.phase='dock-ready';endWingRadio();updateDuelCountdown();return;}
    if(run.phase==='dock-in'){startArcadeDefence();updateDuelCountdown();return;}
    if(run.phase==='launch-out'){p.arcadeDockScale=1;beginArcadeEdgeExit('belt');updateDuelCountdown();return;}
@@ -7988,6 +8146,11 @@ function advanceArcade(dt){
    clearInput({preserveWeapons:openingWeapons});endWingRadio();syncArrivalControls();liveFocus();
    if(openingWeapons)syncArenaMusic();
   }
+  updateDuelCountdown();return;
+ }
+ if(run.phase==='hideout'){
+  tickArcadeFinale(run);
+  if(!run.varuk?.hp)beginArcadeHome(run);
   updateDuelCountdown();return;
  }
  if((run.phase==='combat'||run.phase==='turret-rest')&&run.rescue&&!run.rescue.craft.hp){finishArcade(false,'Resolute lost');return;}
@@ -8035,7 +8198,7 @@ function finishArcade(won,failure){
  state=won?'complete':'disabled';syncArcadeBayMonitor();
  vanduls=[];vandulLasers=[];shots=[];p.vx=p.vy=0;p.mainThrustActive=false;
  clearInput();endWingRadio();stopArenaMusic(1.25);syncArrivalControls();updateDuelCountdown();
- menu(won?'Sector cleared':failure??'Rift Rider down',
+ menu(won?'Sector cleared':failure??(arcadeRun.named?'Rift Rider down':'Fighter down'),
   (won?'3 stages cleared':arcadeRun.gap?'Lost in the asteroid run':'Lost on '+arcadeWaveLabel(duelWave))+' · '+battleTallyText(),'reset','Restart Arcade','RIFT RUNNER / ARCADE');
  overlay.innerHTML+=button('Main Menu','main-menu');
  overlay.querySelector('button')?.focus({preventScroll:true});
@@ -11610,7 +11773,7 @@ function steerArcadeFlyby(ship,dt,obstacles){
  else if(!forward)coastFlight(ship,dt);
 }
 function steerVandul(ship,dt,obstacles){
- if(arcadeRun){steerArcadeFlyby(ship,dt,obstacles);return;}
+ if(arcadeRun){if(ship.arcadeVaruk&&!ship.arcadeCover&&!ship.arcadeEntry)steerArcadeVaruk(ship,dt,obstacles);else steerArcadeFlyby(ship,dt,obstacles);return;}
  const at=duelClock+dt;
  const target=updateVandulSight(ship,obstacles,at,false);
  if(!target){
@@ -12506,6 +12669,7 @@ function fireVandulLasers(dt){
  const end=duelClock+dt;
  for(const ship of rivals){
   if(ship.arcadeEntry||flightMode.directorPreview&&ship.directorBehavior!=='combat')continue;
+  if(ship.arcadeVaruk){fireArcadeVaruk(ship,obstacles,end);continue;}
   // Retest the actual positions after physics and cover impacts. Shot offsets
   // still belong to one discharge; existing bolts are not homing.
   const visible=updateVandulSight(ship,obstacles,end,true);
@@ -12744,7 +12908,8 @@ function hitWithPlayerShot(b,hit,earliest,dt){
    b.arcadeTurretShot?arcadeCannonImpactAudio:!b.ally?gun:null);
   attributeBattleHit(hit,before,b.ally?'ally':'player',true);
   if(hit.hp===0){
-   breakVandul(hit);vanduls.splice(vanduls.indexOf(hit),1);
+   if(hit.arcadeVaruk)breakArcadeVaruk(hit);else breakVandul(hit);
+   vanduls.splice(vanduls.indexOf(hit),1);
    if(b.ally)wingmanKills++;
    else{
     duelKills++;
@@ -12957,7 +13122,7 @@ function queueBodyContacts(t,bodies,events,friendly=false){
   const x=b.x-body.prevX,y=b.y-body.prevY;
   const vx=dx-(body.x-body.prevX),vy=dy-(body.y-body.prevY),r=body.r+2;
   if(fighterBattle&&(body===b.owner||Math.abs(x)>Math.abs(vx)+r||Math.abs(y)>Math.abs(vy)+r))continue;
-  const time=sweptCircle(x,y,vx,vy,r);
+  const time=body.arcadeVaruk?arcadeVarukHitTime(body,x,y,vx,vy):sweptCircle(x,y,vx,vy,r);
   if(time!==null&&time<=end)events.push({time,t,body,friendly});
  }
 }
@@ -13965,7 +14130,7 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
   if(!c.arcadeEntry)wall(c);
  }
  for(let pass=0;pass<3;pass++){
-  if(!arcadeTurretActive())for(const c of bodies)contact(p,c,pass===0);
+  if(!arcadeTurretActive())for(const c of bodies){if(c.arcadeVaruk)arcadeVarukContact(p,c,pass===0);else contact(p,c,pass===0);}
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)contact(bodies[i],bodies[j],pass===0);
   wall(p);for(const c of bodies)if(!c.arcadeDrift&&!c.arcadeEntry)wall(c);
  }
@@ -15977,6 +16142,7 @@ function paintVandulContact(ship){
  g.setLineDash([3,4]);g.beginPath();g.arc(seen.x,seen.y,13,0,TAU);g.stroke();g.restore();
 }
 function paintVandul(ship,t){
+ if(ship.arcadeVaruk){paintArcadeVaruk(ship,t);return;}
  const {x,y,aim}=ship;
  if(state==='play'&&ship.drive?.phase==='tell'){
   const {gate,exit}=ship.drive;
@@ -16003,7 +16169,7 @@ function paintVandul(ship,t){
  paintVandulBody(ship,t);
  g.save();g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;
  g.strokeStyle='#23162c';g.fillStyle='#fed3ff';
- const label=isCrossWatch()?ship.hp+'/'+ship.maxHp+' HP':'REPILLIAN '+(waveSize()>1?ship.slot+' · ':'')+ship.hp+'/'+ship.maxHp+(ship.bonus?' · +'+ship.bonus+'°':''),labelY=y>arena.bottom-26?y-30:y+33;
+ const label=isCrossWatch()?ship.hp+'/'+ship.maxHp+' HP':(arcadeRun?'VARUK SCOUT ':'REPILLIAN ')+(waveSize()>1?ship.slot+' · ':'')+ship.hp+'/'+ship.maxHp+(ship.bonus?' · +'+ship.bonus+'°':''),labelY=y>arena.bottom-26?y-30:y+33;
  g.strokeText(label,x,labelY);g.fillText(label,x,labelY);
  if(isCrossWatch()){g.restore();return;}
  const heatY=labelY+(labelY<y?-13:13),pct=Math.round(ship.heat),heat=(ship.overheated?'COOLING ':'HEAT ')+pct+'%';
@@ -17939,7 +18105,7 @@ function draw(t){
   else paintAsteroid(asteroid);
  }
  for(const piece of sceneryDebris)if(drawn(piece))paintFieldDebris(piece);
- if(arcadeRun)paintArcadeRepair(camera);
+ if(arcadeRun){paintArcadeRepair(camera);paintArcadeStoryProps(camera);}
  paintWreckage(camera);
  const rivals=activeVanduls(),blockers=rivals.length||vandulIngress?visionBlockers():null;
  for(const rival of rivals){

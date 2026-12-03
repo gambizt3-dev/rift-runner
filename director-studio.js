@@ -84,6 +84,12 @@ $('campaign-cargo').onclick=errorWrap(()=>{
  const source=window.RiftStoryBook?.chapters?.supply?.cargoBriefing;
  showCargo(draft?.revision>=source?.revision?draft:source);
 });
+const arcadeComms=$('arcade-comms');
+if(arcadeComms)arcadeComms.onclick=errorWrap(()=>{
+ const scene=window.RiftArcadeStory?.preview();
+ if(!scene)throw Error('Arcade expression library unavailable.');
+ show(scene,false);say('Eight contractor expressions and Varuk comms. Preview only; no Arcade or campaign saves are changed.');
+});
 $('campaign-rally').onclick=errorWrap(()=>{
  const canonical=D.rallyScene();
  if(!canonical)throw Error('Campaign scene unavailable.');
@@ -99,11 +105,16 @@ $('bulk-audio').onchange=errorWrap(async e=>{const ids=new Set(D.lines(scene).ma
 $('mute').onchange=()=>{if($('mute').checked)stopAudio();};
 $('emit').onclick=()=>{const n=$('signal').value.trim();if(run&&/^[a-z][a-z0-9-]{0,63}$/.test(n)){run.signal(n);say('Signal emitted: '+n);}};
 $('reset').onclick=()=>{reset();say('Preview reset. Scene and recordings are retained.');};
+function arcadePreviewPortrait(scene,id,expression){
+ if(scene.id!=='arcade-comms-preview')return null;
+ const art=window.RiftArcadeStory;
+ return id==='contractor'?(art?.faces[expression]??art?.faces.relaxed)?.file:id==='varuk'?art?.art.varuk.file:null;
+}
 function portrait(url,node){node.hidden=!url;if(url)node.src=url.startsWith('blob:')?url:'./'+url;else node.removeAttribute('src');}
 function dispatch({phase,event:e,key}){
  if(phase==='end'){if(e.type==='dialogue'&&captionId===e.id){$('caption').hidden=true;captionId=null;if(!sereinDraft||!e.carryVoice)stopAudio();}if(e.type==='pause')adapter?.unfreeze();return;}
  const log=document.createElement('li');log.textContent=run.time.toFixed(1)+'s · '+e.id;$('log').append(log);
- if(e.type==='dialogue'){const speaker=D.actor(scene,e.speaker),art=localArt(e.speaker,'expression',e.expression??'neutral')??speaker.expressions?.[e.expression]??localArt(e.speaker,'portrait')??speaker.art;
+ if(e.type==='dialogue'){const speaker=D.actor(scene,e.speaker),art=localArt(e.speaker,'expression',e.expression??'neutral')??arcadePreviewPortrait(scene,e.speaker,e.expression)??speaker.expressions?.[e.expression]??localArt(e.speaker,'portrait')??speaker.art;
   captionId=e.id;portrait(art,$('portrait'));$('speaker').textContent=speaker.name;$('expression').textContent=e.expression??'';$('dialogue').textContent=e.text;$('caption').hidden=false;
   if(scene.kind==='intercom'){const stage=$('stage-portrait');stage.style.transform='';portrait(art??(scene.id===D.rallyId?null:D.cast.tessa.art),stage);$('stage-placeholder').hidden=true;}
   if(bindings.has(slot(e.id)))sound(null,bindings.get(slot(e.id)));
@@ -146,7 +157,7 @@ function play(epoch){
 }
 function startPreview(baseOnly=false){
  reset();const epoch=serial;say('Starting rehearsal…');
- if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:scene.id===D.cargoBriefingId?D.cast['cargo-worker'].art:D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent=(sereinDraft||scene.id===D.cargoBriefingId)?'Campaign intercom · existing recordings and captions.':'Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
+ if(!baseOnly&&scene.kind==='intercom'){$('intercom').hidden=false;portrait(scene.id===D.rallyId?D.cast.leena.art:scene.id===D.cargoBriefingId?D.cast['cargo-worker'].art:scene.id==='arcade-comms-preview'?arcadePreviewPortrait(scene,'contractor','relaxed'):D.cast.tessa.art,$('stage-portrait'));$('stage-placeholder').hidden=true;$('stage-portrait').style.transform='scale(1)';$('guide').textContent=(sereinDraft||scene.id===D.cargoBriefingId)?'Campaign intercom · existing recordings and captions.':'Intercom preview · text only until recordings are bound.';say('Rehearsal running.');play(epoch);return;}
  const f=$('flight');f.hidden=false;$('guide').textContent='Solo Free Flight · Battle Fleet Map. Press Launch on the Pegasus flight deck.'+(baseOnly?' No mission events will run.':' Scene events begin after takeoff.');
  f.onload=()=>{if(serial!==epoch)return;try{
   adapter=f.contentWindow.RiftDirectorFlight;if(!adapter?.start())throw Error('The Solo Free Flight preview did not start. Reload this page and retry.');

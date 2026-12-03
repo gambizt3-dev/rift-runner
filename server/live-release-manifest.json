@@ -141,7 +141,7 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "0d4f0288cc9ba5dff1feb3361ef89ff4493f5ba202d7de909c569d5556c0fe1c"
+      "sha256": "11a645c13a85444be815a42e7cd30242338fc5ea715a0389af8375f209a7fd7e"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
@@ -2137,6 +2137,16 @@
       "type": "audio/mpeg",
       "encoding": "raw",
       "sha256": "a43f1b148876e4c963ac43c673d0d5d45ba08ba59a5d08ef58132e2d7fa61809"
+    },
+    "/arcade-art/rift-rider-realistic-portrait.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "40327ed9809f8e1ab0b1b2b9544d07c682d774731915818b73414ba2a3577a04"
+    },
+    "/arcade-art/rift-rider-realistic-turnaround.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1bdc7b6b4768cffea2ffb65139c30fe46b416098005adfea272f8048e3e1e2a5"
     }
   },
   "redirects": {

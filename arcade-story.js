@@ -4,7 +4,7 @@
  const moods=['relaxed','smile','laugh','grin','surprised','confused','focused','serious'];
  const archivedFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor original · '+mood}]));
  const previousCockpitFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
- const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-intercom.webp',name:'Rift Rider · Rift-3 intercom'});
+ const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-hud.webp',name:'Rift Rider · Rift-3 intercom'});
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
   stargate:{id:'ARC-027',file:dir+'varuk-stargate.webp',name:'Varuk Stargate · 80% built'},

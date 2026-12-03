@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "d887b5e8d5d225dc9c21eb29650e9d6d6ba6de748a299832a52d7e4782de4da1"
+      "sha256": "d9c73bec5e9404a66f9bd4212054901f6b272882c6452473e98e31f899e886ff"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "224797c0588f47c4b8c48b5ba4b52fa6a87ec8cd8c54fc85f0d298d44681666a"
+      "sha256": "d7765dce563130b2a2f31c8f6ece13cfd427cd80f03db86cf0c22ab9388daf45"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a3481acbab742a43d8e12bb6fc77f78423f13ea14c76f1b10d98385546fdbd64"
+      "sha256": "2b501deb50fc3b14ac1102a52d1aa00bd639e28e40c872cc62223958a829dabf"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "4de9b8c6c0f757aa7b4bdbba44e78505b3700832bd5c06eaf6121e8ba7ee4dfd"
+      "sha256": "b6fc246f8b43bb54e51a199e792ccf07d7264a9f20e6d93d26a35a5dbb69a97f"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2166,7 +2166,7 @@
     "/free-people-character-archive.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "a9128fbcc241b53939380c3b1449ba595e4865b398db1b9a74b41bb1ebf96d8f"
+      "sha256": "5aa0bce0147635bcb93acfc0264062fa7a8865d853b30031ee0b3b053f2e8396"
     },
     "/free-people-pilot-a.webp": {
       "type": "image/webp",
@@ -2197,6 +2197,11 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "0849c4fde3d7edfd9b457b136d5a372ac5410e05af5563eed677a90f8b240084"
+    },
+    "/free-people-rift-rider-hud.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "25ba2cb30bb275493607226d6a885aa55648ab48294b6cdae556be466f76ac16"
     }
   },
   "redirects": {

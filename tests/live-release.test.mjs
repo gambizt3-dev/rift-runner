@@ -57,6 +57,7 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
     "/free-people-rift-rider-intercom.webp",
     "/free-people-rift-rider-hud.webp",
     "/free-people-rift-rider-front.webp",
+    "/arcade-art/rift-rider-open-comms.webp",
     "/arcade-art/rift-rider-helmet-off.webp",
     "/arcade-art/pegasus-fighter-one.webp",
     "/arcade-art/pegasus-fighter-two.webp",
@@ -97,7 +98,7 @@ test('main game NPC Storage links to four Free People portraits and the chosen R
   const read = name => readFileSync(new URL(name, root), 'utf8');
   assert.ok(read('npc-storage-room.html').includes('./free-people-character-archive.html'));
   const gallery = read('free-people-character-archive.html');
-  assert.ok(gallery.split('id="rift-rider-intercom"')[1]?.includes('src="./free-people-rift-rider-front.webp"'));
+  assert.ok(gallery.split('id="rift-rider-intercom"')[1]?.includes('src="./arcade-art/rift-rider-open-comms.webp"'));
   for (const id of ['npc25', 'npc26', 'npc27', 'npc28']) assert.ok(gallery.includes('id="' + id + '"'), id);
   assert.ok(gallery.includes('NPC26 · Rift Rider · B'));
   assert.ok(gallery.includes('./free-people-rift-rider-turnaround.webp'));

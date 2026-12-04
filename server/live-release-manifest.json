@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "e8b4dec0abb58e09537c149ced3149e5bd3a3a02cb6b85a5a940d3542718f62d"
+      "sha256": "d1d86f19f4c294e401073939aae77845bf1df221e87ee8ee9551f43e34d0e813"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "aad23ec4f8f5b1c28033cabdf13191a6854831b0d8b4c530affde600e9d2b334"
+      "sha256": "e0c98029d27cf4d99e17269241781be51f4c1d3973014545ae48243c5a5f6b58"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "b00715089f845469d0bca0604170b86e274b86546eb6bf3aa11293597116a74c"
+      "sha256": "f8b46c13a09b01def0b5dc19907adfbcfdb4a6d0d0ca73d6d1c8af2893306edb"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "169e63a8e57dd0471591342494f051dbbed933dbc5d54ed4ef565a58b0480071"
+      "sha256": "44cfd80eb70bfba7708997bd5a41b105df4e8ce7d0bb4b2a229993dd8b957bb1"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "079095756c5bd8f913e256cc21586f11ed20b678171619d5eda66fe52e0d3c26"
+      "sha256": "39eef1399915512e52d66778b3ccf1626186b1591d9311cba23e26eaec43ddde"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2166,7 +2166,7 @@
     "/free-people-character-archive.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "4955a862b10357212794560ffea348a4d1734d0480b213a3be6fd819f6174314"
+      "sha256": "233f9a0929e2dc8d75be1ad057808b7656149f3c9f260d77266c2693bda983eb"
     },
     "/free-people-pilot-a.webp": {
       "type": "image/webp",
@@ -2252,6 +2252,11 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "aa165b829c49be12d52a531c1bec508b7437dbbf537e8c9033d93c9ace79696f"
+    },
+    "/arcade-art/rift-rider-open-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "0ce6f53f072d8cc732de5dae12b18b3d0ac417d2063f51a55b6656e38c86f3e2"
     }
   },
   "redirects": {

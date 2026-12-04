@@ -6469,6 +6469,8 @@ function syncWingmanCommands(){
  if(button.disabled===available)button.disabled=!available;
  const pressed=String(wingmanOrder==='formation');
  if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+ const label=arcadeRun&&wingmanOrder==='loose'?'Free Flight':'Formation';
+ if(button.textContent!==label)button.textContent=label;
 }
 function updateTestLeadGuide(){
  if(flightMode.directorPreview)return;
@@ -7434,11 +7436,23 @@ function activateArcadeResoluteWing(run){
   return wing;
  });
 }
-function flyArcadeWingTransit(){
- for(const mate of formationEscorts)if(mate.arcadeWing){
-  const {followX,followY}=mate.formation,margin=mate.r+8;
-  const x=clamp(p.x+followX,arena.left+margin,arena.right-margin),y=p.y+followY;
-  Object.assign(mate,{x,y,prevX:x,prevY:y,aim:-Math.PI/2,wingExhaust:.55});
+function flyArcadeWingTransit(dt=0){
+ const run=arcadeRun;
+ for(const mate of formationEscorts)if(mate.arcadeWing&&mate.hp>0){
+  if(!run.edgeFlight){
+   if(dt>0)flyArcadeEscort(mate,dt,asteroids,[]);
+   continue;
+  }
+  // Wingmen have staggered sector entries; no shared attachment to Rider.
+  const side=mate.arcadeWingSlot%2?1:-1,margin=mate.r+8;
+  const {x,to,from,direction}=run.edgeFlight,inbound=direction==='in';
+  const travel=clamp(1-run.until/(inbound?arcadeEntryTime:arcadeExitTime),0,1);
+  const stagger=clamp((travel-(side>0?.13:.035))/(side>0?.87:.965),0,1);
+  const fraction=inbound?1-Math.pow(1-stagger,1.6):stagger*(.48+.52*stagger);
+  const px=clamp(x+side*(117+30*Math.sin(stagger*Math.PI)),arena.left+margin,arena.right-margin);
+  const py=from+(to-from)*fraction+(side>0?66:46);
+  Object.assign(mate,{x:px,y:py,prevX:dt>0?mate.x:px,prevY:dt>0?mate.y:py,
+   aim:-Math.PI/2+side*.12*Math.sin(stagger*Math.PI),wingExhaust:.55});
  }
 }
 
@@ -7623,16 +7637,18 @@ function fireArcadeTurret(){
  playArcadeCannonFire();kick(.13);
 }
 function stepArcadeDefence(dt){
- const c=arcadeRun.rescue.craft,ty=Math.max(arcadeResoluteSector.centerY-230,c.y-(arcadeRun.defence?37:20)*dt);
- const run=arcadeRun,age=Math.max(0,elapsed-run.turretFocusAt);
- const drift=run.onTurret&&Number.isFinite(run.turretSwayCenter)?
-  run.turretSwayCenter+68*Math.sin(age*Math.PI/12)*smoothBerth(clamp(age/2.4,0,1)):
-  c.x+Math.sin(elapsed*.65)*18*dt;
- const tx=clamp(drift,arena.left+112,arena.right-112);
- // Turn the nose into the S-curve instead of sliding sideways.
- if(run.onTurret&&dt>0){
-  const course=Math.atan2((tx-c.x)/dt,37);
-  c.heading+=clamp(headingDelta(c.heading,course),-dt*.45,dt*.45);
+ const run=arcadeRun,c=run.rescue.craft;
+ const route=run.resoluteRoam??={at:elapsed,x:c.x,y:c.y};
+ const age=Math.max(0,elapsed-route.at),rate=run.defence?1:.78;
+ const t=age*rate,amplitude=run.defence?125:105;
+ const routeX=route.x+amplitude*Math.sin(t*.30)+28*Math.sin(t*.13);
+ const routeY=route.y-115*(1-Math.cos(t*.27));
+ const targetX=clamp(routeX,arena.left+155,arena.right-155);
+ const targetY=clamp(routeY,arena.top+225,arena.bottom-225);
+ const tx=c.x+clamp(targetX-c.x,-54*dt,54*dt),ty=c.y+clamp(targetY-c.y,-42*dt,42*dt);
+ if(dt>0){
+  const course=clamp(Math.atan2((tx-c.x)/dt,42),-.66,.66);
+  c.heading+=clamp(headingDelta(c.heading,course),-dt*.40,dt*.40);
  }
  placeArcadeResolute(c,tx,ty,dt);
 }
@@ -7675,7 +7691,7 @@ function flyArcadeCruise(dt){
   const t=clamp(1-run.until/(inbound?arcadeEntryTime:arcadeExitTime),0,1);
   const travel=inbound?1-Math.pow(1-t,1.6):.42*t+.58*t*t;
   Object.assign(p,{x,y:from+(to-from)*travel,prevX:p.x,prevY:p.y,vx:0,vy:0,mainThrustActive:true});
-  run.scroll+=68*dt;flyArcadeWingTransit();
+  run.scroll+=68*dt;flyArcadeWingTransit(dt);
   for(const rock of asteroids)advanceArcadeRock(rock,arcadeScroll*dt,dt);
   updateHud();return;
  }
@@ -7692,7 +7708,7 @@ function flyArcadeCruise(dt){
  const blend=1-Math.exp(-3.4*dt),speed=68;
  p.vx*=1-blend;p.vy+=( -speed-p.vy)*blend;
  p.x+=p.vx*dt;p.y=Math.max(arena.top+p.r+arcadePilotNorthBuffer,p.y+p.vy*dt);wall(p);
- p.mainThrustActive=true;arcadeRun.scroll+=speed*dt;flyArcadeWingTransit();
+ p.mainThrustActive=true;arcadeRun.scroll+=speed*dt;flyArcadeWingTransit(dt);
  const openingWeapons=arcadeOpeningWeapons();
  for(const rock of asteroids){
   if(openingWeapons){rock.prevX=rock.x;rock.prevY=rock.y;rock.hitGlow=Math.max(0,rock.hitGlow-dt);}
@@ -7839,11 +7855,6 @@ function paintArcadePegasus(t,camera){
   worldScale:{x:hullScale,y:hullScale}};
  g.save();g.globalAlpha*=1-smoothBerth((separation-3.7)/1.7);
  paintCapital(t,camera,ship,0,loadPegasusDetail());
- if(inBay&&pose.open>0){
-  g.globalAlpha*=pose.open;g.translate(x+pad[0]*hullScale,y+pad[1]*hullScale);
-  g.fillStyle='#123648';g.strokeStyle='#86dbda';g.lineWidth=1.25;
-  g.fillRect(-15,-12,30,24);g.strokeRect(-15,-12,30,24);
- }
  g.restore();
 }
 // Opaque-pixel centroids of the three atlas tiles, in source pixels.
@@ -9491,7 +9502,7 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
  if(flightQuest?.quest==='intercept')missions?.recordStoryAttempt?.('intercept',generation,active.acceptedAt,'ongoing');
  if(selectedShieldSpec())refreshShieldOwnership();
  const cinematic=!!arcadeRun||duel&&fromCarrier&&!motion?.matches;
- duelEnabled=duel;resetField(cinematic);primeSortieHe3(p,carriedHe3);showFlightPower();
+ duelEnabled=duel;resetField(cinematic);if(arcadeRun)wingmanOrder='loose';primeSortieHe3(p,carriedHe3);showFlightPower();
  if(mode.tileApproach){
   const {entryEdge,heading}=mode.tileApproach;
   Object.assign(p,tileArrivalPoint(entryEdge));
@@ -12170,14 +12181,17 @@ function arcadeResoluteClearance(ship,craft){
 function steerArcadeResoluteAttacker(ship,craft,target,dt,obstacles){
  const {x,y,rx,ry,q}=arcadeResoluteClearance(ship,craft);
  const distance=Math.hypot(x,y),nx=distance?x/distance:ship.arcadePassSide,ny=distance?y/distance:0;
- const side=ship.arcadePassSide,age=(duelClock+ship.orbitPhase*2.1)%11;
- const style=ship.arcadeAttackStyle,pass=style==='sweep'?(age>4.5&&age<8.4):style==='screen'?false:age>7&&age<9.2;
+ const side=ship.arcadePassSide,style=ship.arcadeAttackStyle;
+ const rhythm=style==='screen'?.75:style==='rush'?1.12:.92;
+ const sweep=duelClock*rhythm+ship.slot*1.56+ship.orbitPhase*.62;
+ const cross=(1+Math.sin(sweep))*.5,theta=.42+2.22*cross;
+ const extend=1.58+.52*(.5+.5*Math.cos(sweep-.4));
  const focus=target?.hp?target:craft;
- const toX=focus.x-ship.x,toY=focus.y-ship.y,range=Math.hypot(toX,toY)||1;
- let approach=focus===craft?clamp((q-(style==='screen'?1.89:pass?1.4:style==='rush'?1.49:1.62))*105,-108,110):clamp((range-208)*.78,-96,104);
- let vx=toX/range*approach,vy=toY/range*approach;
- const lane=pass?108:style==='screen'?35:style==='rush'?69:48;
- vx-=ny*side*lane;vy+=nx*side*lane;
+ // Each fighter sweeps its own outside lane, taking a wider leg to reset.
+ const riderOffset=focus===p&&!arcadeTurretActive()?clamp((p.x-craft.x)*.14,-35,35):0;
+ const sweepX=craft.x+side*Math.sin(theta)*rx*extend+riderOffset;
+ const sweepY=craft.y-Math.cos(theta)*ry*extend;
+ let vx=(sweepX-ship.x)*2.15+(craft.vx??0),vy=(sweepY-ship.y)*2.15+(craft.vy??0);
  // A predictive keep-out ring also applies while they chase Rider.
  const gap=Math.hypot((x+(ship.vx-(craft.vx??0))*.43)/rx,(y+(ship.vy-(craft.vy??0))*.43)/ry);
  if(q<1.12||gap<1.12){
@@ -12198,10 +12212,10 @@ function steerArcadeResoluteAttacker(ship,craft,target,dt,obstacles){
  if(firstSightCover(ship,{x:tx,y:ty},obstacles.filter(b=>b!==craft&&!(b.resoluteHull===craft)&&!b.vandul),ship.r+4)&&q>1.12){
   vx=nx*62-ny*side*68;vy=ny*62+nx*side*68;
  }
- const speed=Math.hypot(vx,vy),cap=Math.min(drive.speed,pass?146:121);
+ const speed=Math.hypot(vx,vy),cap=Math.min(drive.speed+32,style==='screen'?143:style==='rush'?190:174);
  if(speed>cap){vx*=cap/speed;vy*=cap/speed;}
  queueHeading(ship,q<.92?Math.atan2(ny,nx):bearing(ship,focus));
- steerVelocity(ship,vx,vy,drive.acceleration*(gap<1.12?2.4:1.35),dt);
+ steerVelocity(ship,vx,vy,drive.acceleration*(gap<1.12?2.65:1.7),dt);
 }
 function steerArcadeFlyby(ship,dt,obstacles){
  if(ship.gateLaunch){
@@ -14316,16 +14330,29 @@ const arcadeEscortSlots=[[-74,73],[74,73],[-144,119],[144,119],[-220,164],[220,1
 function flyArcadeEscort(ally,dt,obstacles,rivals){
  const run=arcadeRun,slot=ally.arcadeWingSlot,[ox,oy]=arcadeEscortSlots[slot]??arcadeEscortSlots[0];
  const gate=run.stargate,keep=ally.r+14,pointY=p.y+oy;
- // Shift the formation as a unit close to an edge. Never mirror just one wingman across Rider.
+ const siege=gate?.hp&&gate.pegasusAt!==undefined,formation=wingmanOrder==='formation';
  const f=Math.max(.36,Math.min(1,(p.x-arena.left-keep)/225,(arena.right-keep-p.x)/225));
- const tail=Math.max(0,arena.bottom-pointY-keep);
- const point={x:clamp(p.x+ox*f,arena.left+keep,arena.right-keep),y:clamp(tail?pointY:p.y+(arena.bottom-p.y-keep)*oy/184,arena.top+keep,arena.bottom-keep)};
- if(gate?.hp&&gate.pegasusAt!==undefined){
-  point.x=clamp(gate.x+(p.x-gate.x)*.19+ox*Math.min(.85,arcadeCamera(p).w/458),arena.left+keep,arena.right-keep);
-  point.y=clamp(gate.y+219+oy*.61,arena.top+keep,arena.bottom-keep);
+ const tail=Math.max(0,arena.bottom-pointY-keep),view=arcadeCamera(p);
+ const point={x:p.x+ox*f,y:tail?pointY:p.y+(arena.bottom-p.y-keep)*oy/184};
+ const side=Math.sign(ox)||1,cycle=elapsed*.84+slot*1.86;
+ if(siege){
+  // Positions are tied to the gate, not to Rider; leave its centre lane open.
+  point.x=gate.x+ox*Math.min(.85,view.w/458)+(formation?0:26*Math.cos(cycle));
+  point.y=gate.y+219+oy*.61+(formation?0:27*Math.sin(cycle));
+ }else if(!formation){
+  // Two free-flying sweep lanes, only recentered gently as the world scrolls.
+  const cx=(arena.left+arena.right)/2;
+  const anchor=ally.arcadePatrolY??=p.y+oy*.36;
+  const windowY=clamp(anchor,view.y+view.h*.32,view.y+view.h*.86);
+  ally.arcadePatrolY=anchor+(windowY-anchor)*(1-Math.exp(-1.15*dt));
+  point.x=cx+side*(146+Math.abs(ox)*.24+54*Math.sin(cycle));
+  point.y=ally.arcadePatrolY-42+96*Math.cos(cycle*.91);
  }
+ point.x=clamp(point.x,arena.left+keep,arena.right-keep);
+ point.y=clamp(point.y,arena.top+keep,arena.bottom-keep);
  const mates=livingAllies().filter(a=>a!==ally),cover=[...obstacles,...mates,p];
- let vx=(point.x-ally.x)*2.9+p.vx*.46,vy=(point.y-ally.y)*2.9+p.vy*.46;
+ let vx=(point.x-ally.x)*2.6+(formation&&!siege?p.vx*.46:0),
+     vy=(point.y-ally.y)*2.6+(formation&&!siege?p.vy*.46:0);
  const ahead={x:ally.x+vx*.50,y:ally.y+vy*.50};
  const block=firstSightCover(ally,ahead,obstacles,keep*.85);
  if(block){
@@ -14335,11 +14362,11 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
   vx=(x-ally.x)*2.8;vy=(y-ally.y)*2.5;
  }
  for(const body of cover){
-  const x=ally.x-body.x,y=ally.y-body.y,d=Math.hypot(x,y),gap=body.r+keep;
-  if(d>.1&&d<gap){const push=(gap-d)*6/d;vx+=x*push;vy+=y*push;}
+  const x=ally.x-body.x,y=ally.y-body.y,d=Math.hypot(x,y);
+  const gap=body.r+keep+(!formation&&(body===p||mates.includes(body))?40:0);
+  if(d>.1&&d<gap){const push=(gap-d)*7/d;vx+=x*push;vy+=y*push;}
  }
- const siege=gate?.hp&&gate.pegasusAt!==undefined;
- if(!siege&&ally.y<p.y+28&&vy<65)vy=65; // Break off and rejoin rather than charging through Rider.
+ if(formation&&!siege&&ally.y<p.y+28&&vy<65)vy=65;
  ally.prevX=ally.x;ally.prevY=ally.y;ally.hitGlow=Math.max(0,ally.hitGlow-dt);
  advanceFlightHeat(dt,ally);
  const speed=Math.hypot(vx,vy),cap=Math.min(244,ally.fit.speed+54),gain=1-Math.exp(-7.8*dt);
@@ -14350,7 +14377,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  let target=null,distance=450;
  const shotCover=[...cover,...rivals];
  for(const enemy of rivals){
-  if(!enemy.hp||enemy.arcadeEntry||enemy.arcadeVaruk&&enemy.hp<=12)continue;
+  if(!enemy.hp||enemy.arcadeEntry||enemy.arcadeVaruk&&enemy.hp<=12||enemy.arcadeGuard&&!run.gap?.passed)continue;
   const gap=Math.hypot(enemy.x-ally.x,enemy.y-ally.y);
   if(gap<105||gap>=distance||firstSightCover(ally,enemy,shotCover,5))continue;
   target=enemy;distance=gap;
@@ -14361,7 +14388,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
   // During the siege the outer pairs screen the gate fighters when threatened.
   if((!target||distance>215||slot>=6)&&range>=118&&range<470&&!firstSightCover(ally,mark,shotCover,5))target=mark;
  }
- const ready=target&&(siege?ally.y>=gate.y+150:ally.y>=Math.min(p.y+13,arena.bottom-keep-2));
+ const ready=target&&(siege?ally.y>=gate.y+150:!formation||ally.y>=Math.min(p.y+13,arena.bottom-keep-2));
  if(!ready){queueHeading(ally,-Math.PI/2);advanceHeading(ally,dt);}
  const count=shots.length;
  advanceAllyWeapon(ally,dt,ready?target:null,shotCover,!!ready);
@@ -14711,6 +14738,18 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
   c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle=(c.angle+c.spin*dt)%TAU;
   if(!c.arcadeEntry)wall(c);
  }
+ const rescueCraft=arcadeRun?.rescue?.craft;
+ if(rescueCraft?.hp)for(const ship of rivals)if(ship.arcadeRescue){
+  const {x,y,rx,ry,q}=arcadeResoluteClearance(ship,rescueCraft);
+  if(q<1.01){
+   const scale=1.01/Math.max(.001,q),dx=x*scale,dy=y*scale;
+   ship.x=rescueCraft.x+(q>.001?dx:(ship.arcadePassSide||1)*rx*1.01);
+   ship.y=rescueCraft.y+(q>.001?dy:0);
+   const length=Math.hypot(dx,dy),nx=length?dx/length:ship.arcadePassSide||1,ny=length?dy/length:0;
+   const inward=(ship.vx-(rescueCraft.vx??0))*nx+(ship.vy-(rescueCraft.vy??0))*ny;
+   if(inward<0){ship.vx-=nx*inward;ship.vy-=ny*inward;}
+  }
+ }
  for(let pass=0;pass<3;pass++){
   if(!arcadeTurretActive())for(const c of bodies){if(c.arcadeVaruk)arcadeVarukContact(p,c,pass===0);else contact(p,c,pass===0);}
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)contact(bodies[i],bodies[j],pass===0);
@@ -14738,7 +14777,7 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  if(!pirateCapitals.length&&!battleResolute()?.hp){
   const allies=livingAllies();
   for(let i=0;i<allies.length;i++){
-   contact(p,allies[i],false);
+   if(!arcadeRun||!allies[i].arcadeWing||wingmanOrder==='formation')contact(p,allies[i],false);
    for(let j=i+1;j<allies.length;j++)contact(allies[i],allies[j],false);
   }
  }

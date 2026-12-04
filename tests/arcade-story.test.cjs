@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,38);assert.equal(new Set(all.map(a=>a.id)).size,38);
- assert.equal(new Set(all.map(a=>a.file)).size,38);
+ assert.equal(all.length,39);assert.equal(new Set(all.map(a=>a.id)).size,39);
+ assert.equal(new Set(all.map(a=>a.file)).size,39);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -26,7 +26,7 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  assert.equal(scene.cast.varuk.art,S.art.varuk.file);
  assert.equal(new Set(Object.values(S.faces).map(a=>a.file)).size,1);
  for(const cue of Object.values(S.scenes).flat().filter(l=>l.speaker==='contractor')){
-  const wanted=cue===S.scenes.home.at(-1)?S.art.helmetOff.file:'free-people-rift-rider-front.webp';
+  const wanted='arcade-art/rift-rider-open-comms.webp';
   assert.equal(S.portraitForCue(cue).file,wanted);
  }
  for(const cue of S.scenes.wrecks.slice(0,2))assert.match(S.portraitForCue(cue).file,/pegasus-steel-/);
@@ -92,5 +92,6 @@ test('Arcade distinguishes the Republic Navy and independent comms without alter
  assert.match(html, /\[data-speaker="resolute-one"\],\[data-speaker="resolute-two"\]/);
  assert.notEqual(S.art.pegasusOne.file,S.art.previousPegasusOne.file);
  assert.notEqual(S.art.pegasusTwo.file,S.art.previousPegasusTwo.file);
- assert.equal(S.intercomPortrait.file,'free-people-rift-rider-front.webp');
+ assert.equal(S.intercomPortrait.file,'arcade-art/rift-rider-open-comms.webp');
+ assert.equal(S.art.helmetFront.file,'free-people-rift-rider-front.webp');
 });

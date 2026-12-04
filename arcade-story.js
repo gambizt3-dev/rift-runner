@@ -4,14 +4,15 @@
  const moods=['relaxed','smile','laugh','grin','surprised','confused','focused','serious'];
  const archivedFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor original · '+mood}]));
  const previousCockpitFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
- const intercomPortrait=Object.freeze({id:'NPC26',file:'free-people-rift-rider-front.webp',name:'Rift Rider · Rift-3 intercom'});
- const helmetOff=Object.freeze({id:'ARC-034',file:dir+'rift-rider-helmet-off.webp',name:'NPC26 · Rift Rider helmet-off sign-off'});
+ const intercomPortrait=Object.freeze({id:'NPC26',file:'arcade-art/rift-rider-open-comms.webp',name:'Rift Rider · helmet-off intercom'});
+ const helmetOff=Object.freeze({id:'ARC-034',file:dir+'rift-rider-helmet-off.webp',name:'NPC26 · original tight helmet-off crop'});
  const previousIntercom=Object.freeze({id:'ARC-035',file:'free-people-rift-rider-hud.webp',name:'NPC26 · previous angled HUD portrait'});
  const pegasusOne=Object.freeze({id:'ARC-032',file:dir+'pegasus-steel-one.webp',name:'Pegasus Fighter 1 · comms'});
  const pegasusTwo=Object.freeze({id:'ARC-033',file:dir+'pegasus-steel-two.webp',name:'Pegasus Fighter 2 · comms'});
+ const helmetFront=Object.freeze({id:'ARC-040',file:'free-people-rift-rider-front.webp',name:'NPC26 · front helmet archive'});
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
-  pegasusOne,pegasusTwo,helmetOff,previousIntercom,
+  pegasusOne,pegasusTwo,helmetOff,previousIntercom,helmetFront,
   previousPegasusOne:{id:'ARC-036',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · original olive gear'},
   previousPegasusTwo:{id:'ARC-037',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · original olive gear'},
   amberPegasusOne:{id:'ARC-038',file:dir+'pegasus-navy-one.webp',name:'Pegasus Fighter 1 · ivory and orange concept'},
@@ -97,7 +98,7 @@
    line('contractor',8.75,11,'Rift Rider: Bringing them home.','relaxed','helmet-off')
   ]
  };
- const portraitForCue=cue=>cue.speaker==='contractor'?(cue.portrait==='helmet-off'?helmetOff:faces[cue.expression??'relaxed']):
+ const portraitForCue=cue=>cue.speaker==='contractor'?(faces[cue.expression??'relaxed']):
   cue.speaker==='resolute-one'?pegasusOne:cue.speaker==='resolute-two'?pegasusTwo:
   cue.speaker==='varuk'?art.varuk:cue.speaker==='bishop'?art.bishop:null;
  const expressions=Object.fromEntries(Object.entries(faces).map(([key,asset])=>[key,asset.file]));

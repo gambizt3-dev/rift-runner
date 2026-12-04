@@ -66,6 +66,8 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().arena.right-q.inspect().arena.left,848);
  assert.ok(q.inspect().camera.zoom<=.9,'opening camera frames the carrier');
  const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
+ const carrierOpen=source.slice(source.indexOf('function paintArcadePegasus('),source.indexOf('const arcadeRockPivots='));
+ assert.doesNotMatch(carrierOpen,/fillRect|strokeRect/,'no drawn box overlays the Pegasus deck');
  const painter=source.slice(source.indexOf('function paintHover('),source.indexOf('function paintFieldDebris('));
  assert.doesNotMatch(painter,/arcade.*(?:Size|Zoom)/i,'the player art has no Arcade-only size');
 
@@ -130,7 +132,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'title waits while autopilot begins');
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
  assert.match(q.el['wing-radio-caption'].textContent,/I fly without colours, Admiral/);
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/free-people-rift-rider-front/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms/);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'the title does not cover Rift Rider');
  until(q,()=>!q.el['wing-radio'].hidden&&/patrol’s last beacon/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(q.el['wing-radio'].dataset.speaker,'bishop');
@@ -264,7 +266,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     q.step(30);
    }
    const view=q.inspect().camera,hullFraction=(craft.x-view.x)/view.w;
-   assert.ok(side===-1?hullFraction>.70&&hullFraction<.9:hullFraction>.10&&hullFraction<.30,
+   assert.ok(side===-1?hullFraction>.68&&hullFraction<.9:hullFraction>.10&&hullFraction<.32,
     'hull fraction '+JSON.stringify([i,side,hullFraction,view,craft.x,craft.heading]));
    const pivot=q.inspect().arcadeCannonPivot();
    assert.ok(pivot.y>view.y+view.h*.48&&pivot.y<view.y+view.h*.78,'camera keeps the selected gun visible even at lower bearings');
@@ -274,8 +276,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const defenceEnemies=[...s.vanduls];
    const y=craft.y,x=craft.x;
    aimPaint.length=0;q.step(14);
-   assert.ok(Math.abs(craft.x-x)>.01&&Math.abs(craft.x-x)<5,'slow lateral movement follows the corvette through turret waves');
-   assert.ok(craft.y<=y,'Resolute keeps its own flight path');
+   assert.ok(Math.hypot(craft.x-x,craft.y-y)>.01&&Math.hypot(craft.x-x,craft.y-y)<17,'the corvette stays in motion through turret waves');
+   assert.ok(Math.abs(craft.y-y)<12,'Resolute travels continuously on its own wider course');
    assert.equal(p.x,craft.x);
    assert.equal(p.y,craft.y);
    let turretHits=0;
@@ -303,8 +305,12 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
      assert.ok(ring&&Math.abs(Math.hypot(centerX-ring.x,centerY-ring.y)-43)<.9&&Math.abs(Math.atan2(ring.y-centerY,ring.x-centerX)-Math.atan2(Math.sin(boundary),Math.cos(boundary)))<.08,
       'the actual rendered aimer follows the live barrel tips, not the hull center');
     }
-    Object.assign(foe,{x:bolt.x+bolt.vx*.071,y:bolt.y+bolt.vy*.071,vx:0,vy:0});
-    until(q,()=>foe.hp===0,28);turretHits++;
+    const [cw,ch]=q.inspect().shipDefinitions.get('resolute').frame;
+    const rx=cw*.5+foe.r+43,ry=ch*.5+foe.r+51;
+    let flight=.071;
+    while(flight<.30&&Math.hypot((bolt.x+bolt.vx*flight-craft.x)/rx,(bolt.y+bolt.vy*flight-craft.y)/ry)<1.20)flight+=.01;
+    Object.assign(foe,{x:bolt.x+bolt.vx*flight,y:bolt.y+bolt.vy*flight,vx:0,vy:0});
+    until(q,()=>foe.hp===0,32);turretHits++;
    }
    assert.ok(turretHits>0);
    if(i<arcadeWaves.length-1){
@@ -349,10 +355,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    q.click('arcade-dock-action');
    assert.equal(arcadeRun.phase,'dock-in');
    assert.equal(p.arcadeDockScale,1);
-   const onPad=until(q,x=>x.arcadeRun.phase==='dock-in'&&x.arcadeBayPose().scale<.331&&x.arcadeBayPose().open>.99);
+   const onPad=until(q,x=>x.arcadeRun.phase==='dock-in'&&x.arcadeBayPose().scale<.331&&x.arcadeBayPose().open>.99&&x.arcadeBayPose().mix>.999);
    assert.equal(onPad.p.hp,18,'no instant heal on approach');
    const pose=onPad.arcadeBayPose(),carrier=arcadeRun.rescue.craft;
-   assert.ok(Math.abs(Math.hypot(p.x-carrier.x,p.y-carrier.y)-Math.abs(pose.x))<1.5,'fighter settles on deployed side pad');
+   const cs=Math.cos(carrier.heading),sn=Math.sin(carrier.heading);
+   assert.ok(Math.hypot(p.x-(carrier.x+pose.x*cs-pose.y*sn),p.y-(carrier.y+pose.x*sn+pose.y*cs))<1.5,'fighter settles on the pad as the carrier turns');
    const aboard=until(q,x=>x.arcadeRun.onTurret);
    assert.equal(aboard.p.arcadeDockScale,.33);
    assert.equal(aboard.arcadeRun.onTurret,true);
@@ -383,6 +390,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.match(q.el['wing-radio-resolute-one'].getAttribute('src'),/pegasus-steel-one/);
     assert.match(q.el['wing-radio-resolute-two'].getAttribute('src'),/pegasus-steel-two/);
     assert.deepEqual(q.inspect().formationEscorts.filter(ship=>ship.arcadeWing).map(x=>x.displayName).join(','),'Pegasus Fighter 1,Pegasus Fighter 2');
+    assert.equal(q.el['wingman-formation'].getAttribute('aria-pressed'),'false','Arcade allies default to independent flight');
+    const before=q.inspect().formationEscorts.filter(ship=>ship.arcadeWing).map(m=>m.x-p.x);
+    q.step(36);
+    assert.ok(q.inspect().formationEscorts.filter(ship=>ship.arcadeWing).some((m,i)=>Math.abs(m.x-p.x-before[i])>12),'allies do not stick to two fixed offsets');
    }
    assert.ok(arcadeRun.scroll>scroll,'ship cruises while the fleet talks');
    assert.equal(q.inspect().vanduls.length,0);
@@ -450,6 +461,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(q.inspect().formationEscorts.length,2);
  assert.ok(q.inspect().formationEscorts.every(s=>s.arcadeWing&&s.fit.hull==='stocky-light-fighter'&&s.hp===s.maxHp),JSON.stringify(q.inspect().formationEscorts.map(s=>[s.arcadeWing,s.fit.hull,s.hp,s.maxHp])));
  const gauntlet=q.inspect().arcadeRun;
+ for(const ally of q.inspect().formationEscorts)ally.fireWait=1e6;
  assert.equal(gauntlet.phase,'gaps');assert.equal(gauntlet.sector,'belt');
  assert.equal(q.inspect().arena.top,12);assert.equal(q.inspect().activeWrecks.length+q.inspect().archivedWrecks.length,0);
  const rowRocks=q.inspect().asteroids.filter(rock=>rock.arcadeGateRow===gauntlet.gap);
@@ -573,7 +585,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('official callsign'));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/free-people-rift-rider-front\.webp/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
@@ -646,7 +658,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
  assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
  until(q,()=>!q.el['wing-radio'].hidden&&/Bringing them home/.test(q.el['wing-radio-caption'].textContent));
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-helmet-off/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms/);
  const cruiseFrom=arcadeRun.scroll;
  until(q,x=>x.state==='complete');
  assert.ok(arcadeRun.scroll>cruiseFrom,'results follow a real fly-out');
@@ -904,7 +916,9 @@ test('Arcade Resolute keeps its layered shield and hull separate; crew activates
  assert.equal(c.aegis,undefined);assert.equal(c.activeShield.spec.name,'Astral Shield');
  const rx=ready.shipDefinitions.get('resolute').frame[0]*.64+42;
  const bolt=(edge,damage)=>{
-  const round={x:c.x+edge+7,y:c.y,vx:-800,vy:0,a:Math.PI,aim:Math.PI,damage,life:2,kind:'energy',owner:enemy};
+  // Fire along the local beam of the turning corvette, not world east-west.
+  const cs=Math.cos(c.heading),sn=Math.sin(c.heading);
+  const round={x:c.x+(edge+7)*cs,y:c.y+(edge+7)*sn,vx:-800*cs,vy:-800*sn,a:Math.PI+c.heading,aim:Math.PI+c.heading,damage,life:2,kind:'energy',owner:enemy};
   q.inspect().vandulLasers.push(round);q.step(2);return round;
  };
  bolt(rx,6);assert.equal(c.reactiveShield.shield,69);assert.equal(c.hp,hull);
@@ -937,10 +951,14 @@ test('rescue attackers stay off the hull and alternate riders; countdown leaves 
  }
  const s=until(q,x=>x.duelWave===4&&x.arcadeRun.phase==='combat'&&x.vanduls.length),c=s.arcadeRun.rescue.craft,p=s.p;
  const [w,l]=s.shipDefinitions.get('resolute').frame;
- let closest=Infinity;const targets=new Set(),observed=new Set();
+ let closest=Infinity,fastFrames=0;const targets=new Set(),observed=new Set();
+ const path={minX:c.x,maxX:c.x,minY:c.y,maxY:c.y};
  for(let frame=0;frame<1280&&q.inspect().state==='play';frame++){
+  path.minX=Math.min(path.minX,c.x);path.maxX=Math.max(path.maxX,c.x);
+  path.minY=Math.min(path.minY,c.y);path.maxY=Math.max(path.maxY,c.y);
   for(const foe of q.inspect().vanduls){
    if(foe.arcadeEntry)continue;
+   if(Math.hypot(foe.vx,foe.vy)>135)fastFrames++;
    observed.add(foe.slot);
    closest=Math.min(closest,Math.hypot((foe.x-c.x)/(w*.5+foe.r+18),(foe.y-c.y)/(l*.5+foe.r+20)));
    if(foe.attackTarget)targets.add(foe.attackTarget);
@@ -948,6 +966,8 @@ test('rescue attackers stay off the hull and alternate riders; countdown leaves 
   p.hp=p.maxHp;q.step();
  }
  assert.ok(observed.size>=3,'the three rescue enemies entered without moving fixtures');
+ assert.ok(fastFrames>50,'enemies spend real time sweeping at speed');
+ assert.ok(path.maxX-path.minX>75&&path.maxY-path.minY>65,'Resolute travels in both axes instead of hovering');
  assert.ok(closest>=1,'fighters kept room beyond the hull; minimum normalized clearance '+closest);
  assert.ok(targets.has(c)&&targets.has(p),'attack windows consider both Resolute and Rider');
 });

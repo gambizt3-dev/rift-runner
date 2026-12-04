@@ -2255,8 +2255,9 @@ function updateWingRadio(dt=0){
  if(state==='pause'||document.hidden||routeParked||hangarDialog?.open){
   wingRadio.hidden=true;stopWingRadioStatic();return;
  }
- if(state==='arrive')return;
- if(state!=='play'||!p?.hp||duelResult){endWingRadio();return;}
+ const openingAir=state==='arrive'&&arcadeRun?.phase==='ingress'&&arcadeRun.openingRadioStarted;
+ if(state==='arrive'&&!openingAir)return;
+ if((state!=='play'&&!openingAir)||!p?.hp||duelResult){endWingRadio();return;}
  run.clock+=dt;
  if(run.clock>=run.cues.at(-1).end){endWingRadio();return;}
  const index=run.cues.findIndex(cue=>run.clock>=cue.start&&run.clock<cue.end);
@@ -7270,11 +7271,14 @@ function armArcadeRadio(cues,lead=arcadeRadioLead){
  armWingRadio(spaced);return at+arcadeRadioTail;
 }
 const arcadeLines=key=>window.RiftArcadeStory?.scenes[key]??[];
-// Preserve the existing time and world position at the manual handoff.
-const arcadeOpeningDuration=12.156315789473684;
+const arcadeOpeningTitle=3.12,arcadeOpeningQuiet=.32,arcadeOpeningBaseDuration=12.156315789473684;
 function beginArcadeBriefing(){
- Object.assign(arcadeRun,{phase:'warmup',until:arcadeOpeningDuration,openingLogoDuration:3.12});
- const lines=arcadeLines('opening');if(lines.length)armWingRadio(lines);
+ const lines=arcadeLines('opening'),briefingEnd=lines.at(-1)?.end??0;
+ const alreadyOnAir=arcadeRun.openingRadioStarted&&wingRadioRun;
+ const timeLeft=Math.max(0,briefingEnd-(alreadyOnAir?wingRadioRun.clock:0));
+ const until=Math.max(arcadeOpeningBaseDuration,timeLeft+arcadeOpeningQuiet+arcadeOpeningTitle);
+ Object.assign(arcadeRun,{phase:'warmup',until,openingLogoDuration:arcadeOpeningTitle});
+ if(lines.length&&!alreadyOnAir)armWingRadio(lines);
  loadArcadeStoryArt();
 }
 // Arcade moves through a scrolling reference frame. Encounter, hull, weapons,
@@ -7792,6 +7796,12 @@ function advanceArcadePegasusLaunch(dt){
  const previousAge=playerIngress.elapsed;
  const age=playerIngress.elapsed=motion?.matches?arcadePegasusLaunchSeconds:Math.min(arcadePegasusLaunchSeconds,previousAge+dt);
  placeArcadePegasusLaunch(age);
+ // Bishop starts while Pegasus is still carrying Rider. Keep the same
+ // world and encounter timing by continuing the exchange through launch.
+ if(!motion?.matches&&age>=3.55&&!arcadeRun.openingRadioStarted){
+  const lines=arcadeLines('opening');
+  if(lines.length){arcadeRun.openingRadioStarted=true;armWingRadio(lines);}
+ }
  // Stretch the opening's scenery motion without changing its total travel.
  const driftDt=motion?.matches?dt:(age-previousAge)*carrierArrival.seconds/arcadePegasusLaunchSeconds;
  arcadeRun.scroll+=arcadeScroll*driftDt;

@@ -41,7 +41,12 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
  userVoiceFree(c[key]);
  }
- assert.match(c.opening[1].text,/mercenary wing, Rift Rider/);
+ assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
+ assert.match(c.opening[0].text,/New Sol.*northbound patrol/);
+ assert.match(c.opening[1].text,/I fly Free People colours/);
+ assert.match(c.opening[2].text,/Navy wings.*last beacon/);
+ assert.match(c.opening[3].text,/Heading north/);
+ assert.ok(c.opening.every((cue,i)=>!i||cue.start>c.opening[i-1].end),'the transmissions never overlap');
  assert.match(c.repair[2].text,/hurry up with my ship/);
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);

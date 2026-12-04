@@ -33,8 +33,10 @@
  const line=(speaker,start,end,text,expression,portrait)=>({speaker,start,fade:end-.25,end,text,expression,portrait});
  const scenes={
   opening:[
-   line('bishop',.45,4.35,'Bishop: An alien ship crossed into New Sol. My Navy wings are tied up.'),
-   line('bishop',4.5,8.92,'Bishop: The northbound force went quiet. I’m calling in your mercenary wing, Rift Rider. Find my people.')
+   line('bishop',.4,4.65,'Bishop: Rift Rider, an unknown ship entered New Sol. Our northbound patrol went silent.'),
+   line('contractor',4.85,7.65,'Rift Rider: I fly Free People colours, Admiral. Why call me?','focused'),
+   line('bishop',7.85,11.7,'Bishop: My Navy wings are tied up. Follow the patrol’s last beacon.'),
+   line('contractor',11.9,14.2,'Rift Rider: Heading north. I’ll find them.','serious')
   ],
   scout:[
    line('contractor',.4,3.5,'Rift Rider: First group’s clear. That was almost fun.','grin'),

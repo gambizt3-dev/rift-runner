@@ -9037,6 +9037,7 @@ let redGrinConvoy=null,scaleFlyShips=null,fighterBattle=null;
 const fighterBattleFlight=Object.freeze({...practiceFlight,id:'fighter-battle',fighterBattle:true,hangarTrial:true,loaner:starterHullId});
 const largeBattleFlight=Object.freeze({...fighterBattleFlight,id:'large-scale-battle',largeBattle:true});
 const scaleFlyFlight=Object.freeze({...practiceFlight,id:'scale-free-fly',scaleFly:true,hangarTrial:true,loaner:starterHullId});
+const starLancerTrial=Object.freeze({...scaleFlyFlight,starLancer:true});
 const redGrinSoloFlight=Object.freeze({...practiceFlight,id:'red-grin-solo',redGrinSolo:true,loaner:starterHullId});
 const redGrinEscortFlight=Object.freeze({...redGrinSoloFlight,id:'red-grin-escort',redGrinEscort:true});
 const vandulFlight=Object.freeze({id:'vandul',duel:true,hull:'battle',credits:true,quest:'intercept',allies:'none'});
@@ -9883,6 +9884,7 @@ function start(mode,fromCarrier=false,checkCockpit,wingOrigin,carriedHe3){
   Object.assign(arena,{left:edge,top:edge,right:scaleFlyField.width-edge,bottom:scaleFlyField.height-edge});
   cones=[];asteroids=[];sceneryDebris=[];scaleFlyShips=makeScaleFlyLineup();
   const pad=scaleFlyShips.pads.find(pad=>pad.group===1&&pad.index===4);
+  if(mode.starLancer){p.starLancer=true;p.r*=1.75;loadStarLancer();}
   scaleFlyShips.parked=pad;
   Object.assign(p,{x:pad.x,y:pad.y,prevX:pad.x,prevY:pad.y,vx:0,vy:0});snapAim(-Math.PI/2);
  }
@@ -11214,6 +11216,9 @@ hangarEscort?.addEventListener('click',event=>launchRedGrinSimulator(event,redGr
 const hangarScaleFly=document.getElementById('hangar-scale-free-fly');
 if(hangarScaleFly)hangarScaleFly.disabled=!window.RiftFrigateHulls?.crosswind;
 hangarScaleFly?.addEventListener('click',event=>launchRedGrinSimulator(event,scaleFlyFlight));
+const starLancerButton=document.getElementById('hangar-star-lancer');
+if(starLancerButton)starLancerButton.disabled=!window.RiftFrigateHulls?.crosswind;
+starLancerButton?.addEventListener('click',event=>launchRedGrinSimulator(event,starLancerTrial));
 document.getElementById('hangar-fighter-battle')?.addEventListener('click',event=>launchRedGrinSimulator(event,fighterBattleFlight));
 const hangarLargeBattle=document.getElementById('hangar-large-scale-battle');
 if(hangarLargeBattle)hangarLargeBattle.disabled=!window.RiftFrigateHulls?.crosswind;
@@ -12013,6 +12018,7 @@ function capVelocity(body,max){
 // Emitter centres measured against the full-size, north-facing flight sprites.
 const wingPodOffsets=Object.freeze({'bastion-9':[21.3,-2.2],'stocky-light-fighter':[15.2,-7.4]});
 function fighterMuzzle(ship,heading,shot=ship.lastMuzzle){
+ if(ship.starLancer&&ship===p&&scaleFlyShips){const reach=starLancerLength/2+1;return {x:ship.x+Math.cos(ship.aim)*reach,y:ship.y+Math.sin(ship.aim)*reach};}
  const offsets=wingPodOffsets[ship.fighter??ship.fit?.hull];
  if(!offsets)return {x:ship.x+Math.cos(heading)*(ship.r+4),y:ship.y+Math.sin(heading)*(ship.r+4)};
  const side=shot?.side??-1,localX=side*offsets[0],localY=offsets[1],u=Math.cos(ship.aim),v=Math.sin(ship.aim);
@@ -12095,7 +12101,7 @@ function fireShot(angle=null,heading=null,burst=false,pairSpread=0,pairPoint=p.g
  }
  const a=hasGimbal(p)?gimbalBearing(p,angle):angle,ux=Math.cos(a),uy=Math.sin(a);
  markFighterMuzzle(p,a);
- const nose=usesAk77Nose(weapon,p),mount=nose?{x:p.x+Math.cos(p.aim)*riftNoseOffset,y:p.y+Math.sin(p.aim)*riftNoseOffset}:fighterMuzzle(p,heading??p.aim);
+ const nose=!p.starLancer&&usesAk77Nose(weapon,p),mount=nose?{x:p.x+Math.cos(p.aim)*riftNoseOffset,y:p.y+Math.sin(p.aim)*riftNoseOffset}:fighterMuzzle(p,heading??p.aim);
  const {x,y}=mount,visual=wingPodVisualStart(p,mount,gun.kick,nose);
  const projectile={x,y,vx:ux*gun.speed,vy:uy*gun.speed,a,weapon,damage:gun.damage,...(gun.projectileLook?{moduleShotAt:elapsed}:{}),...(visual?{visual}:{}),...(nose?{ak77NoseAt:elapsed}:{}),...(flightMode.loaner?{rangeCycle}:{})};
  queuePlayerProjectile(projectile);
@@ -16866,6 +16872,17 @@ function drawPilotFocusBlend(sprite,x,y,w,h,blur){
  ctx.restore();
  const mx=pad*w/bw,my=pad*h/bh;g.drawImage(pilotFocusCanvas,x-mx,y-my,w+2*mx,h+2*my);
 }
+// Compare visible hulls, not the Rift-3 sprite’s transparent frame.
+const starLancerLength=riftFourFlightLength*(266/320)*2;
+let starLancerSprite;
+function loadStarLancer(){
+ if(!starLancerSprite&&typeof window.Image==='function'){starLancerSprite=new window.Image();starLancerSprite.src='./star-lancer.webp';}
+}
+function paintStarLancer(size){
+ if(!loadedOrbitArt(starLancerSprite))return false;
+ const h=starLancerLength*size,w=h*starLancerSprite.naturalWidth/starLancerSprite.naturalHeight;
+ g.drawImage(starLancerSprite,-w/2,-h/2,w,h);return true;
+}
 function paintFocusedFighterArt(bank,size,id,health,blur,distant=false,pilotBlend=false){
  const source=sprite=>distant?distantFighterSprite(sprite):sprite;
  const draw=(sprite,...bounds)=>g.drawImage(source(sprite),...bounds);
@@ -17133,7 +17150,8 @@ function paintHover(ship,t){
   if(thrust>.01){g.save();g.globalAlpha*=thrust*.64;g.scale(size*.77,size*.77);paintMainExhaust(t);g.restore();}
  }
  // Enlarge only the drawing; keep the nose aligned with the existing muzzle.
- if(!paintFocusedFighterArt(lively?(pose?.bank??0):0,size,ship.fighter??stockFighterId,ship,ship===p?nearCapitalFighterBlur():0,false,ship===p))paintFallbackFighter(size);
+ const prototype=ship===p&&ship.starLancer&&!!scaleFlyShips;
+ if(!(prototype?paintStarLancer(size):paintFocusedFighterArt(lively?(pose?.bank??0):0,size,ship.fighter??stockFighterId,ship,ship===p?nearCapitalFighterBlur():0,false,ship===p)))paintFallbackFighter(prototype?size*2:size);
  if(!berthing&&state==='play'&&recoil>0&&!paintWingPodFlash(ship,Math.min(1,recoil*13))){
   g.globalAlpha=Math.min(1,recoil*13);g.lineWidth=0;g.fillStyle='#ffab49';
   poly([[0,-47],[-4,-35],[-12,-32],[-4,-28],[-2,-21],[2,-21],[4,-28],[12,-32],[4,-35]]);
@@ -18301,6 +18319,7 @@ function syncScaleFlyHelm(){
  for(const [i,button] of scaleFlyTurnButtons.entries())button?.setAttribute('aria-pressed',String(helm?.slowTurn?.side===(i?1:-1)));
  if(scaleFlyHelmButtons[2])scaleFlyHelmButtons[2].textContent=s?.frigate?.profile?.name??'Crosswind';
  for(const [i,btn] of scaleFlyHelmButtons.entries())btn?.setAttribute('aria-pressed',String((s?.helm??-1)===i-1));
+ if(scaleFlyHelmButtons[0])scaleFlyHelmButtons[0].textContent=s&&p?.starLancer?'Star Lancer':'Rift-3';
  const banner=document.getElementById('scale-fly-readout');
  syncScaleDrill();
  const line=(s?.transitUntil>elapsed?'Entered Scale Range '+(s.sector+1):scaleDrillReadout(s))??(helm?helm.profile.name+' helm · Speed '+Math.round(Math.hypot(helm.vx,helm.vy))+(helm.edgeBlocked?' · Waiting for clearance':helm.slowTurn?.edge?' · Auto edge turn':helm.edgeAssist?' · Edge buffer':helm.slowTurn?' · Arc turn':helm.autoMove?' · Auto move':''):'Ship Scale Free Fly · Fixed scale')+(s?.sector?' · Range 2':'');

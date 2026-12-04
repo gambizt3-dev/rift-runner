@@ -1,0 +1,38 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {setup}=require('./ballistic.test.cjs');
+const config={redGrinSim:true,sprite:true,fieldSeed:412,reducedMotion:true};
+const main={currentTarget:{closest:()=>true}};
+test('Star Lancer reuses Sandbox launch, controls and test weapons without replacing the Rift-3',()=>{
+ const storage=new Map(),q=setup({...config,sharedStorage:storage});
+ const before=[...storage];
+ q.click('hangar-star-lancer',main);
+ const {scaleFlyShips,p,flightMode,riftFourFlightLength}=q.inspect();
+ assert.ok(scaleFlyShips?.parked&&p.starLancer&&flightMode.starLancer);
+ assert.equal(flightMode.credits,false);
+ assert.equal(q.el['scale-helm-rift'].textContent,'Star Lancer');
+ const sprite=q.sprites.find(a=>a.src==='./star-lancer.webp');
+ assert.ok(sprite);Object.assign(sprite,{complete:true,naturalWidth:1034,naturalHeight:1273});
+ q.step();assert.ok(q.spriteFrames.some(f=>f.asset===sprite));
+ q.click('scale-fly-land');q.step(100);
+ assert.equal(scaleFlyShips.parked,null);assert.equal(scaleFlyShips.launching,null);
+ q.spriteFrames.length=0;
+ const x=p.x;q.key('keydown','KeyD');q.step(45);q.key('keyup','KeyD');
+ assert.ok(p.x>x+5);
+ assert.ok(q.spriteFrames.some(f=>f.asset===sprite&&f.bounds[3]===riftFourFlightLength*(266/320)*2));
+ const count=q.inspect().practiceShots;
+ q.key('keydown','Space');q.step(30);q.key('keyup','Space');
+ assert.ok(q.inspect().practiceShots>count);
+ assert.deepEqual([...storage],before);
+ const normal=setup(config);normal.click('hangar-scale-free-fly',main);
+ assert.ok(normal.inspect().scaleFlyShips?.parked);
+ assert.equal(normal.inspect().p.starLancer,undefined);
+ assert.ok(!normal.sprites.some(a=>a.src==='./star-lancer.webp'));
+});
+test('Ship Archive uses the runtime asset and records Star Lancer’s two-seat layout',()=>{
+ const archive=fs.readFileSync(require.resolve('../ship-catalogue.html'),'utf8');
+ const card=archive.match(/<article id="ship-star-lancer"[^]*?<\/article>/)?.[0]??'';
+ assert.match(card,/src="\.\/star-lancer\.webp"/);
+ assert.match(card,/Two-seat heavy fighter/);
+ assert.match(card,/top hatch and an entry underneath at the rear/);
+});

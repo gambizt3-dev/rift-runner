@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "5593e77a61435cbaa24ddcc598acc19456fea6f8400193206520c9950ed7bb96"
+      "sha256": "2b0ef7531a0b85c1547714d30ad52ea76d57095ae37ba08ca3048e24d3cdcb72"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "90e219c8822c722c2ac4d466149a2ae0d881832d723bc68692849d7a3b92fa5c"
+      "sha256": "fc9db1ff7c29313bb2d051d79db7d23e83fe081d00366f86dd871d513bcad484"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -1846,7 +1846,7 @@
     "/ship-catalogue.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "4dc50db469c4d6d946f324eb7712cbc3f37722fdea8439539b7d6ea6c30f707a"
+      "sha256": "6cc551dd2bb38999e054cacf7891425e07696414a0c6384fc40ae98e705aeaad"
     },
     "/ship-definitions.js": {
       "type": "text/javascript;charset=utf-8",
@@ -2267,6 +2267,11 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "f6f699312312870afc173e2bbda8a5e0e9d981458dc1b47c62d61c8794f599ed"
+    },
+    "/star-lancer.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "a550ff700b6e4ed622f6a0a098098bb4c347df11169e0ef324f6d623564ef796"
     }
   },
   "redirects": {

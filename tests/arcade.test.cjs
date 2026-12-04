@@ -712,6 +712,29 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(n.duelKills,0);assert.equal(n.vanduls.length,0);
 });
 
+test('Stargate and finale extend north continuously without moving or bypassing the target',()=>{
+ const q=setup({canvasBox:{width:390,height:720}});
+ q.menuAction('arcade');
+ const {arcadeRun:run,p,arena}=until(q,x=>x.arcadeRun.phase==='approach');
+ const oldTop=arena.top, gateY=oldTop+200;
+ Object.assign(p,{x:arena.left+135,y:oldTop+p.r+260,aim:-Math.PI/2,vx:0,vy:-156});
+ const gate={x:arena.right-165,y:gateY,prevX:arena.right-165,prevY:gateY,holdY:gateY,r:70,hp:210,maxHp:210,shield:18,
+  wideAt:0,nextLaunch:Infinity,supportAt:Infinity,reinforceAt:Infinity,launches:0};
+ Object.assign(run,{phase:'stargate',sector:'dockyard',stargate:gate});
+ const initialCamera=q.inspect().camera.y,initialY=p.y,initialScroll=run.scroll;
+ q.key('keydown','ShiftLeft');q.step(360);q.key('keyup','ShiftLeft');
+ assert.ok(p.y<oldTop-220&&p.y<initialY-500,'the fighter crosses the old edge into real space');
+ assert.ok(arena.top<oldTop-480&&q.inspect().camera.y<initialCamera-420,'the playfield and camera keep moving north');
+ assert.ok(p.vy<0&&run.scroll>initialScroll);
+ assert.equal(gate.y,gateY,'the gate stays at its real map location');
+ assert.equal(gate.hp,210);assert.equal(run.phase,'stargate','flying past the gate cannot win the encounter');
+ assert.equal(q.inspect().arcadeLateObjective(run).body,gate,'the HUD can point you back to the live gate');
+ assert.ok(gate.y>q.inspect().camera.y+q.inspect().camera.h,'the passed objective can be behind the viewport');
+ Object.assign(run,{phase:'victory-cruise',retreatAt:q.inspect().elapsed,until:4});
+ const departY=p.y;q.step(95);
+ assert.ok(p.y<departY-95,'victory cruise keeps flying north instead of hanging at the old boundary');
+ assert.equal(q.inspect().arcadeLateObjective(run),null);
+});
 test('flying north accelerates the scroll at the lead edge without hitting a wall',()=>{
  const q=setup();q.menuAction('arcade');
  const s=until(q,x=>x.arcadeRun.phase==='approach');

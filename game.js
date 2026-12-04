@@ -7341,7 +7341,7 @@ function clearArcadeSector(){
  asteroids=[];sceneryDebris=[];activeWrecks=[];archivedWrecks=[];
  wreckage=null;wreckLayer=null;wreckLayerContext=null;archivedFallbackLimited=false;
  shots=[];vandulLasers=[];rings=[];sparks=[];clashBursts=[];shake=0;
- arcadeRun.repairPod=null;
+ arcadeRun.repairPod=null;delete arcadeRun.lateNorthBase;
 }
 function setArcadeArrival(x,y){
  Object.assign(p,{x,y,prevX:x,prevY:y,vx:0,vy:0,arcadeDockScale:1});
@@ -7734,7 +7734,10 @@ function flyArcadeCruise(dt){
  }
  const blend=1-Math.exp(-3.4*dt),speed=68;
  p.vx*=1-blend;p.vy+=( -speed-p.vy)*blend;
- p.x+=p.vx*dt;p.y=Math.max(arena.top+p.r+arcadePilotNorthBuffer,p.y+p.vy*dt);wall(p);
+ p.x+=p.vx*dt;p.y+=p.vy*dt;
+ if(arcadeLateNorth(run))extendArcadeNorth(run);
+ else p.y=Math.max(arena.top+p.r+arcadePilotNorthBuffer,p.y);
+ wall(p);
  p.mainThrustActive=true;arcadeRun.scroll+=speed*dt;flyArcadeWingTransit(dt);
  const openingWeapons=arcadeOpeningWeapons();
  for(const rock of asteroids){
@@ -7748,6 +7751,17 @@ function flyArcadeCruise(dt){
 const arcadeScroll=59,arcadePilotNorthBuffer=254,arcadeHalfWidth=424,arcadeHullMultiplier=1.5;
 // Frame all objects together at the requested Close-view scale.
 const arcadeCameraZoom=1.23;
+const arcadeOpenNorthPhases=new Set(['cave-cache','finale-rally','hideout','stargate','victory-cruise']);
+function arcadeLateNorth(run){
+ return !!run&&run.sector==='dockyard'&&arcadeOpenNorthPhases.has(run.phase);
+}
+function extendArcadeNorth(run){
+ // The sector origin and objectives stay put. Extend only the north bound
+ // so flanking a target changes your actual position, not just the star scroll.
+ run.lateNorthBase??=arena.top;
+ const desired=p.y-Math.max(460,frameH/.82*.78+64);
+ if(desired<arena.top)arena.top=run.lateNorthBase-Math.ceil((run.lateNorthBase-desired)/480)*480;
+}
 function arcadeCannonPivot(index=arcadeTurretStation().mount){
  return resoluteGunPose(arcadeRun.rescue.craft,resoluteMounts[index],0).pivot;
 }
@@ -8449,6 +8463,21 @@ function paintArcadeVaruk(ship,t,wreck=false){
  g.strokeText(label,ship.x,ship.y+118);g.fillText(label,ship.x,ship.y+118);
  if(ship.shield>0){g.fillStyle='#2c2046';g.fillRect(ship.x-39,ship.y+124,78,4);g.fillStyle='#c58dff';g.fillRect(ship.x-39,ship.y+124,78*ship.shield/ship.shieldMax,4);}
  g.restore();
+}
+function arcadeLateObjective(run){
+ if(!arcadeLateNorth(run))return null;
+ if(run.phase==='cave-cache'){
+  const ships=run.caveDepot?.ships.filter(ship=>ship.hp&&!ship.boomAt)??[];
+  const nearest=ships.reduce((a,b)=>!a||Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a,null);
+  if(nearest)return {body:nearest,label:'VARUK DOCKYARD'};
+ }else if(run.phase==='hideout'&&run.varuk?.hp)return {body:run.varuk,label:'VARUK CORVETTE'};
+ else if(run.phase==='stargate'){
+  if(run.stargate?.hp)return {body:run.stargate,label:'STARGATE'};
+  const nearest=activeVanduls().filter(ship=>ship.hp&&ship.arcadeGateFighter)
+   .reduce((a,b)=>!a||Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a,null);
+  if(nearest)return {body:nearest,label:'VARUK FIGHTERS'};
+ }
+ return null;
 }
 function paintArcadeStoryProps(camera){
  const run=arcadeRun,age=elapsed-(run.wreckAt??-999);
@@ -13046,7 +13075,7 @@ function paintRedGrinConvoy(ship,camera){
  g.restore();
  if(ship.hp&&!withinCamera(ship,camera,0))paintRedGrinContact(ship,camera,'#82f4d8');
 }
-function paintRedGrinContact(ship,camera,color){
+function paintRedGrinContact(ship,camera,color,label){
  const cx=camera.x+camera.w*.5,cy=camera.y+camera.h*.5;
  const dx=ship.x-cx,dy=ship.y-cy;
  const k=Math.min((camera.w*.5-40)/Math.max(1,Math.abs(dx)),(camera.h*.5-27)/Math.max(1,Math.abs(dy)));
@@ -13054,8 +13083,14 @@ function paintRedGrinContact(ship,camera,color){
  const x=cx+dx*k,y=cy+dy*k,angle=Math.atan2(dy,dx);
  g.save();g.translate(x,y);
  g.fillStyle='#27121cf2';g.beginPath();g.arc(0,0,12,0,TAU);g.fill();
- g.rotate(angle);g.fillStyle=color??(ship.telegraph?'#ffd58c':'#ffab86');
- g.beginPath();g.moveTo(7,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();
+ g.save();g.rotate(angle);g.fillStyle=color??(ship.telegraph?'#ffd58c':'#ffab86');
+ g.beginPath();g.moveTo(7,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();g.restore();
+ if(label){
+  const tx=clamp(-dx*k*.28,camera.x+65-x,camera.x+camera.w-65-x);
+  const ty=y>cy?-20:26;
+  g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;
+  g.strokeStyle='#150d18';g.strokeText(label,tx,ty);g.fillStyle=color;g.fillText(label,tx,ty);
+ }
  g.restore();
 }
 function advanceBlackwakeFleet(dt,cover){
@@ -13402,7 +13437,7 @@ function paintRiftWrecks(camera){
 }
 
 function archiveWreck(wreck){
- if(!isWingmanTest()&&!wreckLayerContext&&typeof document.createElement==='function'){
+ if(!isWingmanTest()&&!arcadeLateNorth(arcadeRun)&&!wreckLayerContext&&typeof document.createElement==='function'){
   try{
    const layer=document.createElement('canvas');layer.width=W;layer.height=H-floorNorth();
    const context=layer.getContext('2d');
@@ -14759,7 +14794,9 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  // Reserve room ahead for new contacts while forward thrust speeds the field.
  let rockScroll=arcadeScroll*dt;
  if(arcadeRun){
-  const lead=arena.top+p.r+arcadePilotNorthBuffer,extra=arcadeTurretActive()?0:Math.max(0,lead-p.y);
+  const openNorth=arcadeLateNorth(arcadeRun);
+  if(openNorth)extendArcadeNorth(arcadeRun);
+  const lead=arena.top+p.r+arcadePilotNorthBuffer,extra=openNorth||arcadeTurretActive()?0:Math.max(0,lead-p.y);
   // Fold northbound travel into the scrolling world, keeping the fighter's
   // forward velocity and preserving authored sector handoffs.
   const speed=arcadeTurretActive()?0:arcadeNorthMotion();
@@ -15231,7 +15268,7 @@ function paintFlightSpace(camera,hazeOpacity,t){
   if(layered)paintFleetSky(camera,t);
   return;
  }
- const north=floorNorth(),south=H+carrierArrival.exterior+90,height=south-north;
+ const north=(arcadeRun?.lateNorthBase??arena.top)-edge,south=H+carrierArrival.exterior+90,height=south-north;
  const tint=g.createLinearGradient(0,north,0,south);
  if(arcadeRun?.sector==='resolute'){
   tint.addColorStop(0,'#08232c');tint.addColorStop(.53,'#091c2b');tint.addColorStop(1,'#07101c');
@@ -18850,6 +18887,8 @@ function draw(t){
  }
  for(const piece of sceneryDebris)if(drawn(piece))paintFieldDebris(piece);
  if(arcadeRun){paintArcadeRepair(camera);paintArcadeStoryProps(camera);}
+ const objective=arcadeLateObjective(arcadeRun);
+ if(objective&&!withinCamera(objective.body,camera,0))paintRedGrinContact(objective.body,camera,'#ffd1a8',objective.label);
  paintWreckage(camera);
  const rivals=activeVanduls(),blockers=rivals.length||vandulIngress?visionBlockers():null;
  for(const rival of rivals){

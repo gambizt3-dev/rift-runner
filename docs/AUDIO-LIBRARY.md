@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-128 / ARC-VO-47:** Bison One, Gate’s down, during the Stargate battle. Original: `arcade-audio/ARC-VO-47.mp3`; plays 0.032–2.940 seconds.
+
+- **AUD-127 / ARC-VO-46:** Bison One, Three in formation, during the Stargate battle. Original: `arcade-audio/ARC-VO-46.mp3`; plays 0.032–3.283 seconds.
+
 - **AUD-126 / ARC-VO-45:** Admiral Bishop, Pegasus wing, you’re clear to come in, during the Stargate battle. Original: `arcade-audio/ARC-VO-45.mp3`; plays 0.062–2.381 seconds.
 
 - **AUD-125 / ARC-VO-42:** Bison Two, Varuk corvette’s down, during the Stargate battle. Original: `arcade-audio/ARC-VO-42.mp3`; plays 0.000–4.306 seconds.

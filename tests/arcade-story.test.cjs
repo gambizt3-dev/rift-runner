@@ -115,8 +115,8 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.equal(c.stargate[0].recording?.id??null,"ARC-VO-42");
  assert.equal(c.gateSupport[1].recording?.id??null,"ARC-VO-45");
- assert.equal(c.gateArrival[0].recording?.id??null,null);
- assert.equal(c.gateCleanup[0].recording?.id??null,null);
+ assert.equal(c.gateArrival[0].recording?.id??null,'ARC-VO-46');
+ assert.equal(c.gateCleanup[0].recording?.id??null,'ARC-VO-47');
  assert.ok(Object.values(c).flat().filter(l=>l.speaker==='rook').every(l=>l.text.startsWith('Naomi: ')));
  assert.equal(S.art.stargate.id,'ARC-027');
  assert.equal(S.art.sharedDock.id,'ARC-030');

@@ -118,5 +118,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-123", "file": "arcade-audio/ARC-VO-60.mp3", "title": "ARC-VO-60 · Admiral Bishop: Stay with the Rift-3", "category": "voices", "collection": "arcade"},
  {"id": "AUD-124", "file": "arcade-audio/ARC-VO-61.mp3", "title": "ARC-VO-61 · Bison Two: Copy. I’m on his wing", "category": "voices", "collection": "arcade"},
  {"id": "AUD-125", "file": "arcade-audio/ARC-VO-42.mp3", "title": "ARC-VO-42 · Bison Two: Varuk corvette’s down", "category": "voices", "collection": "arcade"},
- {"id": "AUD-126", "file": "arcade-audio/ARC-VO-45.mp3", "title": "ARC-VO-45 · Admiral Bishop: Pegasus wing, you’re clear to come in", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-126", "file": "arcade-audio/ARC-VO-45.mp3", "title": "ARC-VO-45 · Admiral Bishop: Pegasus wing, you’re clear to come in", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-127", "file": "arcade-audio/ARC-VO-46.mp3", "title": "ARC-VO-46 · Bison One: Three in formation", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-128", "file": "arcade-audio/ARC-VO-47.mp3", "title": "ARC-VO-47 · Bison One: Gate’s down", "category": "voices", "collection": "arcade"}
 ]);

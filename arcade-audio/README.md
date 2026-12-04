@@ -63,3 +63,5 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-124** · [ARC-VO-61](ARC-VO-61.mp3) · Bison Two · Copy. I’m on his wing.
 - **AUD-125** · [ARC-VO-42](ARC-VO-42.mp3) · Bison Two · Varuk corvette’s down.
 - **AUD-126** · [ARC-VO-45](ARC-VO-45.mp3) · Admiral Bishop · Pegasus wing, you’re clear to come in.
+- **AUD-127** · [ARC-VO-46](ARC-VO-46.mp3) · Bison One · Three in formation.
+- **AUD-128** · [ARC-VO-47](ARC-VO-47.mp3) · Bison One · Gate’s down.

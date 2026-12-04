@@ -351,7 +351,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const rallyTakes=[[38, 3.3969], [39, 4.3634], [40, 1.5683]];
  const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
  const wingTakes=[[59, 2.6916], [60, 2.9267], [61, 2.352]];
- const gateTakes=[[42, 4.5201], [45, 2.5871]];
+ const gateTakes=[[42, 4.5201], [45, 2.5871], [46, 3.4752], [47, 3.0051]];
  const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes,...gateTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
@@ -1015,6 +1015,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   q.click('fire-button');q.step(42);
  }
  assert.equal(gate.hp,0,'player fire destroys the unshielded stargate');
+ until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name==='ARC-VO-47'));
+ assert.ok(!gate.hp&&q.inspect().vanduls.some(v=>v.arcadeGateFighter&&v.hp>0),'the cleanup call occurs only when fighters are left');
  const launched=gate.launches;
  for(let i=0;i<18;i++){
   const remaining=q.inspect().vanduls.find(ship=>ship.arcadeGateFighter&&ship.hp>0);

@@ -149,10 +149,10 @@
    line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.',undefined,undefined,recorded('ARC-VO-45','arcade-audio/ARC-VO-45.mp3',0.062,2.381))
   ],
   gateArrival:[
-   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Three in formation. Resolute is backing us up.')
+   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Three in formation. Resolute is backing us up.',undefined,undefined,recorded('ARC-VO-46','arcade-audio/ARC-VO-46.mp3',0.032,3.283))
   ],
   gateCleanup:[
-   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Gate’s down. Clear the remaining fighters.')
+   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Gate’s down. Clear the remaining Varuk fighters.',undefined,undefined,recorded('ARC-VO-47','arcade-audio/ARC-VO-47.mp3',0.032,2.94))
   ],
   home:[
    line('rook',.25,4.3,'Naomi: The Varuk are turning back. The patrol survivors are ready to come home.'),

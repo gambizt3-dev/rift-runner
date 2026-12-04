@@ -112,5 +112,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-117", "file": "arcade-audio/ARC-VO-38.mp3", "title": "ARC-VO-38 · Varuk Commander: Rally on my signal", "category": "voices", "collection": "arcade"},
  {"id": "AUD-118", "file": "arcade-audio/ARC-VO-39.mp3", "title": "ARC-VO-39 · Admiral Bishop: All wings, form on the Rift-3", "category": "voices", "collection": "arcade"},
  {"id": "AUD-119", "file": "arcade-audio/ARC-VO-40.mp3", "title": "ARC-VO-40 · Rift Rider: On my wing", "category": "voices", "collection": "arcade"},
- {"id": "AUD-120", "file": "arcade-audio/ARC-VO-63.mp3", "title": "ARC-VO-63 · Bison One: Varuk corvette, twelve o’clock", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-120", "file": "arcade-audio/ARC-VO-63.mp3", "title": "ARC-VO-63 · Bison One: Varuk corvette, twelve o’clock", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-121", "file": "arcade-audio/ARC-VO-41.mp3", "title": "ARC-VO-41 · Bison One: Varuk fighters coming through the gate", "category": "voices", "collection": "arcade"}
 ]);

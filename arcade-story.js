@@ -133,7 +133,7 @@
    line('resolute-one',.15,2.65,'Pegasus Fighter 1: Varuk corvette, twelve o’clock!',undefined,undefined,recorded('ARC-VO-63','arcade-audio/ARC-VO-63.mp3',0.089,1.992))
   ],
   corvetteSupport:[
-   line('resolute-one',.25,3.65,'Pegasus Fighter 1: More fighters coming through the gate. Watch your flank.')
+   line('resolute-one',.25,3.65,'Pegasus Fighter 1: Varuk fighters coming through the gate. Watch your flank.',undefined,undefined,recorded('ARC-VO-41','arcade-audio/ARC-VO-41.mp3',0,2.797))
   ],
   wingFight:[
    line('resolute-one',.2,2.75,'Pegasus Fighter 1: Bishop, more fighters out of the gate.'),

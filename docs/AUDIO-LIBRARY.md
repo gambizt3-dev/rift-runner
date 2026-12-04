@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-121 / ARC-VO-41:** Bison One, Varuk fighters coming through the gate, during the Varuk corvette encounter. Original: `arcade-audio/ARC-VO-41.mp3`; plays 0.000–2.797 seconds.
+
 - **AUD-120 / ARC-VO-63:** Bison One, Varuk corvette, twelve o’clock, during the Varuk corvette encounter. Original: `arcade-audio/ARC-VO-63.mp3`; plays 0.089–1.992 seconds.
 
 - **AUD-119 / ARC-VO-40:** Rift Rider, On my wing, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-40.mp3`; plays 0.095–1.336 seconds.

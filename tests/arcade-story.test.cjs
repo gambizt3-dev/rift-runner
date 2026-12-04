@@ -109,6 +109,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.cave,cue=>cue.recording?.id??null),["ARC-VO-32", "ARC-VO-33", "ARC-VO-34"]);
  assert.deepEqual(Array.from(c.cache,cue=>cue.recording?.id??null),['ARC-VO-35',null]);
  assert.equal(c.corvetteContact[0].recording?.id,'ARC-VO-63');
+ assert.equal(c.corvetteSupport[0].recording?.id,'ARC-VO-41');
  assert.match(c.corvetteContact[0].text,/Varuk corvette, twelve o’clock/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);

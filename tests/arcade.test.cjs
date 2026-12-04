@@ -349,7 +349,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const caveTakes=[[32, 4.5201], [33, 1.4899], [34, 1.5683]];
  const cacheTakes=[[35, 4.6769]];
  const rallyTakes=[[38, 3.3969], [39, 4.3634], [40, 1.5683]];
- const corvetteTakes=[[63, 2.1952]];
+ const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
  const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
@@ -930,6 +930,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(arriving.x>cam.x&&arriving.x<cam.x+cam.w&&arriving.y>cam.y&&arriving.y<cam.y+cam.h,'the player sees the fighter materialize in the gate');
  assert.ok(boss.hp>0,'the corvette receives support before it falls');
  q.step(9);assert.ok(arriving.vy>0,'reinforcement flies out toward the battlefield');
+ const report=until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name==='ARC-VO-41'));
+ assert.ok(report.arcadeRun.stargate.launches>0,'the aperture has launched a fighter before the report');
  const banter=until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&/Cover his tail/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(banter.arcadeRun.phase,'hideout');
  assert.ok(banter.arcadeRun.varuk.hp>0,'Bishop talks during the corvette battle');

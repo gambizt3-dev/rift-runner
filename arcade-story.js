@@ -104,7 +104,7 @@
   ],
   repairReady:[
    line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready.',undefined,undefined,recorded('ARC-VO-25','arcade-audio/ARC-VO-25.mp3',0.089,3.565)),
-   line('deck-chief',3.9,6.8,'Sato, Deck Chief: Launch lane clear. You and both Bisons are good to go.')
+   line('deck-chief',3.9,6.8,'Sato, Deck Chief: Launch lane clear. You and both Bisons are good to go.',undefined,undefined,recorded('ARC-VO-26','arcade-audio/ARC-VO-26.mp3',0.105,3.581))
   ],
   wrecks:[
    line('resolute-one',.4,2.85,'Pegasus Fighter 1: I’ve got your left.'),

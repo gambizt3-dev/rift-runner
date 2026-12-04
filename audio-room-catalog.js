@@ -98,5 +98,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-103", "file": "arcade-audio/ARC-VO-58.mp3", "title": "ARC-VO-58 · Mechanic: Parts are cheap", "category": "voices", "collection": "arcade"},
  {"id": "AUD-104", "file": "arcade-audio/ARC-VO-22.mp3", "title": "ARC-VO-22 · Bison One: Clear of the deck", "category": "voices", "collection": "arcade"},
  {"id": "AUD-105", "file": "arcade-audio/ARC-VO-23.mp3", "title": "ARC-VO-23 · Bison One: Varuk fighters on my tail", "category": "voices", "collection": "arcade"},
- {"id": "AUD-106", "file": "arcade-audio/ARC-VO-25.mp3", "title": "ARC-VO-25 · Mechanic: All three fighters are green", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-106", "file": "arcade-audio/ARC-VO-25.mp3", "title": "ARC-VO-25 · Mechanic: All three fighters are green", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-107", "file": "arcade-audio/ARC-VO-26.mp3", "title": "ARC-VO-26 · Sato, Deck Chief: Launch lane clear", "category": "voices", "collection": "arcade"}
 ]);

@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-107 / ARC-VO-26:** Sato, Deck Chief, Launch lane clear, at Resolute’s post-repair launch clearance. Original: `arcade-audio/ARC-VO-26.mp3`; plays 0.105–3.581 seconds.
+
 - **AUD-106 / ARC-VO-25:** Mechanic, All three fighters are green, at Resolute’s post-repair launch clearance. Original: `arcade-audio/ARC-VO-25.mp3`; plays 0.089–3.565 seconds.
 
 - **AUD-105 / ARC-VO-23:** Bison One, Varuk fighters on my tail, during Wave 8. Original: `arcade-audio/ARC-VO-23.mp3`; plays 0.049–3.274 seconds.

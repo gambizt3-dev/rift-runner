@@ -43,3 +43,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-104** · [ARC-VO-22](ARC-VO-22.mp3) · Bison One · Clear of the deck.
 - **AUD-105** · [ARC-VO-23](ARC-VO-23.mp3) · Bison One · Varuk fighters on my tail.
 - **AUD-106** · [ARC-VO-25](ARC-VO-25.mp3) · Mechanic · All three fighters are green.
+- **AUD-107** · [ARC-VO-26](ARC-VO-26.mp3) · Sato, Deck Chief · Launch lane clear.

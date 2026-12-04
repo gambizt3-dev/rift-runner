@@ -6890,7 +6890,7 @@ function updateArcadeWaveBanner(){
  const run=arcadeRun,visible=run&&run.phase!=='warmup'&&state==='play'&&!document.hidden&&!playerIngress;
  if(!visible){arcadeWaveBanner.hidden=true;return;}
  const gaps=run.phase==='gaps',number=run.phase==='combat'?duelWave:run.nextWave;
- const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'New Sol holds':run.phase==='finale-rally'?'Fleet rendezvous':run.phase==='hideout'?'The Varuk Hideout':run.phase==='cave-cache'?'Unmanned fleet':run.phase==='stargate'?'Varuk Stargate':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Cave '+(run.gapIndex+1)+'/'+run.gapPlan.length+' · '+run.gapPlan[run.gapIndex].name:arcadeWaveLabel(number);
+ const label=run.phase==='warmup'?'Scouting run':run.phase==='rescue-rest'?'Resolute distress call':run.phase==='rescue-transit'?'Resolute sector':run.phase==='rescue-reveal'?'Resolute in sight':run.phase==='belt-transit'?'Asteroid Belt':run.phase==='cache-transit'?'Approaching the Varuk dockyard':run.phase==='belt-rest'?'Asteroid Belt · Regroup':run.phase==='fifth-rest'||run.phase==='dock-ready'?'Resolute standing by':run.phase==='dock-in'?'Docking at Resolute':run.phase==='launch-out'?'Launching from Resolute':run.phase==='victory-cruise'?'New Sol holds':run.phase==='finale-rally'?'Fleet rendezvous':run.phase==='hideout'?'The Varuk Hideout':run.phase==='cave-cache'?'Unmanned fleet':run.phase==='stargate'?'Varuk Stargate':run.phase==='rest'?'Autopilot · Stage '+run.restStage+' next':gaps?'Cave '+(run.gapIndex+1)+'/'+run.gapPlan.length+' · '+run.gapPlan[run.gapIndex].name:arcadeWaveLabel(number);
  if(run.bannerLabel!==label){run.bannerLabel=label;run.bannerUntil=elapsed+2.35;arcadeWaveBanner.textContent=label;}
  // Radio and chapter banners share attention, not screen space. Don't replay stale titles.
  if(wingRadio?.hidden===false){arcadeWaveBanner.hidden=true;return;}
@@ -6927,7 +6927,8 @@ function updateDuelCountdown(){
     (arcadeRun.phase==='rescue-rest'||arcadeRun.phase==='rescue-transit'||arcadeRun.phase==='rescue-reveal')?(arcadeLocksFlight()?'AUTOPILOT':'MANUAL FLIGHT')+' · RESPONDING TO RESOLUTE':
     arcadeRun.phase==='belt-transit'?'AUTOPILOT · ENTERING ASTEROID BELT':
     arcadeRun.phase==='stage-transit'?'AUTOPILOT · LEAVING SCOUT SECTOR':
-    arcadeRun.phase==='edge-arrival'?'AUTOPILOT · '+({rescue:'ARRIVING AT RESOLUTE',belt:'ENTERING ASTEROID BELT',stage:'ENTERING SWARM SECTOR'}[arcadeRun.edgeFlight.next]):
+    arcadeRun.phase==='cache-transit'?'AUTOPILOT · LEAVING THE CAVES':
+    arcadeRun.phase==='edge-arrival'?'AUTOPILOT · '+({rescue:'ARRIVING AT RESOLUTE',belt:'ENTERING ASTEROID BELT',stage:'ENTERING SWARM SECTOR',cache:'ENTERING THE VARUK DOCKYARD'}[arcadeRun.edgeFlight.next]):
     arcadeRun.phase==='fifth-rest'?'MANUAL FLIGHT · RESOLUTE STANDING BY':
     arcadeRun.phase==='dock-ready'?'WAVE 5 · DOCK TO TAKE THE TURRET':
     arcadeRun.phase==='dock-in'?'AUTOPILOT · DOCKING AT RESOLUTE':
@@ -7306,7 +7307,7 @@ function arcadeLocksFlight(){return arcadeCruising()&&!arcadeManualCountdown();}
 // The opening radio stays on autopilot, but Rider can ready or fire the fitted guns.
 function arcadeOpeningWeapons(){return arcadeRun?.phase==='warmup'&&!playerIngress;}
 function arcadeLocksWeapons(){return arcadeLocksFlight()&&!arcadeOpeningWeapons();}
-function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-transit','rescue-reveal','belt-transit','stage-transit','edge-arrival','finale-rally','fifth-rest','dock-ready','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
+function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-transit','rescue-reveal','belt-transit','stage-transit','cache-transit','edge-arrival','finale-rally','fifth-rest','dock-ready','dock-in','launch-out','victory-cruise'].includes(arcadeRun.phase);}
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('mayday'))||arcadeRun.until);syncArrivalControls();
@@ -7345,6 +7346,8 @@ function finishArcadeEdgeEntry(){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
  }else if(next==='belt'){
   startArcadeRest(3);beginArcadeWreckPass();
+ }else if(next==='cache'){
+  beginArcadeCache(run);
  }else{
   Object.assign(run,{phase:'approach',until:arcadeWaves[run.nextWave-1].lead});
   addArcadeSideCover();
@@ -7758,8 +7761,13 @@ function arcadeCamera(anchor){
  const siege=arcadeRun.stargate;
  if(siege){
   const enter=arcadeRun.phase==='stargate',leave=arcadeRun.phase==='victory-cruise';
+  const preview=arcadeRun.phase==='hideout';
   const age=enter?elapsed-(siege.wideAt??elapsed):leave?elapsed-arcadeRun.retreatAt:0;
   const pull=enter?(motion?.matches?1:smoothBerth(age/.95)):leave&&!motion?.matches?1-smoothBerth(age/1.05):0;
+  if(preview||enter){
+   const eased=preview&&!motion?.matches?smoothBerth((elapsed-siege.wideAt)/1.25):(siege.briefZoom??1);
+   zoom+=(1.06-zoom)*eased;
+  }
   zoom+=(.82-zoom)*pull;
   const shift=Math.min(103,frameW/zoom*.24);
   anchor={x:anchor.x+clamp(siege.x-anchor.x,-shift,shift)*pull,y:anchor.y};
@@ -8000,7 +8008,7 @@ function advanceArcadeGap(run){
  if(!row.defeated)return;
  run.gapIndex++;
  if(run.gapIndex===run.gapPlan.length){
-  beginArcadeCache(run);
+  beginArcadeEdgeExit('cache');
  }else{
   beginArcadeWaveBreak(run);run.phase='belt-rest';
   clearInput();shots=[];vandulLasers=[];
@@ -8147,6 +8155,10 @@ function launchArcadeFinale(run){
 
  for(const mate of formationEscorts)if(mate.arcadeWing)mate.fit=arcadeBisonFit();
  Object.assign(run,{phase:'hideout',named:true,finaleAt:elapsed,wingSupport:4,nextSupport:elapsed+5});
+ const gateX=clamp(x+104,arena.left+135,arena.right-135);
+ const gateY=Math.min(view.y-122,p.y-390);
+ run.stargate={x:gateX,y:gateY,prevX:gateX,prevY:gateY,holdY:Math.max(arena.top+120,p.y-285),
+  r:70,hp:210,maxHp:210,shield:18,arcadeStargate:true,preview:true,wideAt:elapsed,launches:0,nextLaunch:elapsed+4.6};
  p.vx=0;p.vy=-40;endWingRadio();clearInput();syncArrivalControls();liveFocus();
 }
 function arcadeVarukHitTime(ship,x,y,vx,vy){
@@ -8210,16 +8222,17 @@ function fireArcadeVaruk(ship,obstacles,end){
  sound('vandul-shot');
 }
 function beginArcadeStargate(run){
- const view=arcadeCamera(p),x=(arena.left+arena.right)/2;
- const y=Math.min(view.y-128,p.y-385);
- run.stargate={x,y,prevX:x,prevY:y,holdY:Math.max(arena.top+112,p.y-220),r:70,hp:210,maxHp:210,shield:18,arcadeStargate:true,wideAt:elapsed,supportAt:elapsed+9.75,reinforceAt:Infinity,launches:0,nextLaunch:elapsed+4.35};
+ const gate=run.stargate;
+ gate.briefZoom=motion?.matches?1:smoothBerth((elapsed-gate.wideAt)/1.25);
+ Object.assign(gate,{preview:false,holdY:Math.max(gate.y,arena.top+112,p.y-220),wideAt:elapsed,
+  supportAt:elapsed+9.75,reinforceAt:Infinity,nextLaunch:elapsed+4.35});
  run.phase='stargate';clearInput();shots=[];vandulLasers=[];endWingRadio();syncArenaMusic();
  const opening=armArcadeRadio(arcadeLines('stargate'),.55)??0;
  run.stargate.supportAt=Math.max(run.stargate.supportAt,elapsed+opening+.5);
  syncArrivalControls();
 }
 function queueArcadeStargate(t,gate,events){
- if(!gate?.hp||t.end<0)return;
+ if(!gate?.hp||gate.preview||t.end<0)return;
  const x=t.b.x-gate.prevX,y=t.b.y-gate.prevY,vx=t.dx-(gate.x-gate.prevX),vy=t.dy-(gate.y-gate.prevY);
  let first=null;
  if(gate.shield>0){
@@ -8235,7 +8248,7 @@ function queueArcadeStargate(t,gate,events){
  if(first!==null&&first<=t.end)events.push({time:first,t,body:gate});
 }
 function hitArcadeStargate(gate,bolt){
- if(!gate.hp)return;
+ if(!gate.hp||gate.preview)return;
  if(gate.shield>0){
   gate.shield=Math.max(1,gate.shield-bolt.damage);
   playShieldStop({x:bolt.x,y:bolt.y});burstRing(bolt.x,bolt.y,16,'#cfabff');
@@ -8265,17 +8278,33 @@ const arcadeGateMaxFighters=5;
 function arcadeGateActiveFighters(){return vanduls.filter(ship=>ship.arcadeGateFighter&&ship.hp>0).length;}
 function launchArcadeGateFighter(gate,gap){
  const i=gate.launches,side=i%2===0?-1:1,x=gate.x+side*14,y=gate.y-48;
+ const launchAim=gate.preview?Math.PI/2:-Math.PI/2;
  if(Math.hypot(x-p.x,y-p.y)<115)return false;
  const before=vanduls.length;
- admitVandul(x,y,side*31,0,null,-Math.PI/2,true);
+ admitVandul(x,y,side*31,0,null,launchAim,true);
  if(vanduls.length===before)return false;
  const fighter=vanduls.at(-1);
  fitArcadeEnemy(fighter,side);
- Object.assign(fighter,{arcadeGateFighter:true,gateLaunch:{until:elapsed+1.15,side},orbitPhase:(i%7)*.9,nextLaser:duelClock+2.1});
+ Object.assign(fighter,{arcadeGateFighter:true,arcadeCorvetteReinforcement:gate.preview,
+  gateLaunch:{until:elapsed+1.15,side,aim:launchAim},orbitPhase:(i%7)*.9,nextLaser:duelClock+2.1});
+ if(gate.preview)fighter.hp=fighter.maxHp=Math.min(fighter.maxHp,5);
  gate.launches++;gate.apertureFlash=elapsed;
  gate.nextLaunch=elapsed+gap;
  playEventFx('hyper',.27);
  return true;
+}
+function advanceArcadeCorvetteSupport(run,dt){
+ const gate=run.stargate,view=arcadeCamera(p);
+ gate.prevY=gate.y;gate.y=Math.min(gate.holdY,gate.y+122*dt);
+ const mouth={x:gate.x,y:gate.y-48};
+ // The aperture and first movement must be visible from the cockpit.
+ const visible=mouth.x>view.x+42&&mouth.x<view.x+view.w-42&&mouth.y>view.y+32&&mouth.y<view.y+view.h-65;
+ if(!visible||run.varuk.arcadeEntry||gate.y<gate.holdY||elapsed<gate.nextLaunch)return;
+ if(gate.launches>=6||arcadeGateActiveFighters()>=3)return;
+ if(!launchArcadeGateFighter(gate,gate.launches%2===0?1.55:4.1))return;
+ if(!gate.supportReported&&!arcadeRadioBusy()){
+  gate.supportReported=true;armArcadeRadio(arcadeLines('corvetteSupport'),.35);
+ }
 }
 function advanceArcadeStargate(run,dt){
  const gate=run.stargate,view=arcadeCamera(p);
@@ -8346,6 +8375,7 @@ function paintArcadeStargate(gate,camera){
   g.beginPath();g.arc(0,0,90,0,TAU);g.strokeStyle='#ccabf7';g.lineWidth=2;g.globalAlpha=.72;g.stroke();
   g.fillStyle='#a568eb';g.globalAlpha=.12;g.fill();g.globalAlpha=1;
  }
+ if(gate.preview){g.restore();return;}
  g.fillStyle='#281835';g.fillRect(-45,94,90,5);
  g.fillStyle=gate.shield?'#a97cff':'#e6bcff';g.fillRect(-45,94,gate.shield?90*gate.shield/18:90*gate.hp/gate.maxHp,5);
  g.restore();
@@ -8394,9 +8424,9 @@ function paintArcadeVaruk(ship,t,wreck=false){
 function paintArcadeStoryProps(camera){
  const run=arcadeRun,age=elapsed-(run.wreckAt??-999);
  if(run.caveDepot)paintArcadeCache(run.caveDepot,camera);
- if(run.phase==='stargate'){
+ if(run.phase==='stargate'||run.phase==='hideout'&&run.stargate){
   const gate=run.stargate;
-  if(gate.supportOn!==undefined){
+  if(run.phase==='stargate'&&gate.supportOn!==undefined){
    const age=elapsed-gate.supportOn,mix=smoothBerth(age/3.5);
    const x=gate.x,y=camera.y+camera.h+(1-mix)*205-mix*54;
    paintResolute({x,y,heading:0,hp:65,resoluteCombat:true},elapsed,camera);
@@ -8611,6 +8641,12 @@ function advanceArcade(dt){
    if(run.phase==='dock-in'){startArcadeDefence();updateDuelCountdown();return;}
    if(run.phase==='launch-out'){p.arcadeDockScale=1;activateArcadeResoluteWing(run);beginArcadeEdgeExit('belt');updateDuelCountdown();return;}
    if(run.phase==='belt-transit'){enterArcadeBelt();updateDuelCountdown();return;}
+   if(run.phase==='cache-transit'){
+    clearArcadeSector();
+    delete run.edgeFlight;run.sector='dockyard';
+    setArcadeArrival((arena.left+arena.right)/2,arena.bottom-138);
+    beginArcadeEdgeEntry('cache');updateDuelCountdown();return;
+   }
    if(run.phase==='rescue-rest'){beginArcadeEdgeExit('rescue');updateDuelCountdown();return;}
    if(run.phase==='stage-transit'){
     const {x,returnY}=run.edgeFlight;delete run.edgeFlight;
@@ -8642,7 +8678,7 @@ function advanceArcade(dt){
  if(run.phase==='cave-cache'){advanceArcadeCache(run,dt);updateDuelCountdown();return;}
  if(run.phase==='stargate'){advanceArcadeStargate(run,dt);updateDuelCountdown();return;}
  if(run.phase==='hideout'){
-  if(!run.varuk?.hp)beginArcadeStargate(run);
+  if(!run.varuk?.hp)beginArcadeStargate(run);else advanceArcadeCorvetteSupport(run,dt);
   updateDuelCountdown();return;
  }
  if((run.phase==='combat'||run.phase==='turret-rest')&&run.rescue&&!run.rescue.craft.hp){finishArcade(false,'Resolute lost');return;}
@@ -12221,7 +12257,7 @@ function steerArcadeFlyby(ship,dt,obstacles){
  if(ship.gateLaunch){
   if(elapsed<ship.gateLaunch.until){
    const {side}=ship.gateLaunch,remaining=ship.gateLaunch.until-elapsed;
-   const direction=-Math.PI/2+side*(remaining>.65?0:.85);
+   const direction=(ship.gateLaunch.aim??-Math.PI/2)+side*(remaining>.65?0:.85);
    queueHeading(ship,direction);
    ship.vx=Math.cos(direction)*108;ship.vy=Math.sin(direction)*108;
    return;

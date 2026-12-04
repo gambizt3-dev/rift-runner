@@ -78,8 +78,11 @@
    line('bishop',6.95,11,'Bishop: All wings, form on Rift Rider. That’s your official callsign now, kid.'),
    line('contractor',11.2,13.8,'Rift Rider: Copy that. On my wing.','grin')
   ],
+  corvetteSupport:[
+   line('contractor',.25,3.65,'Rift Rider: Fighters coming through the gate. The corvette is still in our way.','focused')
+  ],
   stargate:[
-   line('contractor',.25,3.85,'Rift Rider: A stargate. Look at that gap. They haven’t finished it.','surprised'),
+   line('contractor',.25,3.85,'Rift Rider: Corvette’s down. That gate’s not even finished, and it’s still launching.','surprised'),
    line('rook',4.05,8.5,'Rook: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
   ],
   gateSupport:[

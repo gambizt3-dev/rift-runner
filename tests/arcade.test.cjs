@@ -545,7 +545,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   }
  }
  assert.equal(q.inspect().state,'play');
- const depot=until(q,x=>x.arcadeRun.phase==='cave-cache').arcadeRun.caveDepot;
+ assertStageFlight(q,'cache');
+ const hangar=until(q,x=>x.arcadeRun.phase==='cave-cache');
+ assert.ok(hangar.p.y>=hangar.arena.bottom-140,'the dockyard handoff starts near its south edge');
+ const depot=hangar.arcadeRun.caveDepot;
  assert.equal(depot.ships.length,40);
  assert.equal(new Set(depot.ships.map(s=>s.group)).size,8);
  assert.ok(depot.ships.every(s=>s.y+s.r<q.inspect().camera.y),'dormant fleet arrives ahead, not in the cockpit');
@@ -599,6 +602,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(finale.p.y-boss.y>=419);
  until(q,()=>!boss.arcadeEntry);
  const canFire=until(q,x=>x.vandulLasers.some(b=>b.owner===boss),1400);
+ const previewGate=finale.arcadeRun.stargate;
+ assert.equal(previewGate.preview,true,'the gate is physically present behind the corvette');
+ const staging=until(q,x=>x.vanduls.some(v=>v.arcadeCorvetteReinforcement));
+ const arriving=staging.vanduls.find(v=>v.arcadeCorvetteReinforcement),cam=staging.camera;
+ assert.ok(Math.abs(arriving.x-previewGate.x)<=15&&Math.abs(arriving.y-(previewGate.y-48))<2,'reinforcements originate at the aperture');
+ assert.ok(arriving.x>cam.x&&arriving.x<cam.x+cam.w&&arriving.y>cam.y&&arriving.y<cam.y+cam.h,'the player sees the fighter materialize in the gate');
+ assert.ok(boss.hp>0,'the corvette receives support before it falls');
+ q.step(9);assert.ok(arriving.vy>0,'reinforcement flies out toward the battlefield');
+ const protectedGate=[];staging.queueArcadeStargate({b:{x:previewGate.x,y:previewGate.y+120},dx:0,dy:-90,end:1},previewGate,protectedGate);
+ assert.equal(protectedGate.length,0,'corners cannot be cut by damaging the gate early');
+
  assert.ok(canFire.vandulLasers.filter(b=>b.owner===boss).every(b=>b.damage===2),'the corvette can deal hostile damage');
  assert.ok(Number.isFinite(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},0,100,0,-100)));
  assert.equal(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},95,100,0,-200),null,'shot outside the long hull misses');
@@ -614,7 +628,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  for(let j=0;j<120&&boss.hp>0;j++)fireAtBoss();
  assert.equal(boss.shield,0);assert.equal(boss.hp,0);
  const gate=until(q,x=>x.arcadeRun.phase==='stargate').arcadeRun.stargate;
- assert.equal(gate.shield,18);assert.equal(gate.hp,210);
+ assert.equal(gate,previewGate,'the same gate remains on screen when the corvette falls');
+ assert.equal(gate.preview,false);assert.equal(gate.shield,18);assert.equal(gate.hp,210);
  until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));
  assert.ok(gate.shield>0,'Resolute has not fired during its call yet');
  until(q,()=>gate.shield===0);

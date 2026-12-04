@@ -93,7 +93,7 @@
   turretFight:[
    line('mechanic',0.160,4.765,'Mechanic: She was built to explore New Sol. Never meant for combat.',undefined,undefined,recorded('ARC-VO-56','arcade-audio/ARC-VO-56.mp3',0,4.445)),
    line('rook',5.035,6.315,'Naomi: Can you keep her flying?'),
-   line('mechanic',6.585,11.185,'Mechanic: Parts are cheap. Mercs and freedom fighters keep spares everywhere.')
+   line('mechanic',6.585,11.263,'Mechanic: Affirmative. Parts are cheap. Mercs and freedom fighters keep spares everywhere.',undefined,undefined,recorded('ARC-VO-58','arcade-audio/ARC-VO-58.mp3',0.082,4.6))
   ],
   bisonCover:[
    line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you.')

@@ -91,7 +91,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  for(const key of ['rescueFight','turretFight','wingFight']){
   assert.ok(c[key].every((line,i)=>!i||line.start>c[key][i-1].end));
   if(key==='wingFight')userVoiceFree(c[key]);
-  if(key==='turretFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-56", null, null]);
+  if(key==='turretFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-56", null, "ARC-VO-58"]);
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);

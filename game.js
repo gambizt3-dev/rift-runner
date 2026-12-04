@@ -1965,7 +1965,8 @@ const arcadeScorePoints=Object.freeze({pegasus:[.56,70.20],flight:[1.92,129.96],
 function arcadeMusicCue(){
  if(!arcadeRun)return null;
  const {phase,sector,nextWave}=arcadeRun;
- if(['ingress','warmup'].includes(phase)||(phase==='approach'||phase==='combat')&&nextWave===1)return 'pegasus';
+ // Start the opening fade as Wave 1 begins, while the flight cue is ready to take over.
+ if(['ingress','warmup'].includes(phase)||phase==='approach'&&nextWave===1)return 'pegasus';
  if(['hideout','stargate','victory-cruise'].includes(phase))return 'boss-finale';
  return ['belt','dockyard'].includes(sector)?'belt':'flight';
 }

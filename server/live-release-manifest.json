@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "d05c2c1487d7034e28f3d2326bc49842abdfde1d6b8bde945e037a6f1e860991"
+      "sha256": "c58f1e2bd4591409e386f3ffa779f44bee36a1f86828140dfe3cd3b709b9517c"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "d8bba53ba515f716d293931e4b8dd01d3e6f873966e544fa49765c3dfa4f788a"
+      "sha256": "eb6a67c597f6f046bb4575cf1e7ff814d9a26858d220f35ec6c97829e48b7cd7"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "6d44f4eda431b44f47d06d70df89b997493161673d578557f63219a1b0e949e2"
+      "sha256": "c1009641ea0e94addf7a260dd5e32b553c510a8c76ac3633a581da9296a573c8"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "824f6fdbc64102708d61e7b5a494ae992996a30a52fb1354358431166488b882"
+      "sha256": "1bbf7a103e839b31dffb2128fbe7f7b84fb3632467920063548f586ebdf78f51"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2166,7 +2166,7 @@
     "/free-people-character-archive.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "233f9a0929e2dc8d75be1ad057808b7656149f3c9f260d77266c2693bda983eb"
+      "sha256": "75720fa02abfbf8f9ec3e2756aeb9b963d8a7abfb7ca9783f20034d432317263"
     },
     "/free-people-pilot-a.webp": {
       "type": "image/webp",
@@ -2252,6 +2252,11 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "aa165b829c49be12d52a531c1bec508b7437dbbf537e8c9033d93c9ace79696f"
+    },
+    "/arcade-art/rift-rider-centered-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1f07d8fcf4ceb581601debe666217ee804fd91e999fc023fe93b00f777dc228a"
     },
     "/arcade-art/rift-rider-open-comms.webp": {
       "type": "image/webp",

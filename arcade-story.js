@@ -4,7 +4,7 @@
  const moods=['relaxed','smile','laugh','grin','surprised','confused','focused','serious'];
  const archivedFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+1).padStart(3,'0'),file:dir+'pilot-'+mood+'.webp',name:'Contractor original · '+mood}]));
  const previousCockpitFaces=Object.fromEntries(moods.map((mood,i)=>[mood,{id:'ARC-'+String(i+18).padStart(3,'0'),file:dir+'pilot-cockpit-'+mood+'.webp',name:'Rift-3 cockpit · '+mood}]));
- const intercomPortrait=Object.freeze({id:'NPC26',file:'arcade-art/rift-rider-open-comms.webp',name:'Rift Rider · helmet-off intercom'});
+ const intercomPortrait=Object.freeze({id:'NPC26',file:'arcade-art/rift-rider-centered-comms.webp',name:'Rift Rider · current helmet-off intercom'});
  const helmetOff=Object.freeze({id:'ARC-034',file:dir+'rift-rider-helmet-off.webp',name:'NPC26 · original tight helmet-off crop'});
  const previousIntercom=Object.freeze({id:'ARC-035',file:'free-people-rift-rider-hud.webp',name:'NPC26 · previous angled HUD portrait'});
  const pegasusOne=Object.freeze({id:'ARC-032',file:dir+'pegasus-steel-one.webp',name:'Pegasus Fighter 1 · comms'});
@@ -13,6 +13,7 @@
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
   pegasusOne,pegasusTwo,helmetOff,previousIntercom,helmetFront,
+  previousOpenComms:{id:'ARC-045',file:dir+'rift-rider-open-comms.webp',name:'NPC26 · previous short-haired comms portrait'},
   mechanic:{id:'ARC-041',file:dir+'resolute-mechanic-comms.webp',name:'Rift Rider’s mechanic · Resolute bay comms'},
   darkside:{id:'ARC-042',file:'pirate-hideout-backdrop.webp',name:'Red asteroid backdrop · Darkside cave and Stargate'},
   resoluteShelf:{id:'ARC-043',file:'fleet-backdrop-ice-shelf.webp',name:'Ice shelf · Resolute defence background'},

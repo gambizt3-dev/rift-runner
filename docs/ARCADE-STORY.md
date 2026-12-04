@@ -13,3 +13,5 @@ Two damaged Pegasus Bison-2s dock during the turret defence and repair on the sa
 The asteroid belt now descends through five marked passages, with denser ribs around the clear lanes and side shading over the existing starfield. After chamber three, Bishop orders withdrawal because Pegasus cannot fit. Rider continues to the cavern and clears four racks of five dormant ships before engaging the Varuk Corvette. Existing asteroid and small-ship art is reused.
 
 Resolute One and Two call in while flying beside Rider. Bishop calls for a retreat and reinforcements; Rider continues. The hangar reveals the Varuk's invasion staging. After the corvette fight, Resolute drops the stargate's shield and Rider destroys it. ARC-027 is the stargate preview and runtime sprite.
+
+NPC26’s current helmet-off Arcade comms portrait uses swept-back silver lengths with grown-out brown and grey roots. The low tie is centered behind the neck. The previous short-haired comms portrait is preserved as ARC-045 in Arcade Storage. Bishop, campaign portraits, and dialogue are unchanged.

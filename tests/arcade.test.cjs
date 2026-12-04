@@ -148,7 +148,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'title waits while autopilot begins');
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
  assert.match(q.el['wing-radio-caption'].textContent,/What’s the job/);
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms/);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'the title does not cover Rift Rider');
  until(q,()=>!q.el['wing-radio'].hidden&&/patrol’s last beacon/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(q.el['wing-radio'].dataset.speaker,'bishop');
@@ -673,7 +673,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('official callsign'));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms\.webp/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
  assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
@@ -774,7 +774,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
  assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
  until(q,()=>!q.el['wing-radio'].hidden&&/On my way/.test(q.el['wing-radio-caption'].textContent));
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms/);
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms/);
  const cruiseFrom=arcadeRun.scroll;
  until(q,x=>x.state==='complete');
  assert.ok(arcadeRun.scroll>cruiseFrom,'results follow a real fly-out');

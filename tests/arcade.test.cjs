@@ -31,13 +31,15 @@ function shoot(q,target){
  const s=q.inspect();
  for(const [i,v] of s.vanduls.entries())if(v!==target)
   Object.assign(v,{x:632,y:562+i*79,vx:0,vy:0,nextLaser:1e4,nextDriveBy:1e4});
- const testLane=s.arcadeRun.phase==='gaps'?
+ const testLane=['gaps','stargate'].includes(s.arcadeRun.phase)?
   [900,1080,680,1200,550].flatMap(y=>[480,320,620,185,760].map(x=>({x,y}))).find(({x,y})=>
-   [...s.asteroids,...s.activeWrecks.flatMap(w=>w.bodies)].every(a=>Math.hypot(a.x-x,a.y-Math.max(y-110,Math.min(y+38,a.y)))>(a.r??28)+42)):
+   [...s.asteroids,...s.activeWrecks.flatMap(w=>w.bodies),...s.formationEscorts].every(a=>Math.hypot(a.x-x,a.y-Math.max(y-115,Math.min(y+42,a.y)))>(a.r??28)+49)):
   {x:480,y:900};
  assert.ok(testLane,'fixture has a clear firing lane');
  const {x,y}=testLane;
  Object.assign(target,{x,y:y-80,vx:0,vy:0,hp:1,nextLaser:1e4,nextDriveBy:1e4});
+ // This fixture relocates a live target out of its authored spawn animation.
+ delete target.gateLaunch;
  Object.assign(s.p,{x,y,aim:-Math.PI/2,vx:0,vy:0});
  const before=s.practiceShots;
  q.click('fire-button');
@@ -131,7 +133,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().vanduls.length,0);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'title waits while autopilot begins');
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-caption'].textContent,/I fly without colours, Admiral/);
+ assert.match(q.el['wing-radio-caption'].textContent,/What’s the job/);
  assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms/);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'the title does not cover Rift Rider');
  until(q,()=>!q.el['wing-radio'].hidden&&/patrol’s last beacon/.test(q.el['wing-radio-caption'].textContent));
@@ -142,7 +144,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  q.click('gun-blaster',{detail:1,pointerType:'touch'});
  assert.equal(q.inspect().burstModes.blaster,true,'double-tap readies burst during Bishop’s radio');
  assert.equal(q.inspect().practiceShots,beforeTap,'arming does not fire');
- until(q,()=>!q.el['wing-radio'].hidden&&/Heading north/.test(q.el['wing-radio-caption'].textContent));
+ until(q,()=>!q.el['wing-radio'].hidden&&/Let’s get it over and done with/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(q.el['wing-radio'].dataset.speaker,'contractor');
  assert.equal(q.el['arcade-opening-logo'].hidden,true);
  until(q,()=>!q.el['arcade-opening-logo'].hidden);
@@ -633,8 +635,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));
  assert.ok(gate.shield>0,'Resolute has not fired during its call yet');
  until(q,()=>gate.shield===0);
- until(q,()=>!q.el['wing-radio'].hidden&&/Shield’s down\. Now’s/.test(q.el['wing-radio-caption'].textContent));
- assert.equal(gate.shield,0,'Rider reports shield down only after the actual impact');
+ until(q,()=>!q.el['wing-radio'].hidden&&/Shield’s down\. Take your shot/.test(q.el['wing-radio-caption'].textContent));
+ assert.equal(q.el['wing-radio'].dataset.speaker,'rook');
+ assert.equal(gate.shield,0,'Rook reports shield down only after the actual impact');
  assert.ok(gate.supportOn>0&&gate.hp===210,'Resolute strips the shield without destroying the gate for Rider');
  assert.ok(gate.launches>=2,'fighters launch from the aperture during the attack');
  assert.equal(q.inspect().camera.zoom,.82,'siege pulls back only after the gate reveal');
@@ -672,7 +675,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(arcadeRun.phase,'victory-cruise');
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
  assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
- until(q,()=>!q.el['wing-radio'].hidden&&/Bringing them home/.test(q.el['wing-radio-caption'].textContent));
+ until(q,()=>!q.el['wing-radio'].hidden&&/On my way/.test(q.el['wing-radio-caption'].textContent));
  assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-open-comms/);
  const cruiseFrom=arcadeRun.scroll;
  until(q,x=>x.state==='complete');

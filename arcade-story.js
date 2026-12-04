@@ -35,17 +35,17 @@
  const scenes={
   opening:[
    line('bishop',.4,4.65,'Bishop: Rift Rider, an unknown ship entered New Sol. Our northbound patrol went silent.'),
-   line('contractor',4.85,7.65,'Rift Rider: I fly without colours, Admiral. Why call me?','focused'),
-   line('bishop',7.85,11.7,'Bishop: My Navy wings are tied up. Follow the patrol’s last beacon.'),
-   line('contractor',11.9,14.2,'Rift Rider: Heading north. I’ll find them.','serious')
+   line('contractor',4.85,7.65,'Rift Rider: What’s the job?','focused'),
+   line('bishop',7.85,11.7,'Bishop: Navy wings are tied up. You’re on contract. Follow the patrol’s last beacon.'),
+   line('contractor',11.9,14.2,'Rift Rider: All right. Let’s get it over and done with.','serious')
   ],
   scout:[
-   line('contractor',.4,3.5,'Rift Rider: First group’s clear. That was almost fun.','grin'),
+   line('contractor',.4,3.5,'Rift Rider: Piece of cake.','grin'),
    line('bishop',3.8,7.2,'Bishop: Keep moving. More contacts dead ahead.')
   ],
   mayday:[
    line('rook',.45,4.75,'Rook: Mayday, this is Resolute. Three hostiles inbound. No fighter cover.'),
-   line('contractor',4.9,7.4,'Rift Rider: You’re not alone anymore.','focused'),
+   line('contractor',4.9,7.4,'Rift Rider: I’m on it.','focused'),
    line('bishop',7.6,10.6,'Bishop: Rift Rider, you’re their only backup. Break up that attack.')
   ],
   boarding:[
@@ -54,39 +54,39 @@
   repair:[
    line('rook',.25,3.6,'Rook: Two damaged Bison-2s inbound. Cover them while they dock.'),
    line('rook',3.85,9.5,'Rook: We lost the scout in the ambush. The others ran for the belt.'),
-   line('contractor',9.72,16.2,'Rift Rider: Chief, hurry up with my ship. If it flies and the seat’s bolted down, I’ll take it.','grin')
+   line('contractor',9.72,16.2,'Rift Rider: Chief, hurry up with my ship.','grin')
   ],
   wrecks:[
    line('resolute-one',.4,2.85,'Pegasus Fighter 1: Rift Rider, I’ve got your left.'),
    line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.'),
-   line('contractor',5.9,9.5,'Rift Rider: Navy markings. There’s a whole trail of wrecks out here.','surprised'),
+   line('resolute-one',5.9,9.5,'Pegasus Fighter 1: Wrecks dead ahead. Those are Navy markings.'),
    line('rook',9.7,13.2,'Rook: Expedition ships. Some made it into the belt.'),
    line('bishop',13.45,16.9,'Bishop: Take the gaps. Follow their beacon.')
   ],
   cave:[
    line('bishop',.2,3.98,'Bishop: Rift Rider, pull back. Pegasus can’t fit. Wait while I call for reinforcements.'),
-   line('contractor',4.18,6.5,'Rift Rider: Their beacon’s ahead. I’m going in.','serious'),
+   line('contractor',4.18,6.5,'Rift Rider: I’m going in.','serious'),
    line('resolute-two',6.66,7.86,'Pegasus Fighter 2: Right behind you.')
   ],
   cache:[
-   line('contractor',.3,4.25,'Rift Rider: Forty fighters. No pilots. Some are still clamped to the dockyard spars.','surprised'),
+   line('resolute-two',.3,4.25,'Pegasus Fighter 2: Forty unmanned fighters. Some are still clamped to the spars.'),
    line('rook',4.45,8.1,'Rook: Clear the first bank, then move up to the second.')
   ],
   rally:[
-   line('contractor',.1,3.6,'Rift Rider: Found our people. The Varuk are running to a hideout.','focused'),
+   line('rook',.1,3.6,'Rook: We’ve found the patrol. The Varuk are falling back to their hideout.'),
    line('varuk',3.8,6.75,'Varuk Commander: Advance ships, rally on my signal.'),
    line('bishop',6.95,11,'Bishop: All wings, form on Rift Rider. That’s your official callsign now, kid.'),
-   line('contractor',11.2,13.8,'Rift Rider: Copy that. On my wing.','grin')
+   line('contractor',11.2,13.8,'Rift Rider: On my wing.','grin')
   ],
   corvetteSupport:[
-   line('contractor',.25,3.65,'Rift Rider: Fighters coming through the gate. The corvette is still in our way.','focused')
+   line('resolute-one',.25,3.65,'Pegasus Fighter 1: More fighters coming through the gate. Watch your flank.')
   ],
   stargate:[
-   line('contractor',.25,3.85,'Rift Rider: Corvette’s down. That gate’s not even finished, and it’s still launching.','surprised'),
+   line('resolute-two',.25,3.85,'Pegasus Fighter 2: Corvette’s down. The gate’s unfinished, but it’s still launching fighters.'),
    line('rook',4.05,8.5,'Rook: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
   ],
   gateSupport:[
-   line('contractor',.25,2.55,'Rift Rider: Shield’s down. Now’s our shot.','focused'),
+   line('rook',.25,2.55,'Rook: Shield’s down. Take your shot.'),
    line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.')
   ],
   gateArrival:[
@@ -98,7 +98,7 @@
   home:[
    line('rook',.25,4.3,'Rook: They’ve stopped rallying. The ships coming in are turning back.'),
    line('bishop',4.55,8.5,'Bishop: New Sol holds. Bring our people home, Rift Rider.'),
-   line('contractor',8.75,11,'Rift Rider: Bringing them home.','relaxed','helmet-off')
+   line('contractor',8.75,11,'Rift Rider: On my way.','relaxed','helmet-off')
   ]
  };
  const portraitForCue=cue=>cue.speaker==='contractor'?(faces[cue.expression??'relaxed']):

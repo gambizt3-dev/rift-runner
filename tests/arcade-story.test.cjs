@@ -43,9 +43,19 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.match(c.opening[0].text,/New Sol.*northbound patrol/);
- assert.match(c.opening[1].text,/I fly without colours/);
- assert.match(c.opening[2].text,/Navy wings.*last beacon/);
- assert.match(c.opening[3].text,/Heading north/);
+ assert.match(c.opening[1].text,/What’s the job/);
+ assert.match(c.opening[2].text,/Navy wings.*on contract.*last beacon/);
+ assert.match(c.opening[3].text,/All right\. Let’s get it over and done with/);
+ const riderReplies=Object.values(c).flat().filter(cue=>cue.speaker==='contractor')
+  .map(cue=>cue.text.replace('Rift Rider: ',''));
+ assert.deepEqual(riderReplies,['What’s the job?','All right. Let’s get it over and done with.',
+  'Piece of cake.','I’m on it.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
+ for(const [scene,match] of [['wrecks',/Navy markings/],['cache',/Forty unmanned fighters/],
+  ['rally',/their hideout/],['corvetteSupport',/coming through the gate/],['stargate',/gate’s unfinished/],
+  ['gateSupport',/Shield’s down/]]){
+  const cue=c[scene].find(cue=>match.test(cue.text));
+  assert.ok(cue&&cue.speaker!=='contractor',scene+' exposition belongs to the supporting cast');
+ }
  assert.ok(c.opening.every((cue,i)=>!i||cue.start>c.opening[i-1].end),'the transmissions never overlap');
  assert.match(c.repair[2].text,/hurry up with my ship/);
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);

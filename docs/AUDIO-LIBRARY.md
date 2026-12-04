@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-090 / ARC-VO-11:** Rift Rider, Chief, hurry up with my ship, in the Resolute docking sequence. Original: `arcade-audio/ARC-VO-11.mp3`; plays 0.047–1.996 seconds.
+
+- **AUD-089 / ARC-VO-10:** Naomi, Dock with us, in the Resolute docking sequence. Original: `arcade-audio/ARC-VO-10.mp3`; plays 0.015–3.494 seconds.
+
 - **AUD-088 / ARC-VO-55:** Rift Rider, Mine still flies, during Wave 4 at Resolute. Original: `arcade-audio/ARC-VO-55.mp3`; plays 0.177–1.727 seconds.
 
 - **AUD-087 / ARC-VO-54:** Naomi, I asked for the Bison fighters, during Wave 4 at Resolute. Original: `arcade-audio/ARC-VO-54.mp3`; plays 0.075–4.395 seconds.

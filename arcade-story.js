@@ -64,12 +64,12 @@
    line('contractor',4.88,6.54,'Pilot: Mine still flies.','serious',undefined,recorded('ARC-VO-55','arcade-audio/ARC-VO-55.mp3',0.177,1.727))
   ],
   boarding:[
-   line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')
+   line('rook',0.400,5.000,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.',undefined,undefined,recorded('ARC-VO-10','arcade-audio/ARC-VO-10.mp3',0.015,3.494))
   ],
   boardCutaway:[
-   line('contractor',2.75,5.2,'Pilot: Chief, hurry up with my ship.','grin'),
-   line('mechanic',5.38,7.65,'Mechanic: Go. I’ll get her flying.'),
-   line('deck-chief',8.16,10.68,'Sato, Deck Chief: Forward turret. Through that hatch.')
+   line('contractor',2.750,5.200,'Pilot: Chief, hurry up with my ship.','grin',undefined,recorded('ARC-VO-11','arcade-audio/ARC-VO-11.mp3',0.047,1.996)),
+   line('mechanic',5.400,7.670,'Mechanic: Go. I’ll get her flying.'),
+   line('deck-chief',8.160,10.680,'Sato, Deck Chief: Forward turret. Through that hatch.')
   ],
   repair:[
    line('rook',.25,3.6,'Naomi: Welcome aboard. Sato runs the deck. Sato, he’s on your turret.'),

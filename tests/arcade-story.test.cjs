@@ -39,13 +39,13 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(!['opening','scout','mayday'].includes(key))userVoiceFree(c[key]);
+ if(!['opening','scout','mayday','boarding'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
  assert.deepEqual(Array.from(c.scout,l=>l.recording?.id),['ARC-VO-05','ARC-VO-06']);
  assert.deepEqual(Array.from(c.mayday,l=>l.recording?.id??null),["ARC-VO-07", "ARC-VO-08", "ARC-VO-09"]);
- for(const cue of [...c.opening,...c.scout,...c.mayday,...c.rescueArrival,...c.rescueFight].filter(l=>l.recording)){
+ for(const cue of [...c.opening,...c.scout,...c.mayday,...c.rescueArrival,...c.rescueFight,...c.boarding,...c.boardCutaway].filter(l=>l.recording)){
   const r=cue.recording;
   assert.ok(r.outPoint-r.inPoint<cue.end-cue.start-.04);
   assert.ok(readFileSync(join(__dirname,'..',r.file)).length>10000);
@@ -93,6 +93,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);
+ assert.deepEqual(Array.from([...c.boarding,...c.boardCutaway],x=>x.recording?.id??null),["ARC-VO-10", "ARC-VO-11", null, null]);
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);

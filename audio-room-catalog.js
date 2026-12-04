@@ -81,5 +81,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-085", "file": "arcade-audio/ARC-VO-09.mp3", "title": "ARC-VO-09 · Admiral Bishop: You’re their only backup", "category": "voices", "collection": "arcade"},
  {"id": "AUD-086", "file": "arcade-audio/ARC-VO-53.mp3", "title": "ARC-VO-53 · Naomi: You’re the reinforcements?", "category": "voices", "collection": "arcade"},
  {"id": "AUD-087", "file": "arcade-audio/ARC-VO-54.mp3", "title": "ARC-VO-54 · Naomi: I asked for the Bison fighters", "category": "voices", "collection": "arcade"},
- {"id": "AUD-088", "file": "arcade-audio/ARC-VO-55.mp3", "title": "ARC-VO-55 · Rift Rider: Mine still flies", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-088", "file": "arcade-audio/ARC-VO-55.mp3", "title": "ARC-VO-55 · Rift Rider: Mine still flies", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-089", "file": "arcade-audio/ARC-VO-10.mp3", "title": "ARC-VO-10 · Naomi: Dock with us", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-090", "file": "arcade-audio/ARC-VO-11.mp3", "title": "ARC-VO-11 · Rift Rider: Chief, hurry up with my ship", "category": "voices", "collection": "arcade"}
 ]);

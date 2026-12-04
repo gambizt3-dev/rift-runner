@@ -149,6 +149,34 @@ test('Resolute reveal and contact voices preload during distress and play with l
  }
 });
 
+test('Recorded docking and hangar calls preload before Wave 4 and play before turret control',async()=>{
+ const voiceAssets=[[10, 3.5536], [11, 2.1952]].map(([n,duration])=>{
+  const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
+  return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
+ });
+ const q=setup({voiceAssets,fieldSeed:2713});
+ q.menuAction('arcade');await tick();
+ for(const wave of [1,2,3,4]){
+  const s=until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===wave&&x.vanduls.length===(wave===4?3:wave));
+  for(const v of [...s.vanduls])shoot(q,v);
+  if(wave===3){await tick();await tick();assert.ok(voiceAssets.every(x=>q.decodes.some(d=>d.name===x.id)));}
+ }
+ for(const [i,clip] of voiceAssets.entries()){
+  if(clip.id!=='ARC-VO-10'&&voiceAssets[i-1]?.id!=='ARC-VO-11'&&voiceAssets[i-1]?.id!=='ARC-VO-12'){
+   until(q,x=>x.arcadeRun.phase==='dock-ready');q.click('arcade-dock-action');
+  }
+  const heard=until(q,()=>q.recordedVoices.length===i+1);
+  assert.equal(heard.arcadeRun.phase,clip.id==='ARC-VO-10'?'fifth-rest':'bay-cutaway');
+  assert.equal(q.recordedVoices[i].source.buffer.name,clip.id);
+  assert.equal(q.el['wing-radio'].dataset.recorded,'true');
+  assert.ok(q.recordedVoices[i].duration>clip.duration-.7);
+  assert.equal(q.el['arcade-dock-action'].hidden,true);
+ }
+ if(voiceAssets.at(-1).id!=='ARC-VO-10'){
+  until(q,x=>x.arcadeRun.onTurret);assert.ok(q.recordedVoices.every(x=>x.source.disconnected));
+ }
+});
+
 test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{
  const q=setup({canvasBox:{width:390,height:720},flarePaint:[]});
  q.menuAction('arcade');q.step(12);

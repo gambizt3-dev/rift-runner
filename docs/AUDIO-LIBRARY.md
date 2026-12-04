@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-085 / ARC-VO-09:** Admiral Bishop gives the rescue order to finish the Resolute distress exchange. Source: `arcade-audio/ARC-VO-09.mp3`. Plays .050–4.020 seconds of the original.
+
 Naomi’s audition voice was designed using [ElevenLabs](https://elevenlabs.io/). Retain the generation and licensing information before any commercial packaging.
 
 - **AUD-084 / ARC-VO-08:** Rift Rider, I’m on it, during the Resolute distress call. Original: `arcade-audio/ARC-VO-08.mp3`.

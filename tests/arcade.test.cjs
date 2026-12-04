@@ -101,7 +101,7 @@ test('Scout regroup plays both supplied takes and uses the large comms portrait'
 });
 
 test('Recorded Resolute distress calls are decoded before Wave 1 on a cold launch and play in the Mayday scene',async()=>{
- const voiceAssets=[[7, 4.2067], [8, 1.1504]].map(([n,duration])=>{
+ const voiceAssets=[[7, 4.2067], [8, 1.1504], [9, 4.285]].map(([n,duration])=>{
   const id='ARC-VO-0'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -120,6 +120,7 @@ test('Recorded Resolute distress calls are decoded before Wave 1 on a cold launc
  }
  const first=q.recordedVoices[0].source;
  assert.equal(first.buffer.name,'ARC-VO-07');
+ assert.ok(q.recordedVoices[2].duration>3.90,'Bishop’s complete rescue order plays');
  assert.ok(q.recordedVoices[0].duration>=4,'Naomi’s whole call fits');
  until(q,x=>x.arcadeRun.phase==='rescue-transit');
  assert.ok(q.recordedVoices.every(x=>x.source.disconnected));

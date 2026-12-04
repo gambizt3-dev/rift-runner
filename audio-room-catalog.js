@@ -77,5 +77,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-081", "file": "arcade-audio/ARC-VO-05.mp3", "title": "ARC-VO-05 · Rift Rider: A piece of cake", "category": "voices", "collection": "arcade"},
  {"id": "AUD-082", "file": "arcade-audio/ARC-VO-06.mp3", "title": "ARC-VO-06 · Admiral Bishop: More contacts dead ahead", "category": "voices", "collection": "arcade"},
  {"id": "AUD-083", "file": "arcade-audio/ARC-VO-07.mp3", "title": "ARC-VO-07 · Naomi: Mayday from Resolute", "category": "voices", "collection": "arcade"},
- {"id": "AUD-084", "file": "arcade-audio/ARC-VO-08.mp3", "title": "ARC-VO-08 · Rift Rider: I’m on it", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-084", "file": "arcade-audio/ARC-VO-08.mp3", "title": "ARC-VO-08 · Rift Rider: I’m on it", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-085", "file": "arcade-audio/ARC-VO-09.mp3", "title": "ARC-VO-09 · Admiral Bishop: You’re their only backup", "category": "voices", "collection": "arcade"}
 ]);

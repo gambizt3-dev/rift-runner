@@ -44,7 +44,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
  assert.deepEqual(Array.from(c.scout,l=>l.recording?.id),['ARC-VO-05','ARC-VO-06']);
- assert.deepEqual(Array.from(c.mayday,l=>l.recording?.id??null),["ARC-VO-07", "ARC-VO-08", null]);
+ assert.deepEqual(Array.from(c.mayday,l=>l.recording?.id??null),["ARC-VO-07", "ARC-VO-08", "ARC-VO-09"]);
  for(const cue of [...c.opening,...c.scout,...c.mayday].filter(l=>l.recording)){
   const r=cue.recording;
   assert.ok(r.outPoint-r.inPoint<cue.end-cue.start-.04);

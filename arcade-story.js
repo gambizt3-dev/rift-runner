@@ -54,7 +54,7 @@
   mayday:[
    line('rook',.45,4.75,'Naomi: Mayday, this is Resolute. Three hostiles inbound. No fighter cover.',undefined,undefined,recorded('ARC-VO-07','arcade-audio/ARC-VO-07.mp3',0.035,4.1)),
    line('contractor',4.9,7.4,'Pilot: I’m on it.','focused',undefined,recorded('ARC-VO-08','arcade-audio/ARC-VO-08.mp3',0.114,0.916)),
-   line('bishop',7.6,10.6,'Bishop: Pilot, you’re their only backup. Break up that attack now.')
+   line('bishop',7.6,11.65,'Bishop: Pilot, you’re their only backup. Break up that attack now!',undefined,undefined,recorded('ARC-VO-09','arcade-audio/ARC-VO-09.mp3',.05,4.02))
   ],
   rescueArrival:[
    line('rook',.85,3.85,'Naomi: Wait. One Rift-3? You’re the reinforcements?')

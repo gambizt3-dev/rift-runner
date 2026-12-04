@@ -20,3 +20,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 
 - **AUD-083** · [ARC-VO-07](ARC-VO-07.mp3) · Naomi · Mayday from Resolute.
 - **AUD-084** · [ARC-VO-08](ARC-VO-08.mp3) · Rift Rider · I’m on it.
+- **AUD-085** · [ARC-VO-09](ARC-VO-09.mp3) · Admiral Bishop · You’re their only backup.

@@ -586,6 +586,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(pads.some(f=>f.translation?.[0]<depot.center)&&pads.some(f=>f.translation?.[0]>depot.center),
   'both sides render the shared dock art in the cave cache');
  assert.ok(pads.every(f=>f.bounds[2]===326&&f.bounds[3]===166));
+ assert.ok(depot.ships.some(ship=>ship.berthLight)&&depot.ships.some(ship=>!ship.berthLight),'only a subset of berths are lit');
+ const parkedHull=q.sprites.find(a=>a.src?.endsWith('vandul-ship.webp'));
+ Object.assign(parkedHull,{complete:true,naturalWidth:256,naturalHeight:256});
+ const parkedFrames=()=>{
+  q.spriteFrames.length=0;q.step();
+  return q.spriteFrames.filter(frame=>frame.asset===parkedHull).map(frame=>frame.translation);
+ };
+ const firstParked=parkedFrames(),secondParked=parkedFrames();
+ assert.ok(firstParked.length>=5,'retained Varuk hull art is visible on the deck');
+ assert.deepEqual(secondParked,firstParked,'parked ships do not bob between frames');
+ assert.ok(firstParked.every(([x,y])=>depot.ships.some(ship=>ship.x===x&&ship.y===y)),'rendered hulls are registered to their berth positions');
  for(const group of [0,1,2,3,4,5,6,7]){
   if(group===4)until(q,()=>depot.secondBank&&depot.y>=depot.hold);
   const targets=depot.ships.filter(s=>s.group===group);

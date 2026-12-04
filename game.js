@@ -8098,9 +8098,11 @@ function beginArcadeCache(run){
  const groups=[70,-108,-335,-513].flatMap(y=>[[-144,y],[144,y]]);
  run.caveDepot={center,y:origin,hold,groups,sparLots:new Set([2,5]),ships:[],secondBank:false};
  const {ships}=run.caveDepot;
- for(const [group,[x,y]] of groups.entries())for(const [dx,dy] of [[-65,-43],[0,-43],[65,-43],[-32,36],[32,36]]){
+ const mounts=[[-65,-43],[0,-43],[65,-43],[-32,36],[32,36]];
+ for(const [group,[x,y]] of groups.entries())for(const [berth,[dx,dy]] of mounts.entries()){
   const sx=center+x+dx,sy=origin+y+dy;
-  ships.push({x:sx,y:sy,prevX:sx,prevY:sy,r:23,dy:y+dy,hp:2,maxHp:2,aim:-Math.PI/2,angle:0,rockSign:1,hitGlow:0,group,arcadeCacheDrone:true,boomAt:null});
+  ships.push({x:sx,y:sy,prevX:sx,prevY:sy,r:23,dy:y+dy,hp:2,maxHp:2,aim:-Math.PI/2,angle:0,rockSign:1,hitGlow:0,group,
+   arcadeCacheDrone:true,boomAt:null,berthRow:dy,berthLight:(group*3+berth)%4===1});
  }
  // The rock passage drops behind us as the bay scrolls into view.
  for(const rock of asteroids){rock.arcadeRetiring=true;rock.arcadeFadesAt=elapsed;}
@@ -8131,6 +8133,30 @@ function advanceArcadeCache(run,dt){
  }
  if(!depot.ships.some(ship=>ship.hp)&&elapsed>=(depot.commsUntil??0)){run.caveDepot=null;beginArcadeRally(run);}
 }
+function paintArcadeBerth(ship,spar){
+ if(!spar)softShadow(ship.x,ship.y+2,27,25,.9);
+ g.save();g.translate(ship.x,ship.y);
+ if(ship.berthLight){
+  g.save();g.translate(0,17);g.scale(1,.60);
+  const wash=g.createRadialGradient(0,0,2,0,0,35);
+  wash.addColorStop(0,'#eeb8798c');wash.addColorStop(.50,'#9c6c4550');wash.addColorStop(1,'#9c6c4500');
+  g.fillStyle=wash;g.beginPath();g.arc(0,0,35,0,TAU);g.fill();g.restore();
+ }
+ if(spar){
+  // A mechanical arm from the spar, not a floor underneath the fighters.
+  const toward=-Math.sign(ship.berthRow),rail=-ship.berthRow;
+  g.lineJoin='round';g.lineCap='round';
+  g.beginPath();g.moveTo(0,rail);g.lineTo(0,toward*19);
+  for(const side of [-1,1]){g.moveTo(0,toward*23);g.lineTo(side*23,toward*19);g.lineTo(side*27,toward*11);}
+  g.lineWidth=7;g.strokeStyle='#261f30';g.stroke();g.lineWidth=3;g.strokeStyle='#75617d';g.stroke();
+ }
+ for(const side of [-1,1]){
+  const x=side*(spar?25:19),y=spar?-Math.sign(ship.berthRow)*12:16;
+  g.fillStyle='#25212c';g.fillRect(x-4,y-3,8,6);
+  g.fillStyle=ship.berthLight?'#f6c88c':'#61546c';g.fillRect(x-2,y-1,4,2);
+ }
+ g.restore();
+}
 function paintArcadeCache(depot,camera){
  const art=window.RiftArcadeStory?.art,asset=arcadeStoryImages.get(art?.sharedDock?.file);
  const spar=arcadeStoryImages.get(art?.dockSpar?.file);
@@ -8142,7 +8168,7 @@ function paintArcadeCache(depot,camera){
   if(depot.sparLots.has(group)){
    if(spar?.complete&&spar.naturalWidth)g.drawImage(spar,-112,-44,258,88);
    else{
-    // Narrow structure only; the ships always float against the backdrop.
+    // Narrow spar only; the individual mount arms attach the ships in open space.
     g.fillStyle='#4c4058';g.fillRect(-105,-5,225,10);
     for(const x of [-65,0,65])g.fillRect(x-3,-26,6,22);
     for(const x of [-32,32])g.fillRect(x-3,4,6,22);
@@ -8163,6 +8189,7 @@ function paintArcadeCache(depot,camera){
   g.restore();
  }
  for(const ship of depot.ships)if(ship.hp&&withinCamera(ship,camera,47)){
+  paintArcadeBerth(ship,depot.sparLots.has(ship.group));
   g.save();g.globalAlpha=ship.boomAt===null?1:.64+Math.sin(elapsed*46)*.35;
   paintVandulBody(ship,elapsed);g.restore();
  }
@@ -16882,9 +16909,9 @@ function paintArcadeSilhouette(ship,t){
  g.restore();
 }
 function paintVandulBody(ship,t){
- const {x,y,hitGlow}=ship,lively=!motion?.matches&&(state==='play'||state==='watch'),pose=flightVisuals.get(ship);
+ const {x,y,hitGlow}=ship,lively=!ship.arcadeCacheDrone&&!motion?.matches&&(state==='play'||state==='watch'),pose=flightVisuals.get(ship);
  const bank=lively?(pose?.bank??0):0,offset=lively?hoverBob(t+(ship.slot??1)*.10,pose?.speed??0):0;
- softShadow(x+4,y+6,27,24,.65);
+ if(!ship.arcadeCacheDrone)softShadow(x+4,y+6,27,24,.65);
  const [wobbleX,wobbleY,roll]=arcadeDamageWobble(ship,t);
  g.save();g.translate(x+wobbleX,y+wobbleY-offset);g.rotate(vandulHullAngle(ship)+roll);
  if(Math.abs(bank)>=.025)g.transform(1-.09*Math.abs(bank),0,.14*bank,1,0,0);

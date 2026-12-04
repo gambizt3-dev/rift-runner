@@ -351,7 +351,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const rallyTakes=[[38, 3.3969], [39, 4.3634], [40, 1.5683]];
  const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
  const wingTakes=[[59, 2.6916], [60, 2.9267], [61, 2.352]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes].map(([n,duration])=>{
+ const gateTakes=[[42, 4.5201], [45, 2.5871]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes,...gateTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -969,6 +970,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(siege.arcadeDarksidePlate({sector:'belt',phase:'gaps',gap:{}}),'the red starts in the caves');
  assert.equal(siege.arcadeDarksidePlate({sector:'resolute',phase:'combat'}),false);
  const gate=siege.arcadeRun.stargate;
+ assert.ok(gateTakes.every(([n])=>q.decodes.some(d=>d.name==='ARC-VO-'+n)),'Stargate takes decoded before the battle');
  assert.match(q.el['vandul-countdown'].textContent,/HOLD OFF FIGHTERS/);
  assert.equal(gate,previewGate,'the same gate remains on screen when the corvette falls');
  assert.equal(gate.preview,false);assert.equal(gate.shield,18);assert.equal(gate.hp,260);
@@ -1022,6 +1024,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  }
  assert.equal(gate.launches,launched,'a destroyed gate never launches again');
  until(q,x=>x.arcadeRun.phase==='victory-cruise');
+ const gateCalls=q.recordedVoices.filter(v=>gateTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+ assert.deepEqual(gateCalls.map(v=>v.source.buffer.name),gateTakes.map(([n])=>'ARC-VO-'+n));
+ assert.ok(gateCalls.every(v=>v.source.disconnected),'battle calls finish before the homecoming');
  until(q,()=>!q.el['wing-radio'].hidden&&/turning back/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(arcadeRun.phase,'victory-cruise');
  assert.equal(arcadeRun.named,true);

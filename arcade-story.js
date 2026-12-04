@@ -141,12 +141,12 @@
    line('resolute-two',6.135,8.301,'Pegasus Fighter 2: Copy. I’m on his wing.',undefined,undefined,recorded('ARC-VO-61','arcade-audio/ARC-VO-61.mp3',0.064,2.08))
   ],
   stargate:[
-   line('resolute-two',.25,3.85,'Pegasus Fighter 2: Corvette’s down. The gate’s unfinished, but it’s still launching fighters.'),
+   line('resolute-two',.25,3.85,'Pegasus Fighter 2: Varuk corvette’s down. The gate’s unfinished, but it’s still launching fighters.',undefined,undefined,recorded('ARC-VO-42','arcade-audio/ARC-VO-42.mp3',0,4.306)),
    line('rook',4.05,8.5,'Naomi: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
   ],
   gateSupport:[
    line('rook',.25,2.55,'Naomi: Shield’s down. Take your shot.'),
-   line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.')
+   line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.',undefined,undefined,recorded('ARC-VO-45','arcade-audio/ARC-VO-45.mp3',0.062,2.381))
   ],
   gateArrival:[
    line('resolute-one',.25,3.2,'Pegasus Fighter 1: Three in formation. Resolute is backing us up.')

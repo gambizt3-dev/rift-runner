@@ -61,3 +61,5 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-122** · [ARC-VO-59](ARC-VO-59.mp3) · Bison One · Gate reinforcements confirmed.
 - **AUD-123** · [ARC-VO-60](ARC-VO-60.mp3) · Admiral Bishop · Stay with the Rift-3.
 - **AUD-124** · [ARC-VO-61](ARC-VO-61.mp3) · Bison Two · Copy. I’m on his wing.
+- **AUD-125** · [ARC-VO-42](ARC-VO-42.mp3) · Bison Two · Varuk corvette’s down.
+- **AUD-126** · [ARC-VO-45](ARC-VO-45.mp3) · Admiral Bishop · Pegasus wing, you’re clear to come in.

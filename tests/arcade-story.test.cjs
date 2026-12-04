@@ -39,7 +39,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(!['opening','scout','mayday','boarding','repair','wrecks','cave','cache'].includes(key))userVoiceFree(c[key]);
+ if(!['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
@@ -113,6 +113,10 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.match(c.corvetteContact[0].text,/Varuk corvette, twelve o’clock/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
+ assert.equal(c.stargate[0].recording?.id??null,"ARC-VO-42");
+ assert.equal(c.gateSupport[1].recording?.id??null,"ARC-VO-45");
+ assert.equal(c.gateArrival[0].recording?.id??null,null);
+ assert.equal(c.gateCleanup[0].recording?.id??null,null);
  assert.ok(Object.values(c).flat().filter(l=>l.speaker==='rook').every(l=>l.text.startsWith('Naomi: ')));
  assert.equal(S.art.stargate.id,'ARC-027');
  assert.equal(S.art.sharedDock.id,'ARC-030');

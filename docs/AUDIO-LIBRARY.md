@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-126 / ARC-VO-45:** Admiral Bishop, Pegasus wing, you’re clear to come in, during the Stargate battle. Original: `arcade-audio/ARC-VO-45.mp3`; plays 0.062–2.381 seconds.
+
+- **AUD-125 / ARC-VO-42:** Bison Two, Varuk corvette’s down, during the Stargate battle. Original: `arcade-audio/ARC-VO-42.mp3`; plays 0.000–4.306 seconds.
+
 - **AUD-124 / ARC-VO-61:** Bison Two, Copy. I’m on his wing, during the corvette fight, after the first Varuk fighters launch. Original: `arcade-audio/ARC-VO-61.mp3`; plays 0.064–2.080 seconds.
 
 - **AUD-123 / ARC-VO-60:** Admiral Bishop, Stay with the Rift-3, during the corvette fight, after the first Varuk fighters launch. Original: `arcade-audio/ARC-VO-60.mp3`; plays 0.056–2.680 seconds.

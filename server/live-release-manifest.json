@@ -383,10 +383,20 @@
       "encoding": "raw",
       "sha256": "8ee3ed2ac936770b548d9986a139cd55d3b3ceb3b818f98fbbc60df1363a107b"
     },
+    "/arcade-audio/ARC-VO-42.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "cdddb7680b50500a07e7feaa27e7a51afe6ad960a1b3a4c4fdd548871e976fde"
+    },
+    "/arcade-audio/ARC-VO-45.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "0ab8310cbd642380bc4a3572e30d32c66681fc4d7725569fc1031ec8612441b2"
+    },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "60e2274e3662570076094d8fe30aa647125cbc9d46fc9746a94401cc0118f11b"
+      "sha256": "2bd74ed7d06ba8fdb52f9e58dfd0477ede8b738647c450d64012e370441d964c"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -1001,7 +1011,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "fac2a952c54aa6818361e25abd5d84f16a9420816a84d5ff5b27e65e58b23b07"
+      "sha256": "c6ef120b8602288af33008e5daeccd537ef3c0430cff82cf1df57a9b08486267"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -1016,7 +1026,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "19519eefad7a94fba8e12dafbb1c40ad1de3ca57197578aa2ef20dc96190d911"
+      "sha256": "bff5479ae5663ef73a856b0ecbf1580e5acc9c12a87ce33e4ddb1c6736d72b0e"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2356,7 +2366,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "f421b3fe47bf539f1a6d16e5d883869fb0bc621e2f3281fa06643270a2e1c5d8"
+      "sha256": "63ad02229c28e0024abf2247f3dcf0308c904448af68361f95d7cd92930b3036"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2371,7 +2381,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "db40f839e491b175945f5423c128a6c0ff763cf7d9ac10cde047617c21443614"
+      "sha256": "88be3eb8f37e2a2f8c9802197e03cb4059ac27ac4fbed40386736e52de1ae989"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",

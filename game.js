@@ -2111,7 +2111,10 @@ function unlockAudio(onReady,event,keepEnginePress=null){
    });
   }
   const context=audio;
-  if(arcadeRun)preloadArcadeWingVoices(context);
+  if(arcadeRun){
+   preloadArcadeWingVoices(context);
+   if(arcadeRun.nextWave===4||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight']);
+  }
   if(context.state==='running'){prepareShotSamples(context);audioReady();syncArenaMusic();if(!document.hidden)onReady?.();return;}
   if(openingAudio?.context===context&&now<openingAudio.until&&!(openingAudio.hangarTouchDown&&!touchDown)){
    if(onReady){openingAudio.ready=onReady;openingAudio.testUntil=now+1100;}
@@ -2276,8 +2279,8 @@ function playWingRadioStatic(){
 }
 // Arcade keeps the source takes unchanged and skips only measured edge silence.
 let arcadeWingVoice=null;
-function preloadArcadeWingVoices(context=audio){
- for(const cue of [...arcadeLines('opening'),...arcadeLines('scout'),...arcadeLines('mayday')])if(cue.recording)readySupplyRadio('./'+cue.recording.file,context);
+function preloadArcadeWingVoices(context=audio,keys=['opening','scout','mayday']){
+ for(const key of keys)for(const cue of arcadeLines(key))if(cue.recording)readySupplyRadio('./'+cue.recording.file,context);
 }
 function stopArcadeWingVoice(){
  if(wingRadio)delete wingRadio.dataset.recorded;
@@ -7409,6 +7412,8 @@ function arcadeLocksWeapons(){return arcadeLocksFlight()&&!arcadeOpeningWeapons(
 function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','rescue-transit','rescue-reveal','belt-transit','stage-transit','cache-transit','edge-arrival','finale-rally','fifth-rest','dock-ready','dock-in','bay-cutaway','launch-out','victory-cruise','pegasus-home'].includes(arcadeRun.phase);}
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
+ // Fetch the reveal and battle takes during the distress exchange.
+ preloadArcadeWingVoices(audio,['rescueArrival','rescueFight']);
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('mayday'))||arcadeRun.until);syncArrivalControls();
 }
 // Arcade sectors swap local scenery and bounds, not the run or fitted ship.
@@ -7443,6 +7448,7 @@ function finishArcadeEdgeEntry(){
  delete run.edgeFlight;setArcadeArrival(x,to);
  if(next==='rescue'){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
+  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight']);
   const lines=arcadeLines('rescueArrival');if(lines.length)armWingRadio(lines);
  }else if(next==='belt'){
   startArcadeRest(3);beginArcadeWreckPass();

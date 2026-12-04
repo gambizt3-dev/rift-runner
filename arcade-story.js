@@ -57,7 +57,7 @@
    line('bishop',7.6,11.65,'Bishop: Pilot, you’re their only backup. Break up that attack now!',undefined,undefined,recorded('ARC-VO-09','arcade-audio/ARC-VO-09.mp3',.05,4.02))
   ],
   rescueArrival:[
-   line('rook',.85,3.85,'Naomi: Wait. One Rift-3? You’re the reinforcements?')
+   line('rook',0.850,4.430,'Naomi: Wait. One Rift-3? You’re the reinforcements?',undefined,undefined,recorded('ARC-VO-53','arcade-audio/ARC-VO-53.mp3',0.037,3.491))
   ],
   rescueFight:[
    line('rook',.15,3.35,'Naomi: I asked for Bisons. We barely fly Rift-3s anymore.'),

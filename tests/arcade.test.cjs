@@ -126,6 +126,29 @@ test('Recorded Resolute distress calls are decoded before Wave 1 on a cold launc
  assert.ok(q.recordedVoices.every(x=>x.source.disconnected));
 });
 
+test('Resolute reveal and contact voices preload during distress and play with large portraits',async()=>{
+ const voiceAssets=[[53, 3.5536]].map(([n,duration])=>{
+  const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
+  return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
+ });
+ const q=setup({voiceAssets});
+ q.menuAction('arcade');await tick();
+ for(const wave of [1,2,3]){
+  const s=until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===wave&&x.vanduls.length===wave);
+  for(const v of [...s.vanduls])shoot(q,v);
+ }
+ until(q,()=>q.inspect().arcadeRun.phase==='rescue-rest');
+ await tick();await tick();
+ assert.ok(voiceAssets.every(x=>q.decodes.some(d=>d.name===x.id)));
+ for(const [i,clip] of voiceAssets.entries()){
+  const x=until(q,()=>q.recordedVoices.length===i+1);
+  assert.equal(x.arcadeRun.phase,clip.id==='ARC-VO-53'?'rescue-reveal':'combat');
+  assert.equal(q.recordedVoices[i].source.buffer.name,clip.id);
+  assert.equal(q.el['wing-radio'].dataset.recorded,'true');
+  assert.ok(q.recordedVoices[i].duration>clip.duration-.65,'recording plays through with edge silence trimmed');
+ }
+});
+
 test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{
  const q=setup({canvasBox:{width:390,height:720},flarePaint:[]});
  q.menuAction('arcade');q.step(12);

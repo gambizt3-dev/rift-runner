@@ -45,7 +45,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
  assert.deepEqual(Array.from(c.scout,l=>l.recording?.id),['ARC-VO-05','ARC-VO-06']);
  assert.deepEqual(Array.from(c.mayday,l=>l.recording?.id??null),["ARC-VO-07", "ARC-VO-08", "ARC-VO-09"]);
- for(const cue of [...c.opening,...c.scout,...c.mayday].filter(l=>l.recording)){
+ for(const cue of [...c.opening,...c.scout,...c.mayday,...c.rescueArrival,...c.rescueFight].filter(l=>l.recording)){
   const r=cue.recording;
   assert.ok(r.outPoint-r.inPoint<cue.end-cue.start-.04);
   assert.ok(readFileSync(join(__dirname,'..',r.file)).length>10000);
@@ -80,6 +80,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
  assert.ok(c.wingFight.at(-1).end<8.5);
  assert.match(c.home[0].text,/turning back/);
+ assert.deepEqual(Array.from([...c.rescueArrival,...c.rescueFight],x=>x.recording?.id??null),["ARC-VO-53", null, null]);
  assert.equal(c.rescueArrival[0].speaker,'rook');
  assert.equal(c.rescueArrival[0].text,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
  assert.ok(c.rescueArrival[0].end<6,'arrival line fits the existing approach window');
@@ -88,7 +89,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.wingFight,x=>x.speaker),['resolute-one','bishop','resolute-two']);
  for(const key of ['rescueFight','turretFight','wingFight']){
   assert.ok(c[key].every((line,i)=>!i||line.start>c[key][i-1].end));
-  userVoiceFree(c[key]);
+  if(!['rescueFight'].includes(key))userVoiceFree(c[key]);
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);

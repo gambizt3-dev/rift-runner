@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,41);assert.equal(new Set(all.map(a=>a.id)).size,41);
- assert.equal(new Set(all.map(a=>a.file)).size,41);
+ assert.equal(all.length,43);assert.equal(new Set(all.map(a=>a.id)).size,43);
+ assert.equal(new Set(all.map(a=>a.file)).size,43);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -57,7 +57,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
   assert.ok(cue&&cue.speaker!=='contractor',scene+' exposition belongs to the supporting cast');
  }
  assert.ok(c.opening.every((cue,i)=>!i||cue.start>c.opening[i-1].end),'the transmissions never overlap');
- assert.match(c.repair.find(l=>l.speaker==='contractor').text,/hurry up with my ship/);
+ assert.match(c.boardCutaway.find(l=>l.speaker==='contractor').text,/hurry up with my ship/);
  assert.match(c.repair.find(l=>l.speaker==='mechanic').text,/Rift-3 and both Bisons/);
  assert.match(c.repair.find(l=>l.speaker==='deck-chief').text,/Sato, Deck Chief/);
  assert.match(c.repairReady[0].text,/All three fighters are green/);

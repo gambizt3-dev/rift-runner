@@ -14,7 +14,9 @@
  const art={
   pegasusOne,pegasusTwo,helmetOff,previousIntercom,helmetFront,
   mechanic:{id:'ARC-041',file:dir+'resolute-mechanic-comms.webp',name:'Rift Rider’s mechanic · Resolute bay comms'},
-  darkside:{id:'ARC-042',file:'pirate-hideout-backdrop.webp',name:'Red asteroid backdrop · Darkside cave and Stargate'}, 
+  darkside:{id:'ARC-042',file:'pirate-hideout-backdrop.webp',name:'Red asteroid backdrop · Darkside cave and Stargate'},
+  resoluteShelf:{id:'ARC-043',file:'fleet-backdrop-ice-shelf.webp',name:'Ice shelf · Resolute defence background'},
+  bayCutaway:{id:'ARC-044',file:dir+'resolute-bay-cutaway.webp',name:'Resolute fighter bay · Rift-3 repair cutaway'},
   previousPegasusOne:{id:'ARC-036',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · original olive gear'},
   previousPegasusTwo:{id:'ARC-037',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · original olive gear'},
   amberPegasusOne:{id:'ARC-038',file:dir+'pegasus-navy-one.webp',name:'Pegasus Fighter 1 · ivory and orange concept'},
@@ -53,12 +55,15 @@
   boarding:[
    line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')
   ],
+  boardCutaway:[
+   line('contractor',2.75,5.2,'Rift Rider: Chief, hurry up with my ship.','grin'),
+   line('mechanic',5.38,7.65,'Mechanic: Go. I’ll get her flying.')
+  ],
   repair:[
    line('rook',.25,3.6,'Naomi: Welcome aboard. Sato runs the deck. Sato, he’s on your turret.'),
    line('rook',3.85,7.25,'Naomi: We lost our scout in the ambush. The others ran for the belt.'),
    line('deck-chief',7.5,10.9,'Sato, Deck Chief: Two damaged Bison-2s inbound. Keep their approach clear.'),
-   line('mechanic',11.15,15.55,'Mechanic: I’m in the bay. Your Rift-3 and both Bisons. I’ll get all three flying.'),
-   line('contractor',15.8,18.3,'Rift Rider: Chief, hurry up with my ship.','grin')
+   line('mechanic',11.15,15.55,'Mechanic: I’ve got your Rift-3 and both Bisons. I’ll get all three flying.')
   ],
   resoluteContact5:[
    line('rook',.1,2.45,'Naomi: Contacts on scope. Here they come.')
@@ -70,7 +75,14 @@
    line('rook',.1,2.55,'Naomi: Another group to the north. Stay on that gun.')
   ],
   resoluteContact8:[
-   line('rook',.1,2.6,'Naomi: Multiple contacts. They’re coming in fast.')
+   line('rook',.1,2.6,'Naomi: Three contacts. They’re hiding behind the rocks.')
+  ],
+  bisonCover:[
+   line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you, Rider.')
+  ],
+  bisonFighting:[
+   line('resolute-one',.2,2.9,'Pegasus Fighter 1: They’re on my tail. I can’t shake them.'),
+   line('rook',3.12,6.2,'Naomi: Cover Bison One. Four more are coming for Resolute.')
   ],
   repairReady:[
    line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready, Rider.'),

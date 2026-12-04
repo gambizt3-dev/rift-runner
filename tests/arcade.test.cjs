@@ -210,7 +210,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  q.menuAction('arcade');await tick();
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
- assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3],[2,3,4],[2,4,4],[2,5,5],[2,6,5]]);
+ assert.deepEqual(Array.from(arcadeWaves,w=>[w.stage,w.wave,w.size]),[[1,1,1],[1,2,2],[2,1,3],[2,2,3],[2,3,4],[2,4,4],[2,5,6],[2,6,7]]);
  assert.ok(arcadeWaves[1].hp<arcadeWaves[2].hp);
  assert.ok(arcadeWaves[1].grace>arcadeWaves[2].grace);
  const all=new Set();let boardedCraft,repairAt=0,repairLine=false,rookLine=false;
@@ -251,13 +251,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   if(i===4){assert.ok(rookLine,'the expedition story is told on the turret');assert.ok(p.hp>18);assert.ok(arcadeRun.resoluteWing.some(w=>w.repair>.46));}
   assert.equal(s.p,p);
   if(i<3)assert.equal(s.asteroids,asteroids);
-  else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);assert.equal(s.asteroids.length,0);}
+  else{assert.equal(s.arcadeRun.sector,'resolute');assert.notEqual(s.asteroids,asteroids);if(i<7)assert.equal(s.asteroids.length,0);}
   assert.equal(s.arcadeRun,arcadeRun);
   if(i<4)assert.ok(p.hp>0&&p.hp<=p.maxHp-4);else assert.ok(p.hp>=19&&p.hp<=p.maxHp);
   assert.equal(s.waveAdmitted,wave.size);
   assert.equal(s.flightMode.resolutePlan,undefined);
   if(i===3){
    assert.ok(arcadeRun.rescue.craft.resoluteCombat);
+   const shelf=q.sprites.find(image=>image.src?.endsWith('fleet-backdrop-ice-shelf.webp'));
+   assert.ok(shelf);Object.assign(shelf,{complete:true,naturalWidth:1220,naturalHeight:813});
+   q.spriteFrames.length=0;q.step(2);
+   assert.ok(q.spriteFrames.some(frame=>frame.asset===shelf),'the cold shelf is part of actual Resolute rendering');
    assert.ok(arcadeRun.rescue.craft.hp<arcadeRun.rescue.craft.maxHp);
    assert.equal(s.formationEscorts.length,0,'Rider alone responds');
    assert.ok(s.vanduls.every(foe=>foe.arcadeRescue));
@@ -267,7 +271,14 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const craft=arcadeRun.rescue.craft;
    if(i===4)boardedCraft=craft;else assert.equal(craft,boardedCraft);
    assert.equal(arcadeRun.onTurret,true);
-   assert.equal(s.formationEscorts.length,0);
+   assert.equal(s.formationEscorts.length,i===7?1:0);
+   if(i===7){
+    assert.ok(s.formationEscorts[0].arcadeTurretCover,'one repaired Bison joins the final defence wave');
+    assert.ok(arcadeRun.bisonCoverShots>0,'Bison One fires real support shots');
+    assert.equal([...incoming].filter(foe=>foe.arcadeAmbusher).length,3,'the ambush has three designated pursuers');
+    assert.equal([...incoming].filter(foe=>!foe.arcadeAmbusher).length,4,'four more fighters pressure the Resolute');
+    assert.ok(arcadeRun.bisonFightingCall,'the pursuit triggers a real combat radio call');
+   }
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
    assert.equal(q.el['fire-button'].disabled,false);
    assert.equal(q.el['arena-screen'].dataset.arcadeTurret,'true');
@@ -299,7 +310,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    let turretHits=0;
    for(const foe of defenceEnemies){
     if(foe.hp<=0)continue;
-    for(const v of q.inspect().vanduls)Object.assign(v,{hp:1,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
+    for(const [j,v] of q.inspect().vanduls.entries()){
+     Object.assign(v,{hp:1,nextLaser:1e4,nextDriveBy:1e4,vx:0,vy:0});
+     if(v!==foe)Object.assign(v,{x:craft.x-side*(165+j*16),y:craft.y+155+j*18});
+    }
+    if(i===7)for(const rock of q.inspect().asteroids)rock.x=side===1?q.inspect().arena.left+rock.r:q.inspect().arena.right-rock.r;
     until(q,x=>x.elapsed>=arcadeRun.turretReadyAt||x.arcadeRun.phase!=='combat',180);
     if(foe.hp<=0||arcadeRun.phase!=='combat')continue;
     p.aim=craft.heading+(i===6?side*170:-side*45)*Math.PI/180-Math.PI/2;
@@ -324,7 +339,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     const [cw,ch]=q.inspect().shipDefinitions.get('resolute').frame;
     const rx=cw*.5+foe.r+43,ry=ch*.5+foe.r+51;
     let flight=.071;
-    while(flight<.30&&Math.hypot((bolt.x+bolt.vx*flight-craft.x)/rx,(bolt.y+bolt.vy*flight-craft.y)/ry)<1.20)flight+=.01;
+    while(flight<.50&&Math.hypot((bolt.x+bolt.vx*flight-craft.x)/rx,(bolt.y+bolt.vy*flight-craft.y)/ry)<1.20)flight+=.01;
     Object.assign(foe,{x:bolt.x+bolt.vx*flight,y:bolt.y+bolt.vy*flight,vx:0,vy:0});
     until(q,()=>foe.hp===0,32);turretHits++;
    }
@@ -350,7 +365,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     until(q,()=>!q.el['wing-radio'].hidden&&/All three fighters are green/.test(q.el['wing-radio-caption'].textContent));
     assert.equal(q.inspect().arcadeRun.phase,'turret-rest');
     assert.equal(p.hp,p.maxHp);
-    assert.ok(arcadeRun.resoluteWing.every(w=>w.status==='ready'),'both Bison-2s are repaired before launch clearance');
+    assert.ok(arcadeRun.resoluteWing.every(w=>w.status==='ready'||w.status==='airborne'),'both Bison-2s are repaired before launch clearance');
     until(q,x=>x.arcadeRun.phase==='launch-out');
     assert.equal(q.el['arena-screen'].dataset.arcadeTurret,undefined);
     assert.equal(q.el['arcade-bay-monitor'].hidden,true);
@@ -380,6 +395,14 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const pose=onPad.arcadeBayPose(),carrier=arcadeRun.rescue.craft;
    const cs=Math.cos(carrier.heading),sn=Math.sin(carrier.heading);
    assert.ok(Math.hypot(p.x-(carrier.x+pose.x*cs-pose.y*sn),p.y-(carrier.y+pose.x*sn+pose.y*cs))<1.5,'fighter settles on the pad as the carrier turns');
+   const cut=until(q,x=>x.arcadeRun.phase==='bay-cutaway');
+   assert.ok(!cut.arcadeRun.onTurret);
+   const bayArt=q.sprites.find(image=>image.src?.endsWith('resolute-bay-cutaway.webp'));
+   assert.ok(bayArt);Object.assign(bayArt,{complete:true,naturalWidth:820,naturalHeight:1024});
+   until(q,()=>!q.el['wing-radio'].hidden&&/hurry up with my ship/.test(q.el['wing-radio-caption'].textContent));
+   q.spriteFrames.length=0;q.step(20);
+   assert.ok(q.spriteFrames.some(frame=>frame.asset===bayArt),'bay art renders before the turret handover');
+   repairLine=true;
    const aboard=until(q,x=>x.arcadeRun.onTurret);
    assert.equal(aboard.p.arcadeDockScale,.33);
    assert.equal(aboard.arcadeRun.onTurret,true);
@@ -479,7 +502,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(arcadeRun.rescue,null);
  assert.ok(repairLine,'Rift Rider asks the mechanic to hurry without pausing flight');
  assert.equal(q.inspect().formationEscorts.length,2);
- assert.ok(q.inspect().formationEscorts.every(s=>s.arcadeWing&&s.fit.hull==='stocky-light-fighter'&&s.hp===s.maxHp),JSON.stringify(q.inspect().formationEscorts.map(s=>[s.arcadeWing,s.fit.hull,s.hp,s.maxHp])));
+ assert.ok(q.inspect().formationEscorts.every(s=>s.arcadeWing&&s.fit.hull==='stocky-light-fighter'&&s.hp>0&&s.hp<=s.maxHp),JSON.stringify(q.inspect().formationEscorts.map(s=>[s.arcadeWing,s.fit.hull,s.hp,s.maxHp])));
  const gauntlet=q.inspect().arcadeRun;
  for(const ally of q.inspect().formationEscorts)ally.fireWait=1e6;
  assert.equal(gauntlet.phase,'gaps');assert.equal(gauntlet.sector,'belt');
@@ -1173,6 +1196,20 @@ test('Pegasus launch plays the Allies Formation Theme under the briefing',async(
  q.click('return-main-menu');assert.equal(q.musicVoices[0].disconnected,true);
 });
 
+test('Arcade rock spin follows the impact side and light fighters push less than Resolute',()=>{
+ const q=setup();q.menuAction('arcade');
+ const s=until(q,x=>x.arcadeRun.phase==='approach');
+ const simulate=(offset,heavy,mass=20,r=30)=>{
+  const rock={arcadeDrift:true,asteroid:true,x:400,y:380,vx:0,vy:0,spin:0,r,invMass:1/mass,inertia:.5*mass*r*r};
+  s.applyShotImpact(rock,{a:0,vx:520,vy:0,arcadeTurretShot:heavy},{push:.422,pushMax:335,kind:'ballistic'},370,380+offset,400,380);
+  return rock;
+ };
+ const light=simulate(12,false),heavy=simulate(12,true),opposite=simulate(-12,true);
+ assert.ok(light.spin<0&&heavy.spin<light.spin&&opposite.spin>0);
+ assert.ok(heavy.vx>light.vx&&light.vx>0);
+ assert.equal(simulate(0,true).spin,0,'center hits push without adding torque');
+ assert.ok(Math.abs(simulate(12,true,160,80).spin)<Math.abs(heavy.spin),'larger rocks react more slowly');
+});
 test('Arcade asteroids spin around their bodies, move on a shot and move more on a fighter ram',()=>{
  const q=setup({fieldSeed:837});q.menuAction('arcade');
  const {p,asteroids}=until(q,s=>s.arcadeRun.phase==='approach');

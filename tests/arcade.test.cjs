@@ -342,9 +342,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const aimPaint=[];
  const radarDurations={19:1.882,20:2.847313,21:3.317500};
  const radarIds=[19, 20, 21];
- const voiceAssets=radarIds.map(n=>{
+ const repairTakes=[[56, 4.5201]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
-  return {id,route:'./'+file,duration:radarDurations[n],data:fs.readFileSync(path.join(__dirname,'..',file))};
+  return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
  const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,voiceAssets,sprite:true,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');await tick();
@@ -429,6 +430,12 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    }
    if(i===5){
     const talk=heardLore?s:until(q,()=>!q.el['wing-radio'].hidden&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent));
+    for(const [n] of repairTakes){
+     const id='ARC-VO-'+n;
+     assert.ok(q.decodes.some(d=>d.name===id),'repair dialogue preloaded');
+     until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name===id));
+     assert.equal(q.inspect().duelWave,6);
+    }
     assert.equal(talk.arcadeRun.phase,'combat');
     assert.ok(talk.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
     assert.equal(q.el['fire-button'].disabled,false);

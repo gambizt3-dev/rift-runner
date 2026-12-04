@@ -93,5 +93,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-097", "file": "arcade-audio/ARC-VO-18.mp3", "title": "ARC-VO-18 · Naomi: Contacts on scope", "category": "voices", "collection": "arcade"},
  {"id": "AUD-098", "file": "arcade-audio/ARC-VO-19.mp3", "title": "ARC-VO-19 · Naomi: Heads up, more is coming", "category": "voices", "collection": "arcade"},
  {"id": "AUD-099", "file": "arcade-audio/ARC-VO-20.mp3", "title": "ARC-VO-20 · Naomi: Another group to the north", "category": "voices", "collection": "arcade"},
- {"id": "AUD-100", "file": "arcade-audio/ARC-VO-21.mp3", "title": "ARC-VO-21 · Naomi: Three contacts", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-100", "file": "arcade-audio/ARC-VO-21.mp3", "title": "ARC-VO-21 · Naomi: Three contacts", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-101", "file": "arcade-audio/ARC-VO-56.mp3", "title": "ARC-VO-56 · Mechanic: She was built to explore New Sol", "category": "voices", "collection": "arcade"}
 ]);

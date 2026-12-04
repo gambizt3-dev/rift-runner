@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-101 / ARC-VO-56:** Mechanic, She was built to explore New Sol, during the Wave 6 Resolute repair exchange. Original: `arcade-audio/ARC-VO-56.mp3`; plays 0.000–4.445 seconds.
+
 - **AUD-100 / ARC-VO-21:** Naomi’s Wave 8 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-21.mp3`; plays 0.090–3.076 seconds.
 
 - **AUD-099 / ARC-VO-20:** Naomi’s Wave 7 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-20.mp3`; plays 0.075–2.715 seconds.

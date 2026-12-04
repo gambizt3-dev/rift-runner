@@ -38,3 +38,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-098** · [ARC-VO-19](ARC-VO-19.mp3) · Naomi · Heads up, more is coming.
 - **AUD-099** · [ARC-VO-20](ARC-VO-20.mp3) · Naomi · Another group to the north.
 - **AUD-100** · [ARC-VO-21](ARC-VO-21.mp3) · Naomi · Three contacts.
+- **AUD-101** · [ARC-VO-56](ARC-VO-56.mp3) · Mechanic · She was built to explore New Sol.

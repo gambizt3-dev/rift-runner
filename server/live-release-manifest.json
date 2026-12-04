@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "90ad027cd91fb3bed935a58e18944a85d6593dd53583489910d60dcac2153f9d"
+      "sha256": "5593e77a61435cbaa24ddcc598acc19456fea6f8400193206520c9950ed7bb96"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2266,7 +2266,7 @@
     "/arcade-art/resolute-bay-cutaway.webp": {
       "type": "image/webp",
       "encoding": "raw",
-      "sha256": "cce5a186bc332f33032a82f7148465e1d470b5c8750586ec39ce40ea07d04dca"
+      "sha256": "f6f699312312870afc173e2bbda8a5e0e9d981458dc1b47c62d61c8794f599ed"
     }
   },
   "redirects": {

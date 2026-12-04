@@ -7999,9 +7999,9 @@ function paintArcadeBayCutaway(){
  const plates=window.RiftArcadeStory?.art??{},bay=arcadeStoryImages.get(plates.bayCutaway?.file);
  const shelf=arcadeStoryImages.get(plates.resoluteShelf?.file);
  const dissolve=lite?Number(age>=2.55):smoothBerth((age-2.35)/.55);
- const image=(asset,opacity,extra,shift)=>{
+ const image=(asset,opacity,extra,shift,fit=false)=>{
   if(!loadedOrbitArt(asset)||opacity<=0)return;
-  const z=Math.max(w/asset.naturalWidth,(h-bars*2)/asset.naturalHeight)*(1+extra);
+  const z=(fit?Math.min:Math.max)(w/asset.naturalWidth,(h-bars*2)/asset.naturalHeight)*(1+extra);
   const x=asset.naturalWidth*z,y=asset.naturalHeight*z;
   const base=g.globalAlpha;g.globalAlpha=base*opacity;g.drawImage(asset,(w-x)/2,(h-y)/2+shift,x,y);g.globalAlpha=base;
  };
@@ -8024,7 +8024,7 @@ function paintArcadeBayCutaway(){
  }
  if(dissolve>0){
   g.save();g.globalAlpha*=dissolve;g.fillStyle='#131b22';g.fillRect(0,bars,w,h-bars*2);
-  if(loadedOrbitArt(bay))image(bay,1,lite?0:.035+.007*Math.max(0,age-2.35),0);
+  if(loadedOrbitArt(bay))image(bay,1,0,0,true);
   else{
    // Keep a deck view while art is loading instead of returning to combat.
    g.fillStyle='#3c3d3c';g.fillRect(w*.14,h*.28,w*.72,h*.46);

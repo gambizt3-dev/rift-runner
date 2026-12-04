@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-095 / ARC-VO-16:** Sato, Deck Chief, Two damaged Bison-2s inbound, while the fighters are being repaired aboard Resolute. Original: `arcade-audio/ARC-VO-16.mp3`; plays 0.158–3.566 seconds.
+
+- **AUD-094 / ARC-VO-15:** Naomi, We lost our scout in the ambush, while the fighters are being repaired aboard Resolute. Original: `arcade-audio/ARC-VO-15.mp3`; plays 0.152–3.901 seconds.
+
 - **AUD-093 / ARC-VO-14:** Naomi, Welcome aboard, aboard Resolute. Original: `arcade-audio/ARC-VO-14.mp3`; plays 0.033–4.487 seconds.
 
 - **AUD-092 / ARC-VO-13:** Sato, Deck Chief, Forward turret. Through that hatch, aboard Resolute. Original: `arcade-audio/ARC-VO-13.mp3`; plays 0.086–2.137 seconds.

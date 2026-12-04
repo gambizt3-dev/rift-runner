@@ -86,5 +86,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-090", "file": "arcade-audio/ARC-VO-11.mp3", "title": "ARC-VO-11 · Rift Rider: Chief, hurry up with my ship", "category": "voices", "collection": "arcade"},
  {"id": "AUD-091", "file": "arcade-audio/ARC-VO-12.mp3", "title": "ARC-VO-12 · Mechanic: Go. I’ll get her flying", "category": "voices", "collection": "arcade"},
  {"id": "AUD-092", "file": "arcade-audio/ARC-VO-13.mp3", "title": "ARC-VO-13 · Sato, Deck Chief: Forward turret. Through that hatch", "category": "voices", "collection": "arcade"},
- {"id": "AUD-093", "file": "arcade-audio/ARC-VO-14.mp3", "title": "ARC-VO-14 · Naomi: Welcome aboard", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-093", "file": "arcade-audio/ARC-VO-14.mp3", "title": "ARC-VO-14 · Naomi: Welcome aboard", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-094", "file": "arcade-audio/ARC-VO-15.mp3", "title": "ARC-VO-15 · Naomi: We lost our scout in the ambush", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-095", "file": "arcade-audio/ARC-VO-16.mp3", "title": "ARC-VO-16 · Sato, Deck Chief: Two damaged Bison-2s inbound", "category": "voices", "collection": "arcade"}
 ]);

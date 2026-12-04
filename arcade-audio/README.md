@@ -29,3 +29,5 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-091** · [ARC-VO-12](ARC-VO-12.mp3) · Mechanic · Go. I’ll get her flying.
 - **AUD-092** · [ARC-VO-13](ARC-VO-13.mp3) · Sato, Deck Chief · Forward turret. Through that hatch.
 - **AUD-093** · [ARC-VO-14](ARC-VO-14.mp3) · Naomi · Welcome aboard.
+- **AUD-094** · [ARC-VO-15](ARC-VO-15.mp3) · Naomi · We lost our scout in the ambush.
+- **AUD-095** · [ARC-VO-16](ARC-VO-16.mp3) · Sato, Deck Chief · Two damaged Bison-2s inbound.

@@ -74,8 +74,8 @@
   ],
   repair:[
    line('rook',0.250,3.600,'Naomi: Welcome aboard. Sato runs the deck. Sato, he’s on your turret.',undefined,undefined,recorded('ARC-VO-14','arcade-audio/ARC-VO-14.mp3',0.033,4.487)),
-   line('rook',3.85,7.25,'Naomi: We lost our scout in the ambush. The others ran for the belt.'),
-   line('deck-chief',7.5,10.9,'Sato, Deck Chief: Two damaged Bison-2s inbound. Keep their approach clear.'),
+   line('rook',3.85,7.25,'Naomi: We lost our scout in the ambush. The others ran for the belt.',undefined,undefined,recorded('ARC-VO-15','arcade-audio/ARC-VO-15.mp3',0.152,3.901)),
+   line('deck-chief',7.5,10.9,'Sato, Deck Chief: Two damaged Bison-2s inbound. Keep their approach clear.',undefined,undefined,recorded('ARC-VO-16','arcade-audio/ARC-VO-16.mp3',0.158,3.566)),
    line('mechanic',11.15,15.55,'Mechanic: I’ve got your Rift-3 and both Bisons. I’ll get all three flying.')
   ],
   resoluteContact5:[

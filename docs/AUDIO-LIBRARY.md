@@ -65,7 +65,7 @@ Generated from the repository’s release manifest. “Published” means includ
 - `resupply-station-suspense.m4a`
 - `rr-sfx-cannon-1.mp3`
 - `rr-sfx-dock-1.mp3`
-- `rr-sfx-enemy-1.mp3`
+- `rr-sfx-enemy-1.mp3` (AUD-009): Arcade’s first-contact suspense and wreck approach.
 - `rr-sfx-enemy-hit3-1.mp3`
 - `rr-sfx-enemy-hit3-bass-1.mp3`
 - `rr-sfx-enemy-hit3-dark-1.mp3`

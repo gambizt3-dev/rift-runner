@@ -1295,13 +1295,18 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  q.step(2);assert.ok(a.level.output.gain.targets.some(([v])=>v===.63),'Arcade comms duck the playing score without replacing its source');
  until(q,x=>x.arcadeRun.phase==='approach');await tick();
  assert.equal(q.musicVoices.length,1,'the title and approach do not cut the Pegasus theme');
+ const suspense=until(q,()=>q.played.some(name=>name.startsWith('arcade-suspense:')));
+ assert.equal(suspense.vanduls.length,0,'suspense plays before contact');
+ assert.ok(suspense.arcadeRun.until>5.2&&suspense.arcadeRun.until<=5.25);
+ assert.equal(q.musicVoices.length,1,'the suspense leads the crossfade');
+ assert.ok(a.level.output.gain.targets.some(([v])=>v===.36),'the suspense runs in front of the opening score');
  const lead=until(q,()=>q.musicVoices.length===2);await tick();
  assert.equal(lead.arcadeRun.phase,'approach');
  assert.equal(lead.vanduls.length,0,'new music starts before enemies arrive');
  assert.ok(lead.arcadeRun.until>3.7&&lead.arcadeRun.until<=3.8,'no gameplay delay, just an earlier cue');
- until(q,()=>q.played.some(name=>name.startsWith('arcade-suspense:')));
- assert.equal(q.inspect().vanduls.length,0,'suspense plays before contact');
  const b=q.musicVoices[1];
+ assert.equal(b.level.output.gain.value,.36,'the incoming score also starts under the suspense');
+
  assert.ok(a.stops.at(-1)>b.startAt+3.3,'the opening score overlaps the new track');
  assert.equal(a.level.gain.sets.at(-1)[0],.39,'fade begins at the playing track’s nominal level');
  assert.ok(a.level.gain.ramps.some(([v,t])=>v===0&&t>=b.startAt+3.4),'opening gain fades before the source stops');
@@ -1316,6 +1321,7 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  until(q,x=>x.vandul&&!x.vandul.arcadeEntry);await tick();
  assert.equal(q.musicVoices.length,2,'first contact does not restart either track');
  assert.equal(q.played.filter(name=>name.startsWith('arcade-suspense:')).length,1);
+ assert.ok(b.level.output.gain.targets.some(([v])=>v===1),'the mix comes back after the cue');
  const run=q.inspect().arcadeRun;
  // The full-run fixture exercises sector travel; isolate music and a slow decode.
  run.sector='resolute';q.step();

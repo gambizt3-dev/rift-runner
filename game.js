@@ -1851,10 +1851,15 @@ function prepareSupplyStationMusic(context){
  }).catch(()=>{});
 }
 const arcadeMusicTails=new Set();
+function arcadeMusicMixRatio(){
+ const spotlight=arcadeRun.suspenseSpotlight;
+ if(spotlight?.context===audio&&audio.currentTime<spotlight.until)return .36;
+ return wingRadio?.hidden===false?.63:
+  audio.currentTime<(arcadeRun.weaponMusicUntil??0)?.87:(arcadeRun.phase==='rest'&&arcadeRun.restStage===3?.76:1);
+}
 function mixArcadeMusic(){
  if(!arcadeRun||!audio||!arenaMusic?.radioLevel)return;
- const ratio=wingRadio?.hidden===false?.63:
-  audio.currentTime<(arcadeRun.weaponMusicUntil??0)?.87:(arcadeRun.phase==='rest'&&arcadeRun.restStage===3?.76:1);
+ const ratio=arcadeMusicMixRatio();
  for(const voice of [arenaMusic,...arcadeMusicTails]){
   if(!voice.radioLevel||voice.radioRatio===ratio)continue;
   voice.radioRatio=ratio;
@@ -1962,7 +1967,7 @@ function prepareFleetMusic(context){
 // The flight cue enters at its first strong phrase; resume and loop offsets remain separate.
 const arcadeScorePoints=Object.freeze({pegasus:[.56,70.20],flight:[1.92,129.96],
  belt:[.08,90.27],'boss-finale':[3.08,114.80]});
-const arcadeFirstContactLead=3.8;
+const arcadeFirstContactLead=3.8,arcadeSuspenseLead=5.25;
 const arcadePreContact=run=>run?.phase==='approach'&&run.nextWave===1&&run.until<=arcadeFirstContactLead;
 function arcadeMusicCue(){
  if(!arcadeRun)return null;
@@ -2015,7 +2020,7 @@ function syncArenaMusic(){
   level=context.createGain();level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(target,t+transition);
   source.connect(level);
   if(arcadeCue){
-   radioLevel=context.createGain();radioLevel.gain.value=wingRadio?.hidden===false?.63:1;
+   radioLevel=context.createGain();radioLevel.gain.value=arcadeMusicMixRatio();
    level.connect(radioLevel);radioLevel.connect(master);
   }else level.connect(master);
   source.start(t,offset);
@@ -2422,20 +2427,26 @@ function prepareEventFx(context){
   }).catch(()=>{});
  }
 }
-function playEventFx(name,gain=1){
+function playEventFx(name,gain=1,spotlight=false){
  const buffer=eventFxContext===audio&&eventFxBuffers.get(name);
- if(!buffer||!battleAudioOpen()||voices.size>8||!(gain>0))return false;
+ if(!buffer||!battleAudioOpen()||!spotlight&&voices.size>8||!(gain>0))return false;
+ // The first-contact cue has a measured quarter-second of quiet at its head.
+ const offset=spotlight?Math.min(.23,buffer.duration*.15):0,length=buffer.duration-offset;
  let source,level;
  try{
   source=audio.createBufferSource();source.buffer=buffer;level=audio.createGain();
   if(arcadeRun){
-   const t=audio.currentTime,peak=.43*gain,length=buffer.duration,attack=Math.min(.012,length*.18);
+   const t=audio.currentTime,peak=.43*gain,attack=Math.min(.012,length*.18);
    level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(peak,t+attack);
    level.gain.setValueAtTime(peak,t+Math.max(attack,length-.075));level.gain.linearRampToValueAtTime(0,t+length);
   }else level.gain.value=.43*gain;
   source.connect(level);level.connect(master);voices.add(source);
   source.onended=()=>{voices.delete(source);try{source.disconnect();level.disconnect();}catch{}};
-  source.start();
+  if(spotlight){
+   source.start(0,offset);
+   arcadeRun.suspenseSpotlight={context:audio,until:audio.currentTime+length};
+   mixArcadeMusic();
+  }else source.start();
   return true;
  }catch{
   if(source)voices.delete(source);
@@ -8969,8 +8980,12 @@ function stepArcadeBattleDrum(run){
 function stepArcadeAccent(run){
  if(!battleAudioOpen()||arcadeRadioBusy())return;
  let key,name,gain;
- if(arcadePreContact(run)&&run.until>2.65){key='first-contact';name='enemy';gain=.52;}
- else if(run.phase==='rescue-reveal'){key='rescue';name='quiet';gain=.47;}
+ if(run.phase==='approach'&&run.nextWave===1&&run.until<=arcadeSuspenseLead&&run.until>.9){
+  // Let the drum lead, even while shots are using the ordinary effects budget.
+  if(!run.firstContactSuspense&&playEventFx('enemy',1.35,true))run.firstContactSuspense=true;
+  return;
+ }
+ if(run.phase==='rescue-reveal'){key='rescue';name='quiet';gain=.47;}
  else if(run.phase==='hideout'&&run.varuk&&!run.varuk.arcadeEntry){key='corvette';name='story';gain=.52;}
  else if(run.phase==='stargate'&&run.stargate.y>=run.stargate.holdY&&run.stargate.hp>0){
   key='gate';name='story';gain=.62;

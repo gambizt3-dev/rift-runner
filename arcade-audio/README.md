@@ -55,3 +55,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-116** · [ARC-VO-35](ARC-VO-35.mp3) · Bison Two · Forty unmanned Varuk fighters.
 - **AUD-117** · [ARC-VO-38](ARC-VO-38.mp3) · Varuk Commander · Rally on my signal.
 - **AUD-118** · [ARC-VO-39](ARC-VO-39.mp3) · Admiral Bishop · All wings, form on the Rift-3.
+- **AUD-119** · [ARC-VO-40](ARC-VO-40.mp3) · Rift Rider · On my wing.

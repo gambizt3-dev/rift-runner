@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-119 / ARC-VO-40:** Rift Rider, On my wing, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-40.mp3`; plays 0.095–1.336 seconds.
+
 - **AUD-118 / ARC-VO-39:** Admiral Bishop, All wings, form on the Rift-3, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-39.mp3`; plays 0.085–4.290 seconds.
 
 - **AUD-117 / ARC-VO-38:** Varuk Commander, Rally on my signal, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-38.mp3`; plays 0.077–3.172 seconds.

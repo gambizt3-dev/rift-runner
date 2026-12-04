@@ -77,7 +77,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.equal(new Set(alerts.map(cue=>cue.text)).size,4);
  assert.ok(alerts.every(cue=>cue.speaker==='rook') && alerts.every((cue,i)=>(cue.recording?.id??null)===["ARC-VO-18", "ARC-VO-19", "ARC-VO-20", "ARC-VO-21"][i]));
  assert.ok(Object.entries(c).filter(([key])=>!['home','homeDock'].includes(key)).flatMap(([,lines])=>lines).every(l=>!/\bRift Rider\b/.test(l.text)));
- assert.deepEqual(Array.from(c.rally,cue=>cue.recording?.id??null),[null, "ARC-VO-38", "ARC-VO-39", null]);
+ assert.deepEqual(Array.from(c.rally,cue=>cue.recording?.id??null),[null, "ARC-VO-38", "ARC-VO-39", "ARC-VO-40"]);
  assert.match(c.home[1].text,/earned a name today. Rift Rider/);
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);
  assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", null, "ARC-VO-62", "ARC-VO-31"]);

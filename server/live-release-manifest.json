@@ -353,10 +353,15 @@
       "encoding": "raw",
       "sha256": "a1f871c42c4152a79a3aa732ff48235ba5030f78147cc425e67ab7b513d0f816"
     },
+    "/arcade-audio/ARC-VO-40.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "5a158a987410861d69eeafdc7baa319af4e8a712d34486663a4db55f7e829c01"
+    },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "f2d2107f38ec898067cc633f7e699a5f37158a1b1d57cf7d92c423cafcd38554"
+      "sha256": "b70f00606ef1478ff17921fd92283d7f6a382f13b00c23fc3adfb504498fc3de"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -986,7 +991,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "3358b9c24c8544923a5b6e0fa396878469606f2e1dc784c9b675b2e29f5cd5eb"
+      "sha256": "cc946b257b6653e1653511c6525f57bc14894548cc4b54bec5001be652ba1187"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2326,7 +2331,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "f69d00104aac2f7a010593338e0a0efede31e99b221e3271894db70bd4a97622"
+      "sha256": "b5b836e3487ae61b03717071cfeba91689b556923ab28ec3a22ae4cefa052878"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2341,7 +2346,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "b4c7eb1679f58d25233135ca14e81bfad6db0c1d2866d475dfc7a51d98b5a50a"
+      "sha256": "b0767fea22407640bb0772df9e9430cd07abc1ce16586068575f848b3c3eecc3"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",

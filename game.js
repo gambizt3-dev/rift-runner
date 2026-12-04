@@ -852,7 +852,7 @@ function flightCamera(ship=missionDeparture?.craft??p){
  const viewMode=currentFlightViewMode();
  // Use the same arrival easing as other flights, but keep the first Arcade
  // camera on the playable space so the fighter really enters from below.
- if(arcadeRun)return arcadeCamera(playerIngress?launch:ship??launch);
+ if(arcadeRun)return arcadeCamera(playerIngress?launch:ship??launch,true);
  if(flightMode.directorPreview){const c=directorCamera(ship);if(c)return c;}
  if(playerLoss&&p){const zoom=Math.min(1,frameW/270,frameH/270),w=frameW/zoom,h=frameH/zoom;return {x:p.x-w/2,y:p.y-h/2,w,h,zoom};}
  if(isCrossWatch())return crossWatchCamera();
@@ -7875,7 +7875,13 @@ function extendArcadeNorth(run){
 function arcadeCannonPivot(index=arcadeTurretStation().mount){
  return resoluteGunPose(arcadeRun.rescue.craft,resoluteMounts[index],0).pivot;
 }
-function arcadeCamera(anchor){
+function arcadeTurretPerspective(t=elapsed){
+ return arcadeTurretActive()?(motion?.matches?1:smoothBerth((t-arcadeRun.turretFocusAt)/.72)):0;
+}
+// Lens layering is visual only. The cannon, its pivot and actual shot paths
+// stay in the same projected world as the corvette and its hull.
+const arcadeTurretFighterScale=(t=elapsed)=>1-.11*arcadeTurretPerspective(t);
+function arcadeCamera(anchor,lens=false){
  const locked=arcadeRun.edgeFlight?.camera;
  if(locked){
   const w=frameW/locked.zoom,h=frameH/locked.zoom;
@@ -7883,14 +7889,23 @@ function arcadeCamera(anchor){
  }
  let zoom=arcadeCameraZoom,turretBlend=0,mountView=0,vertical=.70,craft;
  if(arcadeTurretActive()){
-  turretBlend=motion?.matches?1:smoothBerth(clamp((elapsed-arcadeRun.turretFocusAt)/.72,0,1));
+  turretBlend=arcadeTurretPerspective();
   mountView=arcadeTurretViewMount(arcadeRun);
   const a=arcadeCannonPivot(0),b=arcadeCannonPivot(1),compact=viewW/hiDpi<=650;
   const pivot={x:a.x+(b.x-a.x)*mountView,y:a.y+(b.y-a.y)*mountView};
   craft=arcadeRun.rescue.craft;
   const bore=craft.heading+arcadeTurretYaw(craft)-Math.PI/2;
   vertical-=.16*turretBlend*Math.max(0,Math.sin(bore));
-  zoom+=(compact ? -.05 : .27)*turretBlend;
+  // Spawning and navigation keep the authored staging frame. Only the
+  // viewport and pointer projection use the closer lens.
+  zoom+=(compact?(lens?.01:-.05):(lens?.35:.27))*turretBlend;
+  if(lens&&!motion?.matches){
+   // Keep the close docking lens at handoff, then uncover the incoming lanes.
+   const age=elapsed-arcadeRun.turretFocusAt;
+   const close=compact?.12:.47;
+   zoom=arcadeCameraZoom+close+
+    ((compact?.01:.35)-close)*smoothBerth((age-.35)/1.85);
+  }
   anchor={x:anchor.x+(pivot.x-anchor.x)*turretBlend,y:anchor.y+(pivot.y-anchor.y)*turretBlend};
  }
  if(arcadeRun.bay&&['dock-in','launch-out'].includes(arcadeRun.phase)){
@@ -7898,6 +7913,13 @@ function arcadeCamera(anchor){
   const entry=arcadeRun.phase==='dock-in'?smoothBerth((arcadeBay.dock-arcadeRun.until)/.7):(1-smoothBerth((arcadeBay.launch-arcadeRun.until-3)/1.3));
   anchor={x:anchor.x+(hull.x-anchor.x)*.40*entry,y:anchor.y+(hull.y-anchor.y)*.40*entry};
   vertical=.70-.11*entry;
+  if(lens&&arcadeRun.phase==='dock-in'&&!motion?.matches){
+   const progress=1-arcadeRun.until/arcadeBay.dock;
+   zoom+=.12*smoothBerth((progress-.64)/.30);
+  }
+ }else if(lens&&arcadeRun.phase==='bay-cutaway'&&!motion?.matches){
+  // Hold the incoming framing under the cutaway's fade to black.
+  zoom+=.12;vertical=.59;
  }else if(!arcadeTurretActive())vertical+=arcadeRun.northLook??0;
  if(playerIngress&&arcadeRun.phase==='ingress'){
   const blend=smoothBerth((arcadePegasusLiftProgress(playerIngress.elapsed)-.51)/.49);
@@ -17257,9 +17279,11 @@ function paintArcadeSilhouette(ship,t){
 function paintVandulBody(ship,t){
  const {x,y,hitGlow}=ship,lively=!ship.arcadeCacheDrone&&!motion?.matches&&(state==='play'||state==='watch'),pose=flightVisuals.get(ship);
  const bank=lively?(pose?.bank??0):0,offset=lively?hoverBob(t+(ship.slot??1)*.10,pose?.speed??0):0;
- if(!ship.arcadeCacheDrone)softShadow(x+4,y+6,27,24,.65);
+ const depth=arcadeTurretFighterScale(t);
+ if(!ship.arcadeCacheDrone)softShadow(x+4*depth,y+6*depth,27*depth,24*depth,.65);
  const [wobbleX,wobbleY,roll]=arcadeDamageWobble(ship,t);
  g.save();g.translate(x+wobbleX,y+wobbleY-offset);g.rotate(vandulHullAngle(ship)+roll);
+ if(depth!==1)g.scale(depth,depth);
  if(Math.abs(bank)>=.025)g.transform(1-.09*Math.abs(bank),0,.14*bank,1,0,0);
  if(ship.rivalEdge){
   if(!paintFighterArt(bank,1,stockFighterId,ship))paintFallbackFighter(1);
@@ -17482,9 +17506,11 @@ function paintWingExhaust(hull,burn,t,size=1){
 }
 function paintWingman(a){
  if(!a||riftBroken.has(a)||state==='depart'||state==='complete')return;
- softShadow(a.x+4,a.y+7,31,23,.68);
+ const depth=arcadeTurretFighterScale();
+ softShadow(a.x+4*depth,a.y+7*depth,31*depth,23*depth,.68);
  const [wobbleX,wobbleY,roll]=arcadeDamageWobble(a,elapsed);
  g.save();g.translate(a.x+wobbleX,a.y+wobbleY-8);g.rotate(a.aim+Math.PI/2+fighterTumbleAngle(a)+roll);
+ if(depth!==1)g.scale(depth,depth);
  const lead=a.role==='lead',marker=lead?'#ffe1a0':'#a8e9ff';
  g.strokeStyle=a.hp?marker:'#7a726d';g.lineWidth=1.6;
  const boost=a.crossPass?.exhaust??0;

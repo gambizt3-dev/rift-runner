@@ -282,7 +282,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
    assert.equal(q.el['fire-button'].disabled,false);
    assert.equal(q.el['arena-screen'].dataset.arcadeTurret,'true');
-   assert.ok(Math.abs(s.camera.zoom-1.18)<1e-8,'compact view pulls back without moving off the turret');
+   assert.ok(Math.abs(s.camera.zoom-1.24)<1e-8,'compact turret view brings the corvette slightly closer');
+   assert.equal(s.arcadeTurretFighterScale(),.89);
+   assert.ok(s.camera.zoom*s.arcadeTurretFighterScale()<1.18,'fighters still read slightly smaller on screen');
    const side=i>=5?1:-1;
    if(i===5){
     const ready=arcadeRun.turretReadyAt;
@@ -349,7 +351,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(rest.arcadeRun.nextWave,i+2);
     assert.equal(rest.arcadeRun.rescue.craft,craft);
     assert.equal(rest.arcadeRun.onTurret,true);
-    assert.ok(Math.abs(rest.camera.zoom-1.18)<1e-8);
+    assert.ok(Math.abs(rest.camera.zoom-1.24)<1e-8);
     assert.equal(rest.vanduls.length,0);
     assert.ok(Math.abs(rest.arcadeRun.until-[5,6,7][i-4])<.10);
     assert.equal(q.el['fire-button'].disabled,false);
@@ -368,6 +370,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.ok(arcadeRun.resoluteWing.every(w=>w.status==='ready'||w.status==='airborne'),'both Bison-2s are repaired before launch clearance');
     until(q,x=>x.arcadeRun.phase==='launch-out');
     assert.equal(q.el['arena-screen'].dataset.arcadeTurret,undefined);
+    assert.equal(q.inspect().arcadeTurretFighterScale(),1,'normal fighter rendering resumes after the turret phase');
     assert.equal(q.el['arcade-bay-monitor'].hidden,true);
     assert.equal(p.hp,p.maxHp,'repair continued between and through turret waves');
     const out=until(q,x=>x.arcadeRun.phase==='launch-out'&&x.arcadeBayPose().open>.99);
@@ -395,6 +398,9 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const pose=onPad.arcadeBayPose(),carrier=arcadeRun.rescue.craft;
    const cs=Math.cos(carrier.heading),sn=Math.sin(carrier.heading);
    assert.ok(Math.hypot(p.x-(carrier.x+pose.x*cs-pose.y*sn),p.y-(carrier.y+pose.x*sn+pose.y*cs))<1.5,'fighter settles on the pad as the carrier turns');
+   const inside=until(q,x=>x.arcadeRun.phase==='dock-in'&&x.arcadeBayPose().under&&x.camera.zoom>onPad.camera.zoom+.08);
+   assert.ok(inside.camera.zoom<onPad.camera.zoom+.13,'gentle push-in follows the pad, not the initial approach');
+   assert.ok(Math.abs(inside.arcadeBayPose().scale-.33)<1e-8,'camera does not change the scripted dock scale');
    const cut=until(q,x=>x.arcadeRun.phase==='bay-cutaway');
    assert.ok(!cut.arcadeRun.onTurret);
    const bayArt=q.sprites.find(image=>image.src?.endsWith('resolute-bay-cutaway.webp'));
@@ -404,6 +410,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.ok(q.spriteFrames.some(frame=>frame.asset===bayArt),'bay art renders before the turret handover');
    repairLine=true;
    const aboard=until(q,x=>x.arcadeRun.onTurret);
+   assert.ok(aboard.camera.zoom>1.34,'turret starts close before it eases out');
    assert.equal(aboard.p.arcadeDockScale,.33);
    assert.equal(aboard.arcadeRun.onTurret,true);
    assert.match(q.el['arcade-bay-value'].textContent,/Rift-3 · 60% hull/);

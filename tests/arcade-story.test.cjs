@@ -67,6 +67,9 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.ok(alerts.every(cue=>cue.speaker==='rook'&&!cue.recording));
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
+ assert.equal(c.rescueArrival[0].speaker,'rook');
+ assert.equal(c.rescueArrival[0].text,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
+ assert.ok(c.rescueArrival[0].end<6,'arrival line fits the existing approach window');
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Welcome home/);
  assert.match(c.boardCutaway[2].text,/Through that hatch/);

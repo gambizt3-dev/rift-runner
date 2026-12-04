@@ -17,3 +17,5 @@ Resolute One and Two call in while flying beside Rider. Bishop calls for a retre
 NPC26’s current helmet-off Arcade comms portrait uses swept-back silver lengths with grown-out brown and grey roots. The low tie is centered behind the neck. The previous short-haired comms portrait is preserved as ARC-045 in Arcade Storage. Bishop, campaign portraits, and dialogue are unchanged.
 
 The Resolute boarding cutaway shows wide bay, repair close-up (ARC-046), internal turret access (ARC-047), then an exterior reveal before returning control. Arcade victory ends with the Rift-3 recovered into Pegasus on the port lift before the results screen. Both sequences are Arcade-only.
+
+Naomi reacts to the lone Rift-3 after the player enters the Resolute sector and before Wave 4. Recording label ARC-VO-53; captions only until the recording is added.

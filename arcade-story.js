@@ -55,6 +55,9 @@
    line('contractor',4.9,7.4,'Rift Rider: I’m on it.','focused'),
    line('bishop',7.6,10.6,'Bishop: Rift Rider, you’re their only backup. Break up that attack.')
   ],
+  rescueArrival:[
+   line('rook',.85,3.85,'Naomi: Wait. One Rift-3? You’re the reinforcements?')
+  ],
   boarding:[
    line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')
   ],

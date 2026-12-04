@@ -7401,6 +7401,7 @@ function finishArcadeEdgeEntry(){
  delete run.edgeFlight;setArcadeArrival(x,to);
  if(next==='rescue'){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
+  const lines=arcadeLines('rescueArrival');if(lines.length)armWingRadio(lines);
  }else if(next==='belt'){
   startArcadeRest(3);beginArcadeWreckPass();
  }else if(next==='cache'){

@@ -492,7 +492,12 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    until(q,()=>passing.arcadeClear>0);
    assert.ok(Math.abs(passing.vx)>60,'the capital hull sweeps it clear');
    assert.ok(arrival.arcadeRun.until>5,'time to see the corvette before enemies enter');
-   assert.equal(q.el['wing-radio'].hidden,true);
+   assert.equal(q.el['wing-radio'].hidden,true,'no radio until the arrival is visible');
+   const contact=until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='rook');
+   assert.equal(q.el['wing-radio-caption'].textContent,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
+   assert.equal(contact.arcadeRun.phase,'rescue-reveal');
+   assert.equal(contact.vanduls.length,0);
+   assert.match(q.el['vandul-countdown'].textContent,/MANUAL FLIGHT/);
   }
   if(i<2){
    assert.equal(q.inspect().arcadeRun.phase,'approach');

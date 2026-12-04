@@ -99,7 +99,7 @@
    line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you.',undefined,undefined,recorded('ARC-VO-22','arcade-audio/ARC-VO-22.mp3',0.069,2.791))
   ],
   bisonFighting:[
-   line('resolute-one',.2,2.9,'Pegasus Fighter 1: They’re on my tail. I can’t shake them.'),
+   line('resolute-one',.2,2.9,'Pegasus Fighter 1: Varuk fighters on my tail. I can’t shake them.',undefined,undefined,recorded('ARC-VO-23','arcade-audio/ARC-VO-23.mp3',0.049,3.274)),
    line('rook',3.12,6.2,'Naomi: Cover Bison One. Four more are coming for Resolute.')
   ],
   repairReady:[

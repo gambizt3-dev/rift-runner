@@ -96,5 +96,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-100", "file": "arcade-audio/ARC-VO-21.mp3", "title": "ARC-VO-21 · Naomi: Three contacts", "category": "voices", "collection": "arcade"},
  {"id": "AUD-101", "file": "arcade-audio/ARC-VO-56.mp3", "title": "ARC-VO-56 · Mechanic: She was built to explore New Sol", "category": "voices", "collection": "arcade"},
  {"id": "AUD-103", "file": "arcade-audio/ARC-VO-58.mp3", "title": "ARC-VO-58 · Mechanic: Parts are cheap", "category": "voices", "collection": "arcade"},
- {"id": "AUD-104", "file": "arcade-audio/ARC-VO-22.mp3", "title": "ARC-VO-22 · Bison One: Clear of the deck", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-104", "file": "arcade-audio/ARC-VO-22.mp3", "title": "ARC-VO-22 · Bison One: Clear of the deck", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-105", "file": "arcade-audio/ARC-VO-23.mp3", "title": "ARC-VO-23 · Bison One: Varuk fighters on my tail", "category": "voices", "collection": "arcade"}
 ]);

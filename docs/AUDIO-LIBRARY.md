@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-105 / ARC-VO-23:** Bison One, Varuk fighters on my tail, during Wave 8. Original: `arcade-audio/ARC-VO-23.mp3`; plays 0.049–3.274 seconds.
+
 - **AUD-104 / ARC-VO-22:** Bison One, Clear of the deck, during Wave 8. Original: `arcade-audio/ARC-VO-22.mp3`; plays 0.069–2.791 seconds.
 
 - **AUD-103 / ARC-VO-58:** Mechanic, Parts are cheap, during the Wave 6 Resolute repair exchange. Original: `arcade-audio/ARC-VO-58.mp3`; plays 0.082–4.600 seconds.

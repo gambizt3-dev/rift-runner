@@ -149,8 +149,8 @@ test('Resolute reveal and contact voices preload during distress and play with l
  }
 });
 
-test('Recorded docking and hangar calls preload before Wave 4 and play before turret control',async()=>{
- const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601], [13, 2.352], [14, 4.5985], [15, 3.9716], [16, 3.632]].map(([n,duration])=>{
+test('Recorded docking, hangar and repair calls preload before Wave 4 and play aboard Resolute',async()=>{
+ const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601], [13, 2.352], [14, 4.5985], [15, 3.9716], [16, 3.632], [17, 4.5985]].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -168,8 +168,9 @@ test('Recorded docking and hangar calls preload before Wave 4 and play before tu
    until(q,x=>x.arcadeRun.phase==='dock-ready');q.click('arcade-dock-action');
   }
   const heard=until(q,()=>q.recordedVoices.length===i+1);
-  assert.equal(heard.arcadeRun.phase,clip.id==='ARC-VO-10'?'fifth-rest':Number(clip.id.slice(-2))<=13?'bay-cutaway':'combat');
+  assert.equal(heard.arcadeRun.phase,clip.id==='ARC-VO-10'?'fifth-rest':Number(clip.id.slice(-2))<=13?'bay-cutaway':clip.id==='ARC-VO-17'?'turret-rest':'combat');
   if(['ARC-VO-13','ARC-VO-16'].includes(clip.id))assert.match(q.el['wing-radio-deck-chief'].getAttribute('src'),/sato-deck-control/);
+  if(clip.id==='ARC-VO-17')assert.match(q.el['wing-radio-mechanic'].getAttribute('src'),/resolute-mechanic-comms/);
   assert.equal(q.recordedVoices[i].source.buffer.name,clip.id);
   assert.equal(q.el['wing-radio'].dataset.recorded,'true');
   assert.ok(q.recordedVoices[i].duration>clip.duration-.7);

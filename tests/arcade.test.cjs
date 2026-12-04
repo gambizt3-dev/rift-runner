@@ -345,7 +345,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const repairTakes=[[56, 4.5201], [58, 4.6769]];
  const bisonTakes=[[22, 3.0051], [23, 3.4752]];
  const launchTakes=[[25, 3.632], [26, 3.7887]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes].map(([n,duration])=>{
+ const wreckTakes=[[27, 1.4116], [28, 2.5088], [29, 3.0834]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -638,6 +639,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    });
    if(i!==1){
     assert.ok(heard.has('resolute-one')&&heard.has('resolute-two'),'both repaired wing pilots call in while airborne');
+    assert.ok(wreckTakes.every(([n])=>q.decodes.some(d=>d.name==='ARC-VO-'+n)),'wreck recordings are decoded before the fly-through');
     assert.match(q.el['wing-radio-resolute-one'].getAttribute('src'),/pegasus-steel-one/);
     assert.match(q.el['wing-radio-resolute-two'].getAttribute('src'),/pegasus-steel-two/);
     assert.deepEqual(q.inspect().formationEscorts.filter(ship=>ship.arcadeWing).map(x=>x.displayName).join(','),'Pegasus Fighter 1,Pegasus Fighter 2');
@@ -651,6 +653,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    if(i===1)assertStageFlight(q,'stage');
    until(q,x=>i===1?x.arcadeRun.phase==='approach':x.arcadeRun.phase==='gaps');
    assert.equal(q.el['wing-radio'].hidden,true);
+   if(i!==1){
+    const clips=q.recordedVoices.filter(v=>wreckTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+    assert.deepEqual(clips.map(v=>v.source.buffer.name),wreckTakes.map(([n])=>'ARC-VO-'+n));
+    assert.ok(clips.every(v=>v.source.disconnected),'no voice is left playing into the asteroid gates');
+   }
   }
   if(i===2){
    assert.equal(arcadeRun.phase,'rescue-rest');

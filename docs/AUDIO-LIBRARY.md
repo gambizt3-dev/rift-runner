@@ -6,6 +6,12 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-110 / ARC-VO-29:** Bison One, Wrecks dead ahead, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-29.mp3`; plays 0.094–3.016 seconds.
+
+- **AUD-109 / ARC-VO-28:** Bison Two, Repairs are holding, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-28.mp3`; plays 0.031–2.258 seconds.
+
+- **AUD-108 / ARC-VO-27:** Bison One, I’ve got your left, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-27.mp3`; plays 0.074–1.184 seconds.
+
 - **AUD-107 / ARC-VO-26:** Sato, Deck Chief, Launch lane clear, at Resolute’s post-repair launch clearance. Original: `arcade-audio/ARC-VO-26.mp3`; plays 0.105–3.581 seconds.
 
 - **AUD-106 / ARC-VO-25:** Mechanic, All three fighters are green, at Resolute’s post-repair launch clearance. Original: `arcade-audio/ARC-VO-25.mp3`; plays 0.089–3.565 seconds.

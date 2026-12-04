@@ -39,7 +39,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(!['opening','scout','mayday','boarding','repair'].includes(key))userVoiceFree(c[key]);
+ if(!['opening','scout','mayday','boarding','repair','wrecks'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
@@ -79,6 +79,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.ok(Object.entries(c).filter(([key])=>!['home','homeDock'].includes(key)).flatMap(([,lines])=>lines).every(l=>!/\bRift Rider\b/.test(l.text)));
  assert.match(c.home[1].text,/earned a name today. Rift Rider/);
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);
+ assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", null, null, null]);
  assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
  assert.ok(c.wingFight.at(-1).end<8.5);
  assert.match(c.home[0].text,/turning back/);

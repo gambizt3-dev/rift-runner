@@ -107,9 +107,9 @@
    line('deck-chief',3.9,6.8,'Sato, Deck Chief: Launch lane clear. You and both Bisons are good to go.',undefined,undefined,recorded('ARC-VO-26','arcade-audio/ARC-VO-26.mp3',0.105,3.581))
   ],
   wrecks:[
-   line('resolute-one',.4,2.85,'Pegasus Fighter 1: I’ve got your left.'),
-   line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.'),
-   line('resolute-one',5.9,9.5,'Pegasus Fighter 1: Wrecks dead ahead. Those are Navy markings.'),
+   line('resolute-one',.4,2.85,'Pegasus Fighter 1: I’ve got your left.',undefined,undefined,recorded('ARC-VO-27','arcade-audio/ARC-VO-27.mp3',0.074,1.184)),
+   line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.',undefined,undefined,recorded('ARC-VO-28','arcade-audio/ARC-VO-28.mp3',0.031,2.258)),
+   line('resolute-one',5.9,9.5,'Pegasus Fighter 1: Wrecks dead ahead. Those are Navy markings.',undefined,undefined,recorded('ARC-VO-29','arcade-audio/ARC-VO-29.mp3',0.094,3.016)),
    line('rook',9.7,13.2,'Naomi: Expedition ships. Some made it into the belt.'),
    line('bishop',13.45,17.65,'Bishop: The Bison came after New Sol was founded. It’s our standard now.'),
    line('bishop',17.95,21.2,'Bishop: Take the gaps. Follow their beacon.')

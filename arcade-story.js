@@ -44,23 +44,23 @@
    line('bishop',3.8,7.2,'Bishop: Keep moving. More contacts dead ahead.')
   ],
   mayday:[
-   line('rook',.45,4.75,'Rook: Mayday, this is Resolute. Three hostiles inbound. No fighter cover.'),
+   line('rook',.45,4.75,'Naomi: Mayday, this is Resolute. Three hostiles inbound. No fighter cover.'),
    line('contractor',4.9,7.4,'Rift Rider: I’m on it.','focused'),
    line('bishop',7.6,10.6,'Bishop: Rift Rider, you’re their only backup. Break up that attack.')
   ],
   boarding:[
-   line('rook',.4,5,'Rook: Dock with us and take the forward turret. We’ll patch your fighter.')
+   line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')
   ],
   repair:[
-   line('rook',.25,3.6,'Rook: Two damaged Bison-2s inbound. Cover them while they dock.'),
-   line('rook',3.85,9.5,'Rook: We lost the scout in the ambush. The others ran for the belt.'),
+   line('rook',.25,3.6,'Naomi: Two damaged Bison-2s inbound. Cover them while they dock.'),
+   line('rook',3.85,9.5,'Naomi: We lost the scout in the ambush. The others ran for the belt.'),
    line('contractor',9.72,16.2,'Rift Rider: Chief, hurry up with my ship.','grin')
   ],
   wrecks:[
    line('resolute-one',.4,2.85,'Pegasus Fighter 1: Rift Rider, I’ve got your left.'),
    line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.'),
    line('resolute-one',5.9,9.5,'Pegasus Fighter 1: Wrecks dead ahead. Those are Navy markings.'),
-   line('rook',9.7,13.2,'Rook: Expedition ships. Some made it into the belt.'),
+   line('rook',9.7,13.2,'Naomi: Expedition ships. Some made it into the belt.'),
    line('bishop',13.45,16.9,'Bishop: Take the gaps. Follow their beacon.')
   ],
   cave:[
@@ -70,10 +70,10 @@
   ],
   cache:[
    line('resolute-two',.3,4.25,'Pegasus Fighter 2: Forty unmanned fighters. Some are still clamped to the spars.'),
-   line('rook',4.45,8.1,'Rook: Clear the first bank, then move up to the second.')
+   line('rook',4.45,8.1,'Naomi: Clear the first bank, then move up to the second.')
   ],
   rally:[
-   line('rook',.1,3.6,'Rook: We’ve found the patrol. The Varuk are falling back to their hideout.'),
+   line('rook',.1,3.6,'Naomi: We’ve found the patrol. The Varuk are falling back to their hideout.'),
    line('varuk',3.8,6.75,'Varuk Commander: Advance ships, rally on my signal.'),
    line('bishop',6.95,11,'Bishop: All wings, form on Rift Rider. That’s your official callsign now, kid.'),
    line('contractor',11.2,13.8,'Rift Rider: On my wing.','grin')
@@ -83,10 +83,10 @@
   ],
   stargate:[
    line('resolute-two',.25,3.85,'Pegasus Fighter 2: Corvette’s down. The gate’s unfinished, but it’s still launching fighters.'),
-   line('rook',4.05,8.5,'Rook: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
+   line('rook',4.05,8.5,'Naomi: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
   ],
   gateSupport:[
-   line('rook',.25,2.55,'Rook: Shield’s down. Take your shot.'),
+   line('rook',.25,2.55,'Naomi: Shield’s down. Take your shot.'),
    line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.')
   ],
   gateArrival:[
@@ -96,7 +96,7 @@
    line('resolute-one',.25,3.2,'Pegasus Fighter 1: Gate’s down. Clear the remaining fighters.')
   ],
   home:[
-   line('rook',.25,4.3,'Rook: They’ve stopped rallying. The ships coming in are turning back.'),
+   line('rook',.25,4.3,'Naomi: They’ve stopped rallying. The ships coming in are turning back.'),
    line('bishop',4.55,8.5,'Bishop: New Sol holds. Bring our people home, Rift Rider.'),
    line('contractor',8.75,11,'Rift Rider: On my way.','relaxed','helmet-off')
   ]

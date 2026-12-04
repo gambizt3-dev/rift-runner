@@ -62,6 +62,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.home[0].text,/turning back/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
+ assert.ok(Object.values(c).flat().filter(l=>l.speaker==='rook').every(l=>l.text.startsWith('Naomi: ')));
  assert.equal(S.art.stargate.id,'ARC-027');
  assert.equal(S.art.sharedDock.id,'ARC-030');
  assert.equal(S.art.dockSpar.id,'ARC-031');

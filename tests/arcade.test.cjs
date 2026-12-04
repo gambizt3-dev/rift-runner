@@ -408,7 +408,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(q.inspect().vanduls.length,0);
    until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='rook');
    assert.equal(q.el['wing-radio-rook'].hidden,false);
-   assert.match(q.el['wing-radio-caption'].textContent,/Mayday.*Three hostiles/);
+   assert.match(q.el['wing-radio-caption'].textContent,/^Naomi: Mayday.*Three hostiles/);
    until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
    assert.match(q.el['wing-radio-caption'].textContent,/only backup/);
    assert.equal(q.inspect().vanduls.length,0);
@@ -1045,7 +1045,8 @@ test('Pegasus launch plays the Allies Formation Theme under the briefing',async(
  assert.equal(q.inspect().arcadeRun.phase,'ingress');
  assert.deepEqual(q.musicFetches,['./allies-formation-theme.m4a']);
  assert.equal(q.musicVoices.length,1);
- assert.equal(q.musicVoices[0].offset,0);
+ assert.equal(q.musicVoices[0].offset,.56);
+ assert.equal(q.musicVoices[0].loopEnd,70.31);
  assert.ok(q.musicVoices[0].level.gain.ramps.some(([v])=>v===.39));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
  assert.equal(q.musicVoices.length,1);
@@ -1075,27 +1076,51 @@ test('Arcade asteroids spin around their bodies, move on a shot and move more on
 test('Arcade score crossfades at broad scene changes and keeps playing through waves',async()=>{
  const fleet={route:'./allies-formation-theme.m4a',data:Buffer.from('test fleet score'),duration:71};
  const flight={route:'./normal-flight-theme.m4a',data:Buffer.from('test flight score'),duration:130};
- const q=setup({extraMusicAssets:[fleet,flight],musicFetch:async url=>({
-  ok:true,arrayBuffer:async()=>Uint8Array.from(url===fleet.route?fleet.data:flight.data).buffer
- })});
+ const belt={route:'./resupply-station-suspense.m4a',data:Buffer.from('test belt score'),duration:90.46};
+ const boss={route:'./boss-battle-theme.m4a',data:Buffer.from('test finale score'),duration:117.55};
+ const assets=[fleet,flight,belt,boss];
+ let finishBelt;
+ const q=setup({extraMusicAssets:assets,musicFetch:async url=>{
+  if(url===belt.route)await new Promise(resolve=>{finishBelt=resolve;});
+  const asset=assets.find(a=>a.route===url);
+  return {ok:!!asset,arrayBuffer:async()=>Uint8Array.from(asset.data).buffer};
+ }});
  q.menuAction('arcade');await tick();
  assert.equal(q.musicVoices.length,1);
  const [a]=q.musicVoices;
  until(q,()=>!q.el['wing-radio'].hidden);
  q.step(2);assert.ok(a.level.output.gain.targets.some(([v])=>v===.63),'Arcade comms duck the playing score without replacing its source');
  until(q,x=>x.arcadeRun.phase==='approach');await tick();
+ assert.equal(q.musicVoices.length,1,'the title and approach do not cut the Pegasus theme');
+ until(q,x=>x.arcadeRun.phase==='combat');await tick();
  assert.equal(q.musicVoices.length,2);
  const b=q.musicVoices[1];
  assert.ok(a.stops.at(-1)>b.startAt+1.7,'opening music overlaps the start of flight music');
- assert.ok(b.level.gain.ramps.some(([v,t])=>v===.20&&t>=b.startAt+1.7));
+ assert.ok(b.level.gain.ramps.some(([v,t])=>v===.20&&t>=b.startAt+2.4));
+ const ramps=b.level.gain.ramps.length;
+ q.click('fire-button');q.step();
+ assert.equal(b.level.gain.ramps.length,ramps,'weapons do not overwrite the music fade');
  until(q,x=>x.vandul);
  assert.equal(q.musicVoices.length,2,'Wave 1 does not restart music');
+ assert.equal(b.offset,1.92,'the crossfade skips the flight score’s silent lead-in');
  const run=q.inspect().arcadeRun;
- // The full-run fixture exercises sector travel; isolate this music transition.
+ // The full-run fixture exercises sector travel; isolate music and a slow decode.
  run.sector='resolute';q.step();
+ assert.equal(q.musicVoices.length,2,'Resolute does not restart the Pegasus theme');
+ run.sector='belt';q.step(16);await tick();
+ assert.equal(q.musicVoices.length,2);
+ assert.equal(b.stops.length,0,'a late belt score cannot fade out the playing track');
+ finishBelt();await tick();q.step();
  assert.equal(q.musicVoices.length,3);
  const c=q.musicVoices[2];
- assert.ok(b.stops.at(-1)>c.startAt+1.7,'the Resolute cue overlaps flight music');
+ assert.ok(b.stops.at(-1)>c.startAt+2.3,'the separate belt score crossfades into the approach');
+ run.phase='hideout';q.inspect().syncArenaMusic();await tick();
+ assert.equal(q.musicVoices.length,4);
+ const finale=q.musicVoices[3];
+ assert.equal(finale.offset,3.08);assert.equal(finale.loopEnd,114.8);
+ assert.ok(c.stops.at(-1)>finale.startAt+2.3);
+ run.phase='victory-cruise';q.inspect().syncArenaMusic();
+ assert.equal(q.musicVoices.length,4,'the ending does not restart the flight theme');
  q.click('return-main-menu');
  assert.ok(c.disconnected&&b.disconnected,'leaving the game also silences its fade tails');
 });

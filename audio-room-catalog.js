@@ -108,5 +108,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-113", "file": "arcade-audio/ARC-VO-32.mp3", "title": "ARC-VO-32 · Admiral Bishop: Pull back. Pegasus can’t fit", "category": "voices", "collection": "arcade"},
  {"id": "AUD-114", "file": "arcade-audio/ARC-VO-33.mp3", "title": "ARC-VO-33 · Rift Rider: I’m going in", "category": "voices", "collection": "arcade"},
  {"id": "AUD-115", "file": "arcade-audio/ARC-VO-34.mp3", "title": "ARC-VO-34 · Bison Two: Right behind you", "category": "voices", "collection": "arcade"},
- {"id": "AUD-116", "file": "arcade-audio/ARC-VO-35.mp3", "title": "ARC-VO-35 · Bison Two: Forty unmanned Varuk fighters", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-116", "file": "arcade-audio/ARC-VO-35.mp3", "title": "ARC-VO-35 · Bison Two: Forty unmanned Varuk fighters", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-117", "file": "arcade-audio/ARC-VO-38.mp3", "title": "ARC-VO-38 · Varuk Commander: Rally on my signal", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-118", "file": "arcade-audio/ARC-VO-39.mp3", "title": "ARC-VO-39 · Admiral Bishop: All wings, form on the Rift-3", "category": "voices", "collection": "arcade"}
 ]);

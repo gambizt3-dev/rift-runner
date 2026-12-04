@@ -348,7 +348,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const wreckTakes=[[27, 1.4116], [28, 2.5088], [29, 3.0834], [62, 4.3634], [31, 2.5871]];
  const caveTakes=[[32, 4.5201], [33, 1.4899], [34, 1.5683]];
  const cacheTakes=[[35, 4.6769]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes].map(([n,duration])=>{
+ const rallyTakes=[[38, 3.3969], [39, 4.3634]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -898,6 +899,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
  assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
+ assert.ok(rallyTakes.every(([n])=>q.decodes.some(d=>d.name==='ARC-VO-'+n)),'rendezvous takes preloaded');
+ const rallyVoices=q.recordedVoices.filter(v=>rallyTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+ assert.deepEqual(rallyVoices.map(v=>v.source.buffer.name),rallyTakes.map(([n])=>'ARC-VO-'+n));
+ assert.ok(rallyVoices.every(v=>v.source.disconnected),'the rendezvous finishes before the corvette arrives');
  assert.equal(finale.arcadeRun.named,false);
  assert.ok(finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;

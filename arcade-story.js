@@ -125,8 +125,8 @@
   ],
   rally:[
    line('rook',.1,4.6,'Naomi: Resolute picked up survivors from the patrol. They’re aboard.'),
-   line('varuk',4.85,7.8,'Varuk Commander: Advance ships, rally on my signal.'),
-   line('bishop',8,11.8,'Bishop: All wings, form on the Rift-3. The Varuk are falling back.'),
+   line('varuk',4.85,7.8,'Varuk Commander: Advance ships, rally on my signal.',undefined,undefined,recorded('ARC-VO-38','arcade-audio/ARC-VO-38.mp3',0.077,3.172)),
+   line('bishop',8,11.8,'Bishop: All wings, form on the Rift-3. The Varuk are falling back.',undefined,undefined,recorded('ARC-VO-39','arcade-audio/ARC-VO-39.mp3',0.085,4.29)),
    line('contractor',12,14.4,'Pilot: On my wing.','grin')
   ],
   corvetteSupport:[

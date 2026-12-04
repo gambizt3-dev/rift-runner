@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-118 / ARC-VO-39:** Admiral Bishop, All wings, form on the Rift-3, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-39.mp3`; plays 0.085–4.290 seconds.
+
+- **AUD-117 / ARC-VO-38:** Varuk Commander, Rally on my signal, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-38.mp3`; plays 0.077–3.172 seconds.
+
 - **AUD-116 / ARC-VO-35:** Bison Two, Forty unmanned Varuk fighters, at the Varuk dockyard. Original: `arcade-audio/ARC-VO-35.mp3`; plays 0.024–4.624 seconds.
 
 - **AUD-115 / ARC-VO-34:** Bison Two, Right behind you, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-34.mp3`; plays 0.142–1.273 seconds.

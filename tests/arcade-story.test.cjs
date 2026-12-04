@@ -39,7 +39,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(!['opening','scout','mayday','boarding','repair','wrecks','cave'].includes(key))userVoiceFree(c[key]);
+ if(!['opening','scout','mayday','boarding','repair','wrecks','cave','cache'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
@@ -59,7 +59,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
   .map(cue=>cue.text.replace(/^(Pilot|Rift Rider): /,''));
  assert.deepEqual(riderReplies,['What’s the job?','All right. Let’s get it over and done with.',
   'A piece of cake.','I’m on it.','Mine still flies.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
- for(const [scene,match] of [['wrecks',/Navy markings/],['cache',/Forty unmanned fighters/],
+ for(const [scene,match] of [['wrecks',/Navy markings/],['cache',/Forty unmanned Varuk fighters/],
   ['rally',/survivors from the patrol/],['corvetteSupport',/coming through the gate/],['stargate',/gate’s unfinished/],
   ['gateSupport',/Shield’s down/]]){
   const cue=c[scene].find(cue=>match.test(cue.text));
@@ -106,6 +106,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.ok(JSON.parse(file('npc-roster.json')).some(n=>n.id==='npc29'&&n.portrait===S.art.sato.file));
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
  assert.deepEqual(Array.from(c.cave,cue=>cue.recording?.id??null),["ARC-VO-32", "ARC-VO-33", "ARC-VO-34"]);
+ assert.deepEqual(Array.from(c.cache,cue=>cue.recording?.id??null),['ARC-VO-35',null]);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.ok(Object.values(c).flat().filter(l=>l.speaker==='rook').every(l=>l.text.startsWith('Naomi: ')));

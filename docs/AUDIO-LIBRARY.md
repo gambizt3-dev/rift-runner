@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-116 / ARC-VO-35:** Bison Two, Forty unmanned Varuk fighters, at the Varuk dockyard. Original: `arcade-audio/ARC-VO-35.mp3`; plays 0.024–4.624 seconds.
+
 - **AUD-115 / ARC-VO-34:** Bison Two, Right behind you, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-34.mp3`; plays 0.142–1.273 seconds.
 
 - **AUD-114 / ARC-VO-33:** Rift Rider, I’m going in, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-33.mp3`; plays 0.093–1.273 seconds.

@@ -347,7 +347,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const launchTakes=[[25, 3.632], [26, 3.7887]];
  const wreckTakes=[[27, 1.4116], [28, 2.5088], [29, 3.0834], [62, 4.3634], [31, 2.5871]];
  const caveTakes=[[32, 4.5201], [33, 1.4899], [34, 1.5683]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes].map(([n,duration])=>{
+ const cacheTakes=[[35, 4.6769]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -841,6 +842,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const hangar=until(q,x=>x.arcadeRun.phase==='cave-cache');
  assert.ok(hangar.p.y>=hangar.arena.bottom-140,'the dockyard handoff starts near its south edge');
  const depot=hangar.arcadeRun.caveDepot;
+ assert.ok(q.decodes.some(d=>d.name==='ARC-VO-35'),'dockyard call preloaded');
+ until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name==='ARC-VO-35'));
+ assert.equal(q.inspect().arcadeRun.phase,'cave-cache');
+ assert.equal(q.el['wing-radio'].dataset.recorded,'true');
  assert.equal(depot.ships.length,40);
  assert.equal(new Set(depot.ships.map(s=>s.group)).size,8);
  assert.ok(depot.ships.every(s=>s.y+s.r<q.inspect().camera.y),'dormant fleet arrives ahead, not in the cockpit');

@@ -1995,7 +1995,7 @@ function syncArenaMusic(){
  // Leave the last score audible if its replacement is still loading or failed.
  if(cue&&!cueReady&&arenaMusic)return;
  const arcadeCue=cue?(cueReady?cue:'flight'):null;
- const target=opening&&fleetReady ? .39 : beltReady ? .23 : bossReady ? .28 : cue==='flight' ? .31 : custom ? .32 : supplyFleet ? .49 : flightMode.id==='free-flight'&&capitalShip ? freeFlightMusicGain : arenaMusicGain;
+ const target=opening&&fleetReady ? .39 : beltReady ? .23 : bossReady ? .28 : arcadeCue==='flight' ? .31 : custom ? .32 : supplyFleet ? .49 : flightMode.id==='free-flight'&&capitalShip ? freeFlightMusicGain : arenaMusicGain;
  if(arenaMusic&&arenaMusic.arcadeCue===arcadeCue&&arenaMusic.opening===!!(opening&&fleetReady)&&arenaMusic.baseGain===target&&(bossReady?arenaMusic.boss===boss:!arenaMusic.boss&&(custom?arenaMusic.zone===zone:!arenaMusic.zone&&!!arenaMusic.formation===fleetReady)))return;
  let token=bossReady?bossMusicAsset:custom||beltReady?supplyStationMusicAsset:fleetReady?fleetMusicAsset:arenaMusicAsset;
  if(!custom&&!beltReady&&!bossReady&&!fleetReady){prepareArenaMusic(context);token=arenaMusicAsset;}

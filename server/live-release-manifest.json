@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "37d71d108ba9f8392cfce3849819ad808f73d67987e20a748a5c0b1c1848484a"
+      "sha256": "014cfdc8903bac6256d8739bf0fbe99aaf21fad203821634c735bdd52d59ac13"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",

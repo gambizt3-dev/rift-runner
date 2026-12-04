@@ -150,7 +150,7 @@ test('Resolute reveal and contact voices preload during distress and play with l
 });
 
 test('Recorded docking and hangar calls preload before Wave 4 and play before turret control',async()=>{
- const voiceAssets=[[10, 3.5536], [11, 2.1952]].map(([n,duration])=>{
+ const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601]].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });

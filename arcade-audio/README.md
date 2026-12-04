@@ -26,3 +26,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-088** · [ARC-VO-55](ARC-VO-55.mp3) · Rift Rider · Mine still flies.
 - **AUD-089** · [ARC-VO-10](ARC-VO-10.mp3) · Naomi · Dock with us.
 - **AUD-090** · [ARC-VO-11](ARC-VO-11.mp3) · Rift Rider · Chief, hurry up with my ship.
+- **AUD-091** · [ARC-VO-12](ARC-VO-12.mp3) · Mechanic · Go. I’ll get her flying.

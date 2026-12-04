@@ -93,7 +93,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);
- assert.deepEqual(Array.from([...c.boarding,...c.boardCutaway],x=>x.recording?.id??null),["ARC-VO-10", "ARC-VO-11", null, null]);
+ assert.deepEqual(Array.from([...c.boarding,...c.boardCutaway],x=>x.recording?.id??null),["ARC-VO-10", "ARC-VO-11", "ARC-VO-12", null]);
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);

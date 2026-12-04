@@ -83,5 +83,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-087", "file": "arcade-audio/ARC-VO-54.mp3", "title": "ARC-VO-54 · Naomi: I asked for the Bison fighters", "category": "voices", "collection": "arcade"},
  {"id": "AUD-088", "file": "arcade-audio/ARC-VO-55.mp3", "title": "ARC-VO-55 · Rift Rider: Mine still flies", "category": "voices", "collection": "arcade"},
  {"id": "AUD-089", "file": "arcade-audio/ARC-VO-10.mp3", "title": "ARC-VO-10 · Naomi: Dock with us", "category": "voices", "collection": "arcade"},
- {"id": "AUD-090", "file": "arcade-audio/ARC-VO-11.mp3", "title": "ARC-VO-11 · Rift Rider: Chief, hurry up with my ship", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-090", "file": "arcade-audio/ARC-VO-11.mp3", "title": "ARC-VO-11 · Rift Rider: Chief, hurry up with my ship", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-091", "file": "arcade-audio/ARC-VO-12.mp3", "title": "ARC-VO-12 · Mechanic: Go. I’ll get her flying", "category": "voices", "collection": "arcade"}
 ]);

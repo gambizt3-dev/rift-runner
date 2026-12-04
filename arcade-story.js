@@ -68,7 +68,7 @@
   ],
   boardCutaway:[
    line('contractor',2.750,5.200,'Pilot: Chief, hurry up with my ship.','grin',undefined,recorded('ARC-VO-11','arcade-audio/ARC-VO-11.mp3',0.047,1.996)),
-   line('mechanic',5.400,7.670,'Mechanic: Go. I’ll get her flying.'),
+   line('mechanic',5.400,7.670,'Mechanic: Go. I’ll get her flying.',undefined,undefined,recorded('ARC-VO-12','arcade-audio/ARC-VO-12.mp3',0.084,1.868)),
    line('deck-chief',8.160,10.680,'Sato, Deck Chief: Forward turret. Through that hatch.')
   ],
   repair:[

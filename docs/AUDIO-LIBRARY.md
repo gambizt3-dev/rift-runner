@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-091 / ARC-VO-12:** Mechanic, Go. I’ll get her flying, during the Resolute hangar cutaway. Original: `arcade-audio/ARC-VO-12.mp3`; plays 0.084–1.868 seconds.
+
 - **AUD-090 / ARC-VO-11:** Rift Rider, Chief, hurry up with my ship, in the Resolute docking sequence. Original: `arcade-audio/ARC-VO-11.mp3`; plays 0.047–1.996 seconds.
 
 - **AUD-089 / ARC-VO-10:** Naomi, Dock with us, in the Resolute docking sequence. Original: `arcade-audio/ARC-VO-10.mp3`; plays 0.015–3.494 seconds.

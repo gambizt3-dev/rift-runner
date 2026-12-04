@@ -160,8 +160,8 @@
    line('contractor',8.75,11,'Rift Rider: On my way.','relaxed','helmet-off',recorded('ARC-VO-50','arcade-audio/ARC-VO-50.mp3',0.054,1.248))
   ],
   homeDock:[
-   line('bishop',1.0,3.9,'Bishop: Pegasus has you on approach. Port lift is clear.'),
-   line('bishop',8.05,10.25,'Bishop: Good to have you back, Rift Rider.')
+   line('bishop',1.000,4.363,'Bishop: Pegasus has you on approach. Port lift is clear.',undefined,undefined,recorded('ARC-VO-51','arcade-audio/ARC-VO-51.mp3',0.13,3.333)),
+   line('bishop',8.050,10.344,'Bishop: Good to have you back, Rift Rider.',undefined,undefined,recorded('ARC-VO-52','arcade-audio/ARC-VO-52.mp3',0.04,2.174))
   ]
  };
  const portraitForCue=cue=>cue.speaker==='contractor'?(faces[cue.expression??'relaxed']):

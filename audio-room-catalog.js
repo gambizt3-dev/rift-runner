@@ -122,5 +122,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-127", "file": "arcade-audio/ARC-VO-46.mp3", "title": "ARC-VO-46 · Bison One: Three in formation", "category": "voices", "collection": "arcade"},
  {"id": "AUD-128", "file": "arcade-audio/ARC-VO-47.mp3", "title": "ARC-VO-47 · Bison One: Gate’s down", "category": "voices", "collection": "arcade"},
  {"id": "AUD-129", "file": "arcade-audio/ARC-VO-49.mp3", "title": "ARC-VO-49 · Admiral Bishop: You earned a name today", "category": "voices", "collection": "arcade"},
- {"id": "AUD-130", "file": "arcade-audio/ARC-VO-50.mp3", "title": "ARC-VO-50 · Rift Rider: On my way", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-130", "file": "arcade-audio/ARC-VO-50.mp3", "title": "ARC-VO-50 · Rift Rider: On my way", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-131", "file": "arcade-audio/ARC-VO-51.mp3", "title": "ARC-VO-51 · Admiral Bishop: Port lift is clear", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-132", "file": "arcade-audio/ARC-VO-52.mp3", "title": "ARC-VO-52 · Admiral Bishop: Good to have you back", "category": "voices", "collection": "arcade"}
 ]);

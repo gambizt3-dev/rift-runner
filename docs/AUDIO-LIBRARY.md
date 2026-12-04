@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-132 / ARC-VO-52:** Admiral Bishop, Good to have you back, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-52.mp3`; plays 0.040–2.174 seconds.
+
+- **AUD-131 / ARC-VO-51:** Admiral Bishop, Port lift is clear, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-51.mp3`; plays 0.130–3.333 seconds.
+
 - **AUD-130 / ARC-VO-50:** Rift Rider, On my way, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-50.mp3`; plays 0.054–1.248 seconds.
 
 - **AUD-129 / ARC-VO-49:** Admiral Bishop, You earned a name today, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-49.mp3`; plays 0.159–6.210 seconds.

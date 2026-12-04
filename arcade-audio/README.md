@@ -40,3 +40,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-100** · [ARC-VO-21](ARC-VO-21.mp3) · Naomi · Three contacts.
 - **AUD-101** · [ARC-VO-56](ARC-VO-56.mp3) · Mechanic · She was built to explore New Sol.
 - **AUD-103** · [ARC-VO-58](ARC-VO-58.mp3) · Mechanic · Parts are cheap.
+- **AUD-104** · [ARC-VO-22](ARC-VO-22.mp3) · Bison One · Clear of the deck.

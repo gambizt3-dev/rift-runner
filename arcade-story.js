@@ -96,7 +96,7 @@
    line('mechanic',6.585,11.263,'Mechanic: Affirmative. Parts are cheap. Mercs and freedom fighters keep spares everywhere.',undefined,undefined,recorded('ARC-VO-58','arcade-audio/ARC-VO-58.mp3',0.082,4.6))
   ],
   bisonCover:[
-   line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you.')
+   line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you.',undefined,undefined,recorded('ARC-VO-22','arcade-audio/ARC-VO-22.mp3',0.069,2.791))
   ],
   bisonFighting:[
    line('resolute-one',.2,2.9,'Pegasus Fighter 1: They’re on my tail. I can’t shake them.'),

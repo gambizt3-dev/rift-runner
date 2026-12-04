@@ -343,7 +343,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const radarDurations={19:1.882,20:2.847313,21:3.317500};
  const radarIds=[19, 20, 21];
  const repairTakes=[[56, 4.5201], [58, 4.6769]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes].map(([n,duration])=>{
+ const bisonTakes=[[22, 3.0051]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -448,6 +449,14 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal([...incoming].filter(foe=>foe.arcadeRockAmbusher).length,1,'only one pursuer can duck behind a rock');
     assert.equal([...incoming].filter(foe=>!foe.arcadeAmbusher).length,4,'four more fighters pressure the Resolute');
     assert.ok(arcadeRun.bisonFightingCall,'the pursuit triggers a real combat radio call');
+    for(const [n] of bisonTakes){
+     const id='ARC-VO-'+n;
+     assert.ok(q.decodes.some(d=>d.name===id),'Bison One calls preloaded');
+     until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name===id));
+     assert.equal(q.inspect().duelWave,8);
+    }
+    const bisonCalls=q.recordedVoices.filter(v=>bisonTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+    assert.deepEqual(bisonCalls.map(v=>v.source.buffer.name),bisonTakes.map(([n])=>'ARC-VO-'+n));
    }
    assert.equal(q.el['fire-button'].textContent,'FIRE CANNON');
    assert.equal(q.el['fire-button'].disabled,false);

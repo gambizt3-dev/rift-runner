@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-104 / ARC-VO-22:** Bison One, Clear of the deck, during Wave 8. Original: `arcade-audio/ARC-VO-22.mp3`; plays 0.069–2.791 seconds.
+
 - **AUD-103 / ARC-VO-58:** Mechanic, Parts are cheap, during the Wave 6 Resolute repair exchange. Original: `arcade-audio/ARC-VO-58.mp3`; plays 0.082–4.600 seconds.
 
 - **AUD-101 / ARC-VO-56:** Mechanic, She was built to explore New Sol, during the Wave 6 Resolute repair exchange. Original: `arcade-audio/ARC-VO-56.mp3`; plays 0.000–4.445 seconds.

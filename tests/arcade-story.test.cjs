@@ -86,6 +86,9 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.equal(c.rescueArrival[0].text,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
  assert.ok(c.rescueArrival[0].end<6,'arrival line fits the existing approach window');
  assert.deepEqual(Array.from(c.rescueFight,x=>x.speaker),['rook','contractor']);
+ assert.equal(c.bisonCover[0].recording?.id??null,"ARC-VO-22");
+ assert.equal(c.bisonFighting[0].recording?.id??null,null);
+ assert.equal(c.bisonFighting[1].recording,undefined);
  assert.deepEqual(Array.from(c.turretFight,x=>x.speaker),['mechanic','rook','mechanic']);
  assert.deepEqual(Array.from(c.wingFight,x=>x.speaker),['resolute-one','bishop','resolute-two']);
  for(const key of ['rescueFight','turretFight','wingFight']){

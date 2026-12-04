@@ -6971,8 +6971,8 @@ function updateDuelCountdown(){
       plan.label+' GAP / '+gap.flank+' FLANK · '+(plan.encounter==='ambush'?(gap.defeated?'GUARD DOWN':'WATCH THE ROCKS'):plan.cue));
     return;
    }
-   const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
-    arcadeRun.phase==='stargate'?(arcadeRun.stargate.hp?(arcadeRun.stargate.shield?'STARGATE · 80% BUILT · SHIELDS UP':'STARGATE · SHIELD DOWN · '+Math.ceil(arcadeRun.stargate.hp)+'/'+arcadeRun.stargate.maxHp+' HP'):(arcadeGateActiveFighters()?'GATE DOWN · CLEAR '+arcadeGateActiveFighters()+' HOSTILE'+(arcadeGateActiveFighters()===1?'':'S'):'STARGATE DESTROYED')):
+   const copy=playerIngress?'RIFT-3 · AUTOPILOT ENTRY':
+    arcadeRun.phase==='stargate'?(arcadeRun.stargate.hp?(arcadeRun.stargate.shield?'STARGATE · HOLD OFF FIGHTERS WHILE RESOLUTE BREAKS SHIELD':'DESTROY STARGATE · '+Math.ceil(arcadeRun.stargate.hp)+'/'+arcadeRun.stargate.maxHp+' HP'):(arcadeGateActiveFighters()?'GATE DOWN · CLEAR '+arcadeGateActiveFighters()+' HOSTILE'+(arcadeGateActiveFighters()===1?'':'S'):'STARGATE DESTROYED')):
     arcadeRun.phase==='cave-cache'?'HIDDEN HANGAR · UNMANNED SHIPS '+arcadeRun.caveDepot.ships.filter(s=>s.hp).length+'/40':
     arcadeRun.phase==='finale-rally'?'AUTOPILOT · FLEET RENDEZVOUS':
     arcadeRun.phase==='hideout'?'VARUK CAVE HIDEOUT · CORVETTE '+Math.ceil(arcadeRun.varuk.hp)+'/'+arcadeRun.varuk.maxHp+' HP · '+(arcadeRun.varuk.shield>0?'Shield '+Math.ceil(arcadeRun.varuk.shield)+'/'+arcadeRun.varuk.shieldMax:'Shield down'):
@@ -8473,7 +8473,7 @@ function launchArcadeFinale(run){
  }
 
  for(const mate of formationEscorts)if(mate.arcadeWing)mate.fit=arcadeBisonFit();
- Object.assign(run,{phase:'hideout',named:true,finaleAt:elapsed,wingSupport:4,nextSupport:elapsed+5});
+ Object.assign(run,{phase:'hideout',finaleAt:elapsed,wingSupport:4,nextSupport:elapsed+5});
  const gateX=clamp(x+104,arena.left+135,arena.right-135);
  const gateY=Math.min(view.y-122,p.y-390);
  run.stargate={x:gateX,y:gateY,prevX:gateX,prevY:gateY,holdY:Math.max(arena.top+120,p.y-285),
@@ -8733,7 +8733,7 @@ function paintArcadeStargate(gate,camera){
 
 function beginArcadeHome(run){
  endArcadeBattleDrum();
- run.phase='victory-cruise';run.until=0;run.retreatAt=elapsed;vanduls=[];syncArenaMusic();
+ run.phase='victory-cruise';run.named=true;run.until=0;run.retreatAt=elapsed;vanduls=[];syncArenaMusic();
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('home'))||arcadeRun.until);
  run.until=Math.max(run.until,5);syncArrivalControls();
 }

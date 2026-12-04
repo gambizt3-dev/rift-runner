@@ -35,7 +35,7 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);
  assert.match(file('arcade-storage.html'),/Object\.values\(library\.previousCockpitFaces\)/);
 });
-test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
+test('Rift Rider earns the callsign after the gate; Arcade stays caption-only',()=>{
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
@@ -47,11 +47,11 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.opening[2].text,/Navy wings.*on contract.*last beacon/);
  assert.match(c.opening[3].text,/All right\. Let’s get it over and done with/);
  const riderReplies=Object.values(c).flat().filter(cue=>cue.speaker==='contractor')
-  .map(cue=>cue.text.replace('Rift Rider: ',''));
+  .map(cue=>cue.text.replace(/^(Pilot|Rift Rider): /,''));
  assert.deepEqual(riderReplies,['What’s the job?','All right. Let’s get it over and done with.',
   'Piece of cake.','I’m on it.','Mine still flies.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
  for(const [scene,match] of [['wrecks',/Navy markings/],['cache',/Forty unmanned fighters/],
-  ['rally',/their hideout/],['corvetteSupport',/coming through the gate/],['stargate',/gate’s unfinished/],
+  ['rally',/survivors from the patrol/],['corvetteSupport',/coming through the gate/],['stargate',/gate’s unfinished/],
   ['gateSupport',/Shield’s down/]]){
   const cue=c[scene].find(cue=>match.test(cue.text));
   assert.ok(cue&&cue.speaker!=='contractor',scene+' exposition belongs to the supporting cast');
@@ -65,7 +65,11 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  const alerts=[5,6,7,8].map(n=>c['resoluteContact'+n][0]);
  assert.equal(new Set(alerts.map(cue=>cue.text)).size,4);
  assert.ok(alerts.every(cue=>cue.speaker==='rook'&&!cue.recording));
- assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
+ assert.ok(Object.entries(c).filter(([key])=>!['home','homeDock'].includes(key)).flatMap(([,lines])=>lines).every(l=>!/\bRift Rider\b/.test(l.text)));
+ assert.match(c.home[1].text,/earned a name today. Rift Rider/);
+ assert.ok(c.opening[3].end-c.opening[3].start>=3.1);
+ assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
+ assert.ok(c.wingFight.at(-1).end<8.5);
  assert.match(c.home[0].text,/turning back/);
  assert.equal(c.rescueArrival[0].speaker,'rook');
  assert.equal(c.rescueArrival[0].text,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
@@ -78,7 +82,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
   userVoiceFree(c[key]);
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
- assert.match(c.homeDock[1].text,/Welcome home/);
+ assert.match(c.homeDock[1].text,/Good to have you back/);
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);

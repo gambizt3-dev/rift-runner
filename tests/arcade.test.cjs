@@ -94,7 +94,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.deepEqual(Array.from(['primary','secondary'],slot=>p.flightModules[slot].id),['blaster','ballistic']);
  assert.equal(p.flightModules.storage.spec.capacityHe3,1000);
  assert.equal(p.flightModules.generator.spec.he3PerSecond,2);
- assert.match(q.el['vandul-countdown'].textContent,/Rift Rider · AUTOPILOT ENTRY/);
+ assert.match(q.el['vandul-countdown'].textContent,/RIFT-3 · AUTOPILOT ENTRY/);
  assert.equal(p.arcadeDockScale,.33,'Rider starts on a Pegasus pad');
  const pad=arcadeRun.pegasusLaunch;
  assert.equal(p.x,pad.carrierX+pad.pad[0]*pad.hullScale);
@@ -703,11 +703,12 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(rally.vanduls.length,0);
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='varuk');
  assert.match(q.el['wing-radio-varuk'].getAttribute('src'),/varuk-comms\.webp/);
- until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('official callsign'));
+ until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&q.el['wing-radio-caption'].textContent.includes('form on the Rift-3'));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
  assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms\.webp/);
  const finale=until(q,x=>x.arcadeRun.phase==='hideout');
- assert.ok(finale.arcadeRun.named&&finale.arcadeRun.varuk.arcadeVaruk);
+ assert.equal(finale.arcadeRun.named,false);
+ assert.ok(finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
  assert.ok(finale.formationEscorts.every(s=>s.fit.weapons.length>0),'repaired Bison-2 wingmen can support the final fight');
  for(const wing of finale.formationEscorts)wing.fireWait=1e6;
@@ -727,7 +728,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(arriving.x>cam.x&&arriving.x<cam.x+cam.w&&arriving.y>cam.y&&arriving.y<cam.y+cam.h,'the player sees the fighter materialize in the gate');
  assert.ok(boss.hp>0,'the corvette receives support before it falls');
  q.step(9);assert.ok(arriving.vy>0,'reinforcement flies out toward the battlefield');
- const banter=until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&/we built the Bison/.test(q.el['wing-radio-caption'].textContent));
+ const banter=until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&/Cover his tail/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(banter.arcadeRun.phase,'hideout');
  assert.ok(banter.arcadeRun.varuk.hp>0,'Bishop talks during the corvette battle');
  assert.equal(q.el['fire-button'].disabled,false);
@@ -758,6 +759,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(siege.arcadeDarksidePlate({sector:'belt',phase:'gaps',gap:{}}),'the red starts in the caves');
  assert.equal(siege.arcadeDarksidePlate({sector:'resolute',phase:'combat'}),false);
  const gate=siege.arcadeRun.stargate;
+ assert.match(q.el['vandul-countdown'].textContent,/HOLD OFF FIGHTERS/);
  assert.equal(gate,previewGate,'the same gate remains on screen when the corvette falls');
  assert.equal(gate.preview,false);assert.equal(gate.shield,18);assert.equal(gate.hp,260);
  until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));
@@ -812,6 +814,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  until(q,x=>x.arcadeRun.phase==='victory-cruise');
  until(q,()=>!q.el['wing-radio'].hidden&&/turning back/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(arcadeRun.phase,'victory-cruise');
+ assert.equal(arcadeRun.named,true);
+ until(q,()=>!q.el['wing-radio'].hidden&&/earned a name today. Rift Rider/.test(q.el['wing-radio-caption'].textContent));
  assert.match(q.el['vandul-countdown'].textContent,/SECTOR CLEAR/);
  assert.equal(q.el['arcade-turret-switch'].hidden,true,'turret switch stays hidden in ordinary flight');
  until(q,()=>!q.el['wing-radio'].hidden&&/On my way/.test(q.el['wing-radio-caption'].textContent));
@@ -829,7 +833,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const padX=landing.p.x;
  const secured=until(q,()=>arcadeRun.homeDock.secured);
  assert.ok(secured.p.x>padX+40,'the lift moves the fighter into the ship');
- until(q,()=>!q.el['wing-radio'].hidden&&/Welcome home/.test(q.el['wing-radio-caption'].textContent));
+ until(q,()=>!q.el['wing-radio'].hidden&&/Good to have you back/.test(q.el['wing-radio-caption'].textContent));
  until(q,x=>x.state==='complete');
  assert.match(q.el.overlay.innerHTML,/Safely aboard Pegasus.*Restart Arcade/);
  q.choose('reset');

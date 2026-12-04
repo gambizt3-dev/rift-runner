@@ -79,7 +79,7 @@
    line('mechanic',11.15,15.55,'Mechanic: I’ve got your Rift-3 and both Bisons. I’ll get all three flying in no time.',undefined,undefined,recorded('ARC-VO-17','arcade-audio/ARC-VO-17.mp3',0.083,4.548))
   ],
   resoluteContact5:[
-   line('rook',.1,2.45,'Naomi: Contacts on scope. Here they come.')
+   line('rook',.1,2.45,'Naomi: Contacts on scope! Here they come!',undefined,undefined,recorded('ARC-VO-18','arcade-audio/ARC-VO-18.mp3',0.087,2.150))
   ],
   resoluteContact6:[
    line('rook',.1,2.55,'Naomi: Heads up, more is coming.')

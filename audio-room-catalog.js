@@ -89,5 +89,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-093", "file": "arcade-audio/ARC-VO-14.mp3", "title": "ARC-VO-14 · Naomi: Welcome aboard", "category": "voices", "collection": "arcade"},
  {"id": "AUD-094", "file": "arcade-audio/ARC-VO-15.mp3", "title": "ARC-VO-15 · Naomi: We lost our scout in the ambush", "category": "voices", "collection": "arcade"},
  {"id": "AUD-095", "file": "arcade-audio/ARC-VO-16.mp3", "title": "ARC-VO-16 · Sato, Deck Chief: Two damaged Bison-2s inbound", "category": "voices", "collection": "arcade"},
- {"id": "AUD-096", "file": "arcade-audio/ARC-VO-17.mp3", "title": "ARC-VO-17 · Mechanic: I’ve got your Rift-3 and both Bisons", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-096", "file": "arcade-audio/ARC-VO-17.mp3", "title": "ARC-VO-17 · Mechanic: I’ve got your Rift-3 and both Bisons", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-097", "file": "arcade-audio/ARC-VO-18.mp3", "title": "ARC-VO-18 · Naomi: Contacts on scope", "category": "voices", "collection": "arcade"}
 ]);

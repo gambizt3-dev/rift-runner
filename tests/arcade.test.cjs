@@ -150,7 +150,7 @@ test('Resolute reveal and contact voices preload during distress and play with l
 });
 
 test('Recorded docking, hangar and repair calls preload before Wave 4 and play aboard Resolute',async()=>{
- const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601], [13, 2.352], [14, 4.5985], [15, 3.9716], [16, 3.632], [17, 4.5985]].map(([n,duration])=>{
+ const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601], [13, 2.352], [14, 4.5985], [15, 3.9716], [16, 3.632], [17, 4.5985], [18, 2.352]].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -162,23 +162,25 @@ test('Recorded docking, hangar and repair calls preload before Wave 4 and play a
   if(wave===3){await tick();await tick();assert.ok(voiceAssets.every(x=>q.decodes.some(d=>d.name===x.id)));}
  }
  let docked=false;
- for(const [i,clip] of voiceAssets.entries()){
+ for(const [i,clip] of voiceAssets.filter(clip=>clip.id!=='ARC-VO-18').entries()){
   if(clip.id!=='ARC-VO-10'&&!docked){
    docked=true;
    until(q,x=>x.arcadeRun.phase==='dock-ready');q.click('arcade-dock-action');
   }
-  const heard=until(q,()=>q.recordedVoices.length===i+1);
+  const heard=until(q,()=>q.recordedVoices.filter(v=>v.source.buffer.name!=='ARC-VO-18').length===i+1);
   assert.equal(heard.arcadeRun.phase,clip.id==='ARC-VO-10'?'fifth-rest':Number(clip.id.slice(-2))<=13?'bay-cutaway':clip.id==='ARC-VO-17'?'turret-rest':'combat');
   if(['ARC-VO-13','ARC-VO-16'].includes(clip.id))assert.match(q.el['wing-radio-deck-chief'].getAttribute('src'),/sato-deck-control/);
   if(clip.id==='ARC-VO-17')assert.match(q.el['wing-radio-mechanic'].getAttribute('src'),/resolute-mechanic-comms/);
-  assert.equal(q.recordedVoices[i].source.buffer.name,clip.id);
+  const heardClip=q.recordedVoices.filter(v=>v.source.buffer.name!=='ARC-VO-18')[i];
+  assert.equal(heardClip.source.buffer.name,clip.id);
   assert.equal(q.el['wing-radio'].dataset.recorded,'true');
-  assert.ok(q.recordedVoices[i].duration>clip.duration-.7);
+  assert.ok(heardClip.duration>clip.duration-.7);
   assert.equal(q.el['arcade-dock-action'].hidden,true);
  }
- if(voiceAssets.at(-1).id!=='ARC-VO-10'){
-  until(q,x=>x.arcadeRun.onTurret&&q.recordedVoices.every(v=>v.source.disconnected));
- }
+ until(q,x=>x.arcadeRun.onTurret&&q.recordedVoices.every(v=>v.source.disconnected));
+ const order=q.recordedVoices.map(v=>v.source.buffer.name);
+ assert.equal(order.filter(id=>id==='ARC-VO-18').length,1,'radar call plays once');
+ assert.ok(order.indexOf('ARC-VO-14')<order.indexOf('ARC-VO-18')&&order.indexOf('ARC-VO-18')<order.indexOf('ARC-VO-15'),'radar call uses an open beat between repair lines');
 });
 
 test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{

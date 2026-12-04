@@ -70,10 +70,11 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.match(c.repair.find(l=>l.speaker==='mechanic').text,/Rift-3 and both Bisons/);
  assert.match(c.repair.find(l=>l.speaker==='deck-chief').text,/Sato, Deck Chief/);
  assert.match(c.repairReady[0].text,/All three fighters are green/);
+ assert.equal(c.resoluteContact5[0].recording.id,'ARC-VO-18');
  assert.equal(c.resoluteContact6[0].text,'Naomi: Heads up, more is coming.');
  const alerts=[5,6,7,8].map(n=>c['resoluteContact'+n][0]);
  assert.equal(new Set(alerts.map(cue=>cue.text)).size,4);
- assert.ok(alerts.every(cue=>cue.speaker==='rook'&&!cue.recording));
+ assert.ok(alerts.every(cue=>cue.speaker==='rook') && alerts.slice(1).every(cue=>!cue.recording));
  assert.ok(Object.entries(c).filter(([key])=>!['home','homeDock'].includes(key)).flatMap(([,lines])=>lines).every(l=>!/\bRift Rider\b/.test(l.text)));
  assert.match(c.home[1].text,/earned a name today. Rift Rider/);
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);

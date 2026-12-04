@@ -32,3 +32,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-094** · [ARC-VO-15](ARC-VO-15.mp3) · Naomi · We lost our scout in the ambush.
 - **AUD-095** · [ARC-VO-16](ARC-VO-16.mp3) · Sato, Deck Chief · Two damaged Bison-2s inbound.
 - **AUD-096** · [ARC-VO-17](ARC-VO-17.mp3) · Mechanic · I’ve got your Rift-3 and both Bisons.
+- **AUD-097** · [ARC-VO-18](ARC-VO-18.mp3) · Naomi · Contacts on scope.

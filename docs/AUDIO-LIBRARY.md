@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-097 / ARC-VO-18:** Naomi’s Wave 5 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-18.mp3`; plays 0.087–2.150 seconds.
+
 - **AUD-096 / ARC-VO-17:** Mechanic, I’ve got your Rift-3 and both Bisons, while the fighters are being repaired aboard Resolute. Original: `arcade-audio/ARC-VO-17.mp3`; plays 0.083–4.548 seconds.
 
 - **AUD-095 / ARC-VO-16:** Sato, Deck Chief, Two damaged Bison-2s inbound, while the fighters are being repaired aboard Resolute. Original: `arcade-audio/ARC-VO-16.mp3`; plays 0.158–3.566 seconds.

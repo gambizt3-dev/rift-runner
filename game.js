@@ -6953,7 +6953,9 @@ function updateDuelCountdown(){
    if(arcadeRun.phase==='gaps'){
     const plan=arcadeRun.gapPlan[arcadeRun.gapIndex],gap=arcadeRun.gap;
     duelCountdownBadge.textContent='Stage 3 · '+plan.name+' · '+(arcadeRun.gapIndex+1)+'/'+arcadeRun.gapPlan.length+' · '+
-     (gap.awaitingGuard?'DEFEAT THE GUARD':plan.label+' GAP / '+gap.flank+' FLANK · '+(gap.defeated?'GUARD DOWN':'DEFEAT GUARD'));
+     (gap.awaitingGuard&&plan.encounter==='ambush'?'DEFEAT THE GUARD':
+      gap.awaitingGuard&&plan.encounter==='intercept'?'CLEAR THE INTERCEPTORS':
+      plan.label+' GAP / '+gap.flank+' FLANK · '+(plan.encounter==='ambush'?(gap.defeated?'GUARD DOWN':'WATCH THE ROCKS'):plan.cue));
     return;
    }
    const copy=playerIngress?'Rift Rider · AUTOPILOT ENTRY':
@@ -7300,7 +7302,7 @@ const arcadeEntryCadence=Object.freeze({
 const arcadeRadioBusy=()=>!!wingRadioRun&&wingRadioRun.clock<wingRadioRun.cues.at(-1).end;
 function arcadeWaveBreakLeft(run=arcadeRun){return Math.max(0,(run?.waveReadyAt??0)-elapsed);}
 function beginArcadeWaveBreak(run){
- const gap=run.phase==='gaps'?[4,5,8,5][run.gapIndex-1]:arcadeBreakByWave[duelWave];
+ const gap=run.phase==='gaps'?run.gapPlan[run.gapIndex].lead:arcadeBreakByWave[duelWave];
  run.waveReadyAt=elapsed+(gap??arcadeWaveBreak);
 }
 function armArcadeRadio(cues,lead=arcadeRadioLead){
@@ -8166,23 +8168,25 @@ function makeArcadeGapPlan(){
  }
  const [first,second,third]=lanes;
  const depth=[
-  ['Cave Mouth',200,150,0,first],['Broken Shelf',190,148,1,second],
-  ['Outer Chamber',184,142,1,third],['Deep Channel',170,136,2,[-third[0]||-.34,third[0]<0?'RIGHT':'LEFT']],
-  ['Inner Gate',158,126,3,[0,'CENTER']]
+  ['Cave Mouth',200,150,0,first,'ambush','',0],
+  ['Broken Shelf',190,176,1,second,null,'WIDE OUTSIDE ROUTE',1.8],
+  ['Outer Chamber',184,142,1,third,'intercept','CONTACTS BEYOND THE GAP',2.5],
+  ['Deep Channel',170,136,2,[-third[0]||-.34,third[0]<0?'RIGHT':'LEFT'],null,'KEEP CLEAR OF THE ROCK RIBS',8],
+  ['Inner Gate',158,126,3,[0,'CENTER'],null,'FINAL PASSAGE',2.5]
  ];
- return depth.map(([name,width,shoulder,ribs,[offset,label]])=>({
-  name,width,shoulder,ribs,label,center:launch.x+arcadeHalfWidth*offset+(Math.random()-.5)*18,down:24+Math.random()*5
+ return depth.map(([name,width,shoulder,ribs,[offset,label],encounter,cue,lead])=>({
+  name,width,shoulder,ribs,label,encounter,cue,lead,center:launch.x+arcadeHalfWidth*offset+(Math.random()-.5)*18,down:24+Math.random()*5
  }));
 }
 function startArcadeGap(run,defeated=false){
  run.darksideSince??=elapsed;
- const {center,down,width,shoulder,ribs}=run.gapPlan[run.gapIndex];
+ const {center,down,width,shoulder,ribs,encounter}=run.gapPlan[run.gapIndex];
  const previous=run.gap;
  const y=Math.min(arcadeRockEntryY(126),previous?previous.y-104*arcadeSceneSpacing:Infinity);
  const flank= center-launch.x>18||(Math.abs(center-launch.x)<=18&&run.gapIndex%2===0)?'LEFT':'RIGHT';
  const leftEdge=arena.left+(flank==='LEFT'?shoulder:0),rightEdge=arena.right-(flank==='RIGHT'?shoulder:0);
  const lane=flank==='LEFT'?{left:arena.left,right:leftEdge}:{left:rightEdge,right:arena.right};
- run.gap={center,y,down,width,passed:false,defeated,flank,lane,final:run.gapIndex===run.gapPlan.length-1};
+ run.gap={center,y,down,width,passed:false,defeated,flank,lane,encounter,interceptors:[],final:run.gapIndex===run.gapPlan.length-1};
  for(const [left,right] of [[leftEdge,center-width/2],[center+width/2,rightEdge]]){
   const separation=14*arcadeSceneSpacing,n=Math.ceil((right-left+separation)/310),r=(right-left-separation*(n-1))/(n*2);
   for(let i=0;i<n;i++){
@@ -8210,7 +8214,7 @@ function fitArcadeEnemy(ship,side){
   sideCoast:p.sideCoast,sideCounterThrust:p.sideCounterThrust,arcadePassSide:side});
 }
 function stageArcadeGapGuard(row){
- if(!row.guard&&!row.defeated&&row.y<p.y-75){
+ if(row.encounter==='ambush'&&!row.guard&&!row.defeated&&row.y<p.y-75){
   const nearest=[...asteroids].sort((a,b)=>Math.abs(a.x-row.center)-Math.abs(b.x-row.center));
   for(const rock of nearest){
    if(rock.arcadeGateRow!==row||rock.arcadeCaveRib)continue;
@@ -8250,12 +8254,20 @@ function advanceArcadeGap(run){
   if(row.guard&&!row.defeated)row.guard.arcadeCover=null;
 
  }
- if(!row.guard&&!row.defeated){
-  // The safe pocket can be occluded at extreme headings. Do not award a
-  // kill: bring that guard into the clear rather than getting stuck.
-  arcadeAdmission(row);
+ if(row.encounter==='ambush'){
+  // The hiding pocket can be unavailable at extreme headings. Admit the
+  // same guard from the edge instead of blocking the run.
+  if(!row.guard&&!row.defeated)arcadeAdmission(row);
+  if(!row.defeated)return;
  }
- if(!row.defeated)return;
+ if(row.encounter==='intercept'){
+  // A two-sided fly-by in open space, never a second hiding encounter.
+  const count=row.interceptors.length;
+  if(count<2&&elapsed>=(row.nextInterceptAt??0)&&arcadeAdmission(row,count===0?-1:1)){
+   row.nextInterceptAt=elapsed+1.1;
+  }
+  if(row.interceptors.length<2||row.interceptors.some(ship=>ship.hp>0))return;
+ }
  run.gapIndex++;
  if(run.gapIndex===run.gapPlan.length){
   beginArcadeEdgeExit('cache');
@@ -8825,10 +8837,10 @@ function stepArcadeResoluteRadio(run){
  radio.cues=[...radio.cues.slice(0,insert),{...cue,start,end,fade:end-.28},
   ...radio.cues.slice(insert).map(line=>({...line,start:line.start+shift,fade:line.fade+shift,end:line.end+shift}))];
 }
-function arcadeAdmission(row=null){
+function arcadeAdmission(row=null,interceptSide=0){
  const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
  const cross=[3,6,8].includes(duelWave);
- const side=(cross?Math.floor(waveAdmitted/2)+duelWave:duelWave+waveAdmitted)%2?-1:1,craft=arcadeRun.rescue?.craft,camera=arcadeCamera(p);
+ const side=interceptSide||((cross?Math.floor(waveAdmitted/2)+duelWave:duelWave+waveAdmitted)%2?-1:1),craft=row?null:arcadeRun.rescue?.craft,camera=arcadeCamera(p);
  // Never spawn close to Rider or the corvette, even with a short viewport.
  const y=Math.min(camera.y-r*2-16,p.y-arcadeStartSpacing,craft?craft.y-resoluteFlightLength*.5-290:Infinity);
  const occupied=[...ingressBlockers(),...(craft?.hp>0?craft.hullSections:[])];
@@ -8838,7 +8850,7 @@ function arcadeAdmission(row=null){
  // While boarded, give both forward mounts real approaches instead of
  // deriving all entries from whichever side the camera happens to show.
  const positions=turretWave?[155,190,225,260].flatMap(d=>[center-d,center+d]):
-  [...lanes.map(l=>center+side*camera.w*l),...lanes.map(l=>center-side*camera.w*l)];
+  [...lanes.map(l=>center+side*camera.w*l),...(interceptSide?[]:lanes.map(l=>center-side*camera.w*l))];
  if(craft){
   // Random order without losing the safe north-edge lanes or collision checks.
   for(let i=positions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
@@ -8863,9 +8875,16 @@ function arcadeAdmission(row=null){
    if(duelWave===8){
     foe.arcadeAttackGrace=2.7+Math.random()*.7;
     foe.arcadeAmbusher=waveAdmitted<=3;
+    foe.arcadeRockAmbusher=waveAdmitted===1;
    }
   }
-  if(row)row.guard=foe;
+  if(row){
+   if(interceptSide){
+    foe.arcadeAttackStyle='rush';foe.arcadeAttackGrace=2.0;
+    foe.hp=foe.maxHp=Math.min(5,foe.maxHp);
+    row.interceptors.push(foe);
+   }else row.guard=foe;
+  }
   else{
    foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
    if(turretWave)detectArcadeResoluteWave(arcadeRun,duelWave);
@@ -12594,7 +12613,7 @@ function steerArcadeResoluteAttacker(ship,craft,target,dt,obstacles){
   // original clearance checks around Resolute and its nearby rocks.
   sweepX=focus.x+side*(128+38*Math.sin(sweep));
   sweepY=focus.y-106+75*Math.cos(sweep);
- }else if(ship.arcadeAmbusher&&!formationEscorts.some(wing=>wing.arcadeTurretCover)){
+ }else if(ship.arcadeRockAmbusher&&!formationEscorts.some(wing=>wing.arcadeTurretCover&&wing.hp>0)){
   ship.ambushPeekAt??=duelClock+2.45+(ship.slot%3)*.23;
   const rock=asteroids.find(o=>o.arcadeAmbushCover&&Math.hypot(o.x-ship.x,o.y-ship.y)<225);
   if(rock&&duelClock<ship.ambushPeekAt){

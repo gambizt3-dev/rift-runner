@@ -276,6 +276,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.ok(s.formationEscorts[0].arcadeTurretCover,'one repaired Bison joins the final defence wave');
     assert.ok(arcadeRun.bisonCoverShots>0,'Bison One fires real support shots');
     assert.equal([...incoming].filter(foe=>foe.arcadeAmbusher).length,3,'the ambush has three designated pursuers');
+    assert.equal([...incoming].filter(foe=>foe.arcadeRockAmbusher).length,1,'only one pursuer can duck behind a rock');
     assert.equal([...incoming].filter(foe=>!foe.arcadeAmbusher).length,4,'four more fighters pressure the Resolute');
     assert.ok(arcadeRun.bisonFightingCall,'the pursuit triggers a real combat radio call');
    }
@@ -524,6 +525,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const before=gauntlet.gap;
  assert.deepEqual(Array.from(gauntlet.gapPlan,g=>g.name),['Cave Mouth','Broken Shelf','Outer Chamber','Deep Channel','Inner Gate']);
  assert.deepEqual(Array.from(gauntlet.gapPlan.slice(0,3),g=>g.label).sort(),['CENTER','LEFT','RIGHT']);
+ assert.deepEqual(Array.from(gauntlet.gapPlan,g=>g.encounter),['ambush',null,'intercept',null,null]);
  assert.ok(new Set(gauntlet.gapPlan.map(g=>g.down)).size>1);
  assert.ok(gauntlet.gapPlan.every(g=>g.down>=24&&g.down<29),'only Stage 3 drifts at the slower speed');
  // Meeting the face of a rock rather than the gap does not advance.
@@ -553,15 +555,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     'thrust speeds up the cave rock line without destroying its authored slow drift');
    assert.equal(gate.y,gap.y);
   }
-  const g=until(q,x=>!!x.arcadeRun.gap.guard,2300);
-  assert.ok(g.arcadeRun.gap.guard.arcadeCover?.arcadeGate);
-  assert.equal(g.arcadeRun.gap.guard.sideCoast,p.sideCoast);
-  gap.guard.nextLaser=1e5;
   if(i===0){
-   const guard=g.arcadeRun.gap.guard;
+   const g=until(q,x=>!!x.arcadeRun.gap.guard,2300),guard=g.arcadeRun.gap.guard;
+   assert.ok(guard.arcadeCover?.arcadeGate);
+   assert.equal(guard.sideCoast,p.sideCoast);
+   guard.nextLaser=1e5;
    until(q,()=>guard.arcadeGuard.mode==='peek'||guard.arcadeGuard.mode==='return',1800);
    until(q,()=>guard.arcadeGuard.mode==='return'||guard.arcadeGuard.mode==='hide',280);
    assert.ok(q.el['arcade-wave-banner'].hidden,'wave announcement fades');
+  }else{
+   assert.equal(gap.guard,undefined,'the hiding fighter is unique to the Cave Mouth');
+   assert.equal(q.inspect().vanduls.length,0,'nothing attacks during navigation');
   }
   q.key('keyup','ShiftLeft');
   // Put the fixture in the chosen opening at crossing time, rather than
@@ -570,16 +574,36 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   Object.assign(p,{x:lane,y:gap.y-4,vx:0,vy:0});
   until(q,()=>gap.passed,15);
   until(q,()=>gap.awaitingGuard,850);
-  assert.equal(gauntlet.gapIndex,i,'passing a lane never counts as a guard kill');
-  assert.ok(gap.guard.hp>0);
-  assert.match(q.el['vandul-countdown'].textContent,/DEFEAT THE GUARD/);
-  until(q,()=>!gap.guard.arcadeEntry);
-  shoot(q,gap.guard);
+  if(i===0){
+   assert.equal(gauntlet.gapIndex,i,'passing a lane never counts as a guard kill');
+   assert.ok(gap.guard.hp>0);
+   assert.match(q.el['vandul-countdown'].textContent,/DEFEAT THE GUARD/);
+   until(q,()=>!gap.guard.arcadeEntry);
+   shoot(q,gap.guard);
+  }else if(i===2){
+   assert.match(q.el['vandul-countdown'].textContent,/CLEAR THE INTERCEPTORS/);
+   const entries=[];
+   until(q,x=>{
+    for(const ship of gap.interceptors)if(!entries.includes(ship)){
+     assert.ok(ship.y+ship.r<x.camera.y,'interceptors enter from the north edge');
+     assert.ok(p.y-ship.y>=419,'open-space pair begins far ahead');
+     assert.equal(ship.arcadeCover,undefined);
+     assert.equal(ship.arcadeRescue,false);
+     entries.push(ship);
+    }
+    return entries.length===2;
+   });
+   assert.deepEqual(entries.map(ship=>ship.arcadePassSide),[-1,1]);
+   until(q,()=>entries.every(ship=>!ship.arcadeEntry));
+   for(const ship of entries)shoot(q,ship);
+  }else{
+   assert.equal(q.inspect().vanduls.length,0,'navigation-only sections require no kills');
+  }
   until(q,()=>gauntlet.gapIndex>i);
   if(i<gauntlet.gapPlan.length-1){
    assert.equal(gauntlet.phase,'belt-rest');
    const readyAt=gauntlet.waveReadyAt;
-   assert.ok(readyAt-q.inspect().elapsed>[4,5,8,5][i]-.4);
+   assert.ok(readyAt-q.inspect().elapsed>gauntlet.gapPlan[i+1].lead-.4);
    let withdraw=false,pushOn=false;
    until(q,x=>{
     if(i===2&&!q.el['wing-radio'].hidden){

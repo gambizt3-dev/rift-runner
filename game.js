@@ -2113,7 +2113,7 @@ function unlockAudio(onReady,event,keepEnginePress=null){
   const context=audio;
   if(arcadeRun){
    preloadArcadeWingVoices(context);
-   if(arcadeRun.nextWave===4||arcadeRun.nextWave===5||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady','wrecks','cave','cache','rally']);
+   if(arcadeRun.nextWave===4||arcadeRun.nextWave===5||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady','wrecks','cave','cache','rally','corvetteContact','corvetteSupport','wingFight']);
   }
   if(context.state==='running'){prepareShotSamples(context);audioReady();syncArenaMusic();if(!document.hidden)onReady?.();return;}
   if(openingAudio?.context===context&&now<openingAudio.until&&!(openingAudio.hangarTouchDown&&!touchDown)){
@@ -7414,7 +7414,7 @@ function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','re
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
  // Fetch the reveal and battle takes during the distress exchange.
- preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady','wrecks','cave','cache','rally']);
+ preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady','wrecks','cave','cache','rally','corvetteContact','corvetteSupport','wingFight']);
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('mayday'))||arcadeRun.until);syncArrivalControls();
 }
 // Arcade sectors swap local scenery and bounds, not the run or fitted ship.
@@ -7449,7 +7449,7 @@ function finishArcadeEdgeEntry(){
  delete run.edgeFlight;setArcadeArrival(x,to);
  if(next==='rescue'){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
-  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady','wrecks','cave','cache','rally']);
+  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady','wrecks','cave','cache','rally','corvetteContact','corvetteSupport','wingFight']);
   const lines=arcadeLines('rescueArrival');if(lines.length)armWingRadio(lines);
  }else if(next==='belt'){
   startArcadeRest(3);beginArcadeWreckPass();
@@ -8685,15 +8685,22 @@ function launchArcadeGateFighter(gate,gap){
  return true;
 }
 function advanceArcadeCorvetteSupport(run,dt){
- const gate=run.stargate,view=arcadeCamera(p);
+ const gate=run.stargate,view=arcadeCamera(p),corvette=run.varuk;
+ const halfLength=arcadeVarukLength*.5,halfWidth=arcadeVarukWidth*.5;
+ if(!run.corvetteReported&&!arcadeRadioBusy()&&corvette.y<p.y&&
+  corvette.y+halfLength>=view.y&&corvette.y-halfLength<=view.y+view.h&&
+  corvette.x+halfWidth>=view.x&&corvette.x-halfWidth<=view.x+view.w){
+  run.corvetteReported=true;
+  armArcadeRadio(arcadeLines('corvetteContact'),.02);
+ }
  gate.prevY=gate.y;gate.y=Math.min(gate.holdY,gate.y+122*dt);
  const mouth={x:gate.x,y:gate.y-48};
  // The aperture and first movement must be visible from the cockpit.
  const visible=mouth.x>view.x+42&&mouth.x<view.x+view.w-42&&mouth.y>view.y+32&&mouth.y<view.y+view.h-65;
- if(!visible||run.varuk.arcadeEntry||gate.y<gate.holdY||elapsed<gate.nextLaunch)return;
- if(gate.launches>=6||arcadeGateActiveFighters()>=3)return;
- if(!launchArcadeGateFighter(gate,gate.launches%2===0?1.55:4.1))return;
- if(!gate.supportReported&&!arcadeRadioBusy()){
+ if(visible&&!corvette.arcadeEntry&&gate.y>=gate.holdY&&elapsed>=gate.nextLaunch&&
+  gate.launches<6&&arcadeGateActiveFighters()<3)launchArcadeGateFighter(gate,gate.launches%2===0?1.55:4.1);
+ // If the radio was busy on launch, the warning takes the next open beat.
+ if(gate.launches>0&&arcadeGateActiveFighters()>0&&!gate.supportReported&&!arcadeRadioBusy()){
   gate.supportReported=true;armArcadeRadio(arcadeLines('corvetteSupport'),.35);
  }
 }

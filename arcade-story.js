@@ -129,6 +129,9 @@
    line('bishop',8,11.8,'Bishop: All wings, form on the Rift-3. The Varuk are falling back.',undefined,undefined,recorded('ARC-VO-39','arcade-audio/ARC-VO-39.mp3',0.085,4.29)),
    line('contractor',12,14.4,'Pilot: On my wing.','grin',undefined,recorded('ARC-VO-40','arcade-audio/ARC-VO-40.mp3',0.095,1.336))
   ],
+  corvetteContact:[
+   line('resolute-one',.15,2.65,'Pegasus Fighter 1: Varuk corvette, twelve o’clock!',undefined,undefined,recorded('ARC-VO-63','arcade-audio/ARC-VO-63.mp3',0.089,1.992))
+  ],
   corvetteSupport:[
    line('resolute-one',.25,3.65,'Pegasus Fighter 1: More fighters coming through the gate. Watch your flank.')
   ],

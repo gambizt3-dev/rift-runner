@@ -349,7 +349,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const caveTakes=[[32, 4.5201], [33, 1.4899], [34, 1.5683]];
  const cacheTakes=[[35, 4.6769]];
  const rallyTakes=[[38, 3.3969], [39, 4.3634], [40, 1.5683]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes].map(([n,duration])=>{
+ const corvetteTakes=[[63, 2.1952]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -914,6 +915,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.match(q.el['vandul-countdown'].textContent,/Shield 20\/20/);
  assert.ok(boss.y+100<finale.camera.y,'corvette enters from outside the view');
  assert.ok(finale.p.y-boss.y>=419);
+ assert.equal(finale.arcadeRun.corvetteReported,undefined);
+ const detection=until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name==='ARC-VO-63'));
+ assert.ok(detection.arcadeRun.corvetteReported&&boss.arcadeEntry,'the hull is identified during visible ingress');
+ assert.ok(boss.y+89>=detection.camera.y&&boss.y<detection.p.y,'the corvette is visible to map north');
+ assert.equal(detection.arcadeRun.stargate.launches,0,'no gate fighters at corvette identification');
  until(q,()=>!boss.arcadeEntry);
  const canFire=until(q,x=>x.vandulLasers.some(b=>b.owner===boss),1400);
  const previewGate=finale.arcadeRun.stargate,previewHoldY=previewGate.holdY;

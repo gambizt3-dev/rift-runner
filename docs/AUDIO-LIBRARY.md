@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-120 / ARC-VO-63:** Bison One, Varuk corvette, twelve o’clock, during the Varuk corvette encounter. Original: `arcade-audio/ARC-VO-63.mp3`; plays 0.089–1.992 seconds.
+
 - **AUD-119 / ARC-VO-40:** Rift Rider, On my wing, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-40.mp3`; plays 0.095–1.336 seconds.
 
 - **AUD-118 / ARC-VO-39:** Admiral Bishop, All wings, form on the Rift-3, during the fleet rendezvous. Original: `arcade-audio/ARC-VO-39.mp3`; plays 0.085–4.290 seconds.

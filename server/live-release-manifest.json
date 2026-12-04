@@ -358,10 +358,15 @@
       "encoding": "raw",
       "sha256": "5a158a987410861d69eeafdc7baa319af4e8a712d34486663a4db55f7e829c01"
     },
+    "/arcade-audio/ARC-VO-63.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "110533e5e385dfd462616f24aed56777eb8125cb0d65cccb77d359facf8557c6"
+    },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "b70f00606ef1478ff17921fd92283d7f6a382f13b00c23fc3adfb504498fc3de"
+      "sha256": "3cd8e50c9a380e5992b0831c1beee00f4769652eebba547de9e2c3ab0708067f"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -976,7 +981,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "40446a6ebf1fe3e421ebfe3541dbd7850878fed29940d07fba0db291417d1303"
+      "sha256": "fac2a952c54aa6818361e25abd5d84f16a9420816a84d5ff5b27e65e58b23b07"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -991,7 +996,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "cc946b257b6653e1653511c6525f57bc14894548cc4b54bec5001be652ba1187"
+      "sha256": "25b23066d18f10dc229f459d54dda4b129bd84d8dc60c60d3cb66c7986e60e4c"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2331,7 +2336,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "b5b836e3487ae61b03717071cfeba91689b556923ab28ec3a22ae4cefa052878"
+      "sha256": "1d35fc53c6cb397c149d9ce3f499abd945d6e168e8d63647283d4f5a260a6c48"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2346,7 +2351,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "b0767fea22407640bb0772df9e9430cd07abc1ce16586068575f848b3c3eecc3"
+      "sha256": "8b0ed9c9385697c064fc70236ceec0f75c96f19646cb39083fe991f05c2217d9"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",

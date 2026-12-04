@@ -8961,22 +8961,24 @@ function stepArcadeBattleDrum(run){
  const engaged=combat&&(activeVanduls().some(ship=>ship.hp>0&&!ship.arcadeEntry)||run.phase==='stargate'&&(run.stargate?.hp>0||arcadeGateActiveFighters()>0));
  if(!engaged){run.battleDrumAt=null;endArcadeBattleDrum();return;}
  if(!battleAudioOpen()){endArcadeBattleDrum();return;}
- run.battleDrumAt??=elapsed+.85;
+ const firstFight=run.phase==='combat'&&duelWave===1;
+ run.battleDrumAt??=elapsed+(firstFight?.35:.85);
  if(elapsed<run.battleDrumAt||arcadeDrumVoice||arcadeRadioBusy())return;
- const context=audio,clip=eventFxContext===context&&eventFxBuffers.get('heavyHull');
+ const context=audio,clip=eventFxContext===context&&eventFxBuffers.get(firstFight?'player':'heavyHull');
  if(!clip){run.battleDrumAt=elapsed+.25;return;}
  let source,level;
  try{
-  const t=context.currentTime,d=clip.duration;
-  const gain=arcadeMusicCue()==='boss-finale'?.115:run.defence?.13:.15;
+  const t=context.currentTime,d=firstFight?Math.min(1.12,clip.duration):clip.duration;
+  const gain=firstFight?.28:arcadeMusicCue()==='boss-finale'?.115:run.defence?.13:.15;
   source=context.createBufferSource();level=context.createGain();source.buffer=clip;
   level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(gain,t+.035);
   level.gain.setValueAtTime(gain,t+Math.max(.035,d-.13));level.gain.linearRampToValueAtTime(0,t+d);
   source.connect(level);level.connect(master);
   arcadeDrumVoice={source,level,context};
   source.onended=()=>{if(arcadeDrumVoice?.source===source)arcadeDrumVoice=null;try{source.disconnect();level.disconnect();}catch{}};
-  source.start(t);
-  run.battleDrumAt=elapsed+d+(run.phase==='stargate'?1.65:run.defence?1.8:2.0);
+  if(firstFight)source.start(t,0,d);
+  else source.start(t);
+  run.battleDrumAt=elapsed+(firstFight?2.7:d+(run.phase==='stargate'?1.65:run.defence?1.8:2.0));
  }catch{arcadeDrumVoice=null;try{source?.disconnect();level?.disconnect();}catch{}run.battleDrumAt=elapsed+.25;}
 }
 function stepArcadeAccent(run){

@@ -1280,7 +1280,7 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  const assets=[fleet,flight,belt,boss];
  let finishBelt;
  const effect={route:'/rr-sfx-player-1.mp3',data:Buffer.from('AUD-025 Player 1'),duration:1.56};
- const q=setup({extraMusicAssets:assets,eventFxAssets:[effect],musicFetch:async url=>{
+ const q=setup({extraMusicAssets:assets,eventFxAssets:[effect],echoAsset:Buffer.from('fixture ends'),musicFetch:async url=>{
   if(url===belt.route)await new Promise(resolve=>{finishBelt=resolve;});
   const asset=assets.find(a=>a.route===url);
   return {ok:!!asset,arrayBuffer:async()=>Uint8Array.from(asset.data).buffer};
@@ -1329,8 +1329,20 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  assert.equal(countHits(),5,'all five cues finish before Wave 1 begins');
  until(q,x=>x.vandul&&!x.vandul.arcadeEntry);await tick();
  assert.equal(q.musicVoices.length,2,'first contact does not restart either track');
- assert.equal(countHits(),5);
- assert.ok(b.level.output.gain.targets.some(([v])=>v===1),'the mix comes back after the cue');
+ assert.equal(countHits(),5,'the fight pulse waits until the fighter has entered');
+ const contact=q.inspect().vandul;
+ contact.nextLaser=1e5;
+ const pulse=until(q,()=>countHits()===6),pulseAt=pulse.elapsed;
+ assert.equal(pulse.arcadeRun.phase,'combat');
+ assert.ok(pulse.vandul.hp>0&&!pulse.vandul.arcadeEntry);
+ const repeat=until(q,()=>countHits()===7);
+ assert.ok(repeat.elapsed-pulseAt>=2.68&&repeat.elapsed-pulseAt<2.75);
+ assert.ok(b.level.output.gain.targets.some(([v])=>v===1),'the music comes back after the intro cues');
+ // Finish the first wave through the normal shot path and check the pulse leaves with it.
+ shoot(q,contact);
+ until(q,x=>x.arcadeRun.phase==='approach'&&x.arcadeRun.nextWave===2);
+ q.step(190);
+ assert.equal(countHits(),7,'no Player 1 pulse during the regroup or next-wave approach');
  const run=q.inspect().arcadeRun;
  // The full-run fixture exercises sector travel; isolate music and a slow decode.
  run.sector='resolute';q.step();

@@ -344,7 +344,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const radarIds=[19, 20, 21];
  const repairTakes=[[56, 4.5201], [58, 4.6769]];
  const bisonTakes=[[22, 3.0051], [23, 3.4752]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes].map(([n,duration])=>{
+ const launchTakes=[[25, 3.632]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -547,7 +548,17 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     assert.equal(q.inspect().arcadeRun.phase,'turret-rest');
     assert.equal(p.hp,p.maxHp);
     assert.ok(arcadeRun.resoluteWing.every(w=>w.status==='ready'||w.status==='airborne'),'both Bison-2s are repaired before launch clearance');
+    for(const [n] of launchTakes){
+     const id='ARC-VO-'+n;
+     assert.ok(q.decodes.some(d=>d.name===id),'launch clearance was decoded early');
+     until(q,()=>q.recordedVoices.some(v=>v.source.buffer.name===id));
+     assert.equal(q.inspect().arcadeRun.phase,'turret-rest');
+     assert.ok(q.inspect().arcadeRun.repairReported);
+    }
     until(q,x=>x.arcadeRun.phase==='launch-out');
+    const launchCalls=q.recordedVoices.filter(v=>launchTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+    assert.deepEqual(launchCalls.map(v=>v.source.buffer.name),launchTakes.map(([n])=>'ARC-VO-'+n));
+    assert.ok(launchCalls.every(v=>v.source.disconnected),'the platform launch follows the full exchange');
     assert.equal(q.el['arena-screen'].dataset.arcadeTurret,undefined);
     assert.equal(q.inspect().arcadeTurretFighterScale(),1,'normal fighter rendering resumes after the turret phase');
     assert.equal(q.el['arcade-bay-monitor'].hidden,true);

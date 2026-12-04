@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-106 / ARC-VO-25:** Mechanic, All three fighters are green, at Resolute’s post-repair launch clearance. Original: `arcade-audio/ARC-VO-25.mp3`; plays 0.089–3.565 seconds.
+
 - **AUD-105 / ARC-VO-23:** Bison One, Varuk fighters on my tail, during Wave 8. Original: `arcade-audio/ARC-VO-23.mp3`; plays 0.049–3.274 seconds.
 
 - **AUD-104 / ARC-VO-22:** Bison One, Clear of the deck, during Wave 8. Original: `arcade-audio/ARC-VO-22.mp3`; plays 0.069–2.791 seconds.

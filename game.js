@@ -2113,7 +2113,7 @@ function unlockAudio(onReady,event,keepEnginePress=null){
   const context=audio;
   if(arcadeRun){
    preloadArcadeWingVoices(context);
-   if(arcadeRun.nextWave===4||arcadeRun.nextWave===5||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting']);
+   if(arcadeRun.nextWave===4||arcadeRun.nextWave===5||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady']);
   }
   if(context.state==='running'){prepareShotSamples(context);audioReady();syncArenaMusic();if(!document.hidden)onReady?.();return;}
   if(openingAudio?.context===context&&now<openingAudio.until&&!(openingAudio.hangarTouchDown&&!touchDown)){
@@ -7414,7 +7414,7 @@ function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','re
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
  // Fetch the reveal and battle takes during the distress exchange.
- preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting']);
+ preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady']);
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('mayday'))||arcadeRun.until);syncArrivalControls();
 }
 // Arcade sectors swap local scenery and bounds, not the run or fitted ship.
@@ -7449,7 +7449,7 @@ function finishArcadeEdgeEntry(){
  delete run.edgeFlight;setArcadeArrival(x,to);
  if(next==='rescue'){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
-  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting']);
+  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair','resoluteContact5','resoluteContact6','resoluteContact7','resoluteContact8','turretFight','bisonCover','bisonFighting','repairReady']);
   const lines=arcadeLines('rescueArrival');if(lines.length)armWingRadio(lines);
  }else if(next==='belt'){
   startArcadeRest(3);beginArcadeWreckPass();

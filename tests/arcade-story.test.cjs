@@ -69,6 +69,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.match(c.boardCutaway.find(l=>l.speaker==='contractor').text,/hurry up with my ship/);
  assert.match(c.repair.find(l=>l.speaker==='mechanic').text,/Rift-3 and both Bisons/);
  assert.match(c.repair.find(l=>l.speaker==='deck-chief').text,/Sato, Deck Chief/);
+ assert.deepEqual(Array.from(c.repairReady,cue=>cue.recording?.id??null),["ARC-VO-25", null]);
  assert.match(c.repairReady[0].text,/All three fighters are green/);
  assert.equal(c.resoluteContact5[0].recording.id,'ARC-VO-18');
  assert.equal(c.resoluteContact6[0].text,'Naomi: Heads up, more is coming.');

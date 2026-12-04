@@ -103,7 +103,7 @@
    line('rook',3.12,6.2,'Naomi: Cover Bison One. Four more are coming for Resolute.')
   ],
   repairReady:[
-   line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready.'),
+   line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready.',undefined,undefined,recorded('ARC-VO-25','arcade-audio/ARC-VO-25.mp3',0.089,3.565)),
    line('deck-chief',3.9,6.8,'Sato, Deck Chief: Launch lane clear. You and both Bisons are good to go.')
   ],
   wrecks:[

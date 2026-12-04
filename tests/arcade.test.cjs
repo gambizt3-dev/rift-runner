@@ -346,7 +346,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const bisonTakes=[[22, 3.0051], [23, 3.4752]];
  const launchTakes=[[25, 3.632], [26, 3.7887]];
  const wreckTakes=[[27, 1.4116], [28, 2.5088], [29, 3.0834], [62, 4.3634], [31, 2.5871]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes].map(([n,duration])=>{
+ const caveTakes=[[32, 4.5201]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -828,6 +829,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    });
    assert.ok(q.inspect().elapsed>=readyAt-1e-8,'belt rows respect their regroup deadlines');
    if(i===2)assert.ok(withdraw&&pushOn,'Bishop orders a withdrawal and Rider continues into the cave');
+   if(i===2){
+    const voices=q.recordedVoices.filter(v=>caveTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+    assert.deepEqual(voices.map(v=>v.source.buffer.name),caveTakes.map(([n])=>'ARC-VO-'+n));
+    assert.ok(voices.every(v=>v.source.disconnected),'the cave exchange finishes before the next gap');
+   }
   }
  }
  assert.equal(q.inspect().state,'play');

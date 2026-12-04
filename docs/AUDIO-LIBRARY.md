@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-113 / ARC-VO-32:** Admiral Bishop, Pull back. Pegasus can’t fit, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-32.mp3`; plays 0.048–4.428 seconds.
+
 - **AUD-112 / ARC-VO-31:** Admiral Bishop, Take the gaps, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-31.mp3`; plays 0.028–2.523 seconds.
 
 - **AUD-111 / ARC-VO-62:** Admiral Bishop, The Bison came after New Sol was founded, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-62.mp3`; plays 0.158–4.243 seconds.

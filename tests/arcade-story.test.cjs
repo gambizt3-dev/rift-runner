@@ -39,7 +39,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(!['opening','scout','mayday','boarding','repair','wrecks'].includes(key))userVoiceFree(c[key]);
+ if(!['opening','scout','mayday','boarding','repair','wrecks','cave'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
@@ -105,6 +105,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.equal(S.portraitForCue(c.boardCutaway[2]).id,'NPC29');
  assert.ok(JSON.parse(file('npc-roster.json')).some(n=>n.id==='npc29'&&n.portrait===S.art.sato.file));
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
+ assert.deepEqual(Array.from(c.cave,cue=>cue.recording?.id??null),["ARC-VO-32", null, null]);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.ok(Object.values(c).flat().filter(l=>l.speaker==='rook').every(l=>l.text.startsWith('Naomi: ')));

@@ -104,5 +104,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-109", "file": "arcade-audio/ARC-VO-28.mp3", "title": "ARC-VO-28 · Bison Two: Repairs are holding", "category": "voices", "collection": "arcade"},
  {"id": "AUD-110", "file": "arcade-audio/ARC-VO-29.mp3", "title": "ARC-VO-29 · Bison One: Wrecks dead ahead", "category": "voices", "collection": "arcade"},
  {"id": "AUD-111", "file": "arcade-audio/ARC-VO-62.mp3", "title": "ARC-VO-62 · Admiral Bishop: The Bison came after New Sol was founded", "category": "voices", "collection": "arcade"},
- {"id": "AUD-112", "file": "arcade-audio/ARC-VO-31.mp3", "title": "ARC-VO-31 · Admiral Bishop: Take the gaps", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-112", "file": "arcade-audio/ARC-VO-31.mp3", "title": "ARC-VO-31 · Admiral Bishop: Take the gaps", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-113", "file": "arcade-audio/ARC-VO-32.mp3", "title": "ARC-VO-32 · Admiral Bishop: Pull back. Pegasus can’t fit", "category": "voices", "collection": "arcade"}
 ]);

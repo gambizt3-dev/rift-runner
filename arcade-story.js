@@ -115,9 +115,9 @@
    line('bishop',17.95,21.2,'Bishop: Take the gaps. Follow their beacon.',undefined,undefined,recorded('ARC-VO-31','arcade-audio/ARC-VO-31.mp3',0.028,2.523))
   ],
   cave:[
-   line('bishop',.2,3.98,'Bishop: Pull back. Pegasus can’t fit. I’ll call for reinforcements.'),
-   line('contractor',4.18,6.5,'Pilot: I’m going in.','serious'),
-   line('resolute-two',6.66,7.86,'Pegasus Fighter 2: Right behind you.')
+   line('bishop',0.200,4.730,'Bishop: Pull back. Pegasus can’t fit. I’ll call for reinforcements.',undefined,undefined,recorded('ARC-VO-32','arcade-audio/ARC-VO-32.mp3',0.048,4.428)),
+   line('contractor',4.930,7.250,'Pilot: I’m going in.','serious'),
+   line('resolute-two',7.410,8.610,'Pegasus Fighter 2: Right behind you.')
   ],
   cache:[
    line('resolute-two',.3,4.25,'Pegasus Fighter 2: Forty unmanned fighters. Some are still clamped to the spars.'),

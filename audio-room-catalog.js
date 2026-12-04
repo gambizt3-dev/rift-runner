@@ -84,5 +84,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-088", "file": "arcade-audio/ARC-VO-55.mp3", "title": "ARC-VO-55 · Rift Rider: Mine still flies", "category": "voices", "collection": "arcade"},
  {"id": "AUD-089", "file": "arcade-audio/ARC-VO-10.mp3", "title": "ARC-VO-10 · Naomi: Dock with us", "category": "voices", "collection": "arcade"},
  {"id": "AUD-090", "file": "arcade-audio/ARC-VO-11.mp3", "title": "ARC-VO-11 · Rift Rider: Chief, hurry up with my ship", "category": "voices", "collection": "arcade"},
- {"id": "AUD-091", "file": "arcade-audio/ARC-VO-12.mp3", "title": "ARC-VO-12 · Mechanic: Go. I’ll get her flying", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-091", "file": "arcade-audio/ARC-VO-12.mp3", "title": "ARC-VO-12 · Mechanic: Go. I’ll get her flying", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-092", "file": "arcade-audio/ARC-VO-13.mp3", "title": "ARC-VO-13 · Sato, Deck Chief: Forward turret. Through that hatch", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-093", "file": "arcade-audio/ARC-VO-14.mp3", "title": "ARC-VO-14 · Naomi: Welcome aboard", "category": "voices", "collection": "arcade"}
 ]);

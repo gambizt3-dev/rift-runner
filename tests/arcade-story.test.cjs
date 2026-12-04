@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,46);assert.equal(new Set(all.map(a=>a.id)).size,46);
- assert.equal(new Set(all.map(a=>a.file)).size,46);
+ assert.equal(all.length,47);assert.equal(new Set(all.map(a=>a.id)).size,47);
+ assert.equal(new Set(all.map(a=>a.file)).size,47);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -39,7 +39,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(!['opening','scout','mayday','boarding'].includes(key))userVoiceFree(c[key]);
+ if(!['opening','scout','mayday','boarding','repair'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
@@ -93,7 +93,10 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);
- assert.deepEqual(Array.from([...c.boarding,...c.boardCutaway],x=>x.recording?.id??null),["ARC-VO-10", "ARC-VO-11", "ARC-VO-12", null]);
+ assert.deepEqual(Array.from([...c.boarding,...c.boardCutaway],x=>x.recording?.id??null),["ARC-VO-10", "ARC-VO-11", "ARC-VO-12", "ARC-VO-13"]);
+ assert.deepEqual(Array.from(c.repair,x=>x.recording?.id??null),["ARC-VO-14", null, null, null]);
+ assert.equal(S.portraitForCue(c.boardCutaway[2]).id,'NPC29');
+ assert.ok(JSON.parse(file('npc-roster.json')).some(n=>n.id==='npc29'&&n.portrait===S.art.sato.file));
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);

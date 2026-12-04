@@ -187,5 +187,14 @@
     "v3SceneId": null,
     "category": "players",
     "gender": "Male"
+  },
+  {
+    "id": "npc29",
+    "name": "Sato \u00b7 Deck Chief",
+    "state": "live",
+    "category": "federal-navy",
+    "singlePose": true,
+    "portrait": "arcade-art/sato-deck-control.webp",
+    "scope": "arcade"
   }
 ]

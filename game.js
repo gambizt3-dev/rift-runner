@@ -2113,7 +2113,7 @@ function unlockAudio(onReady,event,keepEnginePress=null){
   const context=audio;
   if(arcadeRun){
    preloadArcadeWingVoices(context);
-   if(arcadeRun.nextWave===4||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight','boarding','boardCutaway']);
+   if(arcadeRun.nextWave===4||arcadeRun.nextWave===5||arcadeRun.phase.startsWith('rescue-'))preloadArcadeWingVoices(context,['rescueArrival','rescueFight','boarding','boardCutaway','repair']);
   }
   if(context.state==='running'){prepareShotSamples(context);audioReady();syncArenaMusic();if(!document.hidden)onReady?.();return;}
   if(openingAudio?.context===context&&now<openingAudio.until&&!(openingAudio.hangarTouchDown&&!touchDown)){
@@ -7369,7 +7369,8 @@ function armArcadeRadio(cues,lead=arcadeRadioLead){
  if(!cues.length)return;
  const spaced=cues.map(cue=>{
   if(previous)at+=Math.max(.4,Math.min(1.1,(cue.start-previous.end)*2));
-  const duration=Math.max(cue.end-cue.start,cue.text.length/18+.6);
+  const takeLength=cue.recording?cue.recording.outPoint-cue.recording.inPoint+.12:0;
+  const duration=Math.max(cue.end-cue.start,cue.text.length/18+.6,takeLength);
   const result={...cue,start:at,fade:at+duration-.35,end:at+duration};
   at=result.end;previous=cue;return result;
  });
@@ -7413,7 +7414,7 @@ function arcadeCruising(){return !!arcadeRun&&['warmup','rest','rescue-rest','re
 function startArcadeRescueRest(){
  Object.assign(arcadeRun,{phase:'rescue-rest',nextWave:4,until:9});
  // Fetch the reveal and battle takes during the distress exchange.
- preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway']);
+ preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair']);
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('mayday'))||arcadeRun.until);syncArrivalControls();
 }
 // Arcade sectors swap local scenery and bounds, not the run or fitted ship.
@@ -7448,7 +7449,7 @@ function finishArcadeEdgeEntry(){
  delete run.edgeFlight;setArcadeArrival(x,to);
  if(next==='rescue'){
   Object.assign(run,{phase:'rescue-reveal',until:Math.max(6,arcadeWaveBreakLeft()),sectorFadeAt:elapsed});
-  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway']);
+  preloadArcadeWingVoices(audio,['rescueArrival','rescueFight','boarding','boardCutaway','repair']);
   const lines=arcadeLines('rescueArrival');if(lines.length)armWingRadio(lines);
  }else if(next==='belt'){
   startArcadeRest(3);beginArcadeWreckPass();
@@ -8363,7 +8364,7 @@ const arcadeStoryImages=new Map();
 function loadArcadeStoryArt(){
  const assets=window.RiftArcadeStory;
  if(!assets||typeof window.Image!=='function')return;
- for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate,assets.art.sharedDock,assets.art.dockSpar,assets.art.pegasusOne,assets.art.pegasusTwo,assets.art.helmetOff,assets.art.bayCutaway,assets.art.bayRepairClose,assets.art.turretAccess,assets.art.resoluteShelf].filter(Boolean)){
+ for(const {file} of [...Object.values(assets.faces),assets.art.varuk,assets.art.bishop,assets.art.corvette,assets.art.damaged,assets.art.wreck,assets.art.stargate,assets.art.sharedDock,assets.art.dockSpar,assets.art.pegasusOne,assets.art.pegasusTwo,assets.art.helmetOff,assets.art.sato,assets.art.bayCutaway,assets.art.bayRepairClose,assets.art.turretAccess,assets.art.resoluteShelf].filter(Boolean)){
   if(arcadeStoryImages.has(file))continue;
   const art=new window.Image();art.src='./'+file;arcadeStoryImages.set(file,art);
  }

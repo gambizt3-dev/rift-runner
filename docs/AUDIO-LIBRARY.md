@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-093 / ARC-VO-14:** Naomi, Welcome aboard, aboard Resolute. Original: `arcade-audio/ARC-VO-14.mp3`; plays 0.033–4.487 seconds.
+
+- **AUD-092 / ARC-VO-13:** Sato, Deck Chief, Forward turret. Through that hatch, aboard Resolute. Original: `arcade-audio/ARC-VO-13.mp3`; plays 0.086–2.137 seconds.
+
 - **AUD-091 / ARC-VO-12:** Mechanic, Go. I’ll get her flying, during the Resolute hangar cutaway. Original: `arcade-audio/ARC-VO-12.mp3`; plays 0.084–1.868 seconds.
 
 - **AUD-090 / ARC-VO-11:** Rift Rider, Chief, hurry up with my ship, in the Resolute docking sequence. Original: `arcade-audio/ARC-VO-11.mp3`; plays 0.047–1.996 seconds.

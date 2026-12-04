@@ -141,7 +141,7 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "615f6eb222b29144041c99ae8589c6c553e55c203c21ab13e4f6876bd75f8f6e"
+      "sha256": "e74ecefa7a34d638d8bbed71cb89a1cef9eef38fa0866d9cbfd5dac56cc6792b"
     },
     "/arcade-audio/ARC-VO-02.mp3": {
       "type": "audio/mpeg",
@@ -218,10 +218,25 @@
       "encoding": "raw",
       "sha256": "cfc75511c80d821e1943f78f029ac3e85ad13490addbfae4f98fd5fb5b12acfd"
     },
+    "/arcade-art/sato-deck-control.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "2569c13bd70e4109679491fc0ce5dc983f48e99581140ac4b69c3ffe597ece26"
+    },
+    "/arcade-audio/ARC-VO-13.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "e5d900f4f5071d18ba68812a6165e0e7340770da3563df347953bc112e94d3fe"
+    },
+    "/arcade-audio/ARC-VO-14.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "5f404825fa3aa8d384c49c3d7f76a039b9836b237528cdc993f4726252f4e00b"
+    },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "572765fc6f8a59018ff72cafcfdc0c4b758875520ff0d8701ec410fc31274d79"
+      "sha256": "540eeec118febcc906c2b8530d0a241924d72ad574aca2fb741f9e92fa33fee9"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -836,7 +851,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "0023512692595fa7247246b6301b60738390e9336fcd53d368773f281d1e3e21"
+      "sha256": "4d43ace091ce494763f1b65ea0547f7c6dc8d5c34b2fd24d697b11da2003e3ce"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -851,7 +866,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "5d86c8212a64ba8e2f816f3794adc3cd17c861f4df43f399c444be8b4289d734"
+      "sha256": "019b863fc5bfde240d1b45d06205c860e878941cd24fad439d2dbb714871f306"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -1136,7 +1151,7 @@
     "/npc-roster.json": {
       "type": "application/json; charset=utf-8",
       "encoding": "raw",
-      "sha256": "13cce24e8c1d33aa32bbb0b8f633b631b54464af759c0254bb7cbc2e31e7c0f0"
+      "sha256": "95d5f320c7d03a07e2fa14a9316d7e4754e2436b6f1ab7d24cb71c2a15ab06fb"
     },
     "/npc-storage-astronaut.webp": {
       "type": "image/webp",
@@ -2191,7 +2206,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "74011272e5e71fdb5ff543c03a6c055e54f14a91008a131e409045201b69c7c4"
+      "sha256": "1f2aa2b50dc99d34a0a6a7067ce89b885f65e23d065a01a55224e5f2fddac191"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2206,7 +2221,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "2da0e8db4ee30dd0c01aaf5e37dee277f444f7354a9553a70f7b7d8cd88e9b50"
+      "sha256": "7b1572b3cfa98b0a71fac5ae0e34b849a9742109234c1928f916f67eda09476e"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",

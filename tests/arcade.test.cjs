@@ -150,7 +150,7 @@ test('Resolute reveal and contact voices preload during distress and play with l
 });
 
 test('Recorded docking and hangar calls preload before Wave 4 and play before turret control',async()=>{
- const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601]].map(([n,duration])=>{
+ const voiceAssets=[[10, 3.5536], [11, 2.1952], [12, 1.9601], [13, 2.352], [14, 4.5985]].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -161,19 +161,22 @@ test('Recorded docking and hangar calls preload before Wave 4 and play before tu
   for(const v of [...s.vanduls])shoot(q,v);
   if(wave===3){await tick();await tick();assert.ok(voiceAssets.every(x=>q.decodes.some(d=>d.name===x.id)));}
  }
+ let docked=false;
  for(const [i,clip] of voiceAssets.entries()){
-  if(clip.id!=='ARC-VO-10'&&voiceAssets[i-1]?.id!=='ARC-VO-11'&&voiceAssets[i-1]?.id!=='ARC-VO-12'){
+  if(clip.id!=='ARC-VO-10'&&!docked){
+   docked=true;
    until(q,x=>x.arcadeRun.phase==='dock-ready');q.click('arcade-dock-action');
   }
   const heard=until(q,()=>q.recordedVoices.length===i+1);
-  assert.equal(heard.arcadeRun.phase,clip.id==='ARC-VO-10'?'fifth-rest':'bay-cutaway');
+  assert.equal(heard.arcadeRun.phase,clip.id==='ARC-VO-10'?'fifth-rest':Number(clip.id.slice(-2))<=13?'bay-cutaway':'combat');
+  if(clip.id==='ARC-VO-13')assert.match(q.el['wing-radio-deck-chief'].getAttribute('src'),/sato-deck-control/);
   assert.equal(q.recordedVoices[i].source.buffer.name,clip.id);
   assert.equal(q.el['wing-radio'].dataset.recorded,'true');
   assert.ok(q.recordedVoices[i].duration>clip.duration-.7);
   assert.equal(q.el['arcade-dock-action'].hidden,true);
  }
  if(voiceAssets.at(-1).id!=='ARC-VO-10'){
-  until(q,x=>x.arcadeRun.onTurret);assert.ok(q.recordedVoices.every(x=>x.source.disconnected));
+  until(q,x=>x.arcadeRun.onTurret&&q.recordedVoices.every(v=>v.source.disconnected));
  }
 });
 

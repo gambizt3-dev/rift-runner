@@ -102,5 +102,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-107", "file": "arcade-audio/ARC-VO-26.mp3", "title": "ARC-VO-26 · Sato, Deck Chief: Launch lane clear", "category": "voices", "collection": "arcade"},
  {"id": "AUD-108", "file": "arcade-audio/ARC-VO-27.mp3", "title": "ARC-VO-27 · Bison One: I’ve got your left", "category": "voices", "collection": "arcade"},
  {"id": "AUD-109", "file": "arcade-audio/ARC-VO-28.mp3", "title": "ARC-VO-28 · Bison Two: Repairs are holding", "category": "voices", "collection": "arcade"},
- {"id": "AUD-110", "file": "arcade-audio/ARC-VO-29.mp3", "title": "ARC-VO-29 · Bison One: Wrecks dead ahead", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-110", "file": "arcade-audio/ARC-VO-29.mp3", "title": "ARC-VO-29 · Bison One: Wrecks dead ahead", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-111", "file": "arcade-audio/ARC-VO-62.mp3", "title": "ARC-VO-62 · Admiral Bishop: The Bison came after New Sol was founded", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-112", "file": "arcade-audio/ARC-VO-31.mp3", "title": "ARC-VO-31 · Admiral Bishop: Take the gaps", "category": "voices", "collection": "arcade"}
 ]);

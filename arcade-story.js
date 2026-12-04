@@ -111,8 +111,8 @@
    line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.',undefined,undefined,recorded('ARC-VO-28','arcade-audio/ARC-VO-28.mp3',0.031,2.258)),
    line('resolute-one',5.9,9.5,'Pegasus Fighter 1: Wrecks dead ahead. Those are Navy markings.',undefined,undefined,recorded('ARC-VO-29','arcade-audio/ARC-VO-29.mp3',0.094,3.016)),
    line('rook',9.7,13.2,'Naomi: Expedition ships. Some made it into the belt.'),
-   line('bishop',13.45,17.65,'Bishop: The Bison came after New Sol was founded. It’s our standard now.'),
-   line('bishop',17.95,21.2,'Bishop: Take the gaps. Follow their beacon.')
+   line('bishop',13.45,17.65,'Bishop: The Bison came after New Sol was founded. It’s our standard now.',undefined,undefined,recorded('ARC-VO-62','arcade-audio/ARC-VO-62.mp3',0.158,4.243)),
+   line('bishop',17.95,21.2,'Bishop: Take the gaps. Follow their beacon.',undefined,undefined,recorded('ARC-VO-31','arcade-audio/ARC-VO-31.mp3',0.028,2.523))
   ],
   cave:[
    line('bishop',.2,3.98,'Bishop: Pull back. Pegasus can’t fit. I’ll call for reinforcements.'),

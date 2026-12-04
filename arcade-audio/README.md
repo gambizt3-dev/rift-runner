@@ -47,3 +47,5 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-108** · [ARC-VO-27](ARC-VO-27.mp3) · Bison One · I’ve got your left.
 - **AUD-109** · [ARC-VO-28](ARC-VO-28.mp3) · Bison Two · Repairs are holding.
 - **AUD-110** · [ARC-VO-29](ARC-VO-29.mp3) · Bison One · Wrecks dead ahead.
+- **AUD-111** · [ARC-VO-62](ARC-VO-62.mp3) · Admiral Bishop · The Bison came after New Sol was founded.
+- **AUD-112** · [ARC-VO-31](ARC-VO-31.mp3) · Admiral Bishop · Take the gaps.

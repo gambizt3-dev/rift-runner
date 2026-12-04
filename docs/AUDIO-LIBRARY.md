@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-112 / ARC-VO-31:** Admiral Bishop, Take the gaps, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-31.mp3`; plays 0.028–2.523 seconds.
+
+- **AUD-111 / ARC-VO-62:** Admiral Bishop, The Bison came after New Sol was founded, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-62.mp3`; plays 0.158–4.243 seconds.
+
 - **AUD-110 / ARC-VO-29:** Bison One, Wrecks dead ahead, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-29.mp3`; plays 0.094–3.016 seconds.
 
 - **AUD-109 / ARC-VO-28:** Bison Two, Repairs are holding, during the wreckage fly-through. Original: `arcade-audio/ARC-VO-28.mp3`; plays 0.031–2.258 seconds.

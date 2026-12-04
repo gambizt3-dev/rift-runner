@@ -79,7 +79,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.ok(Object.entries(c).filter(([key])=>!['home','homeDock'].includes(key)).flatMap(([,lines])=>lines).every(l=>!/\bRift Rider\b/.test(l.text)));
  assert.match(c.home[1].text,/earned a name today. Rift Rider/);
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);
- assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", null, null, null]);
+ assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", null, "ARC-VO-62", "ARC-VO-31"]);
  assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
  assert.ok(c.wingFight.at(-1).end<8.5);
  assert.match(c.home[0].text,/turning back/);

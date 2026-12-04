@@ -58,6 +58,10 @@
   rescueArrival:[
    line('rook',.85,3.85,'Naomi: Wait. One Rift-3? You’re the reinforcements?')
   ],
+  rescueFight:[
+   line('rook',.15,3.35,'Naomi: I asked for Bisons. We barely fly Rift-3s anymore.'),
+   line('contractor',3.62,5.18,'Rift Rider: Mine still flies.','serious')
+  ],
   boarding:[
    line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')
   ],
@@ -83,6 +87,11 @@
   ],
   resoluteContact8:[
    line('rook',.1,2.6,'Naomi: Three contacts. They’re hiding behind the rocks.')
+  ],
+  turretFight:[
+   line('mechanic',.16,3.76,'Mechanic: She was built to explore New Sol. Never meant for combat.'),
+   line('rook',4.03,5.31,'Naomi: Can you keep her flying?'),
+   line('mechanic',5.58,10.18,'Mechanic: Parts are cheap. Mercs and freedom fighters keep spares everywhere.')
   ],
   bisonCover:[
    line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you, Rider.')
@@ -119,6 +128,11 @@
   ],
   corvetteSupport:[
    line('resolute-one',.25,3.65,'Pegasus Fighter 1: More fighters coming through the gate. Watch your flank.')
+  ],
+  wingFight:[
+   line('resolute-one',.2,3.92,'Pegasus Fighter 1: Bishop, I thought we retired the Rift-3. Rider’s still keeping up.'),
+   line('bishop',4.2,8.05,'Bishop: Most of them. Once New Sol was established, we built the Bison.'),
+   line('resolute-two',8.35,10.5,'Pegasus Fighter 2: Save it for the debrief. I’m on Rider’s wing.')
   ],
   stargate:[
    line('resolute-two',.25,3.85,'Pegasus Fighter 2: Corvette’s down. The gate’s unfinished, but it’s still launching fighters.'),

@@ -266,11 +266,21 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(s.formationEscorts.length,0,'Rider alone responds');
    assert.ok(s.vanduls.every(foe=>foe.arcadeRescue));
    assert.match(q.el['vandul-countdown'].textContent,/Help the Resolute.*Varuk/);
+   const line=until(q,()=>!q.el['wing-radio'].hidden&&/I asked for Bisons|Mine still flies/.test(q.el['wing-radio-caption'].textContent));
+   assert.equal(line.arcadeRun.phase,'combat');
+   assert.ok(line.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
+   assert.equal(q.el['fire-button'].disabled,false);
   }
   if(i>=4){
    const craft=arcadeRun.rescue.craft;
    if(i===4)boardedCraft=craft;else assert.equal(craft,boardedCraft);
    assert.equal(arcadeRun.onTurret,true);
+   if(i===5){
+    const talk=until(q,()=>!q.el['wing-radio'].hidden&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent));
+    assert.equal(talk.arcadeRun.phase,'combat');
+    assert.ok(talk.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
+    assert.equal(q.el['fire-button'].disabled,false);
+   }
    assert.equal(s.formationEscorts.length,i===7?1:0);
    if(i===7){
     assert.ok(s.formationEscorts[0].arcadeTurretCover,'one repaired Bison joins the final defence wave');
@@ -711,6 +721,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(arriving.x>cam.x&&arriving.x<cam.x+cam.w&&arriving.y>cam.y&&arriving.y<cam.y+cam.h,'the player sees the fighter materialize in the gate');
  assert.ok(boss.hp>0,'the corvette receives support before it falls');
  q.step(9);assert.ok(arriving.vy>0,'reinforcement flies out toward the battlefield');
+ const banter=until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&/we built the Bison/.test(q.el['wing-radio-caption'].textContent));
+ assert.equal(banter.arcadeRun.phase,'hideout');
+ assert.ok(banter.arcadeRun.varuk.hp>0,'Bishop talks during the corvette battle');
+ assert.equal(q.el['fire-button'].disabled,false);
  const protectedGate=[];staging.queueArcadeStargate({b:{x:previewGate.x,y:previewGate.y+120},dx:0,dy:-90,end:1},previewGate,protectedGate);
  assert.equal(protectedGate.length,0,'corners cannot be cut by damaging the gate early');
 

@@ -8924,6 +8924,20 @@ function stepArcadeResoluteRadio(run){
  radio.cues=[...radio.cues.slice(0,insert),{...cue,start,end,fade:end-.28},
   ...radio.cues.slice(insert).map(line=>({...line,start:line.start+shift,fade:line.fade+shift,end:line.end+shift}))];
 }
+function stepArcadeCombatComms(run){
+ // Don't hold a wave for dialogue or talk over a contact alert.
+ if(run.cleared||run.radarCall||arcadeRadioBusy())return;
+ let scene=null;
+ if(run.phase==='combat'&&(duelWave===4||duelWave===6)&&activeVanduls().some(ship=>ship.hp>0&&!ship.arcadeEntry)){
+  scene=duelWave===4?'rescueFight':'turretFight';
+ }else if(run.phase==='hideout'&&run.varuk?.hp>0&&!run.varuk.arcadeEntry&&
+  run.stargate.supportReported&&formationEscorts.some(wing=>wing.hp>0&&wing.arcadeWing)){
+  scene='wingFight';
+ }
+ if(!scene||(run.combatComms??=new Set()).has(scene))return;
+ const lines=arcadeLines(scene);
+ if(lines.length){run.combatComms.add(scene);armWingRadio(lines);}
+}
 function arcadeAdmission(row=null,interceptSide=0){
  const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
  const cross=[3,6,8].includes(duelWave);
@@ -9080,6 +9094,7 @@ function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
  stepArcadeResoluteRadio(run);
+ stepArcadeCombatComms(run);
  stepArcadeBattleDrum(run);
  stepArcadeAccent(run);
  stepArcadeWreckPulse(run);

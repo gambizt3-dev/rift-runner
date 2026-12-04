@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "70097a779b3e436965ce9de8163fecabe0edf54aa87366b05085be724e01448c"
+      "sha256": "e3030d6369a7e61f5a2aac52d180d4547142cbbca5a3728f67cb160d9fe50a7d"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "17d325235adb996c82f832cfe758766203e467a676afaefea232b52df5524b57"
+      "sha256": "5f08e67f2d466ade29ea404dfc98148c1bed897f2539fdb6acb291a69db9d7a1"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "66e21508bd63d941e6458e989ceebfe993f98736a554b856ec2145eec557ffed"
+      "sha256": "0756b96e93b721de7b5f18e767fedd277cf426c54136b5e346848b1bbe6df5fe"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "216a407f583ad274aa4d1d065a41b65f68ed2d8ecc2ccf967c0ff54a41d3e0db"
+      "sha256": "9a021d44faf49f568a0c9079f001b510c88e672e6cb32b164132b59c3e81873e"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "9901b2c3bee26d4aa85a6e1568c458c486389bb81b43abd0b28a7755abe71274"
+      "sha256": "e1c8c5fc64ca994e52f420b8476dbc06c5ca5fd0101ff5c892d4e18cc54973e6"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",

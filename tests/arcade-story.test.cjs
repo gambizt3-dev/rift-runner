@@ -49,7 +49,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  const riderReplies=Object.values(c).flat().filter(cue=>cue.speaker==='contractor')
   .map(cue=>cue.text.replace('Rift Rider: ',''));
  assert.deepEqual(riderReplies,['What’s the job?','All right. Let’s get it over and done with.',
-  'Piece of cake.','I’m on it.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
+  'Piece of cake.','I’m on it.','Mine still flies.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
  for(const [scene,match] of [['wrecks',/Navy markings/],['cache',/Forty unmanned fighters/],
   ['rally',/their hideout/],['corvetteSupport',/coming through the gate/],['stargate',/gate’s unfinished/],
   ['gateSupport',/Shield’s down/]]){
@@ -70,6 +70,13 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.equal(c.rescueArrival[0].speaker,'rook');
  assert.equal(c.rescueArrival[0].text,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
  assert.ok(c.rescueArrival[0].end<6,'arrival line fits the existing approach window');
+ assert.deepEqual(Array.from(c.rescueFight,x=>x.speaker),['rook','contractor']);
+ assert.deepEqual(Array.from(c.turretFight,x=>x.speaker),['mechanic','rook','mechanic']);
+ assert.deepEqual(Array.from(c.wingFight,x=>x.speaker),['resolute-one','bishop','resolute-two']);
+ for(const key of ['rescueFight','turretFight','wingFight']){
+  assert.ok(c[key].every((line,i)=>!i||line.start>c[key][i-1].end));
+  userVoiceFree(c[key]);
+ }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Welcome home/);
  assert.match(c.boardCutaway[2].text,/Through that hatch/);

@@ -13,13 +13,13 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,39);assert.equal(new Set(all.map(a=>a.id)).size,39);
- assert.equal(new Set(all.map(a=>a.file)).size,39);
+ assert.equal(all.length,41);assert.equal(new Set(all.map(a=>a.id)).size,41);
+ assert.equal(new Set(all.map(a=>a.file)).size,41);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
   assert.equal(asset.toString('ascii',8,12),'WEBP',a.id);
-  assert.ok(asset.length>(a.id==="ARC-031"?3000:10000),a.id);
+  assert.ok(asset.length>(["ARC-031","ARC-042"].includes(a.id)?3000:10000),a.id);
  }
  assert.deepEqual([...scene.events].slice(0,8).map(e=>e.expression),Object.keys(S.faces));
  for(const e of scene.events.slice(0,8))assert.equal(scene.cast.contractor.expressions[e.expression],S.faces[e.expression].file);
@@ -57,7 +57,10 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
   assert.ok(cue&&cue.speaker!=='contractor',scene+' exposition belongs to the supporting cast');
  }
  assert.ok(c.opening.every((cue,i)=>!i||cue.start>c.opening[i-1].end),'the transmissions never overlap');
- assert.match(c.repair[2].text,/hurry up with my ship/);
+ assert.match(c.repair.find(l=>l.speaker==='contractor').text,/hurry up with my ship/);
+ assert.match(c.repair.find(l=>l.speaker==='mechanic').text,/Rift-3 and both Bisons/);
+ assert.match(c.repair.find(l=>l.speaker==='deck-chief').text,/Sato, Deck Chief/);
+ assert.match(c.repairReady[0].text,/All three fighters are green/);
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
  assert.match(c.cave[0].text,/call for reinforcements/);

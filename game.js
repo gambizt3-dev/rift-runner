@@ -64,8 +64,8 @@ const arcadeWaveBanner=document.getElementById('arcade-wave-banner'),arcadeDockA
 const duelCountdownBadge=document.getElementById('vandul-countdown'),duelReadout=document.getElementById('vandul-duel-readout'),asteroidSwitch=document.getElementById('asteroid-cover-on');
 const wingmanFormationButton=document.getElementById('wingman-formation');
 const wingRadio=document.getElementById('wing-radio'),wingRadioCaption=document.getElementById('wing-radio-caption');
-const wingRadioSpeakers=['leena','tomas','rook','bishop','contractor','varuk','resolute-one','resolute-two'];
-const arcadeRadioCast=new Set(['bishop','rook','contractor','varuk','resolute-one','resolute-two']);
+const wingRadioSpeakers=['leena','tomas','rook','bishop','contractor','varuk','resolute-one','resolute-two','deck-chief','mechanic'];
+const arcadeRadioCast=new Set(['bishop','rook','contractor','varuk','resolute-one','resolute-two','deck-chief','mechanic']);
 const wingRadioPortraits=wingRadioSpeakers.map(speaker=>document.getElementById('wing-radio-'+speaker));
 const wingRadioCues=[
  {speaker:'leena',text:'Leena here. I’m out in front. Stay with me.',start:.35,fade:3.78,end:4.1},
@@ -6955,7 +6955,7 @@ function updateDuelCountdown(){
     arcadeRun.phase==='fifth-rest'?'MANUAL FLIGHT · RESOLUTE STANDING BY':
     arcadeRun.phase==='dock-ready'?'WAVE 5 · DOCK TO TAKE THE TURRET':
     arcadeRun.phase==='dock-in'?'AUTOPILOT · DOCKING AT RESOLUTE':
-    (arcadeRun.phase==='turret-rest'&&arcadeRun.departurePending)?'RESOLUTE · CLEARING THE LAUNCH PAD':
+    (arcadeRun.phase==='turret-rest'&&arcadeRun.departurePending)?(arcadeBayReady(arcadeRun)?'RESOLUTE · CLEARING THE LAUNCH PAD':'RESOLUTE · REPAIRING THREE FIGHTERS'):
     arcadeRun.phase==='turret-rest'?'RESOLUTE CANNON · WAVE '+n+' IN '+Math.ceil(arcadeRun.until)+'S':
     arcadeRun.phase==='launch-out'?'AUTOPILOT · LAUNCHING FROM RESOLUTE':
     arcadeRun.phase==='victory-cruise'?'AUTOPILOT · SECTOR CLEAR · EXITING COMBAT AREA':
@@ -7492,7 +7492,7 @@ function syncArcadeBayMonitor(){
  arcadeRepairMonitor.hidden=!show;
  if(!show)return;
  const pct=Math.min(100,Math.round(p.hp*100/p.maxHp));
- const copy=p.hp<p.maxHp?'Repairing · '+pct+'% hull':'Fighter ready · 100% hull';
+ const copy=p.hp<p.maxHp?'Rift-3 · '+pct+'% hull':'Rift-3 · Ready · 100% hull';
  if(arcadeRepairValue?.textContent!==copy&&arcadeRepairValue)arcadeRepairValue.textContent=copy;
  if(arcadeRepairMeter&&arcadeRepairMeter.value!==pct)arcadeRepairMeter.value=pct;
  if(arcadeWingMeter){
@@ -7504,6 +7504,7 @@ function syncArcadeBayMonitor(){
  const art=(damageSpriteFor(p.fighter??stockFighterId,p)??fighterSprite)?.src;
  if(art&&arcadeRepairFighter&&arcadeRepairFighter.src!==art)arcadeRepairFighter.src=art;
 }
+function arcadeBayReady(run){return p.hp>=p.maxHp&&run.resoluteWing?.length===2&&run.resoluteWing.every(pilot=>pilot.status==='ready');}
 function tickArcadeBayRepair(dt){
  const bay=arcadeRun.bay;
  if(!bay||p.hp<=0||p.hp>=p.maxHp)return;
@@ -8713,11 +8714,14 @@ function advanceArcade(dt){
  if(run.phase==='turret-rest'){
   run.until=Math.max(0,run.until-dt);
   if(run.departurePending){
-   if(!arcadeRadioBusy()){
-    delete run.departurePending;
-    run.bay??={side:-1,from:{x:0,y:0},fromAim:0,repairTime:0};
-    Object.assign(run,{phase:'launch-out',until:arcadeBay.launch});
-    syncArrivalControls();showFire();
+   if(arcadeBayReady(run)&&!arcadeRadioBusy()){
+    if(!run.repairReported){
+     run.repairReported=true;armArcadeRadio(arcadeLines('repairReady'));
+    }else{
+     delete run.departurePending;
+     Object.assign(run,{phase:'launch-out',until:arcadeBay.launch});
+     syncArrivalControls();showFire();
+    }
    }
   }else if(run.until<=1e-8)startArcadeDefence();
   updateDuelCountdown();return;
@@ -8729,13 +8733,10 @@ function advanceArcade(dt){
   if(run.onTurret){
    if(duelWave<arcadeWaves.length){
     Object.assign(run,{phase:'turret-rest',nextWave:duelWave+1,until:Math.max(arcadeWaves[duelWave].lead,arcadeWaveBreakLeft(run))});
-   }else if(arcadeRadioBusy()){
-    Object.assign(run,{phase:'turret-rest',nextWave:duelWave,until:0,departurePending:true});
    }else{
-    // Normally already boarded via Dock at Resolute; keep recovery robust
-    // even if a rehearsal began on the turret with no capture sequence.
     run.bay??={side:-1,from:{x:0,y:0},fromAim:0,repairTime:0};
-    Object.assign(run,{phase:'launch-out',until:arcadeBay.launch});
+    beginArcadeWingRecovery(run);
+    Object.assign(run,{phase:'turret-rest',nextWave:duelWave,until:0,departurePending:true});
    }
    clearInput();shots=[];vandulLasers=[];syncArrivalControls();showFire();updateDuelCountdown();return;
   }
@@ -15220,6 +15221,9 @@ function paintFleetSky(camera,t){
  paintLayeredFlightStars(camera,anchor,true);
  paintSupplyFlyby(camera,anchor,t,true,true);
 }
+function arcadeDarksidePlate(run=arcadeRun){
+ return run&&(run.sector==='dockyard'||run.sector==='belt'&&!!run.gap&&run.phase!=='belt-rest');
+}
 function paintFlightSpace(camera,hazeOpacity,t){
  const layered=paintsBattleFleetSky(flightMode,capitalShip,supplyZone);
  if(capitalShip?.stream){
@@ -15235,9 +15239,11 @@ function paintFlightSpace(camera,hazeOpacity,t){
   tint.addColorStop(0,'#071828');tint.addColorStop(.53,'#0b1428');tint.addColorStop(1,'#090d1f');
  }
  g.fillStyle=tint;g.fillRect(camera.x,camera.y,camera.w,camera.h);
+ const darkside=arcadeDarksidePlate();
+ if(darkside)paintPirateBackdrop(camera,1,'./'+(window.RiftArcadeStory?.art.darkside?.file??'pirate-hideout-backdrop.webp'));
  const lag=motion?.matches?0:.19,lagX=(camera.x+camera.w*.5-W*.5)*lag,lagY=(camera.y-north)*lag;
  // A distant nebula drifts more slowly than the rocks. Soft falloff, no art edges.
- if(hazeOpacity>0)for(const cloud of flightNebula){
+ if(hazeOpacity>0&&!darkside)for(const cloud of flightNebula){
   const x=cloud.x+lagX,y=north+(height*cloud.y)+lagY,r=cloud.r;
   if(x+r<camera.x||x-r>camera.x+camera.w||y+r<camera.y||y-r>camera.y+camera.h)continue;
   const haze=g.createRadialGradient(x,y,0,x,y,r);
@@ -15253,7 +15259,7 @@ function paintFlightSpace(camera,hazeOpacity,t){
  }
  g.globalAlpha=1;
  if(layered)paintFleetSky(camera,t);
- // Keep the blue starfield; shade only the cave sides behind the flight layer.
+ // Shade the cave sides after drawing the Darkside backdrop and its stars.
  const cave=arcadeRun?.gap;
  if(arcadeRun?.sector==='belt'&&cave){
   const progress=clamp(arcadeRun.gapIndex/Math.max(1,arcadeRun.gapPlan.length-1),0,1);

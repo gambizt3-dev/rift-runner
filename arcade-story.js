@@ -13,6 +13,8 @@
  const faces=Object.fromEntries(moods.map(mood=>[mood,intercomPortrait]));
  const art={
   pegasusOne,pegasusTwo,helmetOff,previousIntercom,helmetFront,
+  mechanic:{id:'ARC-041',file:dir+'resolute-mechanic-comms.webp',name:'Rift Rider’s mechanic · Resolute bay comms'},
+  darkside:{id:'ARC-042',file:'pirate-hideout-backdrop.webp',name:'Red asteroid backdrop · Darkside cave and Stargate'}, 
   previousPegasusOne:{id:'ARC-036',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · original olive gear'},
   previousPegasusTwo:{id:'ARC-037',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · original olive gear'},
   amberPegasusOne:{id:'ARC-038',file:dir+'pegasus-navy-one.webp',name:'Pegasus Fighter 1 · ivory and orange concept'},
@@ -52,9 +54,15 @@
    line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')
   ],
   repair:[
-   line('rook',.25,3.6,'Naomi: Two damaged Bison-2s inbound. Cover them while they dock.'),
-   line('rook',3.85,9.5,'Naomi: We lost the scout in the ambush. The others ran for the belt.'),
-   line('contractor',9.72,16.2,'Rift Rider: Chief, hurry up with my ship.','grin')
+   line('rook',.25,3.6,'Naomi: Welcome aboard. Sato runs the deck. Sato, he’s on your turret.'),
+   line('rook',3.85,7.25,'Naomi: We lost our scout in the ambush. The others ran for the belt.'),
+   line('deck-chief',7.5,10.9,'Sato, Deck Chief: Two damaged Bison-2s inbound. Keep their approach clear.'),
+   line('mechanic',11.15,15.55,'Mechanic: I’m in the bay. Your Rift-3 and both Bisons. I’ll get all three flying.'),
+   line('contractor',15.8,18.3,'Rift Rider: Chief, hurry up with my ship.','grin')
+  ],
+  repairReady:[
+   line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready, Rider.'),
+   line('deck-chief',3.9,6.8,'Sato, Deck Chief: Launch lane clear. You and both Bisons are good to go.')
   ],
   wrecks:[
    line('resolute-one',.4,2.85,'Pegasus Fighter 1: Rift Rider, I’ve got your left.'),
@@ -103,7 +111,7 @@
  };
  const portraitForCue=cue=>cue.speaker==='contractor'?(faces[cue.expression??'relaxed']):
   cue.speaker==='resolute-one'?pegasusOne:cue.speaker==='resolute-two'?pegasusTwo:
-  cue.speaker==='varuk'?art.varuk:cue.speaker==='bishop'?art.bishop:null;
+  cue.speaker==='varuk'?art.varuk:cue.speaker==='bishop'?art.bishop:cue.speaker==='mechanic'?art.mechanic:null;
  const expressions=Object.fromEntries(Object.entries(faces).map(([key,asset])=>[key,asset.file]));
  const preview=()=>{
   const events=Object.entries(faces).map(([expression,a],i)=>({id:'arcade-pilot-'+expression,type:'dialogue',speaker:'contractor',expression,text:['I’m ready when you are.','Well, this should be fun.','Ha! I owe you one.','Piece of cake.','Whoa. That’s a big ship.','That beacon’s moving?','All right. Stay with me.','Get our people clear.'][i],at:i*2.7,duration:2.45}));

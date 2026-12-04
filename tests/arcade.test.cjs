@@ -347,6 +347,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
     until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===i+2);
     assert.equal(craft.hp,hp,'new waves do not refill the corvette');
    }else{
+    until(q,()=>!q.el['wing-radio'].hidden&&/All three fighters are green/.test(q.el['wing-radio-caption'].textContent));
+    assert.equal(q.inspect().arcadeRun.phase,'turret-rest');
+    assert.equal(p.hp,p.maxHp);
+    assert.ok(arcadeRun.resoluteWing.every(w=>w.status==='ready'),'both Bison-2s are repaired before launch clearance');
     until(q,x=>x.arcadeRun.phase==='launch-out');
     assert.equal(q.el['arena-screen'].dataset.arcadeTurret,undefined);
     assert.equal(q.el['arcade-bay-monitor'].hidden,true);
@@ -379,7 +383,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const aboard=until(q,x=>x.arcadeRun.onTurret);
    assert.equal(aboard.p.arcadeDockScale,.33);
    assert.equal(aboard.arcadeRun.onTurret,true);
-   assert.match(q.el['arcade-bay-value'].textContent,/Repairing · 60% hull/);
+   assert.match(q.el['arcade-bay-value'].textContent,/Rift-3 · 60% hull/);
    assert.equal(q.el['arcade-bay-monitor'].hidden,false);
    assert.equal(arcadeRun.resoluteWing.length,2);
    assert.ok(arcadeRun.resoluteWing.every(b=>b.status==='approach'));
@@ -643,7 +647,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  fireAtBoss();assert.ok(boss.shield<shieldBefore);assert.equal(boss.hp,hullBefore,'shield blocks hull damage');
  for(let j=0;j<120&&boss.hp>0;j++)fireAtBoss();
  assert.equal(boss.shield,0);assert.equal(boss.hp,0);
- const gate=until(q,x=>x.arcadeRun.phase==='stargate').arcadeRun.stargate;
+ const siege=until(q,x=>x.arcadeRun.phase==='stargate');
+ assert.ok(siege.arcadeDarksidePlate(),'the red scene backdrop stays enabled during the Stargate fight');
+ assert.ok(siege.arcadeDarksidePlate({sector:'belt',phase:'gaps',gap:{}}),'the red starts in the caves');
+ assert.equal(siege.arcadeDarksidePlate({sector:'resolute',phase:'combat'}),false);
+ const gate=siege.arcadeRun.stargate;
  assert.equal(gate,previewGate,'the same gate remains on screen when the corvette falls');
  assert.equal(gate.preview,false);assert.equal(gate.shield,18);assert.equal(gate.hp,210);
  until(q,x=>!q.el['wing-radio'].hidden&&/crack the shield/.test(q.el['wing-radio-caption'].textContent));

@@ -1008,10 +1008,15 @@ test('a narrow portrait Wave 5 naturally presents all hostiles to the two forwar
  until(q,()=>!q.el['arcade-dock-action'].hidden);
  q.click('arcade-dock-action');
  const s=until(q,x=>x.arcadeRun.onTurret&&x.arcadeRun.phase==='combat'),c=s.arcadeRun.rescue.craft;
- const seen=new Set(),admitted=new Map();let lo=c.x,hi=c.x,nextSwap=0,minYaw=0,maxYaw=0;
+ const incomingBeep=()=>q.fallbackNotes.filter(n=>n.frequency.sets[0]?.[0]===846||n.frequency.sets[0]?.[0]===1196);
+ assert.equal(incomingBeep().length,0,'nothing pings until a real enemy is admitted');
+ const seen=new Set(),admitted=new Map();let lo=c.x,hi=c.x,nextSwap=0,minYaw=0,maxYaw=0,radarHud=false,naomiAlert=false,waveFiveTones=0;
  for(let i=0;i<1900;i++){
   const {camera,vanduls,state,elapsed}=q.inspect();
   if(state!=='play')break;
+  if(q.inspect().duelWave===5)waveFiveTones=Math.max(waveFiveTones,incomingBeep().length);
+  radarHud ||= q.el['vandul-countdown'].dataset.radar==='contact'&&q.el['vandul-countdown'].textContent.includes('CONTACTS NORTH');
+  naomiAlert ||= !q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='rook'&&/Contacts on scope/.test(q.el['wing-radio-caption'].textContent);
   lo=Math.min(lo,c.x);hi=Math.max(hi,c.x);minYaw=Math.min(minYaw,c.heading);maxYaw=Math.max(maxYaw,c.heading);
   for(const v of vanduls){
    admitted.set(v.slot,v);
@@ -1026,6 +1031,8 @@ test('a narrow portrait Wave 5 naturally presents all hostiles to the two forwar
   q.step();
  }
  assert.equal(admitted.size,4);
+ assert.equal(waveFiveTones,2,'one double ping for the wave, not one for every enemy');
+ assert.ok(radarHud&&naomiAlert,'the contact HUD and Naomi’s call both appear during live play');
  assert.ok([...admitted].every(([slot,v])=>v.hp<=0||seen.has(slot)),JSON.stringify({seen:[...seen],enemies:[...admitted].map(([slot,v])=>[slot,v.hp,Math.round(v.x),Math.round(v.y)])}));
  assert.ok(hi-lo>115,'the camera follows both ends of the weave');
  assert.ok(minYaw<-.18&&maxYaw>.18,'the hull turns into both sides of its S-curve');

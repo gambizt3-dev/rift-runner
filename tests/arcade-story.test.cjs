@@ -61,6 +61,10 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  assert.match(c.repair.find(l=>l.speaker==='mechanic').text,/Rift-3 and both Bisons/);
  assert.match(c.repair.find(l=>l.speaker==='deck-chief').text,/Sato, Deck Chief/);
  assert.match(c.repairReady[0].text,/All three fighters are green/);
+ assert.equal(c.resoluteContact6[0].text,'Naomi: Heads up, more is coming.');
+ const alerts=[5,6,7,8].map(n=>c['resoluteContact'+n][0]);
+ assert.equal(new Set(alerts.map(cue=>cue.text)).size,4);
+ assert.ok(alerts.every(cue=>cue.speaker==='rook'&&!cue.recording));
  assert.match(c.rally.find(l=>l.speaker==='bishop').text,/official callsign/);
  assert.match(c.home[0].text,/turning back/);
  assert.match(c.cave[0].text,/call for reinforcements/);

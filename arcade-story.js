@@ -60,6 +60,18 @@
    line('mechanic',11.15,15.55,'Mechanic: I’m in the bay. Your Rift-3 and both Bisons. I’ll get all three flying.'),
    line('contractor',15.8,18.3,'Rift Rider: Chief, hurry up with my ship.','grin')
   ],
+  resoluteContact5:[
+   line('rook',.1,2.45,'Naomi: Contacts on scope. Here they come.')
+  ],
+  resoluteContact6:[
+   line('rook',.1,2.55,'Naomi: Heads up, more is coming.')
+  ],
+  resoluteContact7:[
+   line('rook',.1,2.55,'Naomi: Another group to the north. Stay on that gun.')
+  ],
+  resoluteContact8:[
+   line('rook',.1,2.6,'Naomi: Multiple contacts. They’re coming in fast.')
+  ],
   repairReady:[
    line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready, Rider.'),
    line('deck-chief',3.9,6.8,'Sato, Deck Chief: Launch lane clear. You and both Bisons are good to go.')

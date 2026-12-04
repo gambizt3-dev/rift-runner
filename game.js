@@ -6967,12 +6967,15 @@ function updateDuelCountdown(){
      'Varuk scouts ahead · '+Math.ceil(arcadeRun.until)+'s')+
     (elapsed<(arcadeRun.repairUntil??0)?' · Hull restored':'');
    const shield=arcadeRun.rescue?.craft;
-   const status=copy+(shield?.hp>0&&(combat||arcadeTurretActive())?' · '+arcadeShieldStatus(shield):'');
+   const detected=combat&&arcadeTurretActive()&&arcadeRun.radarWave===n&&elapsed<(arcadeRun.radarUntil??0);
+   if(detected)duelCountdownBadge.dataset.radar='contact';else delete duelCountdownBadge.dataset.radar;
+   const status=copy+(shield?.hp>0&&(combat||arcadeTurretActive())?' · '+arcadeShieldStatus(shield):'')+(detected?' · CONTACTS NORTH':'');
    if(duelCountdownBadge.textContent!==status)duelCountdownBadge.textContent=status;
   }
   return;
  }
  if(duelCountdownBadge.dataset.arcade)delete duelCountdownBadge.dataset.arcade;
+ if(duelCountdownBadge.dataset.radar)delete duelCountdownBadge.dataset.radar;
  if(isTileBattle()){duelCountdownBadge.hidden=true;duelCountdownBadge.textContent='';return;}
  if(playerIngress&&state==='arrive'&&!document.hidden&&!hangarDialog?.open){
   duelCountdownBadge.hidden=false;
@@ -8627,6 +8630,35 @@ function advanceArcadeRock(rock,distance,dt){
   rock.y=arcadeRockEntryY(rock.r);rock.prevX=rock.x;rock.prevY=rock.y;
  }
 }
+function detectArcadeResoluteWave(run,wave){
+ if(!arcadeTurretActive()||run.phase!=='combat'||run.radarWave===wave)return;
+ run.radarWave=wave;
+ run.radarUntil=elapsed+2.35;
+ run.radarCall={wave,at:elapsed+.43};
+ if(battleAudioOpen()){
+  tone('sine',846,804,.085,.21);
+  tone('sine',1196,1110,.115,.23,.155);
+ }
+}
+function stepArcadeResoluteRadio(run){
+ const call=run.radarCall;if(!call)return;
+ if(!arcadeTurretActive()||call.wave!==duelWave){delete run.radarCall;return;}
+ if(elapsed<call.at)return;
+ delete run.radarCall;
+ const cues=arcadeLines('resoluteContact'+call.wave),cue=cues[0];
+ if(!cue)return;
+ const radio=wingRadioRun;
+ if(!radio){armArcadeRadio(cues,.14);return;}
+ // Radar gets the next open radio beat. Finish the line already on air,
+ // then move the remaining repair conversation back, without losing it.
+ let insert=radio.cues.findIndex(line=>line.start>radio.clock);
+ if(insert<0)insert=radio.cues.length;
+ const start=Math.max(radio.clock+.14,(radio.cues[insert-1]?.end??0)+.27);
+ const end=start+Math.max(cue.end-cue.start,cue.text.length/18+.6);
+ const shift=Math.max(0,end+.30-(radio.cues[insert]?.start??Infinity));
+ radio.cues=[...radio.cues.slice(0,insert),{...cue,start,end,fade:end-.28},
+  ...radio.cues.slice(insert).map(line=>({...line,start:line.start+shift,fade:line.fade+shift,end:line.end+shift}))];
+}
 function arcadeAdmission(row=null){
  const wave=arcadeWaves[duelWave-1],r=vandulProfile.radius;
  const cross=[3,6,8].includes(duelWave);
@@ -8665,7 +8697,10 @@ function arcadeAdmission(row=null){
    if(duelWave===8)foe.arcadeAttackGrace=2.7+Math.random()*.7;
   }
   if(row)row.guard=foe;
-  else foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
+  else{
+   foe.hp=foe.maxHp=Math.max(1,Math.round(foe.maxHp*wave.hp));
+   if(turretWave)detectArcadeResoluteWave(arcadeRun,duelWave);
+  }
   return true;
  }
  return false;
@@ -8758,6 +8793,7 @@ function stepArcadeAccent(run){
 function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
+ stepArcadeResoluteRadio(run);
  stepArcadeBattleDrum(run);
  stepArcadeAccent(run);
  stepArcadeWreckPulse(run);

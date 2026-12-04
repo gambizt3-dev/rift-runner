@@ -122,7 +122,7 @@
    line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.')
   ],
   gateArrival:[
-   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Seven on your wing, Rider.')
+   line('resolute-one',.25,3.2,'Pegasus Fighter 1: Three in formation, Rider. Resolute is backing us up.')
   ],
   gateCleanup:[
    line('resolute-one',.25,3.2,'Pegasus Fighter 1: Gate’s down. Clear the remaining fighters.')

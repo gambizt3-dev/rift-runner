@@ -8399,7 +8399,7 @@ function launchArcadeFinale(run){
  const gateX=clamp(x+104,arena.left+135,arena.right-135);
  const gateY=Math.min(view.y-122,p.y-390);
  run.stargate={x:gateX,y:gateY,prevX:gateX,prevY:gateY,holdY:Math.max(arena.top+120,p.y-285),
-  r:70,hp:210,maxHp:210,shield:18,arcadeStargate:true,preview:true,wideAt:elapsed,launches:0,nextLaunch:elapsed+4.6};
+  r:70,hp:260,maxHp:260,shield:18,arcadeStargate:true,preview:true,wideAt:elapsed,launches:0,nextLaunch:elapsed+4.6};
  p.vx=0;p.vy=-40;endWingRadio();clearInput();syncArrivalControls();liveFocus();
 }
 function arcadeVarukHitTime(ship,x,y,vx,vy){
@@ -8465,8 +8465,8 @@ function fireArcadeVaruk(ship,obstacles,end){
 function beginArcadeStargate(run){
  const gate=run.stargate;
  gate.briefZoom=motion?.matches?1:smoothBerth((elapsed-gate.wideAt)/1.25);
- Object.assign(gate,{preview:false,holdY:Math.max(gate.y,arena.top+112,p.y-220),wideAt:elapsed,
-  supportAt:elapsed+9.75,reinforceAt:Infinity,nextLaunch:elapsed+4.35});
+ Object.assign(gate,{preview:false,wideAt:elapsed,
+  supportAt:elapsed+9.75,reinforceAt:Infinity,nextLaunch:elapsed+4.35,rearAt:Infinity,rearAdmitted:0});
  run.phase='stargate';clearInput();shots=[];vandulLasers=[];endWingRadio();syncArenaMusic();
  const opening=armArcadeRadio(arcadeLines('stargate'),.55)??0;
  run.stargate.supportAt=Math.max(run.stargate.supportAt,elapsed+opening+.5);
@@ -8506,8 +8506,8 @@ function hitArcadeStargate(gate,bolt){
 function admitArcadePegasusWing(gate,view){
  gate.pegasusAt??=elapsed;
  const i=gate.pegasusAdmitted??0;
- if(i>=5||elapsed<gate.pegasusAt+i*.36)return;
- const fit=arcadeBisonFit(),slot=i+2,side=Math.sign(arcadeEscortSlots[slot][0]);
+ if(i>=1)return; // Two returning wingmen and one Pegasus reinforcement.
+ const fit=arcadeBisonFit(),slot=2,side=1;
  const x=clamp(view.x+view.w*(side<0?.04:side>0?.96:.50),arena.left+fit.r+8,arena.right-fit.r-8);
  const y=clamp(view.y+view.h+45,arena.top+fit.r,arena.bottom-fit.r-6);
  if(!i)playEventFx('hyper',.48);
@@ -8515,7 +8515,30 @@ function admitArcadePegasusWing(gate,view){
  Object.assign(wing,{arcadeWing:true,arcadeWingSlot:slot,he3:fit.he3Capacity,fireWait:.9+i*.18});
  formationEscorts.push(wing);gate.pegasusAdmitted=i+1;
 }
-const arcadeGateMaxFighters=5;
+const arcadeGateMaxFighters=6;
+function admitArcadeGateRear(gate){
+ const i=gate.rearAdmitted,side=i%2?-1:1;
+ const x=gate.x+side*(132+i*14),y=Math.max(arena.top+34,gate.y-190);
+ if(Math.hypot(x-p.x,y-p.y)<158||vanduls.some(s=>s.hp&&Math.hypot(s.x-x,s.y-y)<52))return;
+ const n=vanduls.length;
+ admitVandul(x,y,0,82,null,Math.PI/2,true);
+ if(n===vanduls.length)return;
+ const fighter=vanduls.at(-1);
+ fitArcadeEnemy(fighter,side);
+ Object.assign(fighter,{arcadeGateFighter:true,arcadeGateRear:true,
+  gateLaunch:{until:elapsed+1.8,side:-side,aim:Math.PI/2},nextLaser:duelClock+2.5});
+ gate.rearAdmitted++;gate.rearAt=elapsed+4.8;
+}
+function advanceArcadeGateResolute(gate,dt){
+ const c=gate.resolute;if(!c?.hp)return;
+ const t=elapsed-gate.supportOn;
+ const x=clamp(gate.x+79*Math.sin(t*.22),arena.left+115,arena.right-115);
+ const y=clamp(gate.y+383-44*Math.sin(t*.21),arena.top+155,arena.bottom-145);
+ const gain=1-Math.exp(-1.05*dt), steering=clamp((x-c.x)*.006,-.27,.27);
+ c.heading+=(steering-c.heading)*gain;
+ placeArcadeResolute(c,c.x+(x-c.x)*gain,c.y+(y-c.y)*gain,dt);
+ stepArcadeResoluteShields(c,dt);
+}
 function arcadeGateActiveFighters(){return vanduls.filter(ship=>ship.arcadeGateFighter&&ship.hp>0).length;}
 function launchArcadeGateFighter(gate,gap){
  const i=gate.launches,side=i%2===0?-1:1,x=gate.x+side*14,y=gate.y-48;
@@ -8550,23 +8573,31 @@ function advanceArcadeCorvetteSupport(run,dt){
 function advanceArcadeStargate(run,dt){
  const gate=run.stargate,view=arcadeCamera(p);
  gate.prevY=gate.y;gate.y=Math.min(gate.holdY,gate.y+122*dt);
- if(gate.hp&&gate.y>=gate.holdY&&arcadeGateActiveFighters()<arcadeGateMaxFighters&&elapsed>=gate.nextLaunch)launchArcadeGateFighter(gate,gate.shield?3.5+Math.random()*.6:2.25+Math.random()*1.05);
+ advanceArcadeGateResolute(gate,dt);
+ if(gate.hp&&gate.y>=gate.holdY&&arcadeGateActiveFighters()<arcadeGateMaxFighters){
+  if(gate.rearAdmitted<3&&elapsed>=gate.rearAt)admitArcadeGateRear(gate);
+  else if(elapsed>=gate.nextLaunch)launchArcadeGateFighter(gate,gate.shield?3.5+Math.random()*.6:2.25+Math.random()*1.05);
+ }
  if(gate.shield>0&&gate.y>=gate.holdY&&elapsed>=gate.supportAt){
   if(gate.supportOn===undefined){
    gate.supportOn=elapsed;
+   const x=gate.x,y=Math.max(gate.y+383,view.y+view.h+175);
+   gate.resolute={x,y,prevX:x,prevY:y,heading:0,resoluteCombat:true,allyShip:true,
+    hp:65,maxHp:resoluteBattleHP,vx:0,vy:0,spin:0,invMass:1/230,r:28,arcadeGateSupport:true};
+   fitArcadeResoluteShields(gate.resolute);positionResoluteHull(gate.resolute);
    playRedGrinCannonPulse(.62,false,.85);
   }
   if(elapsed>=gate.supportOn+.42){
    gate.shield=0;burstRing(gate.x,gate.y,91,'#b7f6ff');
    const support=armArcadeRadio(arcadeLines('gateSupport'),.65)??0;
-   gate.reinforceAt=elapsed+support+.2;
+   gate.reinforceAt=elapsed+support+.2;gate.rearAt=elapsed+1.65;
    if(!playEventFx('arcadeCannonImpact',.78))playShieldStop(gate);
   }
  }
  const surviving=arcadeGateActiveFighters();
  if((gate.hp||surviving)&&elapsed>=gate.reinforceAt){
   admitArcadePegasusWing(gate,view);
-  if(gate.pegasusAdmitted>=5&&!gate.arrivalBriefed&&!arcadeRadioBusy()){
+  if(gate.pegasusAdmitted>=1&&!gate.arrivalBriefed&&!arcadeRadioBusy()){
    gate.arrivalBriefed=true;
    armArcadeRadio(arcadeLines('gateArrival'),.28);
   }
@@ -8682,11 +8713,6 @@ function paintArcadeStoryProps(camera){
  if(run.caveDepot)paintArcadeCache(run.caveDepot,camera);
  if(run.phase==='stargate'||run.phase==='hideout'&&run.stargate){
   const gate=run.stargate;
-  if(run.phase==='stargate'&&gate.supportOn!==undefined){
-   const age=elapsed-gate.supportOn,mix=smoothBerth(age/3.5);
-   const x=gate.x,y=camera.y+camera.h+(1-mix)*205-mix*54;
-   paintResolute({x,y,heading:0,hp:65,resoluteCombat:true},elapsed,camera);
-  }
   paintArcadeStargate(gate,camera);
 
  }
@@ -14723,15 +14749,17 @@ const arcadeEscortSlots=[[-74,73],[74,73],[-144,119],[144,119],[-220,164],[220,1
 function flyArcadeEscort(ally,dt,obstacles,rivals){
  const run=arcadeRun,slot=ally.arcadeWingSlot,[ox,oy]=arcadeEscortSlots[slot]??arcadeEscortSlots[0];
  const gate=run.stargate,keep=ally.r+14,pointY=p.y+oy;
- const siege=gate?.hp&&gate.pegasusAt!==undefined,formation=wingmanOrder==='formation';
+ const siege=run.phase==='stargate'&&gate?.supportOn!==undefined,formation=wingmanOrder==='formation';
  const f=Math.max(.36,Math.min(1,(p.x-arena.left-keep)/225,(arena.right-keep-p.x)/225));
  const tail=Math.max(0,arena.bottom-pointY-keep),view=arcadeCamera(p);
  const point={x:p.x+ox*f,y:tail?pointY:p.y+(arena.bottom-p.y-keep)*oy/184};
  const side=Math.sign(ox)||1,cycle=elapsed*.84+slot*1.86;
  if(siege){
   // Positions are tied to the gate, not to Rider; leave its centre lane open.
-  point.x=gate.x+ox*Math.min(.85,view.w/458)+(formation?0:26*Math.cos(cycle));
-  point.y=gate.y+219+oy*.61+(formation?0:27*Math.sin(cycle));
+  const stations=[[-168,196],[116,196],[217,268]];
+  const [sx,sy]=stations[slot]??stations[2];
+  point.x=clamp(gate.x,arena.left+189,arena.right-245)+sx;
+  point.y=gate.y+sy;
  }else if(ally.arcadeTurretCover&&run.rescue?.craft){
   const craft=run.rescue.craft;
   point.x=craft.x-144+45*Math.sin(cycle);point.y=craft.y-135+79*Math.cos(cycle*.81);
@@ -14746,7 +14774,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  }
  point.x=clamp(point.x,arena.left+keep,arena.right-keep);
  point.y=clamp(point.y,arena.top+keep,arena.bottom-keep);
- const mates=livingAllies().filter(a=>a!==ally),cover=[...obstacles,...mates,p];
+ const mates=livingAllies().filter(a=>a!==ally),cover=[...obstacles,...mates,p,...(siege?gate.resolute?.hullSections??[]:[])];
  let vx=(point.x-ally.x)*2.6+(formation&&!siege?p.vx*.46:0),
      vy=(point.y-ally.y)*2.6+(formation&&!siege?p.vy*.46:0);
  const ahead={x:ally.x+vx*.50,y:ally.y+vy*.50};
@@ -16220,7 +16248,7 @@ function paintResolutePads(dock,fullSize=false,arcadeExtension=null){
   g.restore();
  }
 }
-const battleResolute=()=>arcadeRun?.rescue?.craft??flightMode.resolutePlan?.craft;
+const battleResolute=()=>arcadeRun?.rescue?.craft??(arcadeRun?.phase==='stargate'?arcadeRun.stargate?.resolute:null)??flightMode.resolutePlan?.craft;
 function advanceBattleResolute(dt,obstacles){
  const plan=flightMode.resolutePlan;
  if(!plan||duelResult)return;

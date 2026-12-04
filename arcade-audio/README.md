@@ -17,3 +17,6 @@ Internal cue names for scoring Rift Runner Arcade. These are identical source re
 ## Recording handoff standard
 
 Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp3` filename, and the ElevenLabs-ready dialogue with inline emotion tags. Export one clean clip per cue with no baked-in music or radio effects. Keep the original MP3 in Arcade Audio Storage under a permanent AUD ID. Match dialogue timing and captions to the actual take. Use the large comms portrait on its own when the voice plays; keep the text fallback when sound is off or the take is unavailable.
+
+- **AUD-083** · [ARC-VO-07](ARC-VO-07.mp3) · Naomi · Mayday from Resolute.
+- **AUD-084** · [ARC-VO-08](ARC-VO-08.mp3) · Rift Rider · I’m on it.

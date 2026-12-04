@@ -6,6 +6,12 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+Naomi’s audition voice was designed using [ElevenLabs](https://elevenlabs.io/). Retain the generation and licensing information before any commercial packaging.
+
+- **AUD-084 / ARC-VO-08:** Rift Rider, I’m on it, during the Resolute distress call. Original: `arcade-audio/ARC-VO-08.mp3`.
+
+- **AUD-083 / ARC-VO-07:** Naomi, Mayday from Resolute, during the Resolute distress call. Original: `arcade-audio/ARC-VO-07.mp3`.
+
 - **AUD-081 / ARC-VO-05 and AUD-082 / ARC-VO-06:** Rift Rider’s scout-clear reply and Bishop’s warning. Both original MP3s are in `arcade-audio/`; playback skips only edge silence. Arcade uses the large portrait during recorded comms and captions if audio is unavailable.
 
 - **AUD-077 / ARC-VO-02:** Rift Rider, “What’s the job?” in the Pegasus opening. Source: `arcade-audio/ARC-VO-02.mp3`. Arcade plays .125–1.438 seconds of the original.

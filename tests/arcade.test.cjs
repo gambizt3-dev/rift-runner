@@ -100,6 +100,31 @@ test('Scout regroup plays both supplied takes and uses the large comms portrait'
  assert.equal(q.recordedVoices[1].source.buffer.name,'ARC-VO-06');
 });
 
+test('Recorded Resolute distress calls are decoded before Wave 1 on a cold launch and play in the Mayday scene',async()=>{
+ const voiceAssets=[[7, 4.2067], [8, 1.1504]].map(([n,duration])=>{
+  const id='ARC-VO-0'+n,file='arcade-audio/'+id+'.mp3';
+  return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
+ });
+ const q=setup({voiceAssets});
+ q.menuAction('arcade');await tick();await tick();
+ assert.ok(voiceAssets.every(x=>q.decodes.some(d=>d.name===x.id)),'Mayday takes decode during opening');
+ for(const wave of [1,2,3]){
+  const s=until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===wave&&x.vanduls.length===wave);
+  for(const v of [...s.vanduls])shoot(q,v);
+ }
+ for(const [i,clip] of voiceAssets.entries()){
+  const take=until(q,()=>q.recordedVoices.length===i+1);
+  assert.equal(take.arcadeRun.phase,'rescue-rest');
+  assert.equal(q.recordedVoices[i].source.buffer.name,clip.id);
+  assert.equal(q.el['wing-radio'].dataset.recorded,'true');
+ }
+ const first=q.recordedVoices[0].source;
+ assert.equal(first.buffer.name,'ARC-VO-07');
+ assert.ok(q.recordedVoices[0].duration>=4,'Naomi’s whole call fits');
+ until(q,x=>x.arcadeRun.phase==='rescue-transit');
+ assert.ok(q.recordedVoices.every(x=>x.source.disconnected));
+});
+
 test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{
  const q=setup({canvasBox:{width:390,height:720},flarePaint:[]});
  q.menuAction('arcade');q.step(12);

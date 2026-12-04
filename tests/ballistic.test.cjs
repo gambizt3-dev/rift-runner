@@ -14,7 +14,7 @@ for(const [name,global] of Object.entries(files)){
  assert.deepEqual(Buffer.from(match[1],'base64'),fs.readFileSync(path.join(dir,name+'-test.mp3')),name+' same native and WebAudio source');
 }
 assert.notEqual(encoded.RIFT_BLASTER_MP3_BASE64,encoded.RIFT_BALLISTIC_MP3_BASE64);
-function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=false,decodePending=false,resumePending=false,echoAsset=null,echoDecodePending=false,musicAsset=null,extraMusicAssets=[],musicRoute='./arena-background-1.mp3?v=1',musicFetch=null,musicDecodePending=false,musicDuration=10.752,thrusterBytes=null,thrusterFetch=null,thrusterDecodePending=false,thrusterDuration=4.10,canvasArchive=false,legacyArenaHangar=true,canvasBox=null,dpr=1,reducedMotion=false,address=null,dialogSupported=true,initialHidden=false,fieldSeed=null,pilotCredits=null,loadPilotMissions=false,loadRendezvous=false,traceClashPaint=false,shieldGlassPaint,steeringTrace,flarePaint,exhaustPaint,heatPaint,allyPaint,onlineLabelPaint,resolutePaint,resoluteArtTrace,hullBarPaint,initialHe3=20,savedBuild,legacyShield,savedHull,wallNow,sharedStorage,sessionData,beforeStorageRead,buildUI=false,hangarAudioUI=false,userActivation=null,returnDockAudio=false,flightShell=false,cockpitUI=false,cockpitTabs=false,galaxyWatch,crossBattle,multiplayer,fleetApproach=false,orbitMasks,muzzlePaint,aimPaint,loadFighters=false,loadCredits=false,homeVessel,parkingAdapter,parkingCrypto=false,wingStats,redGrinSim=false}={}){
+function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=false,decodePending=false,resumePending=false,echoAsset=null,echoDecodePending=false,musicAsset=null,extraMusicAssets=[],eventFxAssets=[],musicRoute='./arena-background-1.mp3?v=1',musicFetch=null,musicDecodePending=false,musicDuration=10.752,thrusterBytes=null,thrusterFetch=null,thrusterDecodePending=false,thrusterDuration=4.10,canvasArchive=false,legacyArenaHangar=true,canvasBox=null,dpr=1,reducedMotion=false,address=null,dialogSupported=true,initialHidden=false,fieldSeed=null,pilotCredits=null,loadPilotMissions=false,loadRendezvous=false,traceClashPaint=false,shieldGlassPaint,steeringTrace,flarePaint,exhaustPaint,heatPaint,allyPaint,onlineLabelPaint,resolutePaint,resoluteArtTrace,hullBarPaint,initialHe3=20,savedBuild,legacyShield,savedHull,wallNow,sharedStorage,sessionData,beforeStorageRead,buildUI=false,hangarAudioUI=false,userActivation=null,returnDockAudio=false,flightShell=false,cockpitUI=false,cockpitTabs=false,galaxyWatch,crossBattle,multiplayer,fleetApproach=false,orbitMasks,muzzlePaint,aimPaint,loadFighters=false,loadCredits=false,homeVessel,parkingAdapter,parkingCrypto=false,wingStats,redGrinSim=false}={}){
  let gesture=false,clock=0,raf,lastContext=0,timerId=0;
  const timers=new Map();
  const advanceTimers=ms=>{
@@ -137,9 +137,10 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
   decodeAudioData(bytes,callback,onError){
    const data=Buffer.from(bytes).toString('base64');
    const extra=extraMusicAssets.find(x=>Buffer.from(bytes).equals(x.data));
-   const name=data===encoded.RIFT_BALLISTIC_MP3_BASE64?'ballistic':data===encoded.RIFT_BLASTER_MP3_BASE64?'blaster':echoAsset&&Buffer.from(bytes).equals(echoAsset)?'echo':extra||musicAsset&&Buffer.from(bytes).equals(musicAsset)?'music':thrusterBytes&&Buffer.from(bytes).equals(thrusterBytes)?'thruster':null;
+   const effect=eventFxAssets.find(x=>Buffer.from(bytes).equals(x.data));
+   const name=data===encoded.RIFT_BALLISTIC_MP3_BASE64?'ballistic':data===encoded.RIFT_BLASTER_MP3_BASE64?'blaster':echoAsset&&Buffer.from(bytes).equals(echoAsset)?'echo':effect?'arcade-suspense':extra||musicAsset&&Buffer.from(bytes).equals(musicAsset)?'music':thrusterBytes&&Buffer.from(bytes).equals(thrusterBytes)?'thruster':null;
    assert.ok(name,'recognized exact asset');
-   const decoded={duration:name==='music'?(extra?.duration??musicDuration):name==='thruster'?thrusterDuration:name==='echo'?.98:name==='ballistic'?(echoAsset ? .18 : .836):.261,name,id:this.id};
+   const decoded={duration:effect?.duration??(name==='music'?(extra?.duration??musicDuration):name==='thruster'?thrusterDuration:name==='echo'?.98:name==='ballistic'?(echoAsset ? .18 : .836):.261),name,id:this.id};
    const item={name,id:this.id,finish:()=>callback?.(decoded),fail:()=>onError?.()};decodes.push(item);
    if(name==='music'?!musicDecodePending:name==='thruster'?!thrusterDecodePending:name==='echo'?!echoDecodePending:!decodePending){item.finish();return Promise.resolve(decoded);}
   }
@@ -180,6 +181,7 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
  if(musicFetch||thrusterFetch||wingStats)window.fetch=url=>{
   if(url.endsWith("/stats")&&wingStats)return wingStats(url);
   if(url==='./stock-thruster-loop.mp3'){thrusterFetches.push(url);return thrusterFetch?.(url)??Promise.resolve({ok:false});}
+  if(eventFxAssets.some(x=>x.route===url))return Promise.resolve({ok:true,arrayBuffer:async()=>Uint8Array.from(eventFxAssets.find(x=>x.route===url).data).buffer});
   if(url!==musicRoute&&!extraMusicAssets.some(x=>x.route===url))return Promise.resolve({ok:false});
   musicFetches.push(url);return musicFetch?.(url)??Promise.resolve({ok:false});
  };

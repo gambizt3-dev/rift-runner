@@ -1255,7 +1255,8 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  const boss={route:'./boss-battle-theme.m4a',data:Buffer.from('test finale score'),duration:117.55};
  const assets=[fleet,flight,belt,boss];
  let finishBelt;
- const q=setup({extraMusicAssets:assets,musicFetch:async url=>{
+ const effect={route:'/rr-sfx-enemy-1.mp3',data:Buffer.from('first contact suspense'),duration:2.43};
+ const q=setup({extraMusicAssets:assets,eventFxAssets:[effect],musicFetch:async url=>{
   if(url===belt.route)await new Promise(resolve=>{finishBelt=resolve;});
   const asset=assets.find(a=>a.route===url);
   return {ok:!!asset,arrayBuffer:async()=>Uint8Array.from(asset.data).buffer};
@@ -1270,8 +1271,12 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  q.step(2);assert.ok(a.level.output.gain.targets.some(([v])=>v===.63),'Arcade comms duck the playing score without replacing its source');
  until(q,x=>x.arcadeRun.phase==='approach');await tick();
  assert.equal(q.musicVoices.length,1,'the title and approach do not cut the Pegasus theme');
- until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===1);q.step();await tick();
- assert.equal(q.musicVoices.length,2,'the opening fade starts when the first wave begins');
+ const lead=until(q,()=>q.musicVoices.length===2);await tick();
+ assert.equal(lead.arcadeRun.phase,'approach');
+ assert.equal(lead.vanduls.length,0,'new music starts before enemies arrive');
+ assert.ok(lead.arcadeRun.until>3.7&&lead.arcadeRun.until<=3.8,'no gameplay delay, just an earlier cue');
+ until(q,()=>q.played.some(name=>name.startsWith('arcade-suspense:')));
+ assert.equal(q.inspect().vanduls.length,0,'suspense plays before contact');
  const b=q.musicVoices[1];
  assert.ok(a.stops.at(-1)>b.startAt+3.3,'the opening score overlaps the new track');
  assert.equal(a.level.gain.sets.at(-1)[0],.39,'fade begins at the playing track’s nominal level');
@@ -1284,10 +1289,9 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  assert.equal(b.level.gain.ramps.length,ramps,'weapons do not overwrite the music fade');
  assert.equal(b.offset,15,'the crossfade enters at an audible phrase instead of the quiet lead-in');
  assert.equal(b.loopStart,1.92,'the full flight cue still loops');
- until(q,x=>x.vandul&&!x.vandul.arcadeEntry);
- shoot(q,q.inspect().vandul);
- until(q,x=>x.arcadeRun.phase==='approach'&&x.arcadeRun.nextWave===2);await tick();
- assert.equal(q.musicVoices.length,2,'the first regroup keeps the flight track playing');
+ until(q,x=>x.vandul&&!x.vandul.arcadeEntry);await tick();
+ assert.equal(q.musicVoices.length,2,'first contact does not restart either track');
+ assert.equal(q.played.filter(name=>name.startsWith('arcade-suspense:')).length,1);
  const run=q.inspect().arcadeRun;
  // The full-run fixture exercises sector travel; isolate music and a slow decode.
  run.sector='resolute';q.step();

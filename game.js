@@ -1962,11 +1962,12 @@ function prepareFleetMusic(context){
 // The flight cue enters at its first strong phrase; resume and loop offsets remain separate.
 const arcadeScorePoints=Object.freeze({pegasus:[.56,70.20],flight:[1.92,129.96],
  belt:[.08,90.27],'boss-finale':[3.08,114.80]});
+const arcadeFirstContactLead=3.8;
+const arcadePreContact=run=>run?.phase==='approach'&&run.nextWave===1&&run.until<=arcadeFirstContactLead;
 function arcadeMusicCue(){
  if(!arcadeRun)return null;
  const {phase,sector,nextWave}=arcadeRun;
- // Start the opening fade as Wave 1 begins, while the flight cue is ready to take over.
- if(['ingress','warmup'].includes(phase)||phase==='approach'&&nextWave===1)return 'pegasus';
+ if(['ingress','warmup'].includes(phase)||phase==='approach'&&nextWave===1&&!arcadePreContact(arcadeRun))return 'pegasus';
  if(['hideout','stargate','victory-cruise'].includes(phase))return 'boss-finale';
  return ['belt','dockyard'].includes(sector)?'belt':'flight';
 }
@@ -8949,7 +8950,8 @@ function stepArcadeBattleDrum(run){
 function stepArcadeAccent(run){
  if(!battleAudioOpen()||arcadeRadioBusy())return;
  let key,name,gain;
- if(run.phase==='rescue-reveal'){key='rescue';name='quiet';gain=.47;}
+ if(arcadePreContact(run)&&run.until>2.65){key='first-contact';name='enemy';gain=.52;}
+ else if(run.phase==='rescue-reveal'){key='rescue';name='quiet';gain=.47;}
  else if(run.phase==='hideout'&&run.varuk&&!run.varuk.arcadeEntry){key='corvette';name='story';gain=.52;}
  else if(run.phase==='stargate'&&run.stargate.y>=run.stargate.holdY&&run.stargate.hp>0){
   key='gate';name='story';gain=.62;

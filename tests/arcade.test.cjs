@@ -350,7 +350,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const cacheTakes=[[35, 4.6769]];
  const rallyTakes=[[38, 3.3969], [39, 4.3634], [40, 1.5683]];
  const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes].map(([n,duration])=>{
+ const wingTakes=[[59, 2.6916], [60, 2.9267], [61, 2.352]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -935,6 +936,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const banter=until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop'&&/Cover his tail/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(banter.arcadeRun.phase,'hideout');
  assert.ok(banter.arcadeRun.varuk.hp>0,'Bishop talks during the corvette battle');
+ const crew=until(q,()=>wingTakes.every(([n])=>q.recordedVoices.some(v=>v.source.buffer.name==='ARC-VO-'+n&&v.source.disconnected)));
+ assert.equal(crew.arcadeRun.phase,'hideout');
+ const ids=q.recordedVoices.map(v=>v.source.buffer.name);
+ const gateCall=ids.indexOf('ARC-VO-41');
+ assert.ok(gateCall>=0&&wingTakes.every(([n],i)=>ids[gateCall+1+i]==='ARC-VO-'+n),'the wing check-in follows the gate warning in order');
  assert.equal(q.el['fire-button'].disabled,false);
  const protectedGate=[];staging.queueArcadeStargate({b:{x:previewGate.x,y:previewGate.y+120},dx:0,dy:-90,end:1},previewGate,protectedGate);
  assert.equal(protectedGate.length,0,'corners cannot be cut by damaging the gate early');

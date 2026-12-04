@@ -136,9 +136,9 @@
    line('resolute-one',.25,3.65,'Pegasus Fighter 1: Varuk fighters coming through the gate. Watch your flank.',undefined,undefined,recorded('ARC-VO-41','arcade-audio/ARC-VO-41.mp3',0,2.797))
   ],
   wingFight:[
-   line('resolute-one',.2,2.75,'Pegasus Fighter 1: Bishop, more fighters out of the gate.'),
-   line('bishop',3.02,5.78,'Bishop: Stay with the Rift-3. Cover his tail.'),
-   line('resolute-two',6.06,8.12,'Pegasus Fighter 2: Copy. I’m on his wing.')
+   line('resolute-one',0.200,2.811,'Pegasus Fighter 1: Bishop, gate reinforcements confirmed.',undefined,undefined,recorded('ARC-VO-59','arcade-audio/ARC-VO-59.mp3',0.008,2.469)),
+   line('bishop',3.081,5.855,'Bishop: Stay with the Rift-3. Cover his tail.',undefined,undefined,recorded('ARC-VO-60','arcade-audio/ARC-VO-60.mp3',0.056,2.68)),
+   line('resolute-two',6.135,8.301,'Pegasus Fighter 2: Copy. I’m on his wing.',undefined,undefined,recorded('ARC-VO-61','arcade-audio/ARC-VO-61.mp3',0.064,2.08))
   ],
   stargate:[
    line('resolute-two',.25,3.85,'Pegasus Fighter 2: Corvette’s down. The gate’s unfinished, but it’s still launching fighters.'),

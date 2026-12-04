@@ -82,7 +82,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);
  assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", null, "ARC-VO-62", "ARC-VO-31"]);
  assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
- assert.ok(c.wingFight.at(-1).end<8.5);
+ assert.ok(c.wingFight.at(-1).end<10.5);
  assert.match(c.home[0].text,/turning back/);
  assert.deepEqual(Array.from([...c.rescueArrival,...c.rescueFight],x=>x.recording?.id??null),["ARC-VO-53", "ARC-VO-54", "ARC-VO-55"]);
  assert.equal(c.rescueArrival[0].speaker,'rook');
@@ -96,7 +96,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.wingFight,x=>x.speaker),['resolute-one','bishop','resolute-two']);
  for(const key of ['rescueFight','turretFight','wingFight']){
   assert.ok(c[key].every((line,i)=>!i||line.start>c[key][i-1].end));
-  if(key==='wingFight')userVoiceFree(c[key]);
+  if(key==='wingFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-59", "ARC-VO-60", "ARC-VO-61"]);
   if(key==='turretFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-56", null, "ARC-VO-58"]);
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);

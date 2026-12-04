@@ -6,6 +6,12 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-124 / ARC-VO-61:** Bison Two, Copy. I’m on his wing, during the corvette fight, after the first Varuk fighters launch. Original: `arcade-audio/ARC-VO-61.mp3`; plays 0.064–2.080 seconds.
+
+- **AUD-123 / ARC-VO-60:** Admiral Bishop, Stay with the Rift-3, during the corvette fight, after the first Varuk fighters launch. Original: `arcade-audio/ARC-VO-60.mp3`; plays 0.056–2.680 seconds.
+
+- **AUD-122 / ARC-VO-59:** Bison One, Gate reinforcements confirmed, during the corvette fight, after the first Varuk fighters launch. Original: `arcade-audio/ARC-VO-59.mp3`; plays 0.008–2.469 seconds.
+
 - **AUD-121 / ARC-VO-41:** Bison One, Varuk fighters coming through the gate, during the Varuk corvette encounter. Original: `arcade-audio/ARC-VO-41.mp3`; plays 0.000–2.797 seconds.
 
 - **AUD-120 / ARC-VO-63:** Bison One, Varuk corvette, twelve o’clock, during the Varuk corvette encounter. Original: `arcade-audio/ARC-VO-63.mp3`; plays 0.089–1.992 seconds.

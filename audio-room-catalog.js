@@ -113,5 +113,8 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-118", "file": "arcade-audio/ARC-VO-39.mp3", "title": "ARC-VO-39 · Admiral Bishop: All wings, form on the Rift-3", "category": "voices", "collection": "arcade"},
  {"id": "AUD-119", "file": "arcade-audio/ARC-VO-40.mp3", "title": "ARC-VO-40 · Rift Rider: On my wing", "category": "voices", "collection": "arcade"},
  {"id": "AUD-120", "file": "arcade-audio/ARC-VO-63.mp3", "title": "ARC-VO-63 · Bison One: Varuk corvette, twelve o’clock", "category": "voices", "collection": "arcade"},
- {"id": "AUD-121", "file": "arcade-audio/ARC-VO-41.mp3", "title": "ARC-VO-41 · Bison One: Varuk fighters coming through the gate", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-121", "file": "arcade-audio/ARC-VO-41.mp3", "title": "ARC-VO-41 · Bison One: Varuk fighters coming through the gate", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-122", "file": "arcade-audio/ARC-VO-59.mp3", "title": "ARC-VO-59 · Bison One: Gate reinforcements confirmed", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-123", "file": "arcade-audio/ARC-VO-60.mp3", "title": "ARC-VO-60 · Admiral Bishop: Stay with the Rift-3", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-124", "file": "arcade-audio/ARC-VO-61.mp3", "title": "ARC-VO-61 · Bison Two: Copy. I’m on his wing", "category": "voices", "collection": "arcade"}
 ]);

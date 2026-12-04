@@ -69,5 +69,9 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-066", "file": "Tessa-Serein-Docking-Clearance.mp3", "title": "Tessa Serein Docking Clearance", "category": "voices"},
  {"id": "AUD-067", "file": "Tessa-Serein-Hot-Mic-Apology.mp3", "title": "Tessa Serein Hot Mic Apology", "category": "voices"},
  {"id": "AUD-068", "file": "Tessa-Serein-Traffic-Clearance.mp3", "title": "Tessa Serein Traffic Clearance", "category": "voices"},
- {"id": "AUD-069", "file": "resolute-cannon-impact.mp3", "title": "Resolute Cannon Impact", "category": "effects", "collection": "arcade"}
+ {"id": "AUD-069", "file": "resolute-cannon-impact.mp3", "title": "Resolute Cannon Impact", "category": "effects", "collection": "arcade"},
+ {"id": "AUD-077", "file": "arcade-audio/ARC-VO-02.mp3", "title": "ARC-VO-02 · Rift Rider: What’s the job?", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-078", "file": "arcade-audio/ARC-VO-04.mp3", "title": "ARC-VO-04 · Rift Rider: Let’s get it over and done with", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-079", "file": "arcade-audio/ARC-VO-01.mp3", "title": "ARC-VO-01 · Admiral Bishop: Northbound patrol went silent", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-080", "file": "arcade-audio/ARC-VO-03.mp3", "title": "ARC-VO-03 · Admiral Bishop: Follow the patrol’s last beacon", "category": "voices", "collection": "arcade"}
 ]);

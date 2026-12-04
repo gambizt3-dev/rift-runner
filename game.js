@@ -2059,7 +2059,7 @@ function retireAudio(keepEnginePress=null){
  if(enginePress!==keepEnginePress)cancelEngineTest();
  stopPegasusPadEngine(true);stopThruster(true);stopProjectileVoices();stopCanopyNodes();
  if(out){try{out.gain.value=0;out.disconnect();}catch{}}
- stopEffectVoices();stopWingRadioStatic();stopHangarBackground();
+ stopEffectVoices();stopWingRadioStatic();stopArcadeWingVoice();stopHangarBackground();
  if(sereinRadioPlayback){try{sereinRadioPlayback.source.stop();}catch{}sereinRadioPlayback=null;}
  if(old?.state!=='closed'&&old?.close){try{Promise.resolve(old.close()).catch(()=>{});}catch{}}
 }
@@ -2111,6 +2111,7 @@ function unlockAudio(onReady,event,keepEnginePress=null){
    });
   }
   const context=audio;
+  if(arcadeRun)preloadArcadeWingVoices(context);
   if(context.state==='running'){prepareShotSamples(context);audioReady();syncArenaMusic();if(!document.hidden)onReady?.();return;}
   if(openingAudio?.context===context&&now<openingAudio.until&&!(openingAudio.hangarTouchDown&&!touchDown)){
    if(onReady){openingAudio.ready=onReady;openingAudio.testUntil=now+1100;}
@@ -2273,6 +2274,43 @@ function playWingRadioStatic(){
   else for(const node of [source,band,gain]){try{node?.disconnect();}catch{}}
  }
 }
+// Arcade keeps the source takes unchanged and skips only measured edge silence.
+let arcadeWingVoice=null;
+function preloadArcadeWingVoices(context=audio){
+ for(const cue of arcadeLines('opening'))if(cue.recording)readySupplyRadio('./'+cue.recording.file,context);
+}
+function stopArcadeWingVoice(){
+ if(wingRadio)delete wingRadio.dataset.recorded;
+ const play=arcadeWingVoice;if(!play)return;
+ arcadeWingVoice=null;
+ try{play.source.stop();}catch{}
+ play.source.disconnect();play.gain.disconnect();
+}
+function syncArcadeWingVoice(run,cue,index){
+ if(!arcadeRun||!cue.recording||!battleAudioOpen()){stopArcadeWingVoice();return;}
+ if(arcadeWingVoice?.cue===cue||run.recordingFinished===index){
+  wingRadio.dataset.recorded='true';return;
+ }
+ const spec=cue.recording,lag=run.clock-cue.start,len=spec.outPoint-spec.inPoint;
+ const resume=run.recordingStarted===index;
+ if((!resume&&lag>.24)||lag>=len)return;
+ const buffer=readySupplyRadio('./'+spec.file)?.buffer;
+ if(!buffer)return;
+ const offset=spec.inPoint+(resume?lag:0);
+ const duration=Math.min(spec.outPoint-offset,buffer.duration-offset,cue.end-run.clock);
+ if(duration<=.02)return;
+ stopArcadeWingVoice();
+ const source=audio.createBufferSource(),gain=audio.createGain();
+ source.buffer=buffer;gain.gain.value=.88;source.connect(gain);gain.connect(master);
+ const play={source,gain,cue};
+ arcadeWingVoice=play;run.recordingStarted=index;
+ source.onended=()=>{
+  if(arcadeWingVoice!==play)return;
+  arcadeWingVoice=null;run.recordingFinished=index;source.disconnect();gain.disconnect();
+ };
+ try{source.start(0,offset,duration);wingRadio.dataset.recorded='true';}
+ catch{stopArcadeWingVoice();}
+}
 function armWingRadio(cues=wingRadioCues){
  if(!wingRadio||!wingRadioCaption)return;
  if(arcadeRun)cues=cues.filter(cue=>arcadeRadioCast.has(cue.speaker));
@@ -2281,18 +2319,19 @@ function armWingRadio(cues=wingRadioCues){
   if(arcadeRun&&!arcadeRadioCast.has(wingRadioSpeakers[i])){if(image)image.hidden=true;continue;}
   if(image?.dataset.src&&(!image.getAttribute('src')||!arcadeRun&&wingRadioSpeakers[i]==='bishop'))image.setAttribute('src',image.dataset.src);
  }
+ stopArcadeWingVoice();
  wingRadioRun={clock:0,index:-1,phase:'',cues};
 }
 function endWingRadio(){
  wingRadioRun=null;
  if(wingRadio)wingRadio.hidden=true;
- stopWingRadioStatic();
+ stopWingRadioStatic();stopArcadeWingVoice();
 }
 function updateWingRadio(dt=0){
  const run=wingRadioRun;
  if(!run)return;
  if(state==='pause'||document.hidden||routeParked||hangarDialog?.open){
-  wingRadio.hidden=true;stopWingRadioStatic();return;
+  wingRadio.hidden=true;stopWingRadioStatic();stopArcadeWingVoice();return;
  }
  const openingAir=state==='arrive'&&arcadeRun?.phase==='ingress'&&arcadeRun.openingRadioStarted;
  if(state==='arrive'&&!openingAir)return;
@@ -2300,10 +2339,12 @@ function updateWingRadio(dt=0){
  run.clock+=dt;
  if(run.clock>=run.cues.at(-1).end){endWingRadio();return;}
  const index=run.cues.findIndex(cue=>run.clock>=cue.start&&run.clock<cue.end);
- if(index===-1){wingRadio.hidden=true;return;}
+ if(index===-1){wingRadio.hidden=true;stopArcadeWingVoice();return;}
  const cue=run.cues[index],phase=run.clock>=cue.fade?'fade':'receive';
  if(arcadeRun&&!arcadeRadioCast.has(cue.speaker)){wingRadio.hidden=true;return;}
+ if(arcadeWingVoice&&arcadeWingVoice.cue!==cue)stopArcadeWingVoice();
  if(run.index!==index){
+  delete wingRadio.dataset.recorded;
   run.index=index;run.phase=phase;
   wingRadio.dataset.speaker=cue.speaker;wingRadio.dataset.phase=phase;wingRadio.hidden=false;
   for(const [i,image] of wingRadioPortraits.entries()){if(image)image.hidden=wingRadioSpeakers[i]!==cue.speaker;}
@@ -2314,14 +2355,15 @@ function updateWingRadio(dt=0){
    if(asset&&image)image.setAttribute('src','./'+asset.file);
    wingRadio.dataset.expression=cue.expression??'neutral';
   }
-  wingRadioCaption.textContent=cue.text;playWingRadioStatic();
+  wingRadioCaption.textContent=cue.text;if(!cue.recording)playWingRadioStatic();
  }else if(run.phase!==phase){
   run.phase=phase;
-  if(!wingRadio.hidden){wingRadio.dataset.phase=phase;playWingRadioStatic();}
+  if(!wingRadio.hidden){wingRadio.dataset.phase=phase;if(!cue.recording)playWingRadioStatic();}
  }else if(wingRadio.hidden&&phase!=='fade'){
   // Resume the current card in place. Its opening static/animation has already run.
   wingRadio.dataset.phase='hold';wingRadio.hidden=false;
  }
+ if(arcadeRun)syncArcadeWingVoice(run,cue,index);
 }
 
 function setGameSound(enabled,event){
@@ -2329,7 +2371,7 @@ function setGameSound(enabled,event){
  if(soundSwitch)soundSwitch.checked=enabled;
  try{if(canWritePilotSave())localStorage.setItem(soundKey,soundOn?'on':'off');}catch{}
  if(master){try{master.gain.value=soundOn?masterLevel:0;}catch{}}
- if(soundOn)unlockAudio(undefined,event);else{openingAudio=null;stopDockVoice();stopWingRadioStatic();stopNativePreview();releasePhoneAudio();cancelEngineTest();cancelCanopyAudio();stopThruster(true);stopProjectileVoices();stopBurstEcho();stopArenaMusic();audioStatus('Sound off.');}
+ if(soundOn)unlockAudio(undefined,event);else{openingAudio=null;stopDockVoice();stopWingRadioStatic();stopArcadeWingVoice();stopNativePreview();releasePhoneAudio();cancelEngineTest();cancelCanopyAudio();stopThruster(true);stopProjectileVoices();stopBurstEcho();stopArenaMusic();audioStatus('Sound off.');}
  refreshHangarEngineAudio();
 }
 soundSwitch?.addEventListener('change',event=>setGameSound(soundSwitch.checked,event));
@@ -8031,7 +8073,7 @@ function advanceArcadePegasusLaunch(dt){
  placeArcadePegasusLaunch(age);
  // Bishop starts while Pegasus is still carrying Rider. Keep the same
  // world and encounter timing by continuing the exchange through launch.
- if(!motion?.matches&&age>=3.55&&!arcadeRun.openingRadioStarted){
+ if(!motion?.matches&&age>=1.25&&!arcadeRun.openingRadioStarted){
   const lines=arcadeLines('opening');
   if(lines.length){arcadeRun.openingRadioStarted=true;armWingRadio(lines);}
  }

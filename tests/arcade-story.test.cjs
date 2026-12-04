@@ -35,13 +35,20 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);
  assert.match(file('arcade-storage.html'),/Object\.values\(library\.previousCockpitFaces\)/);
 });
-test('Rift Rider earns the callsign after the gate; Arcade stays caption-only',()=>{
+test('Rift Rider earns the callsign after the gate; only supplied Arcade takes play',()=>{
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- userVoiceFree(c[key]);
+ if(key!=='opening')userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
+ assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
+ for(const cue of c.opening.filter(l=>l.recording)){
+  const r=cue.recording;
+  assert.ok(r.outPoint-r.inPoint<cue.end-cue.start-.04);
+  assert.ok(readFileSync(join(__dirname,'..',r.file)).length>10000);
+  assert.ok(file('audio-room-catalog.js').includes(r.file));
+ }
  assert.match(c.opening[0].text,/New Sol.*northbound patrol/);
  assert.match(c.opening[1].text,/What’s the job/);
  assert.match(c.opening[2].text,/Navy wings.*on contract.*last beacon/);

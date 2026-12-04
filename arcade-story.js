@@ -38,13 +38,14 @@
   wreck:{id:'ARC-016',file:dir+'varuk-corvette-wreck.webp',name:'Varuk Corvette · disabled hull'},
   blueprint:{id:'ARC-017',file:dir+'varuk-blueprint.webp',name:'Varuk Corvette · design reference'}
  };
- const line=(speaker,start,end,text,expression,portrait)=>({speaker,start,fade:end-.25,end,text,expression,portrait});
+ const recorded=(id,file,inPoint,outPoint)=>Object.freeze({id,file,inPoint,outPoint});
+ const line=(speaker,start,end,text,expression,portrait,recording)=>({speaker,start,fade:end-.25,end,text,expression,portrait,recording});
  const scenes={
   opening:[
-   line('bishop',.4,4.65,'Bishop: Pilot, an unknown ship entered New Sol. Our northbound patrol went silent.'),
-   line('contractor',4.85,6.75,'Pilot: What’s the job?','focused'),
-   line('bishop',6.95,10.8,'Bishop: Navy wings are tied up. You’re on contract. Follow the patrol’s last beacon.'),
-   line('contractor',11.0,14.2,'Pilot: All right. Let’s get it over and done with.','serious')
+   line('bishop',.4,5.85,'Bishop: Pilot, an unknown ship entered New Sol. Our northbound patrol went silent.',undefined,undefined,recorded('ARC-VO-01','arcade-audio/ARC-VO-01.mp3',.06,5.45)),
+   line('contractor',6.05,7.95,'Pilot: What’s the job?','focused',undefined,recorded('ARC-VO-02','arcade-audio/ARC-VO-02.mp3',.125,1.438)),
+   line('bishop',8.15,13.1,'Bishop: Navy wings are tied up. You’re on contract. Follow the patrol’s last beacon.',undefined,undefined,recorded('ARC-VO-03','arcade-audio/ARC-VO-03.mp3',.045,4.89)),
+   line('contractor',13.3,16.5,'Pilot: All right. Let’s get it over and done with.','serious',undefined,recorded('ARC-VO-04','arcade-audio/ARC-VO-04.mp3',.17,3.115))
   ],
   scout:[
    line('contractor',.4,3.5,'Pilot: Piece of cake.','grin'),

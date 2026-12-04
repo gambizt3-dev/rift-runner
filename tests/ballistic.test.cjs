@@ -14,7 +14,7 @@ for(const [name,global] of Object.entries(files)){
  assert.deepEqual(Buffer.from(match[1],'base64'),fs.readFileSync(path.join(dir,name+'-test.mp3')),name+' same native and WebAudio source');
 }
 assert.notEqual(encoded.RIFT_BLASTER_MP3_BASE64,encoded.RIFT_BALLISTIC_MP3_BASE64);
-function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=false,decodePending=false,resumePending=false,echoAsset=null,echoDecodePending=false,musicAsset=null,extraMusicAssets=[],eventFxAssets=[],musicRoute='./arena-background-1.mp3?v=1',musicFetch=null,musicDecodePending=false,musicDuration=10.752,thrusterBytes=null,thrusterFetch=null,thrusterDecodePending=false,thrusterDuration=4.10,canvasArchive=false,legacyArenaHangar=true,canvasBox=null,dpr=1,reducedMotion=false,address=null,dialogSupported=true,initialHidden=false,fieldSeed=null,pilotCredits=null,loadPilotMissions=false,loadRendezvous=false,traceClashPaint=false,shieldGlassPaint,steeringTrace,flarePaint,exhaustPaint,heatPaint,allyPaint,onlineLabelPaint,resolutePaint,resoluteArtTrace,hullBarPaint,initialHe3=20,savedBuild,legacyShield,savedHull,wallNow,sharedStorage,sessionData,beforeStorageRead,buildUI=false,hangarAudioUI=false,userActivation=null,returnDockAudio=false,flightShell=false,cockpitUI=false,cockpitTabs=false,galaxyWatch,crossBattle,multiplayer,fleetApproach=false,orbitMasks,muzzlePaint,aimPaint,loadFighters=false,loadCredits=false,homeVessel,parkingAdapter,parkingCrypto=false,wingStats,redGrinSim=false}={}){
+function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=false,decodePending=false,resumePending=false,echoAsset=null,echoDecodePending=false,musicAsset=null,extraMusicAssets=[],eventFxAssets=[],voiceAssets=[],musicRoute='./arena-background-1.mp3?v=1',musicFetch=null,musicDecodePending=false,musicDuration=10.752,thrusterBytes=null,thrusterFetch=null,thrusterDecodePending=false,thrusterDuration=4.10,canvasArchive=false,legacyArenaHangar=true,canvasBox=null,dpr=1,reducedMotion=false,address=null,dialogSupported=true,initialHidden=false,fieldSeed=null,pilotCredits=null,loadPilotMissions=false,loadRendezvous=false,traceClashPaint=false,shieldGlassPaint,steeringTrace,flarePaint,exhaustPaint,heatPaint,allyPaint,onlineLabelPaint,resolutePaint,resoluteArtTrace,hullBarPaint,initialHe3=20,savedBuild,legacyShield,savedHull,wallNow,sharedStorage,sessionData,beforeStorageRead,buildUI=false,hangarAudioUI=false,userActivation=null,returnDockAudio=false,flightShell=false,cockpitUI=false,cockpitTabs=false,galaxyWatch,crossBattle,multiplayer,fleetApproach=false,orbitMasks,muzzlePaint,aimPaint,loadFighters=false,loadCredits=false,homeVessel,parkingAdapter,parkingCrypto=false,wingStats,redGrinSim=false}={}){
  let gesture=false,clock=0,raf,lastContext=0,timerId=0;
  const timers=new Map();
  const advanceTimers=ms=>{
@@ -28,7 +28,7 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
  };
  const ends=new Map();
  const spriteFrames=[],sprites=[],dashPatterns=[],transforms=[],rectangles=[],shadows=[],radialPaint=[],strokePaint=[];let rotation=0,translation,warp,scaleXY,resolutePath=[],resoluteClip=[],glassEllipse=null,glassClip=null;const glassStack=[];
- const played=[],flightNotes=[],fallbackNotes=[],native=[],decodes=[],resumes=[],echoes=[],musicVoices=[],musicFetches=[],thrusterVoices=[],thrusterFetches=[],radioVoices=[],graphs=[],events={},keys={},storage=sharedStorage??new Map([['rift-runner.shot-sound.v1',saved],['rift-runner.fighter-fit.v1',savedFit],['rift-runner.engine-fit.v1',savedEngine],['rift-runner.ship-build.v1',savedBuild],['rift-runner.hull-owned.v1',savedHull],['rift-runner.iphone-audio.v1','on'],['rift-runner.aim-mode.v1','auto'],['rift-runner.aim-assist.v2',aimAssist?'on':undefined]]);
+ const played=[],flightNotes=[],fallbackNotes=[],native=[],decodes=[],resumes=[],echoes=[],musicVoices=[],musicFetches=[],thrusterVoices=[],thrusterFetches=[],radioVoices=[],recordedVoices=[],graphs=[],events={},keys={},storage=sharedStorage??new Map([['rift-runner.shot-sound.v1',saved],['rift-runner.fighter-fit.v1',savedFit],['rift-runner.engine-fit.v1',savedEngine],['rift-runner.ship-build.v1',savedBuild],['rift-runner.hull-owned.v1',savedHull],['rift-runner.iphone-audio.v1','on'],['rift-runner.aim-mode.v1','auto'],['rift-runner.aim-assist.v2',aimAssist?'on':undefined]]);
  if(homeVessel)storage.set('rift-runner.pilot-profile.v1',JSON.stringify({version:2,companyVesselId:homeVessel}));
  if(legacyShield!==undefined)storage.set('rift-runner.shield-fit.v1',legacyShield);
  const hudNumbers=Array.from({length:6},()=>({textContent:''}));
@@ -138,9 +138,10 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
    const data=Buffer.from(bytes).toString('base64');
    const extra=extraMusicAssets.find(x=>Buffer.from(bytes).equals(x.data));
    const effect=eventFxAssets.find(x=>Buffer.from(bytes).equals(x.data));
-   const name=data===encoded.RIFT_BALLISTIC_MP3_BASE64?'ballistic':data===encoded.RIFT_BLASTER_MP3_BASE64?'blaster':echoAsset&&Buffer.from(bytes).equals(echoAsset)?'echo':effect?'arcade-suspense':extra||musicAsset&&Buffer.from(bytes).equals(musicAsset)?'music':thrusterBytes&&Buffer.from(bytes).equals(thrusterBytes)?'thruster':null;
+   const take=voiceAssets.find(x=>Buffer.from(bytes).equals(x.data));
+   const name=take?.id??(data===encoded.RIFT_BALLISTIC_MP3_BASE64?'ballistic':data===encoded.RIFT_BLASTER_MP3_BASE64?'blaster':echoAsset&&Buffer.from(bytes).equals(echoAsset)?'echo':effect?'arcade-suspense':extra||musicAsset&&Buffer.from(bytes).equals(musicAsset)?'music':thrusterBytes&&Buffer.from(bytes).equals(thrusterBytes)?'thruster':null);
    assert.ok(name,'recognized exact asset');
-   const decoded={duration:effect?.duration??(name==='music'?(extra?.duration??musicDuration):name==='thruster'?thrusterDuration:name==='echo'?.98:name==='ballistic'?(echoAsset ? .18 : .836):.261),name,id:this.id};
+   const decoded={duration:take?.duration??effect?.duration??(name==='music'?(extra?.duration??musicDuration):name==='thruster'?thrusterDuration:name==='echo'?.98:name==='ballistic'?(echoAsset ? .18 : .836):.261),name,id:this.id};
    const item={name,id:this.id,finish:()=>callback?.(decoded),fail:()=>onError?.()};decodes.push(item);
    if(name==='music'?!musicDecodePending:name==='thruster'?!thrusterDecodePending:name==='echo'?!echoDecodePending:!decodePending){item.finish();return Promise.resolve(decoded);}
   }
@@ -151,9 +152,10 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
    this.begins=t;
    if([274,720].includes(this.frequency.sets[0]?.[0]))flightNotes.push(this);else{played.push('synth-tone');fallbackNotes.push(this);}
   },stop(t){this.stops.push(t);if(t===undefined){ends.delete(this);this.onended?.();}else ends.set(this,t*1000);},disconnect(){this.disconnected=true;}};}
-  createBufferSource(){return {...record(),connect(node){this.level=node;},disconnect(){this.disconnected=true;},start(t,offset){
+  createBufferSource(){return {...record(),connect(node){this.level=node;},disconnect(){this.disconnected=true;},start(t,offset,duration){
    if(['music','thruster'].includes(this.buffer?.name)){assert.equal(this.loop,true);this.startAt=t;this.offset=offset;this.stops=[];(this.buffer.name==='music'?musicVoices:thrusterVoices).push(this);return;}
    assert.notEqual(this.loop,true);
+   if(this.buffer?.name?.startsWith('ARC-VO-')){recordedVoices.push({source:this,offset,duration});ends.set(this,(this.level.context.currentTime+duration)*1000);}
    if(this.buffer?.name==='echo'){this.startAt=t;this.stops=[];echoes.push(this);}
    else if(echoAsset&&this.buffer?.name)ends.set(this,(t+this.buffer.duration)*1000);
    if(this.level?.type==='bandpass'&&this.level.frequency.sets[0]?.[0]===1350)radioVoices.push(this);
@@ -178,9 +180,11 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
  if(sessionData)window.sessionStorage={getItem:k=>sessionData.get(k)??null,setItem(k,v){sessionData.set(k,String(v));}};
  if(pilotCredits)window.RiftCredits=pilotCredits;
  if(echoAsset)window.RIFT_BALLISTIC_BURST_ECHO_MP3_BASE64=echoAsset.toString('base64');
- if(musicFetch||thrusterFetch||wingStats)window.fetch=url=>{
+ if(musicFetch||thrusterFetch||wingStats||voiceAssets.length)window.fetch=url=>{
   if(url.endsWith("/stats")&&wingStats)return wingStats(url);
   if(url==='./stock-thruster-loop.mp3'){thrusterFetches.push(url);return thrusterFetch?.(url)??Promise.resolve({ok:false});}
+  const take=voiceAssets.find(x=>x.route===url);
+  if(take)return Promise.resolve({ok:true,arrayBuffer:async()=>Uint8Array.from(take.data).buffer});
   if(eventFxAssets.some(x=>x.route===url))return Promise.resolve({ok:true,arrayBuffer:async()=>Uint8Array.from(eventFxAssets.find(x=>x.route===url).data).buffer});
   if(url!==musicRoute&&!extraMusicAssets.some(x=>x.route===url))return Promise.resolve({ok:false});
   musicFetches.push(url);return musicFetch?.(url)??Promise.resolve({ok:false});
@@ -229,7 +233,7 @@ function setup({saved,savedFit,savedEngine,sprite=false,aimAssist=false,missing=
  const open=(name,pointerType)=>choose(name==='start'?'practice':name,pointerType);
  const testEngine=(id,type,extra={})=>act(()=>el[id].handlers[type]({type,isTrusted:true,button:0,pointerType:'touch',pointerId:77,preventDefault(){},...extra}));
  const change=(id,key,value)=>act(()=>{el[id][key]=value;el[id].handlers.change({type:'change',isTrusted:true});});
- return {el,moveButtons,get focused(){return focused;},hudNumbers,rack,spriteFrames,sprites,dashPatterns,transforms,rectangles,shadows,radialPaint,strokePaint,fit:(slot,value)=>change('fit-'+slot,'value',value),click,open,choose,menuAction,armFinalForTest:sandbox.armFinalForTest,emitAllyShotForTest:sandbox.emitAllyShotForTest,fieldForTest:sandbox.fieldForTest,pointer,canvasPointer,outside,key,testEngine,blur:()=>keys.blur(),played,flightNotes,fallbackNotes,native,decodes,resumes,echoes,musicVoices,musicFetches,thrusterVoices,thrusterFetches,radioVoices,graphs,storage,inspect:sandbox.inspect,
+ return {el,moveButtons,get focused(){return focused;},hudNumbers,rack,spriteFrames,sprites,dashPatterns,transforms,rectangles,shadows,radialPaint,strokePaint,fit:(slot,value)=>change('fit-'+slot,'value',value),click,open,choose,menuAction,armFinalForTest:sandbox.armFinalForTest,emitAllyShotForTest:sandbox.emitAllyShotForTest,fieldForTest:sandbox.fieldForTest,pointer,canvasPointer,outside,key,testEngine,blur:()=>keys.blur(),played,flightNotes,fallbackNotes,native,decodes,resumes,echoes,musicVoices,musicFetches,thrusterVoices,thrusterFetches,radioVoices,recordedVoices,graphs,storage,inspect:sandbox.inspect,
   advanceTimers,hangarAmbientForTest:sandbox.hangarAmbientForTest,wingDeckForTest:sandbox.wingDeckForTest,mockRandom:value=>{random.random=()=>value;},skipFrames:ms=>{clock+=ms;},step:(n=1)=>{while(n--){clock+=16;for(const [osc,due] of ends){if(due<=clock){ends.delete(osc);osc.onended?.();}}raf(clock);}},change:(name)=>click('gun-'+name),
   mute:(on=true)=>change('sound-on','checked',!on),reset:()=>el['reset-field']?click('reset-field'):act(()=>el.hud.handlers.click({isTrusted:true,target:{closest:()=>true}})),assist:on=>change('aim-mode','checked',on),target:(on,pair=false)=>sandbox.targetForTest(on,pair),cover:on=>change('asteroid-cover-on','checked',on),hide:on=>{document.hidden=on;events.visibilitychange();},pageHide:()=>keys.pagehide(),pageShow:()=>keys.pageshow()};
 }

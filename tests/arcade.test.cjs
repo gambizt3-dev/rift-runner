@@ -47,6 +47,38 @@ function shoot(q,target){
  q.step(22);
 }
 
+test('Arcade opening plays all four supplied takes with their captions before the title',async()=>{
+ const voiceAssets=[[1,5.565],[2,1.646],[3,5.068],[4,3.317]].map(([n,duration])=>{
+  const id='ARC-VO-0'+n,file='arcade-audio/'+id+'.mp3';
+  return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
+ });
+ const q=setup({voiceAssets,canvasBox:{width:390,height:720}});
+ q.menuAction('arcade');await tick();await tick();
+ until(q,()=>q.recordedVoices.length===1);
+ assert.match(q.el['wing-radio-caption'].textContent,/northbound patrol went silent/);
+ assert.equal(q.recordedVoices[0].source.buffer.name,'ARC-VO-01');
+ assert.equal(q.el['wing-radio'].dataset.recorded,'true','visible UI contracts only for a real playback');
+ assert.ok(q.recordedVoices[0].duration>5.35);
+ until(q,()=>q.recordedVoices.length===2);
+ assert.match(q.el['wing-radio-caption'].textContent,/What’s the job/);
+ assert.equal(q.recordedVoices[1].source.buffer.name,'ARC-VO-02');
+ assert.equal(q.recordedVoices[1].offset,.125);
+ until(q,()=>q.recordedVoices.length===3);
+ assert.match(q.el['wing-radio-caption'].textContent,/patrol’s last beacon/);
+ assert.equal(q.recordedVoices[2].source.buffer.name,'ARC-VO-03');
+ assert.ok(q.recordedVoices[2].duration>4.80);
+ until(q,()=>q.recordedVoices.length===4);
+ assert.match(q.el['wing-radio-caption'].textContent,/get it over and done with/);
+ assert.equal(q.recordedVoices[3].source.buffer.name,'ARC-VO-04');
+ assert.equal(q.recordedVoices[3].offset,.17);
+ assert.ok(q.recordedVoices[3].duration>2.90);
+ assert.equal(q.el['arcade-opening-logo'].hidden,true);
+ until(q,()=>!q.el['arcade-opening-logo'].hidden);
+ assert.equal(q.recordedVoices.length,4);
+ assert.equal(q.el['wing-radio'].dataset.recorded,undefined);
+ assert.ok(q.recordedVoices.every(v=>v.source.disconnected));
+});
+
 test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{
  const q=setup({canvasBox:{width:390,height:720},flarePaint:[]});
  q.menuAction('arcade');q.step(12);
@@ -125,10 +157,12 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.el['wing-radio'].hidden,false,'the briefing starts aboard Pegasus');
  assert.equal(q.el['wing-radio'].dataset.speaker,'bishop');
  assert.match(q.el['wing-radio-caption'].textContent,/unknown ship entered New Sol.*northbound patrol/);
+ assert.equal(q.el['wing-radio'].dataset.recorded,undefined,'unavailable take keeps the caption box');
  assert.match(q.el['wing-radio-bishop'].getAttribute('src'),/bishop-anime\.webp/);
+ until(q,()=>!q.el['wing-radio'].hidden&&/What’s the job/.test(q.el['wing-radio-caption'].textContent));
+ assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms/);
  until(q,x=>x.arcadeRun.phase==='warmup');
  assert.match(q.el['vandul-countdown'].textContent,/AUTOPILOT.*Stage 1 in/);
- assert.equal(q.el['wing-radio'].dataset.speaker,'contractor','Rider answers across the launch handoff');
  assert.equal(p.arcadeDockScale,1);
  assert.equal(q.inspect().camera.zoom,1.23,'the fighter returns to normal Arcade framing');
  const warmY=p.y,warmX=p.x;
@@ -146,10 +180,6 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.ok(openingShot.y<shotY,'opening projectiles advance during autopilot');
  assert.equal(q.inspect().vanduls.length,0);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'title waits while autopilot begins');
- until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-caption'].textContent,/What’s the job/);
- assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms/);
- assert.equal(q.el['arcade-opening-logo'].hidden,true,'the title does not cover Rift Rider');
  until(q,()=>!q.el['wing-radio'].hidden&&/patrol’s last beacon/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(q.el['wing-radio'].dataset.speaker,'bishop');
  assert.equal(q.inspect().vanduls.length,0);

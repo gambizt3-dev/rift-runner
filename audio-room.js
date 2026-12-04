@@ -61,7 +61,7 @@ function tick(t){
 function choose(clip,button){
  for(const b of list.querySelectorAll('button[aria-pressed="true"]'))b.setAttribute('aria-pressed','false');
  button.setAttribute('aria-pressed','true');selected=clip;
- audio.pause();audio.src='./'+encodeURIComponent(clip.file);
+ audio.pause();audio.src='./'+clip.file.split('/').map(encodeURIComponent).join('/');
  now.textContent=clip.title;
  const pending=audio.play();if(pending)pending.catch(()=>{if(selected===clip&&audio.paused&&!audio.error)now.textContent=clip.title+' · Use the player to start.';});
 }

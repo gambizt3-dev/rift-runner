@@ -6,6 +6,12 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-077 / ARC-VO-02:** Rift Rider, “What’s the job?” in the Pegasus opening. Source: `arcade-audio/ARC-VO-02.mp3`. Arcade plays .125–1.438 seconds of the original.
+- **AUD-078 / ARC-VO-04:** Rift Rider, “All right. Let’s get it over and done with.” Source: `arcade-audio/ARC-VO-04.mp3`. Arcade plays .170–3.115 seconds of the original.
+- **AUD-079 / ARC-VO-01:** Bishop’s initial Pegasus briefing. Source: `arcade-audio/ARC-VO-01.mp3`. Arcade plays .060–5.450 seconds of the original.
+- **AUD-080 / ARC-VO-03:** Bishop gives the contract and patrol beacon objective. Source: `arcade-audio/ARC-VO-03.mp3`. Arcade plays .045–4.890 seconds of the original.
+- The Audio Room previews the untrimmed takes. The opening uses a compact portrait while a take plays; if muted or unavailable, the caption is shown. Captions remain available to screen readers. Verify voice usage rights before packaging a commercial release.
+
 In **Repository → Audio Room → Arcade**, preview Arcade voice recordings, music and effects in one place. Register new Arcade voice takes with a fresh permanent audio ID, `category: "voices"`, and `collection: "arcade"`; keep a cue note for the speaker and moment. The same entry remains available at the Voices station without duplicating the file or ID. Existing caption-only comms do not appear as recordings.
 
 - **AUD-032 · Allies Formation Theme** (`allies-formation-theme.m4a`): shared by the Music and Arcade shelves under one ID. Scores the Pegasus opening and Resolute sector in Arcade.\n- **AUD-069 · Resolute Cannon Impact** (`resolute-cannon-impact.mp3`): a short bass thud and metallic strike, mixed from AUD-016 and AUD-021. Plays when the player-operated forward twin cannon hits a Vanduul hull in Arcade. It does not replace the firing sound or change other weapons or modes.

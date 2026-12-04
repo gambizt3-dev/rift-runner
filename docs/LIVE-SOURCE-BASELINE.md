@@ -6,8 +6,9 @@ of that same version. No deployed service, migration, or saved game is
 changed by the import.
 
 - Browser files keep their production URLs and repository-root paths.
-- `server/live-release-manifest.json` records original asset digests, MIME
-  types, encodings and redirect destinations. The 93 redirects remain
+- `server/live-release-manifest.json` records bundled asset digests, MIME types, encodings and redirect
+  destinations. The version and source digest identify the original import;
+  bundled asset digests can be refreshed for subsequent repository builds. The 93 redirects remain
   pinned as in production; this import does not rehost those binaries.
 - `server/live-worker-body.mjs` is the extracted production server body,
   without the embedded static payload. It is an exact recovery baseline,

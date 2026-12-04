@@ -65,11 +65,14 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
     "/arcade-art/pegasus-navy-two.webp",
     "/arcade-art/pegasus-steel-one.webp",
     "/arcade-art/pegasus-steel-two.webp",
+    "/arcade-art/resolute-mechanic-comms.webp",
+    "/arcade-art/resolute-bay-cutaway.webp",
     "/arcade-storage.html",
     "/arcade-story.js"
   ];
   for (const route of arcadeRoutes) {
     assert.ok(manifest.files[route], 'Missing Arcade release route: ' + route);
+    assert.ok(!Object.hasOwn(manifest.redirects, route), 'Arcade assets must be served by the bundle: ' + route);
     assert.equal(digest(readFileSync(new URL(route.slice(1), root))), manifest.files[route].sha256, route);
   }
   const home = await request('/');

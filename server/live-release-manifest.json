@@ -1,7 +1,7 @@
 {
   "version": "7999e795-678b-490e-ae00-f4d7686866ac",
   "sourceSha256": "9fd2adc9eaeab94d61368a86c5eca2adfd9d19fed23207f4b327891231c7021a",
-  "workerBodySha256": "ec9b2f3f774b6599cc34c5a804db351962029705508c860210864d57e7e91653",
+  "workerBodySha256": "49ab6d3afc91de6cd01d00cb3499281f23fe3a7c5a144c07c6adb997a196cfd9",
   "files": {
     "/arcade-art/varuk-stargate.webp": {
       "type": "image/webp",
@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "005b0f4b8fa6f73ee8f7132dc74cbd0b42519e28790d4a9bfc22e7b0003d2180"
+      "sha256": "d05c2c1487d7034e28f3d2326bc49842abdfde1d6b8bde945e037a6f1e860991"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "7b5f3f9eddf59c1ed39cc5da347c802dd86069ae5a4186021231ff2a927bb3b8"
+      "sha256": "e99fba99990f0d8b6b7d726bccd7b58959d6581dea9df4e43ae9cc898840d3ab"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -226,7 +226,7 @@
     "/bishop-deck-call.js": {
       "type": "application/javascript; charset=UTF-8",
       "encoding": "gzip",
-      "sha256": "485dca44387e4a37789ef8ddbe2481027f2ddc756728e8c7d524f3fb71792b96"
+      "sha256": "2cd8254c2aa7ce989ecda2a88cc9a803208c1fec2ea21769be7363eacc9af653"
     },
     "/bishop-deck-intro.mp3": {
       "type": "audio/mpeg",
@@ -246,7 +246,7 @@
     "/bishop-supply-wait-call.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "0b0edfe19250df241b991cda853199822614828be8e7f3304ff0b3ca70de34dd"
+      "sha256": "8bad5f72eb04409074b52d9301950d396e83274c581235694ef8233e32cd09db"
     },
     "/bison-2-mid-damaged.webp": {
       "type": "image/webp",
@@ -336,12 +336,12 @@
     "/carrier-bridge.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "09da4ec4f4de5dd2a6269adf2f5514bb4161af0126b0150aa4b5c849d4574bfd"
+      "sha256": "c45da3c71b8aa8f486b521c4551acb4e7b699d6bb0dd02e90427a282408afd29"
     },
     "/carrier-bridge.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "e2f14041cf03484bc2bc62dd28e0788300955b472906463622217e936133b671"
+      "sha256": "13be1a6d13d71e3b569ed2302614fc817b55ad84dfe8779cab3ebb16cec3ce74"
     },
     "/carrier-capital.webp": {
       "type": "image/webp",
@@ -356,7 +356,7 @@
     "/carrier-crew.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "dab4142b12b64d872e106f7143e3a4ac6afeb1a4eea77cbd001966f4185bc8b0"
+      "sha256": "15817b0efad882cf71f49742ab4c19e3914f256092aa4f59b50ed9a994e8cb70"
     },
     "/carrier-crew.js": {
       "type": "text/javascript; charset=utf-8",
@@ -446,7 +446,7 @@
     "/carrier-shop.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a7da123cd5f6585ea837579240778466f831a62a4cf56603f9401f5f82f5ee47"
+      "sha256": "68a9e7c4c0452a00ed29fc67bb7f06cac0eb49ce87e897336001ca0ca41950e7"
     },
     "/carrier-shop.webp": {
       "type": "image/webp",
@@ -471,7 +471,7 @@
     "/carrier.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "9c5fbc4a487807e7ae1c5b2bcb5b45e09add82254dfde295832ac2d85d2ee50b"
+      "sha256": "69bf5aa38bfce197c40045300728834544ad3f708086523c6987ffbb664ca222"
     },
     "/civilian-dockmaster-nera.webp": {
       "type": "image/webp",
@@ -516,12 +516,12 @@
     "/corvette-loadout.css": {
       "type": "text/css; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "3ffe152b444a387a33ed71cc70dd8d005bb75adb566f3329c14417c4bfb0a51d"
+      "sha256": "5015772b2d7351b4018b807908eec48c1a2bc1f279d7d29f4f8c74eb7db70869"
     },
     "/corvette-loadout.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a083cad8abcc1279e66ae7a00764f5ebe91c57cb5462de7b012cc891331f35c4"
+      "sha256": "10ce66daf2a462c56aadfca791801cb8ec0f13ac9230c065b85c042c9e81d020"
     },
     "/corvette-modules.js": {
       "type": "text/javascript; charset=utf-8",
@@ -586,17 +586,17 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "598f318cdce644c431fb41ad2d10dd77a364123c9d2e04958e5b676feaf18648"
+      "sha256": "6d44f4eda431b44f47d06d70df89b997493161673d578557f63219a1b0e949e2"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "0decefb2f54af845a44590022a9d159c409ab5bb7416221075742d839efbeb2f"
+      "sha256": "d5403be164b00bb9a13373fca3e4a28010b6b07c38c0c5d1d4913c00aff24122"
     },
     "/director-studio.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "2a339adea46eb3151664aaaa504d493bd3d3abb28e8e36a01e440b1c28c89a60"
+      "sha256": "c35cd9ff857370a7ab2b5670563c4a7b59939359593f4f3bca5b06f588bada43"
     },
     "/dockmaster-vale-surprised.webp": {
       "type": "image/webp",
@@ -661,7 +661,7 @@
     "/fleet-space-beta.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "117da56f825ef0837cf05b004d88f335d0ac65a4560fc8ebcea2ee44f8652ff4"
+      "sha256": "f06ad8e7213da4dc6505f74cc07b58b18c32f37184a28b109f0264787b33defd"
     },
     "/fleet-space-beta.js": {
       "type": "text/javascript; charset=utf-8",
@@ -721,12 +721,12 @@
     "/frigate-loadout.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "f8286a915c0f367ee40ae5d0bdde2c5e60229a048b7e385fc1040bb0ca4f366c"
+      "sha256": "b172f7ea8c29fbddc7c3398a1f8c0c974f52f1d82e09be5dac61f3b6ee035933"
     },
     "/frigate-loadout.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "2cf2e8d09f68368bafe499370cd85e29c18e1b333d488f15d96bbce0c56bbbf2"
+      "sha256": "de58d16c6d9716d57123a196ac2f072a99173fc16165a53a784ca20349841c40"
     },
     "/galaxy-atlas-north.webp": {
       "type": "image/webp",
@@ -746,12 +746,12 @@
     "/galaxy-map.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "afffd8fc824094088f39d434edb2fcb4ddff7f3f1fe9c8f7d4310b7f0a75a839"
+      "sha256": "8e0cf8ba2bb56f49af176e6721637c67700bd8ce6c917951ed28f93fb2b2f182"
     },
     "/galaxy-map.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "d6132e8dd65094565851ff01390c5aaa055f8a9a6838c3a1eccb9d81af43a769"
+      "sha256": "ca58a35eb3628ed4f234fc60ffdcb530a4981f36b45f109ff230ead61d86f744"
     },
     "/galaxy-shared.js": {
       "type": "application/javascript; charset=utf-8",
@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "725ed35c1e0f0d9ec28125482a3b6642efc4cab2208d9b985d6eda715dedf560"
+      "sha256": "90ad027cd91fb3bed935a58e18944a85d6593dd53583489910d60dcac2153f9d"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "ffd1e5a7913a554c8f2962a16c193c7216808f61e363f48138e63a38fe65e130"
+      "sha256": "90e219c8822c722c2ac4d466149a2ae0d881832d723bc68692849d7a3b92fa5c"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -1101,7 +1101,7 @@
     "/npc-storage-room.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "9ca7e3efcf9386fc3257121c59c5d15ff48ae149019b7c6d8f0b638e616f2d39"
+      "sha256": "98aae85ed1fa2a3aff309fc1a693e8d030c19132ab2e730dbc605b01e2761547"
     },
     "/online-battle-client.js": {
       "type": "text/javascript; charset=utf-8",
@@ -1151,7 +1151,7 @@
     "/pilot-missions.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "04005973d1784c39555452b568b5fac5d49eba097f03e9d25e375c6afda8293f"
+      "sha256": "6427ea8afd537117bb4597b6ad3b445b2f16253f247bb6b816500c5e7aa6e077"
     },
     "/Pilot-Pegasus-Landing-Request-Female.mp3": {
       "type": "audio/mpeg",
@@ -1266,7 +1266,7 @@
     "/resolute-galaxy-chibi.webp": {
       "type": "image/webp",
       "encoding": "raw",
-      "sha256": "1a38d843f98fa9519ca56e2c8f49dd22a202cea94b431c5f521e676e3298e093"
+      "sha256": "9549f2e099f18791d85beecb69677be1d0e3795009cad1dbc127465baed3be60"
     },
     "/resolute-navy-bird.webp": {
       "type": "image/webp",
@@ -1491,17 +1491,17 @@
     "/serein-asset-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "4e009997d9ca6170dbb5466d6273019fc03ce73b11316b16232ece3e2fcf5cc7"
+      "sha256": "a9bdc05703e8b7237c4cc0378a81e6c9904c2b1ec6f1158c5f2a64d207333831"
     },
     "/serein-asset-storage.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "7b32f0a96484a577921849406e717d2463df3eb5fbcf51afbb86f70505710079"
+      "sha256": "f9e6fed9db890a4022f2f50d417516a8c3f9813080ed256de728a2ee03125383"
     },
     "/serein-assets.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "bb123a54f59eaa598f2f8d15ca602319648b79c6dd35564ba5a50c7749e41c9d"
+      "sha256": "242998784c394ee5df01646618ebef39b8a9295bff34d7d772808001190145b6"
     },
     "/serein-bay-worker-blink.png": {
       "type": "image/png",
@@ -1846,12 +1846,12 @@
     "/ship-catalogue.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "695c34c5ee6468198a3cf4c4451239d7f69066190d7808ea27c5dcd12f7134fe"
+      "sha256": "4dc50db469c4d6d946f324eb7712cbc3f37722fdea8439539b7d6ea6c30f707a"
     },
     "/ship-definitions.js": {
       "type": "text/javascript;charset=utf-8",
       "encoding": "gzip",
-      "sha256": "9e9464a855f487a3ebcb515421c296b8cbea3ddbbe9c5e1f75d71d35553463e6"
+      "sha256": "a150b5c796ddbfeeb0e60341820eda272bc03a6dcfa85f76eb24f43d7988fdc5"
     },
     "/ship-preview-civilian-fighters.webp": {
       "type": "image/webp",
@@ -1921,7 +1921,7 @@
     "/sound-activation.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "b50a7d1df45fd235aa38733e34b181cf988d016a54a637036cfc9cf5a1bc8269"
+      "sha256": "ac91804e6ede7951d12e1e987c3de2c5470c14c66d74268ae017930a145bf43f"
     },
     "/station-airlock-v2.webp": {
       "type": "image/webp",
@@ -2086,7 +2086,7 @@
     "/vessel-exterior.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "c94916ef1c160378e688e9e3422aefbd797b1983290b31b5a067ce55c367863d"
+      "sha256": "7275d8fbe0e9320390c5a560f640f97d1ac591f21dae640a283461f7ce751d95"
     },
     "/wing-rendezvous.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2116,22 +2116,22 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "70a08c47872730fd55546645358789132be8b4171eece76496f6a07b0307c3c4"
+      "sha256": "9086bfa1701a719e3e60a0d1d09f02b52cf2ed61c944ea693ecefd5596e291c6"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "4a2b012e6ca8f4862b771bc56f688f6171c2051790b7488d368dab82da9dfcd0"
+      "sha256": "b6eed35d9c8566249b3c13334fddb5ae1ff6836a556aca9319724838228eb3f7"
     },
     "/audio-room.css": {
       "type": "text/css; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "807c9d5dab919eb79cf61d26962854b7860a7282fb63a88d91b2887a1f67fc17"
+      "sha256": "25dd9623fa0e37c70b007e7d64686b40e34841c7752ae9e3a04f0c8cf90ecb3c"
     },
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a5647cad43a8460aca07a65404f2e2ffe25dd3b6ee30a6be8092b29dcd853529"
+      "sha256": "cee914bbbd96d0303edbf95a2b2b3cc79bc6be2418d9300484b024050fdd0cc5"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",
@@ -2257,6 +2257,16 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "0ce6f53f072d8cc732de5dae12b18b3d0ac417d2063f51a55b6656e38c86f3e2"
+    },
+    "/arcade-art/resolute-mechanic-comms.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "c1895d2fbf4e38766e5377e4b965063fc2db7796d8f024b9dd32d5e5acb3d2dc"
+    },
+    "/arcade-art/resolute-bay-cutaway.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "cce5a186bc332f33032a82f7148465e1d470b5c8750586ec39ce40ea07d04dca"
     }
   },
   "redirects": {

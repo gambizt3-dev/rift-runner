@@ -1279,7 +1279,7 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  const boss={route:'./boss-battle-theme.m4a',data:Buffer.from('test finale score'),duration:117.55};
  const assets=[fleet,flight,belt,boss];
  let finishBelt;
- const effect={route:'/rr-sfx-enemy-1.mp3',data:Buffer.from('first contact suspense'),duration:2.43};
+ const effect={route:'/rr-sfx-player-1.mp3',data:Buffer.from('AUD-025 Player 1'),duration:1.56};
  const q=setup({extraMusicAssets:assets,eventFxAssets:[effect],musicFetch:async url=>{
   if(url===belt.route)await new Promise(resolve=>{finishBelt=resolve;});
   const asset=assets.find(a=>a.route===url);
@@ -1297,7 +1297,7 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  assert.equal(q.musicVoices.length,1,'the title and approach do not cut the Pegasus theme');
  const suspense=until(q,()=>q.played.some(name=>name.startsWith('arcade-suspense:')));
  assert.equal(suspense.vanduls.length,0,'suspense plays before contact');
- assert.ok(suspense.arcadeRun.until>5.2&&suspense.arcadeRun.until<=5.25);
+ assert.ok(suspense.arcadeRun.until>7.81&&suspense.arcadeRun.until<=7.85);
  assert.equal(q.musicVoices.length,1,'the suspense leads the crossfade');
  assert.ok(a.level.output.gain.targets.some(([v])=>v===.36),'the suspense runs in front of the opening score');
  const lead=until(q,()=>q.musicVoices.length===2);await tick();
@@ -1318,9 +1318,18 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  assert.equal(b.level.gain.ramps.length,ramps,'weapons do not overwrite the music fade');
  assert.equal(b.offset,15,'the crossfade enters at an audible phrase instead of the quiet lead-in');
  assert.equal(b.loopStart,1.92,'the full flight cue still loops');
+ const countHits=()=>q.played.filter(name=>name.startsWith('arcade-suspense:')).length;
+ assert.equal(countHits(),3,'three Player 1 hits lead the first crossfade');
+ for(const [count,remaining] of [[4,3.35],[5,1.85]]){
+  const beat=until(q,()=>countHits()===count);
+  assert.equal(beat.vanduls.length,0);
+  assert.ok(beat.arcadeRun.until>remaining-.04&&beat.arcadeRun.until<=remaining);
+ }
+ until(q,x=>x.arcadeRun.phase==='combat');
+ assert.equal(countHits(),5,'all five cues finish before Wave 1 begins');
  until(q,x=>x.vandul&&!x.vandul.arcadeEntry);await tick();
  assert.equal(q.musicVoices.length,2,'first contact does not restart either track');
- assert.equal(q.played.filter(name=>name.startsWith('arcade-suspense:')).length,1);
+ assert.equal(countHits(),5);
  assert.ok(b.level.output.gain.targets.some(([v])=>v===1),'the mix comes back after the cue');
  const run=q.inspect().arcadeRun;
  // The full-run fixture exercises sector travel; isolate music and a slow decode.

@@ -1967,7 +1967,9 @@ function prepareFleetMusic(context){
 // The flight cue enters at its first strong phrase; resume and loop offsets remain separate.
 const arcadeScorePoints=Object.freeze({pegasus:[.56,70.20],flight:[1.92,129.96],
  belt:[.08,90.27],'boss-finale':[3.08,114.80]});
-const arcadeFirstContactLead=3.8,arcadeSuspenseLead=5.25;
+const arcadeFirstContactLead=3.8;
+// AUD-025: five separated hits during the existing eight-second approach.
+const arcadeFirstContactBeats=Object.freeze([7.85,6.35,4.85,3.35,1.85]);
 const arcadePreContact=run=>run?.phase==='approach'&&run.nextWave===1&&run.until<=arcadeFirstContactLead;
 function arcadeMusicCue(){
  if(!arcadeRun)return null;
@@ -2427,11 +2429,11 @@ function prepareEventFx(context){
   }).catch(()=>{});
  }
 }
-function playEventFx(name,gain=1,spotlight=false){
+function playEventFx(name,gain=1,spotlight=0){
  const buffer=eventFxContext===audio&&eventFxBuffers.get(name);
  if(!buffer||!battleAudioOpen()||!spotlight&&voices.size>8||!(gain>0))return false;
- // The first-contact cue has a measured quarter-second of quiet at its head.
- const offset=spotlight?Math.min(.23,buffer.duration*.15):0,length=buffer.duration-offset;
+ // A timed spotlight can trim the silent tail just for the Arcade mix.
+ const length=spotlight?Math.min(spotlight,buffer.duration):buffer.duration;
  let source,level;
  try{
   source=audio.createBufferSource();source.buffer=buffer;level=audio.createGain();
@@ -2443,7 +2445,7 @@ function playEventFx(name,gain=1,spotlight=false){
   source.connect(level);level.connect(master);voices.add(source);
   source.onended=()=>{voices.delete(source);try{source.disconnect();level.disconnect();}catch{}};
   if(spotlight){
-   source.start(0,offset);
+   source.start(0,0,length);
    arcadeRun.suspenseSpotlight={context:audio,until:audio.currentTime+length};
    mixArcadeMusic();
   }else source.start();
@@ -8980,9 +8982,13 @@ function stepArcadeBattleDrum(run){
 function stepArcadeAccent(run){
  if(!battleAudioOpen()||arcadeRadioBusy())return;
  let key,name,gain;
- if(run.phase==='approach'&&run.nextWave===1&&run.until<=arcadeSuspenseLead&&run.until>.9){
-  // Let the drum lead, even while shots are using the ordinary effects budget.
-  if(!run.firstContactSuspense&&playEventFx('enemy',1.35,true))run.firstContactSuspense=true;
+ if(run.phase==='approach'&&run.nextWave===1){
+  const index=run.firstContactBeatsPlayed??0,next=arcadeFirstContactBeats[index];
+  if(next!==undefined&&run.until<=next&&run.until>=1.24&&elapsed>=(run.firstContactBeatReady??0)&&
+   playEventFx('player',1.35,1.12)){
+   run.firstContactBeatsPlayed=index+1;
+   run.firstContactBeatReady=elapsed+1.44;
+  }
   return;
  }
  if(run.phase==='rescue-reveal'){key='rescue';name='quiet';gain=.47;}

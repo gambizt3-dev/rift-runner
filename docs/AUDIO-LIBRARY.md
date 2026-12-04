@@ -65,7 +65,7 @@ Generated from the repository’s release manifest. “Published” means includ
 - `resupply-station-suspense.m4a`
 - `rr-sfx-cannon-1.mp3`
 - `rr-sfx-dock-1.mp3`
-- `rr-sfx-enemy-1.mp3` (AUD-009): Arcade’s first-contact suspense and wreck approach.
+- `rr-sfx-enemy-1.mp3` (AUD-009): Arcade wreck approach.
 - `rr-sfx-enemy-hit3-1.mp3`
 - `rr-sfx-enemy-hit3-bass-1.mp3`
 - `rr-sfx-enemy-hit3-dark-1.mp3`
@@ -77,7 +77,7 @@ Generated from the repository’s release manifest. “Published” means includ
 - `rr-sfx-metal-hammer-bass-1.mp3`
 - `rr-sfx-metal-hammer-bass-2.mp3`
 - `rr-sfx-metal-hammer-bass-3.mp3`
-- `rr-sfx-player-1.mp3`
+- `rr-sfx-player-1.mp3` (AUD-025): five spaced suspense hits before Arcade Wave 1; existing hit uses are unchanged.
 - `rr-sfx-quiet-1.mp3`
 - `rr-sfx-shield-1.mp3`
 - `rr-sfx-shield-bypass-1.mp3`

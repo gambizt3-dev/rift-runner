@@ -13,8 +13,8 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
  const scene=S.preview();
  D.validate(scene);
  const all=[S.intercomPortrait,...Object.values(S.previousCockpitFaces),...Object.values(S.archivedFaces),...Object.values(S.art)];
- assert.equal(all.length,36);assert.equal(new Set(all.map(a=>a.id)).size,36);
- assert.equal(new Set(all.map(a=>a.file)).size,36);
+ assert.equal(all.length,38);assert.equal(new Set(all.map(a=>a.id)).size,38);
+ assert.equal(new Set(all.map(a=>a.file)).size,38);
  for(const a of all){
   const asset=readFileSync(join(__dirname,'..',a.file));
   assert.equal(asset.toString('ascii',0,4),'RIFF',a.id);
@@ -29,7 +29,7 @@ test('Arcade storage and Director share eight expression slots and the Varuk art
   const wanted=cue===S.scenes.home.at(-1)?S.art.helmetOff.file:'free-people-rift-rider-front.webp';
   assert.equal(S.portraitForCue(cue).file,wanted);
  }
- for(const cue of S.scenes.wrecks.slice(0,2))assert.match(S.portraitForCue(cue).file,/pegasus-navy-/);
+ for(const cue of S.scenes.wrecks.slice(0,2))assert.match(S.portraitForCue(cue).file,/pegasus-steel-/);
  assert.match(file('index.html'),/arcade-storage\.html/);
  assert.match(file('director-mode.html'),/id="arcade-comms"/);
  assert.match(file('director-studio.js'),/arcadePreviewPortrait\(scene,e.speaker,e.expression\)/);

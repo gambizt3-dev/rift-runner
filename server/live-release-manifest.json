@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "962f18daa9eb00448c38503c477d485d226e965c9b984969358b5934750df057"
+      "sha256": "2f99a2986fd68c680660161a80d0761ea7e575445a6fb81bf653abd5440ada17"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "7ee324e46886b432f88bfba64b1e132f79caeb39820fb177f1492d275e682cdf"
+      "sha256": "35e2ea3e441bc2c3f7316b6d71722ef5c758e5ed6e1f50ae62b79c5e25bfe6e5"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "e1025bfffa2dec8e8f50e3fea1cd7f0225f55c803069e27e701939390df7fdfc"
+      "sha256": "4fbbdea5952053a3b5d10fc159dda043bf7e0370547db46e931e63078114e221"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "3394d85c968e05103113b93926335484f4d95da0b51e54a66c3d506c7643f762"
+      "sha256": "e166396371c3e24eba794c207d37e0b707bff50ba9f009f58b1bcab682230121"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2242,6 +2242,16 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "0d6bfb659a7a328729036f5babfd5b574359c6f6c78272c7395dee79c21807ca"
+    },
+    "/arcade-art/pegasus-steel-one.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "1ac03caef069cbbb11041e24ed224add4e1bd653c11c4c882438708212131dba"
+    },
+    "/arcade-art/pegasus-steel-two.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "aa165b829c49be12d52a531c1bec508b7437dbbf537e8c9033d93c9ace79696f"
     }
   },
   "redirects": {

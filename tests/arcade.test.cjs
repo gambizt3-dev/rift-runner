@@ -1260,17 +1260,20 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  q.step(2);assert.ok(a.level.output.gain.targets.some(([v])=>v===.63),'Arcade comms duck the playing score without replacing its source');
  until(q,x=>x.arcadeRun.phase==='approach');await tick();
  assert.equal(q.musicVoices.length,1,'the title and approach do not cut the Pegasus theme');
- until(q,x=>x.arcadeRun.phase==='combat');await tick();
- assert.equal(q.musicVoices.length,2);
+ until(q,x=>x.vandul&&!x.vandul.arcadeEntry);await tick();
+ assert.equal(q.musicVoices.length,1,'the opening cue stays uninterrupted through first contact');
+ assert.equal(a.stops.length,0);
+ shoot(q,q.inspect().vandul);
+ until(q,x=>x.arcadeRun.phase==='approach'&&x.arcadeRun.nextWave===2);await tick();
+ assert.equal(q.musicVoices.length,2,'the cue changes during regroup, not at contact');
  const b=q.musicVoices[1];
- assert.ok(a.stops.at(-1)>b.startAt+1.7,'opening music overlaps the start of flight music');
- assert.ok(b.level.gain.ramps.some(([v,t])=>v===.20&&t>=b.startAt+2.4));
+ assert.ok(a.stops.at(-1)>b.startAt+3.3,'the opening score overlaps the new track');
+ assert.ok(b.level.gain.ramps.some(([v,t])=>v===.31&&t>=b.startAt+3.4));
  const ramps=b.level.gain.ramps.length;
  q.click('fire-button');q.step();
  assert.equal(b.level.gain.ramps.length,ramps,'weapons do not overwrite the music fade');
- until(q,x=>x.vandul);
- assert.equal(q.musicVoices.length,2,'Wave 1 does not restart music');
- assert.equal(b.offset,1.92,'the crossfade skips the flight score’s silent lead-in');
+ assert.equal(b.offset,15,'the crossfade enters at an audible phrase instead of the quiet lead-in');
+ assert.equal(b.loopStart,1.92,'the full flight cue still loops');
  const run=q.inspect().arcadeRun;
  // The full-run fixture exercises sector travel; isolate music and a slow decode.
  run.sector='resolute';q.step();
@@ -1291,6 +1294,54 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  assert.equal(q.musicVoices.length,4,'the ending does not restart the flight theme');
  q.click('return-main-menu');
  assert.ok(c.disconnected&&b.disconnected,'leaving the game also silences its fade tails');
+});
+
+test('the red cave backdrop stays through northward flight, regroup and sector travel, then fades on departure',()=>{
+ const q=setup({canvasBox:{width:390,height:720}});
+ q.menuAction('arcade');
+ const {arcadeDarksideBlend,arcadeDarksideFlip}=until(q,x=>x.arcadeRun.phase==='approach');
+ const run={sector:'belt',phase:'gaps',gap:{},darksideSince:10};
+ assert.equal(arcadeDarksideBlend(run,10),0);
+ assert.ok(arcadeDarksideBlend(run,11)>0&&arcadeDarksideBlend(run,11)<1);
+ assert.equal(arcadeDarksideBlend(run,12),1);
+ for(const phase of ['gaps','belt-rest','cache-transit','edge-arrival']){
+  run.phase=phase;assert.equal(arcadeDarksideBlend(run,15),1,phase);
+ }
+ assert.equal(arcadeDarksideFlip(run,16),0,'the cave stays upright');
+ Object.assign(run,{sector:'dockyard',phase:'edge-arrival',darksideFlipsAt:16});
+ assert.equal(arcadeDarksideFlip(run,16),0);
+ assert.ok(arcadeDarksideFlip(run,17)>0&&arcadeDarksideFlip(run,17)<1);
+ assert.equal(arcadeDarksideBlend(run,17),1,'no fade through black between plates');
+ run.phase='stargate';
+ assert.equal(arcadeDarksideFlip(run,20),1,'next map uses the vertically flipped plate');
+ assert.equal(arcadeDarksideBlend(run,20),1);
+ Object.assign(run,{phase:'victory-cruise',retreatAt:25});
+ assert.equal(arcadeDarksideBlend(run,27.4),1);
+ assert.ok(arcadeDarksideBlend(run,29)>0&&arcadeDarksideBlend(run,29)<1);
+ assert.equal(arcadeDarksideBlend(run,31),0);
+});
+
+test('both Pegasus wingmen can fire at a Cave Mouth guard before Rider crosses',()=>{
+ const q=setup({loadFighters:true,canvasBox:{width:390,height:720}});
+ q.menuAction('arcade');
+ const {arcadeRun,arena,p,formationEscorts,makeAlliedFighter,arcadeBisonFit,flyWingman,shots}=until(q,x=>x.arcadeRun.phase==='approach');
+ const x=(arena.left+arena.right)/2,y=arena.top+290;
+ const guard={x,y,hp:10,r:20,arcadeGuard:{mode:'peek'}};
+ Object.assign(arcadeRun,{phase:'gaps',gap:{passed:false,guard}});
+ Object.assign(p,{x,y:y+105,aim:-Math.PI/2,vx:0,vy:0});
+ const fit=arcadeBisonFit();
+ const wings=[-1,1].map((side,i)=>{
+  const ally=makeAlliedFighter(x+side*142,y-42,null,'wingman','Pegasus Fighter '+(i+1),fit);
+  Object.assign(ally,{arcadeWing:true,arcadeWingSlot:i,fireWait:0,he3:fit.he3Capacity,aim:Math.atan2(y-ally.y,x-ally.x)});
+  return ally;
+ });
+ formationEscorts.push(...wings);
+ const rock={x:x-71,y:y-21,r:35};
+ flyWingman(wings[0],1/60,[rock],[guard],[]);
+ assert.ok(!shots.some(s=>s.owner===wings[0]),'no shot through the cave rock');
+ for(const ally of wings)flyWingman(ally,1/60,[],[guard],[]);
+ assert.ok(wings.every(ally=>shots.some(s=>s.owner===ally)),'both fire while ahead of Rider with a clear lane');
+ assert.equal(arcadeRun.gap.passed,false,'wingman help does not mark the passage complete');
 });
 
 test('Arcade rejects leaked campaign radio for both wingmates',()=>{

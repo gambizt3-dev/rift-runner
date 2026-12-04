@@ -218,9 +218,15 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const incoming=new Set();
   const readyAt=i?arcadeRun.waveReadyAt:0;
   if(i)assert.ok(readyAt>0,'the next wave has a regroup deadline');
-  const previousY=new Map();let lastEntryAt=-Infinity;
+  const previousY=new Map();let lastEntryAt=-Infinity,heardLore=false;
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
+   if(!q.el['wing-radio'].hidden&&((i===3&&/I asked for Bisons|Mine still flies/.test(q.el['wing-radio-caption'].textContent))||
+      (i===5&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent)))){
+    heardLore=true;
+    assert.ok(x.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
+    assert.equal(q.el['fire-button'].disabled,false);
+   }
    if(i>=4){
     if(x.elapsed-repairAt<1.30)assert.equal(p.hp,18,'repair cannot tick instantly');
     if(!q.el['wing-radio'].hidden){
@@ -266,7 +272,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(s.formationEscorts.length,0,'Rider alone responds');
    assert.ok(s.vanduls.every(foe=>foe.arcadeRescue));
    assert.match(q.el['vandul-countdown'].textContent,/Help the Resolute.*Varuk/);
-   const line=until(q,()=>!q.el['wing-radio'].hidden&&/I asked for Bisons|Mine still flies/.test(q.el['wing-radio-caption'].textContent));
+   const line=heardLore?s:until(q,()=>!q.el['wing-radio'].hidden&&/I asked for Bisons|Mine still flies/.test(q.el['wing-radio-caption'].textContent));
    assert.equal(line.arcadeRun.phase,'combat');
    assert.ok(line.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
    assert.equal(q.el['fire-button'].disabled,false);
@@ -276,7 +282,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    if(i===4)boardedCraft=craft;else assert.equal(craft,boardedCraft);
    assert.equal(arcadeRun.onTurret,true);
    if(i===5){
-    const talk=until(q,()=>!q.el['wing-radio'].hidden&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent));
+    const talk=heardLore?s:until(q,()=>!q.el['wing-radio'].hidden&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent));
     assert.equal(talk.arcadeRun.phase,'combat');
     assert.ok(talk.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
     assert.equal(q.el['fire-button'].disabled,false);
@@ -733,6 +739,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(finale.arcadeVarukHitTime({...boss,aim:-Math.PI/2},95,100,0,-200),null,'shot outside the long hull misses');
  finale.arcadeRun.wingSupport=0;
  const fireAtBoss=()=>{
+  // Keep the live gate reinforcements clear of this fixture’s boss firing lane.
+  for(const [i,ship] of q.inspect().vanduls.entries())if(ship!==boss){
+   Object.assign(ship,{x:i%2?118:842,y:880-i*34,vx:0,vy:0,nextLaser:1e9});
+   delete ship.gateLaunch;
+  }
   Object.assign(boss,{x:480,y:704,vx:0,vy:0,varukReady:1e9,aim:Math.PI/2});
   Object.assign(p,{x:480,y:900,vx:0,vy:0,aim:-Math.PI/2});
   q.click('fire-button');q.step(40);

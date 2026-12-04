@@ -60,8 +60,8 @@
    line('rook',0.850,4.430,'Naomi: Wait. One Rift-3? You’re the reinforcements?',undefined,undefined,recorded('ARC-VO-53','arcade-audio/ARC-VO-53.mp3',0.037,3.491))
   ],
   rescueFight:[
-   line('rook',.15,3.35,'Naomi: I asked for Bisons. We barely fly Rift-3s anymore.'),
-   line('contractor',3.62,5.18,'Pilot: Mine still flies.','serious')
+   line('rook',.15,4.61,'Naomi: I asked for the Bison fighters. We barely fly Rift-3s anymore.',undefined,undefined,recorded('ARC-VO-54','arcade-audio/ARC-VO-54.mp3',0.075,4.395)),
+   line('contractor',4.88,6.54,'Pilot: Mine still flies.','serious',undefined,recorded('ARC-VO-55','arcade-audio/ARC-VO-55.mp3',0.177,1.727))
   ],
   boarding:[
    line('rook',.4,5,'Naomi: Dock with us and take the forward turret. We’ll patch your fighter.')

@@ -22,3 +22,5 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-084** · [ARC-VO-08](ARC-VO-08.mp3) · Rift Rider · I’m on it.
 - **AUD-085** · [ARC-VO-09](ARC-VO-09.mp3) · Admiral Bishop · You’re their only backup.
 - **AUD-086** · [ARC-VO-53](ARC-VO-53.mp3) · Naomi · You’re the reinforcements?.
+- **AUD-087** · [ARC-VO-54](ARC-VO-54.mp3) · Naomi · I asked for the Bison fighters.
+- **AUD-088** · [ARC-VO-55](ARC-VO-55.mp3) · Rift Rider · Mine still flies.

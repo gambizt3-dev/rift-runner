@@ -127,7 +127,7 @@ test('Recorded Resolute distress calls are decoded before Wave 1 on a cold launc
 });
 
 test('Resolute reveal and contact voices preload during distress and play with large portraits',async()=>{
- const voiceAssets=[[53, 3.5536]].map(([n,duration])=>{
+ const voiceAssets=[[53, 3.553], [54, 4.5201], [55, 1.9601]].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -321,7 +321,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const previousY=new Map();let lastEntryAt=-Infinity,heardLore=false;
   const s=until(q,x=>{
    if(x.duelWave!==i+1||x.arcadeRun.phase!=='combat')return false;
-   if(!q.el['wing-radio'].hidden&&((i===3&&/I asked for Bisons|Mine still flies/.test(q.el['wing-radio-caption'].textContent))||
+   if(!q.el['wing-radio'].hidden&&((i===3&&/I asked for the Bison fighters|Mine still flies/.test(q.el['wing-radio-caption'].textContent))||
       (i===5&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent)))){
     heardLore=true;
     assert.ok(x.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
@@ -372,7 +372,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    assert.equal(s.formationEscorts.length,0,'Rider alone responds');
    assert.ok(s.vanduls.every(foe=>foe.arcadeRescue));
    assert.match(q.el['vandul-countdown'].textContent,/Help the Resolute.*Varuk/);
-   const line=heardLore?s:until(q,()=>!q.el['wing-radio'].hidden&&/I asked for Bisons|Mine still flies/.test(q.el['wing-radio-caption'].textContent));
+   const line=heardLore?s:until(q,()=>!q.el['wing-radio'].hidden&&/I asked for the Bison fighters|Mine still flies/.test(q.el['wing-radio-caption'].textContent));
    assert.equal(line.arcadeRun.phase,'combat');
    assert.ok(line.vanduls.some(ship=>ship.hp>0&&!ship.arcadeEntry));
    assert.equal(q.el['fire-button'].disabled,false);

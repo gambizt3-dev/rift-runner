@@ -80,7 +80,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
  assert.ok(c.wingFight.at(-1).end<8.5);
  assert.match(c.home[0].text,/turning back/);
- assert.deepEqual(Array.from([...c.rescueArrival,...c.rescueFight],x=>x.recording?.id??null),["ARC-VO-53", null, null]);
+ assert.deepEqual(Array.from([...c.rescueArrival,...c.rescueFight],x=>x.recording?.id??null),["ARC-VO-53", "ARC-VO-54", "ARC-VO-55"]);
  assert.equal(c.rescueArrival[0].speaker,'rook');
  assert.equal(c.rescueArrival[0].text,'Naomi: Wait. One Rift-3? You’re the reinforcements?');
  assert.ok(c.rescueArrival[0].end<6,'arrival line fits the existing approach window');

@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-088 / ARC-VO-55:** Rift Rider, Mine still flies, during Wave 4 at Resolute. Original: `arcade-audio/ARC-VO-55.mp3`; plays 0.177–1.727 seconds.
+
+- **AUD-087 / ARC-VO-54:** Naomi, I asked for the Bison fighters, during Wave 4 at Resolute. Original: `arcade-audio/ARC-VO-54.mp3`; plays 0.075–4.395 seconds.
+
 - **AUD-086 / ARC-VO-53:** Naomi, You’re the reinforcements?, at Resolute. Original: `arcade-audio/ARC-VO-53.mp3`; plays 0.037–3.491 seconds.
 
 - **AUD-085 / ARC-VO-09:** Admiral Bishop gives the rescue order to finish the Resolute distress exchange. Source: `arcade-audio/ARC-VO-09.mp3`. Plays .050–4.020 seconds of the original.

@@ -79,5 +79,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-083", "file": "arcade-audio/ARC-VO-07.mp3", "title": "ARC-VO-07 · Naomi: Mayday from Resolute", "category": "voices", "collection": "arcade"},
  {"id": "AUD-084", "file": "arcade-audio/ARC-VO-08.mp3", "title": "ARC-VO-08 · Rift Rider: I’m on it", "category": "voices", "collection": "arcade"},
  {"id": "AUD-085", "file": "arcade-audio/ARC-VO-09.mp3", "title": "ARC-VO-09 · Admiral Bishop: You’re their only backup", "category": "voices", "collection": "arcade"},
- {"id": "AUD-086", "file": "arcade-audio/ARC-VO-53.mp3", "title": "ARC-VO-53 · Naomi: You’re the reinforcements?", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-086", "file": "arcade-audio/ARC-VO-53.mp3", "title": "ARC-VO-53 · Naomi: You’re the reinforcements?", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-087", "file": "arcade-audio/ARC-VO-54.mp3", "title": "ARC-VO-54 · Naomi: I asked for the Bison fighters", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-088", "file": "arcade-audio/ARC-VO-55.mp3", "title": "ARC-VO-55 · Rift Rider: Mine still flies", "category": "voices", "collection": "arcade"}
 ]);

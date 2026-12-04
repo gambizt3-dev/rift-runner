@@ -938,6 +938,63 @@ test('Arcade wrecks scroll south through the wave break, pause, and leave the ma
  assert.equal(q.inspect().wreckLayer,null);
 });
 
+test('Resolute gun recoils per barrel in both modes and leaves drifting muzzle smoke',()=>{
+ const q=setup({fieldSeed:174,flarePaint:[],sprite:true,initialHe3:null,canvasBox:{width:390,height:425,left:0,top:0}});
+ q.menuAction('arcade');
+ for(let wave=1;wave<=4;wave++){
+  until(q,x=>x.duelWave===wave&&x.arcadeRun.phase==='combat'&&x.vanduls.some(v=>v.hp>0));
+  while(q.inspect().arcadeRun.phase==='combat'){
+   const s=until(q,x=>x.arcadeRun.phase!=='combat'||x.vanduls.some(v=>v.hp>0));
+   if(s.arcadeRun.phase==='combat')shoot(q,s.vanduls.find(v=>v.hp>0));
+  }
+ }
+ until(q,()=>!q.el['arcade-dock-action'].hidden);q.click('arcade-dock-action');
+ const s=until(q,x=>x.arcadeRun.onTurret&&x.arcadeRun.phase==='combat');
+ const run=s.arcadeRun,c=run.rescue.craft;
+ assert.equal(q.el['arcade-turret-mode'].textContent,'Fire: Together');
+ Object.assign(s.p,{aim:c.heading-Math.PI*.75});
+ const old=s.practiceShots;
+ q.click('fire-button');
+ const together=q.inspect();
+ assert.equal(together.practiceShots,old+2);
+ const station=c.resoluteGuns[run.turretMount];
+ assert.equal(station.barrelShotAt[0],station.barrelShotAt[1]);
+ assert.ok(together.arcadeCannonRecoil(station,0,together.elapsed)>20);
+ const hullArt=q.sprites.find(img=>img.src?.includes('resolute-navy-ivory'));
+ const turretArt=q.sprites.find(img=>img.src?.includes('corvette-twin-s4.svg'));
+ Object.assign(hullArt,{complete:true,naturalWidth:147,naturalHeight:459});
+ Object.assign(turretArt,{complete:true,naturalWidth:160,naturalHeight:148});
+ q.spriteFrames.length=0;q.step();
+ const strips=q.spriteFrames.filter(f=>f.asset===turretArt&&f.bounds.length===8&&f.bounds[1]===0);
+ assert.ok(strips.some(f=>f.bounds[0]===51&&f.bounds[5]>20));
+ assert.ok(strips.some(f=>f.bounds[0]===91&&f.bounds[5]>20),'both original barrel strips visibly retract');
+ const shell=together.shots.findLast(b=>b.arcadeTurretShot);
+ const puffs=run.cannonSmoke.slice(-8);
+ assert.equal(puffs.length,8);
+ assert.ok(puffs.some(puff=>Math.hypot(puff.x-shell.x,puff.y-shell.y)<10),'smoke starts at the actual muzzle');
+ q.step(57);
+ assert.equal(q.inspect().arcadeCannonRecoil(station,0,q.inspect().elapsed),0);
+ assert.ok(run.cannonSmoke.includes(puffs[0]),'smoke outlasts the recoil');
+ q.radialPaint.length=0;q.step();
+ assert.ok(q.radialPaint.some(p=>p.stops.includes('#626d7a00')),'the drifting smoke is drawn behind the projectiles');
+ until(q,x=>x.elapsed>=run.turretReadyAt);
+ q.click('arcade-turret-mode');
+ assert.equal(q.el['arcade-turret-mode'].textContent,'Fire: Alternating');
+ const before=q.inspect().practiceShots;
+ q.click('fire-button');
+ const first=q.inspect();
+ assert.equal(first.practiceShots,before+1,'alternating starts with one barrel');
+ assert.ok(first.arcadeCannonRecoil(station,0,first.elapsed)>20);
+ assert.equal(first.arcadeCannonRecoil(station,1,first.elapsed),0);
+ q.spriteFrames.length=0;q.step();
+ const splitStrips=q.spriteFrames.filter(f=>f.asset===turretArt&&f.bounds.length===8&&f.bounds[1]===0);
+ assert.ok(splitStrips.some(f=>f.bounds[0]===51&&f.bounds[5]>20));
+ assert.ok(splitStrips.some(f=>f.bounds[0]===91&&f.bounds[5]===0),'the other barrel holds its position until it fires');
+ q.step(5);assert.equal(q.inspect().practiceShots,before+1);
+ const second=until(q,x=>x.practiceShots===before+2,30);
+ assert.ok(second.arcadeCannonRecoil(station,1,second.elapsed)>18);
+ assert.ok(station.barrelShotAt[1]-station.barrelShotAt[0]>=.21,'the paired shots have a visible delay');
+});
 test('a narrow portrait Wave 5 naturally presents all hostiles to the two forward turrets',()=>{
  const q=setup({fieldSeed:174,initialHe3:null,canvasBox:{width:390,height:425,left:0,top:0}});
  q.menuAction('arcade');

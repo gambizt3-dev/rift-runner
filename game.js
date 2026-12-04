@@ -74,6 +74,7 @@ const wingRadioCues=[
 let wingRadioRun=null,wingRadioStatic=null;
 const gunButtons={blaster:gunBlaster,ballistic:gunBallistic,ak77:document.getElementById('gun-ak77'),'sparrow-s2':document.getElementById('gun-sparrow-s2')};
 const hangarDialog=document.getElementById('hangar'),openHangarButton=document.getElementById('open-hangar'),closeHangarButton=document.getElementById('close-hangar'),fitPrimary=document.getElementById('fit-primary'),fitSecondary=document.getElementById('fit-secondary'),fitStatus=document.getElementById('fit-status'),hangarTitle=document.getElementById('hangar-title');
+const arcadeTurretMode=document.getElementById('arcade-turret-mode');
 const playerHangarView=document.getElementById('player-hangar-view'),guestHangarView=document.getElementById('guest-hangar-view');
 const guestLocalFighter=document.getElementById('guest-hangar-local');
 const guestLoaner=document.getElementById('guest-hangar-loaner');
@@ -7591,6 +7592,14 @@ function arcadeTurretHud(){
   arcadeTurretSwitch.hidden=!active;
   if(active)arcadeTurretSwitch.textContent=arcadeRun.turretMount===1?'Switch to left turret':'Switch to right turret';
  }
+ if(arcadeTurretMode){
+  arcadeTurretMode.hidden=!active;
+  if(active){
+   const split=arcadeRun.turretFireMode==='split',label=split?'Fire: Alternating':'Fire: Together';
+   if(arcadeTurretMode.textContent!==label)arcadeTurretMode.textContent=label;
+   arcadeTurretMode.setAttribute('aria-pressed',String(split));
+  }
+ }
  if(fireButton&&active){
   delete fireButton.dataset.phase;
   fireButton.dataset.weapon='ballistic';
@@ -7611,10 +7620,15 @@ function arcadeTurretViewMount(run){
  const t=motion?.matches?1:smoothBerth(clamp((elapsed-run.turretSwapAt)/.42,0,1));
  return run.turretViewFrom+((run.turretMount??0)-run.turretViewFrom)*t;
 }
+arcadeTurretMode?.addEventListener('click',event=>{
+ if(!event.isTrusted||!arcadeTurretActive())return;
+ const run=arcadeRun;run.turretFireMode=run.turretFireMode==='split'?'together':'split';
+ arcadeTurretHud();
+});
 arcadeTurretSwitch?.addEventListener('click',event=>{
  if(event.isTrusted!==true||state!=='play'||document.hidden||!arcadeTurretActive())return;
  const run=arcadeRun,craft=run.rescue.craft;
- run.turretViewFrom=arcadeTurretViewMount(run);run.turretSwapAt=elapsed;
+ run.turretViewFrom=arcadeTurretViewMount(run);run.turretSwapAt=elapsed;delete run.turretFollowup;
  run.turretMount=1-(run.turretMount??0);
  const station=arcadeTurretStation(run),gun=craft.resoluteGuns?.[station.mount];
  if(gun)gun.pending=null;
@@ -7640,28 +7654,78 @@ function arcadeResoluteSalvoClear(craft,pose){
  return pose.tips.every((tip,i)=>[spreadMin,spreadMax].every(spread=>
   arcadeResoluteShotClear(craft,tip,pose.angle+(i?1:-1)*spread*Math.PI/180)));
 }
-function playArcadeCannonFire(){
- // Reuse the cannon recording; build the bass resonance only for this cue.
- if(!playEventFx('cannon',.82)&&!playShotSample('ballistic',.55))cannonCrack(.65);
- tone('sine',148,63,.24,.23);
- tone('triangle',235,108,.16,.12,.012);
+function playArcadeCannonFire(paired){
+ // Keep the recorded cannon crack. The short low tail is the player's
+ // inside-the-hull perspective, not a louder impact for distant mounts.
+ if(!playEventFx('cannon',paired?.94:.72)&&!playShotSample('ballistic',paired?.61:.49))cannonCrack(.65);
+ tone('sine',148,52,paired?.38:.27,paired?.36:.26);
+ tone('triangle',235,95,.18,.14,.012);
+}
+function noteArcadeCannonShot(gun,tip,aim,barrel,craft){
+ (gun.barrelShotAt??=[-Infinity,-Infinity])[barrel]=elapsed;
+ const smoke=arcadeRun.cannonSmoke??=[];
+ const ux=Math.cos(aim),uy=Math.sin(aim),side=barrel===0?-1:1;
+ for(let i=0;i<(motion?.matches?2:4);i++){
+  const distance=4+i*5,spread=side*(2+i*2.7),speed=12+i*4;
+  smoke.push({x:tip.x+ux*distance-uy*spread,y:tip.y+uy*distance+ux*spread,
+   vx:ux*speed-uy*side*(4+i*2)+(craft.vx??0)*.28,vy:uy*speed+ux*side*(4+i*2)+(craft.vy??0)*.28,
+   at:elapsed,life:1.45+i*.17,r:3+i*.9,haze:i%2});
+ }
+ if(smoke.length>64)smoke.splice(0,smoke.length-64);
+}
+function arcadeCannonRecoil(gun,barrel,t){
+ const age=t-(gun?.barrelShotAt?.[barrel]??-Infinity);
+ if(age<0||age>=.39||motion?.matches)return 0;
+ return 28*(1-smoothBerth((age-.022)/.368));
+}
+function paintArcadeCannonSmoke(camera,t){
+ const smoke=arcadeRun?.cannonSmoke;if(!smoke?.length)return;
+ while(smoke.length&&t-smoke[0].at>2)smoke.shift();
+ for(const puff of smoke){
+  const age=t-puff.at;if(age<0||age>=puff.life)continue;
+  const drift=(1-Math.exp(-age*1.8))/1.8;
+  const x=puff.x+puff.vx*drift,y=puff.y+puff.vy*drift,r=puff.r+12*age;
+  if(!withinCamera({x,y},camera,r))continue;
+  g.save();g.globalAlpha*=Math.min(1,.34+age*3)*(1-age/puff.life)**1.35;
+  const fog=g.createRadialGradient(x,y,0,x,y,r);
+  fog.addColorStop(0,puff.haze?'#96a8b277':'#737e8f99');fog.addColorStop(.55,'#626d7a55');fog.addColorStop(1,'#626d7a00');
+  g.fillStyle=fog;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.restore();
+ }
+}
+function arcadeCannonSalvo(run,barrels){
+ const c=run.rescue.craft,station=arcadeTurretStation(run),slot=resoluteMounts[station.mount];
+ const gunsOnHull=c.resoluteGuns??=resoluteMounts.map(s=>({yaw:s.rest,readyAt:0}));
+ const gun=gunsOnHull[station.mount],yaw=arcadeTurretYaw(c,station);gun.yaw=yaw;
+ const pose=resoluteGunPose(c,slot,yaw),speed=resoluteTwinGun.speed;
+ const salvo=barrels.map(barrel=>({barrel,tip:pose.tips[barrel],a:resoluteBarrelBearing(pose.angle,barrel)}));
+ if(salvo.some(({tip,a})=>!arcadeResoluteShotClear(c,tip,a)))return false;
+ for(const {barrel,tip,a} of salvo){
+  shots.push({...tip,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,a,weapon:'ballistic',damage:resoluteTwinGun.damage,ally:true,owner:c,
+   allyRole:'resolute',resoluteMount:slot.id,arcadeTurretShot:true,arcadeBarrel:barrel});
+  noteArcadeCannonShot(gun,tip,pose.angle,barrel,c);
+  burstRing(tip.x,tip.y,22,guns.ballistic.ring);practiceShots++;
+ }
+ const paired=barrels.length===2;
+ playArcadeCannonFire(paired);kick(paired?.28:.17);
+ return true;
 }
 function fireArcadeTurret(){
  const run=arcadeRun,c=run.rescue.craft;
  if(state!=='play'||!arcadeTurretActive()||!c.hp||document.hidden||elapsed<run.turretReadyAt)return;
- const station=arcadeTurretStation(run),slot=resoluteMounts[station.mount];
- const gunsOnHull=c.resoluteGuns??=resoluteMounts.map(s=>({yaw:s.rest,readyAt:0}));
- const yaw=arcadeTurretYaw(c,station);gunsOnHull[station.mount].yaw=yaw;
- const pose=resoluteGunPose(c,slot,yaw),speed=resoluteTwinGun.speed;
- const salvo=pose.tips.map((tip,barrel)=>({tip,a:resoluteBarrelBearing(pose.angle,barrel)}));
- if(salvo.some(({tip,a})=>!arcadeResoluteShotClear(c,tip,a)))return;
+ const split=run.turretFireMode==='split',lead=run.turretLead??0;
+ if(!arcadeCannonSalvo(run,split?[lead]:[0,1]))return;
  run.turretReadyAt=elapsed+Math.max(.5,resoluteTwinGun.cycle);
- for(const {tip,a} of salvo){
-  shots.push({...tip,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,a,weapon:'ballistic',damage:resoluteTwinGun.damage,ally:true,owner:c,
-   allyRole:'resolute',resoluteMount:slot.id,arcadeTurretShot:true});
-  burstRing(tip.x,tip.y,18,guns.ballistic.ring);practiceShots++;
+ if(split){
+  run.turretLead=1-lead;
+  run.turretFollowup={at:elapsed+.22,mount:arcadeTurretStation(run).mount,barrel:1-lead};
  }
- playArcadeCannonFire();kick(.13);
+}
+function stepArcadeTurretFollowup(){
+ const run=arcadeRun,follow=run?.turretFollowup;
+ if(!follow||elapsed<follow.at)return;
+ delete run.turretFollowup;
+ if(state==='play'&&!document.hidden&&arcadeTurretActive()&&run.rescue.craft.hp&&arcadeTurretStation(run).mount===follow.mount)
+  arcadeCannonSalvo(run,[follow.barrel]);
 }
 function stepArcadeDefence(dt){
  const run=arcadeRun,c=run.rescue.craft;
@@ -14966,7 +15030,7 @@ function simulate(dt){
   if(arcadeTurretActive()){
    const c=arcadeRun.rescue.craft;Object.assign(p,{x:c.x,y:c.y,vx:0,vy:0});tickArcadeBayRepair(dt);
    const [ax,ay]=keyAim();if(!aimPtr&&(ax||ay))commandPilotAim(Math.atan2(ay,ax));
-   const steps=Math.ceil(dt/.009);for(let i=0;i<steps&&state==='play';i++){advanceHeading(p,dt/steps);physics(dt/steps,0,0,false,false,null);}
+   const steps=Math.ceil(dt/.009);for(let i=0;i<steps&&state==='play';i++){advanceHeading(p,dt/steps);if(!i)stepArcadeTurretFollowup();physics(dt/steps,0,0,false,false,null);}
    Object.assign(p,{x:c.x,y:c.y,vx:0,vy:0});
    arcadeTurretHud();updateHud();return;
   }
@@ -15673,7 +15737,24 @@ function resoluteDamageStage(craft){
  if(craft.hp*10<=craft.maxHp*3)return 'semi-plus';
  return craft.hp*5<=craft.maxHp*3?'semi':'clean';
 }
-function paintResoluteArt(turrets,livery='navy',damageStage='clean',mounts=resoluteMounts){
+function paintArcadeRetractingTurret(art,gun,t){
+ const unit=resoluteTurretWidth/160,px=art.naturalWidth/160,py=art.naturalHeight/148;
+ const kicks=[arcadeCannonRecoil(gun,0,t),arcadeCannonRecoil(gun,1,t)];
+ if(!kicks.some(Boolean))return false;
+ g.save();g.scale(unit,unit);g.translate(-80,-101);
+ // Keep the housing and socket fixed. The two original barrel strips
+ // slide independently under the lip of the turret housing.
+ const face=77;
+ g.drawImage(art,0,face*py,art.naturalWidth,(148-face)*py,0,face,160,148-face);
+ const ranges=[[51,77],[91,117]];
+ for(const [i,[left,right]] of ranges.entries()){
+  const width=right-left;
+  g.save();g.beginPath();g.rect(left,0,width,face+.25);g.clip();
+  g.drawImage(art,left*px,0,width*px,face*py,left,kicks[i],width,face);g.restore();
+ }
+ g.restore();return true;
+}
+function paintResoluteArt(turrets,livery='navy',damageStage='clean',mounts=resoluteMounts,arcadeTime){
  const stock=livery==='civilian';
  if(resoluteArt===undefined){
   resoluteArt=typeof window.Image==='function'?new window.Image():null;
@@ -15705,7 +15786,9 @@ function paintResoluteArt(turrets,livery='navy',damageStage='clean',mounts=resol
  // Place each detachable SVG at its own painted socket after the hull clip is restored.
  if(resoluteTurretArt?.complete&&resoluteTurretArt.naturalWidth>0)mounts.forEach((mount,i)=>{
   g.save();g.scale(unit,unit);g.translate(mount.x-ox,mount.y-oy);g.rotate(turrets?.[i]?.yaw??mount.rest);
-  g.drawImage(resoluteTurretArt,-resoluteTurretWidth/2,-101*resoluteTurretWidth/160,resoluteTurretWidth,148*resoluteTurretWidth/160);g.restore();
+  if(arcadeTime===undefined||!paintArcadeRetractingTurret(resoluteTurretArt,turrets?.[i],arcadeTime))
+   g.drawImage(resoluteTurretArt,-resoluteTurretWidth/2,-101*resoluteTurretWidth/160,resoluteTurretWidth,148*resoluteTurretWidth/160);
+  g.restore();
  });
  return true;
 }
@@ -16010,7 +16093,8 @@ function advanceResoluteGun(dt,rivals,obstacles){
  const aimAt=(mount,target)=>{const a=bearing(mount,target)-craft.heading;return Math.atan2(Math.sin(a)/sy,Math.cos(a)/sx)+Math.PI/2;};
  const fire=(slot,pose,barrel,target)=>{
   const tip=pose.tips[barrel],a=resoluteBarrelBearing(pose.angle,barrel),speed=resoluteTwinGun.speed;
-  if(arcadeRun?.rescue?.craft===craft&&!arcadeResoluteShotClear(craft,tip,a))return;
+  if(arcade&&!arcadeResoluteShotClear(craft,tip,a))return;
+  if(arcade)noteArcadeCannonShot(turrets[mounts.indexOf(slot)],tip,pose.angle,barrel,craft);
   shots.push({...tip,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,a,weapon:'ballistic',damage:resoluteTwinGun.damage,ally:true,owner:ship,allyRole:'resolute',
    resoluteMount:slot.id,...(target.resoluteDrone?{resoluteDrill:drill}:{})});
   burstRing(tip.x,tip.y,resoluteTwinGun.effects.muzzleRing,guns.ballistic.ring);
@@ -16090,7 +16174,7 @@ function paintResolute(ship,t,camera){
   g.fillStyle=engine;g.fillRect(-19,81,8,28);g.fillRect(11,81,8,28);
  }
  const hullState=ship.resoluteCombat?ship:ship.resoluteEscort;
- if(!paintResoluteArt(ship.resoluteGuns,ship.resoluteLivery,resoluteDamageStage(hullState),ship.arcadeRescue?arcadeResoluteMounts:resoluteMounts)){
+ if(!paintResoluteArt(ship.resoluteGuns,ship.resoluteLivery,resoluteDamageStage(hullState),ship.arcadeRescue?arcadeResoluteMounts:resoluteMounts,ship===arcadeRun?.rescue?.craft?t:undefined)){
  // While the original art loads, use the existing simplified silhouette.
  const outline=[[-4,-90],[4,-90],[11,-67],[24,-48],[31,-28],[31,39],[22,55],[22,85],[11,90],
   [9,62],[-9,62],[-11,90],[-22,85],[-22,55],[-31,39],[-31,-28],[-24,-48],[-11,-67]];
@@ -18896,6 +18980,7 @@ function draw(t){
  // Shared battle space: each tier draws over the decks of the tier below.
  // Flight collisions, projectile hitboxes and docking retain their own geometry.
  paintBattleHullLayers(t,camera,hazeOpacity,fleet);
+ paintArcadeCannonSmoke(camera,t);
  paintArcadePegasus(t,camera);
  paintAtOpacity(fleet.carrier,paintCapitalHullStatus,capitalShip,camera);
  paintAtOpacity(fleet.support,paintCapitalHullStatus,capitalShip?.supportFleet,camera);

@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-129 / ARC-VO-49:** Admiral Bishop, You earned a name today, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-49.mp3`; plays 0.159–6.210 seconds.
+
 - **AUD-128 / ARC-VO-47:** Bison One, Gate’s down, during the Stargate battle. Original: `arcade-audio/ARC-VO-47.mp3`; plays 0.032–2.940 seconds.
 
 - **AUD-127 / ARC-VO-46:** Bison One, Three in formation, during the Stargate battle. Original: `arcade-audio/ARC-VO-46.mp3`; plays 0.032–3.283 seconds.

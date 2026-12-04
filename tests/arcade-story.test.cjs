@@ -101,6 +101,10 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);
+ assert.equal(c.home[1].recording?.id??null,"ARC-VO-49");
+ assert.equal(c.home[2].recording?.id??null,null);
+ assert.equal(c.homeDock[0].recording?.id??null,null);
+ assert.equal(c.homeDock[1].recording?.id??null,null);
  assert.deepEqual(Array.from([...c.boarding,...c.boardCutaway],x=>x.recording?.id??null),["ARC-VO-10", "ARC-VO-11", "ARC-VO-12", "ARC-VO-13"]);
  assert.deepEqual(Array.from(c.repair,x=>x.recording?.id??null),["ARC-VO-14", "ARC-VO-15", "ARC-VO-16", "ARC-VO-17"]);
  assert.equal(S.portraitForCue(c.boardCutaway[2]).id,'NPC29');

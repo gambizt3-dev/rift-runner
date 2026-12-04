@@ -352,7 +352,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
  const wingTakes=[[59, 2.6916], [60, 2.9267], [61, 2.352]];
  const gateTakes=[[42, 4.5201], [45, 2.5871], [46, 3.4752], [47, 3.0051]];
- const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes,...gateTakes].map(([n,duration])=>{
+ const homeTakes=[[49, 6.3487]];
+ const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes,...gateTakes,...homeTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
@@ -1052,6 +1053,10 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.ok(secured.p.x>padX+40,'the lift moves the fighter into the ship');
  until(q,()=>!q.el['wing-radio'].hidden&&/Good to have you back/.test(q.el['wing-radio-caption'].textContent));
  until(q,x=>x.state==='complete');
+ assert.ok(homeTakes.every(([n])=>q.decodes.some(d=>d.name==='ARC-VO-'+n)),'the homecoming voices preload before they are needed');
+ const homeCalls=q.recordedVoices.filter(v=>homeTakes.some(([n])=>v.source.buffer.name==='ARC-VO-'+n));
+ assert.deepEqual(homeCalls.map(v=>v.source.buffer.name),homeTakes.map(([n])=>'ARC-VO-'+n));
+ assert.ok(homeCalls.every(v=>v.source.disconnected),'the last line finishes before the results open');
  assert.match(q.el.overlay.innerHTML,/Safely aboard Pegasus.*Restart Arcade/);
  q.choose('reset');
  const n=q.inspect();

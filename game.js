@@ -1883,8 +1883,18 @@ function stopArenaMusic(fade=0){
  if(fade>0&&context.state==='running'){
   try{
    const gain=voice.level.gain;
-   if(gain.cancelAndHoldAtTime)gain.cancelAndHoldAtTime(t);else{const value=gain.value;gain.cancelScheduledValues(t);gain.setValueAtTime(value,t);}
-   gain.linearRampToValueAtTime(0,t+fade);
+   if(voice.arcadeCue==='pegasus'){
+    // Rebuild the known music envelope explicitly. If a browser rejects
+    // cancelAndHoldAtTime, stopping the source immediately would click/cut.
+    const level=voice.baseGain*clamp((t-voice.attackStart)/Math.max(.001,voice.attackEnd-voice.attackStart),0,1);
+    gain.cancelScheduledValues(t);
+    gain.setValueAtTime(level,t);
+    try{gain.linearRampToValueAtTime(0,t+fade);}
+    catch{gain.setTargetAtTime(0,t,fade/6);}
+   }else{
+    holdParam(gain,t);
+    gain.linearRampToValueAtTime(0,t+fade);
+   }
    if(voice.arcadeCue)arcadeMusicTails.add(voice);
    voice.source.onended=()=>{arcadeMusicTails.delete(voice);disconnect();};
    voice.source.stop(t+fade+.015);return;
@@ -1950,7 +1960,7 @@ function prepareFleetMusic(context){
 }
 // Skip encoded silence at cue starts and loop points in Arcade only.
 // The flight cue enters at its first strong phrase; resume and loop offsets remain separate.
-const arcadeScorePoints=Object.freeze({pegasus:[.56,70.31],flight:[1.92,129.96],
+const arcadeScorePoints=Object.freeze({pegasus:[.56,70.20],flight:[1.92,129.96],
  belt:[.08,90.27],'boss-finale':[3.08,114.80]});
 function arcadeMusicCue(){
  if(!arcadeRun)return null;

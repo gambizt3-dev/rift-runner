@@ -1207,7 +1207,7 @@ test('Pegasus launch plays the Allies Formation Theme under the briefing',async(
  assert.deepEqual(q.musicFetches,['./allies-formation-theme.m4a']);
  assert.equal(q.musicVoices.length,1);
  assert.equal(q.musicVoices[0].offset,.56);
- assert.equal(q.musicVoices[0].loopEnd,70.31);
+ assert.equal(q.musicVoices[0].loopEnd,70.20);
  assert.ok(q.musicVoices[0].level.gain.ramps.some(([v])=>v===.39));
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='bishop');
  assert.equal(q.musicVoices.length,1);
@@ -1263,6 +1263,9 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  q.menuAction('arcade');await tick();
  assert.equal(q.musicVoices.length,1);
  const [a]=q.musicVoices;
+ // Reproduce an engine that exposes the API but throws on a live source.
+ a.level.gain.cancelAndHoldAtTime=()=>{throw new Error('unsupported hold');};
+
  until(q,()=>!q.el['wing-radio'].hidden);
  q.step(2);assert.ok(a.level.output.gain.targets.some(([v])=>v===.63),'Arcade comms duck the playing score without replacing its source');
  until(q,x=>x.arcadeRun.phase==='approach');await tick();
@@ -1275,6 +1278,10 @@ test('Arcade score crossfades at broad scene changes and keeps playing through w
  assert.equal(q.musicVoices.length,2,'the cue changes during regroup, not at contact');
  const b=q.musicVoices[1];
  assert.ok(a.stops.at(-1)>b.startAt+3.3,'the opening score overlaps the new track');
+ assert.equal(a.level.gain.sets.at(-1)[0],.39,'fade begins at the playing track’s nominal level');
+ assert.ok(a.level.gain.ramps.some(([v,t])=>v===0&&t>=b.startAt+3.4),'opening gain fades before the source stops');
+ assert.equal(a.disconnected,undefined,'the old source stays connected through the fade');
+
  assert.ok(b.level.gain.ramps.some(([v,t])=>v===.31&&t>=b.startAt+3.4));
  const ramps=b.level.gain.ramps.length;
  q.click('fire-button');q.step();

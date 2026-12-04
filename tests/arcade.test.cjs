@@ -79,6 +79,27 @@ test('Arcade opening plays all four supplied takes with their captions before th
  assert.ok(q.recordedVoices.every(v=>v.source.disconnected));
 });
 
+test('Scout regroup plays both supplied takes and uses the large comms portrait',async()=>{
+ const voiceAssets=[[5,1.725],[6,2.926]].map(([n,duration])=>{
+  const id='ARC-VO-0'+n,file='arcade-audio/'+id+'.mp3';
+  return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
+ });
+ const q=setup({voiceAssets});
+ q.menuAction('arcade');await tick();await tick();
+ for(const wave of [1,2]){
+  const s=until(q,x=>x.arcadeRun.phase==='combat'&&x.duelWave===wave&&x.vanduls.length===wave);
+  for(const v of [...s.vanduls])shoot(q,v);
+ }
+ until(q,()=>q.recordedVoices.length===1);
+ assert.match(q.el['wing-radio-caption'].textContent,/A piece of cake/);
+ assert.equal(q.el['wing-radio'].dataset.recorded,'true');
+ assert.equal(q.recordedVoices[0].source.buffer.name,'ARC-VO-05');
+ until(q,()=>q.recordedVoices.length===2);
+ assert.match(q.el['wing-radio-caption'].textContent,/More contacts dead ahead/);
+ assert.equal(q.el['wing-radio'].dataset.recorded,'true');
+ assert.equal(q.recordedVoices[1].source.buffer.name,'ARC-VO-06');
+});
+
 test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{
  const q=setup({canvasBox:{width:390,height:720},flarePaint:[]});
  q.menuAction('arcade');q.step(12);

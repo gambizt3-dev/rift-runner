@@ -39,11 +39,12 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const c=S.scenes;
  for(const key of ['opening','scout','mayday','boarding','repair','wrecks','cave','cache','stargate']){
   assert.ok(c[key].every(l=>!['leena','tomas'].includes(l.speaker)&&!/TAL|Alpha/i.test(l.text)));
- if(key!=='opening')userVoiceFree(c[key]);
+ if(!['opening','scout'].includes(key))userVoiceFree(c[key]);
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.deepEqual(Array.from(c.opening,l=>l.recording?.id??null),['ARC-VO-01','ARC-VO-02','ARC-VO-03','ARC-VO-04']);
- for(const cue of c.opening.filter(l=>l.recording)){
+ assert.deepEqual(Array.from(c.scout,l=>l.recording?.id),['ARC-VO-05','ARC-VO-06']);
+ for(const cue of [...c.opening,...c.scout].filter(l=>l.recording)){
   const r=cue.recording;
   assert.ok(r.outPoint-r.inPoint<cue.end-cue.start-.04);
   assert.ok(readFileSync(join(__dirname,'..',r.file)).length>10000);
@@ -56,7 +57,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  const riderReplies=Object.values(c).flat().filter(cue=>cue.speaker==='contractor')
   .map(cue=>cue.text.replace(/^(Pilot|Rift Rider): /,''));
  assert.deepEqual(riderReplies,['What’s the job?','All right. Let’s get it over and done with.',
-  'Piece of cake.','I’m on it.','Mine still flies.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
+  'A piece of cake.','I’m on it.','Mine still flies.','Chief, hurry up with my ship.','I’m going in.','On my wing.','On my way.']);
  for(const [scene,match] of [['wrecks',/Navy markings/],['cache',/Forty unmanned fighters/],
   ['rally',/survivors from the patrol/],['corvetteSupport',/coming through the gate/],['stargate',/gate’s unfinished/],
   ['gateSupport',/Shield’s down/]]){

@@ -73,5 +73,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-077", "file": "arcade-audio/ARC-VO-02.mp3", "title": "ARC-VO-02 · Rift Rider: What’s the job?", "category": "voices", "collection": "arcade"},
  {"id": "AUD-078", "file": "arcade-audio/ARC-VO-04.mp3", "title": "ARC-VO-04 · Rift Rider: Let’s get it over and done with", "category": "voices", "collection": "arcade"},
  {"id": "AUD-079", "file": "arcade-audio/ARC-VO-01.mp3", "title": "ARC-VO-01 · Admiral Bishop: Northbound patrol went silent", "category": "voices", "collection": "arcade"},
- {"id": "AUD-080", "file": "arcade-audio/ARC-VO-03.mp3", "title": "ARC-VO-03 · Admiral Bishop: Follow the patrol’s last beacon", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-080", "file": "arcade-audio/ARC-VO-03.mp3", "title": "ARC-VO-03 · Admiral Bishop: Follow the patrol’s last beacon", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-081", "file": "arcade-audio/ARC-VO-05.mp3", "title": "ARC-VO-05 · Rift Rider: A piece of cake", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-082", "file": "arcade-audio/ARC-VO-06.mp3", "title": "ARC-VO-06 · Admiral Bishop: More contacts dead ahead", "category": "voices", "collection": "arcade"}
 ]);

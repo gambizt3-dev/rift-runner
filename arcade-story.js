@@ -48,8 +48,8 @@
    line('contractor',13.3,16.5,'Pilot: All right. Let’s get it over and done with.','serious',undefined,recorded('ARC-VO-04','arcade-audio/ARC-VO-04.mp3',.17,3.115))
   ],
   scout:[
-   line('contractor',.4,3.5,'Pilot: Piece of cake.','grin'),
-   line('bishop',3.8,7.2,'Bishop: Keep moving. More contacts dead ahead.')
+   line('contractor',.4,3.5,'Pilot: A piece of cake.','grin',undefined,recorded('ARC-VO-05','arcade-audio/ARC-VO-05.mp3',.045,1.38)),
+   line('bishop',3.8,7.2,'Bishop: Keep moving! More contacts dead ahead!',undefined,undefined,recorded('ARC-VO-06','arcade-audio/ARC-VO-06.mp3',.07,2.66))
   ],
   mayday:[
    line('rook',.45,4.75,'Naomi: Mayday, this is Resolute. Three hostiles inbound. No fighter cover.'),

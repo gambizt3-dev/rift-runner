@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-081 / ARC-VO-05 and AUD-082 / ARC-VO-06:** Rift Rider’s scout-clear reply and Bishop’s warning. Both original MP3s are in `arcade-audio/`; playback skips only edge silence. Arcade uses the large portrait during recorded comms and captions if audio is unavailable.
+
 - **AUD-077 / ARC-VO-02:** Rift Rider, “What’s the job?” in the Pegasus opening. Source: `arcade-audio/ARC-VO-02.mp3`. Arcade plays .125–1.438 seconds of the original.
 - **AUD-078 / ARC-VO-04:** Rift Rider, “All right. Let’s get it over and done with.” Source: `arcade-audio/ARC-VO-04.mp3`. Arcade plays .170–3.115 seconds of the original.
 - **AUD-079 / ARC-VO-01:** Bishop’s initial Pegasus briefing. Source: `arcade-audio/ARC-VO-01.mp3`. Arcade plays .060–5.450 seconds of the original.

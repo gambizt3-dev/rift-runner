@@ -2277,7 +2277,7 @@ function playWingRadioStatic(){
 // Arcade keeps the source takes unchanged and skips only measured edge silence.
 let arcadeWingVoice=null;
 function preloadArcadeWingVoices(context=audio){
- for(const cue of arcadeLines('opening'))if(cue.recording)readySupplyRadio('./'+cue.recording.file,context);
+ for(const cue of [...arcadeLines('opening'),...arcadeLines('scout')])if(cue.recording)readySupplyRadio('./'+cue.recording.file,context);
 }
 function stopArcadeWingVoice(){
  if(wingRadio)delete wingRadio.dataset.recorded;

@@ -11,3 +11,9 @@ Internal cue names for scoring Rift Runner Arcade. These are identical source re
 | AUD-078 | [ARC-VO-04](ARC-VO-04.mp3) | `arcade-audio/ARC-VO-04.mp3` | Rift Rider: All right. Let’s get it over and done with. Pegasus opening, before the logo. |
 | AUD-079 | [ARC-VO-01](ARC-VO-01.mp3) | `arcade-audio/ARC-VO-01.mp3` | Admiral Bishop: Northbound patrol went silent. First line of the Pegasus briefing. |
 | AUD-080 | [ARC-VO-03](ARC-VO-03.mp3) | `arcade-audio/ARC-VO-03.mp3` | Admiral Bishop: Follow the patrol’s last beacon. Contract and objective. |
+| AUD-081 | [ARC-VO-05](ARC-VO-05.mp3) | `arcade-audio/ARC-VO-05.mp3` | Rift Rider: A piece of cake. Scout clear. |
+| AUD-082 | [ARC-VO-06](ARC-VO-06.mp3) | `arcade-audio/ARC-VO-06.mp3` | Bishop warns of new contacts. Scout clear. |
+
+## Recording handoff standard
+
+Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp3` filename, and the ElevenLabs-ready dialogue with inline emotion tags. Export one clean clip per cue with no baked-in music or radio effects. Keep the original MP3 in Arcade Audio Storage under a permanent AUD ID. Match dialogue timing and captions to the actual take. Use the large comms portrait on its own when the voice plays; keep the text fallback when sound is off or the take is unavailable.

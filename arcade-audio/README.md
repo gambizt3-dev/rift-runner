@@ -66,3 +66,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-127** · [ARC-VO-46](ARC-VO-46.mp3) · Bison One · Three in formation.
 - **AUD-128** · [ARC-VO-47](ARC-VO-47.mp3) · Bison One · Gate’s down.
 - **AUD-129** · [ARC-VO-49](ARC-VO-49.mp3) · Admiral Bishop · You earned a name today.
+- **AUD-130** · [ARC-VO-50](ARC-VO-50.mp3) · Rift Rider · On my way.

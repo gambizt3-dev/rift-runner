@@ -121,5 +121,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-126", "file": "arcade-audio/ARC-VO-45.mp3", "title": "ARC-VO-45 · Admiral Bishop: Pegasus wing, you’re clear to come in", "category": "voices", "collection": "arcade"},
  {"id": "AUD-127", "file": "arcade-audio/ARC-VO-46.mp3", "title": "ARC-VO-46 · Bison One: Three in formation", "category": "voices", "collection": "arcade"},
  {"id": "AUD-128", "file": "arcade-audio/ARC-VO-47.mp3", "title": "ARC-VO-47 · Bison One: Gate’s down", "category": "voices", "collection": "arcade"},
- {"id": "AUD-129", "file": "arcade-audio/ARC-VO-49.mp3", "title": "ARC-VO-49 · Admiral Bishop: You earned a name today", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-129", "file": "arcade-audio/ARC-VO-49.mp3", "title": "ARC-VO-49 · Admiral Bishop: You earned a name today", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-130", "file": "arcade-audio/ARC-VO-50.mp3", "title": "ARC-VO-50 · Rift Rider: On my way", "category": "voices", "collection": "arcade"}
 ]);

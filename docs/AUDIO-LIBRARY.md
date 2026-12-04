@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-130 / ARC-VO-50:** Rift Rider, On my way, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-50.mp3`; plays 0.054–1.248 seconds.
+
 - **AUD-129 / ARC-VO-49:** Admiral Bishop, You earned a name today, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-49.mp3`; plays 0.159–6.210 seconds.
 
 - **AUD-128 / ARC-VO-47:** Bison One, Gate’s down, during the Stargate battle. Original: `arcade-audio/ARC-VO-47.mp3`; plays 0.032–2.940 seconds.

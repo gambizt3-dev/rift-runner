@@ -51,3 +51,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-112** · [ARC-VO-31](ARC-VO-31.mp3) · Admiral Bishop · Take the gaps.
 - **AUD-113** · [ARC-VO-32](ARC-VO-32.mp3) · Admiral Bishop · Pull back. Pegasus can’t fit.
 - **AUD-114** · [ARC-VO-33](ARC-VO-33.mp3) · Rift Rider · I’m going in.
+- **AUD-115** · [ARC-VO-34](ARC-VO-34.mp3) · Bison Two · Right behind you.

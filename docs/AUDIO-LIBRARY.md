@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-115 / ARC-VO-34:** Bison Two, Right behind you, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-34.mp3`; plays 0.142–1.273 seconds.
+
 - **AUD-114 / ARC-VO-33:** Rift Rider, I’m going in, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-33.mp3`; plays 0.093–1.273 seconds.
 
 - **AUD-113 / ARC-VO-32:** Admiral Bishop, Pull back. Pegasus can’t fit, during the asteroid cave entrance. Original: `arcade-audio/ARC-VO-32.mp3`; plays 0.048–4.428 seconds.

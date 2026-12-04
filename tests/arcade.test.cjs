@@ -346,7 +346,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const bisonTakes=[[22, 3.0051], [23, 3.4752]];
  const launchTakes=[[25, 3.632], [26, 3.7887]];
  const wreckTakes=[[27, 1.4116], [28, 2.5088], [29, 3.0834], [62, 4.3634], [31, 2.5871]];
- const caveTakes=[[32, 4.5201], [33, 1.4899]];
+ const caveTakes=[[32, 4.5201], [33, 1.4899], [34, 1.5683]];
  const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};

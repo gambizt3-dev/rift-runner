@@ -105,7 +105,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.equal(S.portraitForCue(c.boardCutaway[2]).id,'NPC29');
  assert.ok(JSON.parse(file('npc-roster.json')).some(n=>n.id==='npc29'&&n.portrait===S.art.sato.file));
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
- assert.deepEqual(Array.from(c.cave,cue=>cue.recording?.id??null),["ARC-VO-32", "ARC-VO-33", null]);
+ assert.deepEqual(Array.from(c.cave,cue=>cue.recording?.id??null),["ARC-VO-32", "ARC-VO-33", "ARC-VO-34"]);
  assert.match(c.cave[0].text,/call for reinforcements/);
  assert.match(c.stargate.find(l=>l.speaker==='rook').text,/invasion fleet/);
  assert.ok(Object.values(c).flat().filter(l=>l.speaker==='rook').every(l=>l.text.startsWith('Naomi: ')));

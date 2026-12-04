@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "cb36c3ddf835b657aa9e549dbe4295ac5f33b91f5ebd9e208de9cd54250bfc91"
+      "sha256": "e8b4dec0abb58e09537c149ced3149e5bd3a3a02cb6b85a5a940d3542718f62d"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "f553db3d270a60f501dfa34c726265e0b9de106aa95fd52ff4c6d0d23d6a8443"
+      "sha256": "aad23ec4f8f5b1c28033cabdf13191a6854831b0d8b4c530affde600e9d2b334"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "f2f504ff59434216dd8c391b851acb502ec0ff7e62fbe0c17a8f6c4b9b654202"
+      "sha256": "b00715089f845469d0bca0604170b86e274b86546eb6bf3aa11293597116a74c"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "d2fd75948016cf608c78f185704eb30b10819188fab3cd04b7dac18accca35a7"
+      "sha256": "079095756c5bd8f913e256cc21586f11ed20b678171619d5eda66fe52e0d3c26"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",

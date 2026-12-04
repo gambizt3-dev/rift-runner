@@ -34,7 +34,7 @@
  const scenes={
   opening:[
    line('bishop',.4,4.65,'Bishop: Rift Rider, an unknown ship entered New Sol. Our northbound patrol went silent.'),
-   line('contractor',4.85,7.65,'Rift Rider: I fly Free People colours, Admiral. Why call me?','focused'),
+   line('contractor',4.85,7.65,'Rift Rider: I fly without colours, Admiral. Why call me?','focused'),
    line('bishop',7.85,11.7,'Bishop: My Navy wings are tied up. Follow the patrol’s last beacon.'),
    line('contractor',11.9,14.2,'Rift Rider: Heading north. I’ll find them.','serious')
   ],

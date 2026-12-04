@@ -129,7 +129,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
  assert.equal(q.inspect().vanduls.length,0);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'title waits while autopilot begins');
  until(q,()=>!q.el['wing-radio'].hidden&&q.el['wing-radio'].dataset.speaker==='contractor');
- assert.match(q.el['wing-radio-caption'].textContent,/I fly Free People colours, Admiral/);
+ assert.match(q.el['wing-radio-caption'].textContent,/I fly without colours, Admiral/);
  assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/free-people-rift-rider-front/);
  assert.equal(q.el['arcade-opening-logo'].hidden,true,'the title does not cover Rift Rider');
  until(q,()=>!q.el['wing-radio'].hidden&&/patrol’s last beacon/.test(q.el['wing-radio-caption'].textContent));

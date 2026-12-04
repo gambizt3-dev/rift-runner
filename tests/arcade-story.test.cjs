@@ -43,7 +43,7 @@ test('Bishop uses Rift Rider from the briefing; Arcade stays caption-only',()=>{
  }
  assert.deepEqual(Array.from(c.opening,l=>l.speaker),['bishop','contractor','bishop','contractor']);
  assert.match(c.opening[0].text,/New Sol.*northbound patrol/);
- assert.match(c.opening[1].text,/I fly Free People colours/);
+ assert.match(c.opening[1].text,/I fly without colours/);
  assert.match(c.opening[2].text,/Navy wings.*last beacon/);
  assert.match(c.opening[3].text,/Heading north/);
  assert.ok(c.opening.every((cue,i)=>!i||cue.start>c.opening[i-1].end),'the transmissions never overlap');
@@ -84,10 +84,10 @@ test('Director rehearses all eight contractor expression cues and switches to th
  assert.equal(writes,0,'preview does not save to the Director or pilot profile');
 });
 
-test('Arcade distinguishes the Republic Navy and Free People comms without altering cue timing',()=>{
+test('Arcade distinguishes the Republic Navy and independent comms without altering cue timing',()=>{
  const html=file('index.html');
  assert.match(html, /wing-radio-faction--navy[^<]*><svg[^>]+aria-hidden="true">.*Republic Navy<\/span>/);
- assert.match(html, /wing-radio-faction--free[^<]*><svg[^>]+aria-hidden="true">.*Free People<\/span>/);
+ assert.match(html, /wing-radio-faction--free">Independent<\/span>/);
  assert.match(html, /#arena-screen:has\(#move-pad\[data-arcade\]\) #wing-radio\[data-speaker="contractor"\]/);
  assert.match(html, /\[data-speaker="resolute-one"\],\[data-speaker="resolute-two"\]/);
  assert.notEqual(S.art.pegasusOne.file,S.art.previousPegasusOne.file);

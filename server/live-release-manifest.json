@@ -253,10 +253,25 @@
       "encoding": "raw",
       "sha256": "691d7ba2ce9ec7d48a0697e58473a0241211b4deae09ce34a3a6f5de7eea0736"
     },
+    "/arcade-audio/ARC-VO-19.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "88a12566dcd43426ab3794bed773195fc999e3d5751eca9e4d0dfdcdef89bf9e"
+    },
+    "/arcade-audio/ARC-VO-20.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "30298f402434f85d79c2e04547988ce16fc72f1c47afa08a08eaddc77560b80a"
+    },
+    "/arcade-audio/ARC-VO-21.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "945832cd9effa4d088f213150d160b69b6aa9b189cdb4cf6ef615ec353d0e9d1"
+    },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "b24751d659742365181df0f0997198c2fbfcb1c7574f60122c108060df7c7296"
+      "sha256": "49f9c28eec6f4f1a4175493a1aa17310f2861a38d726e53e9762970864798273"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -886,7 +901,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a50fd9a75bf4abd2383f35c93bd6d0b70825fef03108819ae20f505d6965337e"
+      "sha256": "d5cbd123f2b5101b69d94ee82410c62a6d5f0bb6676658772f98ef60a4577aca"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2226,7 +2241,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "a410af7fb658127525987336e340dc757e7f053fe0b171376e9a6a795ec8077c"
+      "sha256": "60d10326e95ecae53d300052d891e4b4c5fa313a2920e5ff21f117fa5b843994"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2241,7 +2256,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "76f3b0a64bfa19833f47fac931f67c46521540d46fe68a28fce7ab1f99162bec"
+      "sha256": "c62094b07d07330727f7dfc1d6504298d81287736a52c8700e97c6dfff5b21e5"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",

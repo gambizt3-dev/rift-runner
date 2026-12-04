@@ -6,6 +6,12 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-100 / ARC-VO-21:** Naomi’s Wave 8 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-21.mp3`; plays 0.090–3.076 seconds.
+
+- **AUD-099 / ARC-VO-20:** Naomi’s Wave 7 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-20.mp3`; plays 0.075–2.715 seconds.
+
+- **AUD-098 / ARC-VO-19:** Naomi’s Wave 6 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-19.mp3`; plays 0.024–1.662 seconds.
+
 - **AUD-097 / ARC-VO-18:** Naomi’s Wave 5 radar call aboard Resolute. Original: `arcade-audio/ARC-VO-18.mp3`; plays 0.087–2.150 seconds.
 
 - **AUD-096 / ARC-VO-17:** Mechanic, I’ve got your Rift-3 and both Bisons, while the fighters are being repaired aboard Resolute. Original: `arcade-audio/ARC-VO-17.mp3`; plays 0.083–4.548 seconds.

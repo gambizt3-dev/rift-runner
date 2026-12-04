@@ -74,7 +74,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.equal(c.resoluteContact6[0].text,'Naomi: Heads up, more is coming.');
  const alerts=[5,6,7,8].map(n=>c['resoluteContact'+n][0]);
  assert.equal(new Set(alerts.map(cue=>cue.text)).size,4);
- assert.ok(alerts.every(cue=>cue.speaker==='rook') && alerts.slice(1).every(cue=>!cue.recording));
+ assert.ok(alerts.every(cue=>cue.speaker==='rook') && alerts.every((cue,i)=>(cue.recording?.id??null)===["ARC-VO-18", "ARC-VO-19", "ARC-VO-20", "ARC-VO-21"][i]));
  assert.ok(Object.entries(c).filter(([key])=>!['home','homeDock'].includes(key)).flatMap(([,lines])=>lines).every(l=>!/\bRift Rider\b/.test(l.text)));
  assert.match(c.home[1].text,/earned a name today. Rift Rider/);
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);

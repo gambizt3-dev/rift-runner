@@ -340,7 +340,13 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
 
 test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',async()=>{
  const aimPaint=[];
- const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,sprite:true,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ const radarDurations={19:1.882,20:2.847313,21:3.317500};
+ const radarIds=[19, 20, 21];
+ const voiceAssets=radarIds.map(n=>{
+  const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
+  return {id,route:'./'+file,duration:radarDurations[n],data:fs.readFileSync(path.join(__dirname,'..',file))};
+ });
+ const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,voiceAssets,sprite:true,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');await tick();
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
@@ -387,6 +393,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    }
    return incoming.size===wave.size&&x.vanduls.every(foe=>!foe.arcadeEntry);
   });
+  if(i===3){await tick();await tick();}
   assert.ok(q.el['vandul-countdown'].textContent.includes(i>=4?'Wave '+(i+1)+' · Resolute defence':i===3?'Wave 4 · Resolute rescue':['Wave 1 · First contact','Wave 2 · Flanking pair','Wave 3 · Belt scouts'][i]));
   if(i===4){assert.ok(rookLine,'the expedition story is told on the turret');assert.ok(p.hp>18);assert.ok(arcadeRun.resoluteWing.some(w=>w.repair>.46));}
   assert.equal(s.p,p);
@@ -415,6 +422,11 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const craft=arcadeRun.rescue.craft;
    if(i===4)boardedCraft=craft;else assert.equal(craft,boardedCraft);
    assert.equal(arcadeRun.onTurret,true);
+   if(radarIds.includes(i+14)){
+    const id='ARC-VO-'+(i+14);
+    assert.ok(q.decodes.some(d=>d.name===id),'radar call was decoded before the wave');
+    assert.ok(q.recordedVoices.some(v=>v.source.buffer.name===id),id+' played during its own wave');
+   }
    if(i===5){
     const talk=heardLore?s:until(q,()=>!q.el['wing-radio'].hidden&&/built to explore New Sol|Can you keep her flying|Parts are cheap/.test(q.el['wing-radio-caption'].textContent));
     assert.equal(talk.arcadeRun.phase,'combat');

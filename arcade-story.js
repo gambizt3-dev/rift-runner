@@ -82,13 +82,13 @@
    line('rook',.1,2.45,'Naomi: Contacts on scope! Here they come!',undefined,undefined,recorded('ARC-VO-18','arcade-audio/ARC-VO-18.mp3',0.087,2.150))
   ],
   resoluteContact6:[
-   line('rook',.1,2.55,'Naomi: Heads up, more is coming.')
+   line('rook',.1,2.55,'Naomi: Heads up, more is coming.',undefined,undefined,recorded('ARC-VO-19','arcade-audio/ARC-VO-19.mp3',0.024,1.662))
   ],
   resoluteContact7:[
-   line('rook',.1,2.55,'Naomi: Another group to the north. Stay on that gun.')
+   line('rook',.1,2.55,'Naomi: Another group to the north. Stay on that gun.',undefined,undefined,recorded('ARC-VO-20','arcade-audio/ARC-VO-20.mp3',0.075,2.715))
   ],
   resoluteContact8:[
-   line('rook',.1,2.6,'Naomi: Three contacts. They’re hiding behind the rocks.')
+   line('rook',.1,2.6,'Naomi: Three contacts. They’re hiding behind the rocks.',undefined,undefined,recorded('ARC-VO-21','arcade-audio/ARC-VO-21.mp3',0.09,3.076))
   ],
   turretFight:[
    line('mechanic',.16,3.76,'Mechanic: She was built to explore New Sol. Never meant for combat.'),

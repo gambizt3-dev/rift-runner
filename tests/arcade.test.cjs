@@ -1116,3 +1116,33 @@ test('Arcade rejects leaked campaign radio for both wingmates',()=>{
  assert.equal(q.el['wing-radio-caption'].textContent,'Contractor, standby.');
 });
 
+
+test('Arcade fighters split clear lanes, run a firing pass and break away before contact',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
+ const start=source.indexOf('function arcadeFighterLeg('),end=source.indexOf('function steerArcadeFlyby(',start);
+ const clock={now:0},vanduls=[],arena={left:0,right:900,top:0,bottom:1300};
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const blockRight=(_start,end,rocks)=>rocks.length&&end.y>600?rocks[0]:null;
+ const leg=new Function('arena','vanduls','clamp','firstSightCover','clock',
+  'let duelClock;'+source.slice(start,end)+'return (...args)=>{duelClock=clock.now;return arcadeFighterLeg(...args);};')(arena,vanduls,clamp,blockRight,clock);
+ const pilot={x:520,y:600,vx:45,vy:0};
+ const fighter={x:235,y:600,r:17,hp:5,slot:1,arcadePassSide:1};
+ vanduls.push(fighter);
+ const flank=leg(fighter,pilot,[{}]);
+ assert.equal(flank.mode,'flank');
+ assert.equal(flank.side,-1,'takes the unobstructed side instead of the preferred blocked lane');
+ Object.assign(fighter,{x:flank.x,y:flank.y});
+ const attack=leg(fighter,pilot,[]);
+ assert.equal(attack.mode,'attack');
+ Object.assign(fighter,{x:pilot.x-65,y:pilot.y});
+ const reset=leg(fighter,pilot,[]);
+ assert.equal(reset.mode,'reset');
+ assert.ok(Math.hypot(reset.x-pilot.x,reset.y-pilot.y)>190,'opens distance instead of gluing to the target');
+ assert.equal(leg(fighter,null,[]),reset,'finishes breaking away without tracking an unseen pilot');
+ clock.now=reset.until+.1;
+ assert.equal(leg(fighter,null,[]),null,'hands back to sight-limited search');
+ const lead={x:235,y:600,r:17,hp:5,slot:2,arcadePassSide:1};
+ const mate={...lead,slot:3};
+ vanduls.length=0;vanduls.push(lead,mate);
+ assert.notEqual(leg(lead,pilot,[]).side,leg(mate,pilot,[]).side,'nearby fighters avoid selecting the same lane');
+});

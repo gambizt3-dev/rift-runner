@@ -12220,8 +12220,8 @@ function steerArcadeResoluteAttacker(ship,craft,target,dt,obstacles){
  const side=ship.arcadePassSide,style=ship.arcadeAttackStyle;
  const rhythm=style==='screen'?.75:style==='rush'?1.12:.92;
  const sweep=duelClock*rhythm+ship.slot*1.56+ship.orbitPhase*.62;
- const cross=(1+Math.sin(sweep))*.5,theta=.42+2.22*cross;
- const extend=1.58+.52*(.5+.5*Math.cos(sweep-.4));
+ const cross=(1+Math.sin(sweep+.38*Math.sin(sweep*1.81)))*.5,theta=.30+2.49*cross;
+ const extend=1.49+.69*(.5+.5*Math.cos(sweep-.4));
  const focus=target?.hp?target:craft;
  // Each fighter sweeps its own outside lane, taking a wider leg to reset.
  const riderOffset=focus===p&&!arcadeTurretActive()?clamp((p.x-craft.x)*.14,-35,35):0;
@@ -12253,6 +12253,48 @@ function steerArcadeResoluteAttacker(ship,craft,target,dt,obstacles){
  queueHeading(ship,q<.92?Math.atan2(ny,nx):bearing(ship,focus));
  steerVelocity(ship,vx,vy,drive.acceleration*(gap<1.12?2.65:1.7),dt);
 }
+// Arcade fighters choose a clear side, make a pass, then open space before re-engaging.
+function arcadeFighterLeg(ship,target,obstacles){
+ const now=duelClock,margin=ship.r+32;
+ let leg=ship.arcadePass;
+ const finish=leg&&(now>=leg.until||Math.hypot(leg.x-ship.x,leg.y-ship.y)<36);
+ const gap=target?Math.hypot(target.x-ship.x,target.y-ship.y):Infinity;
+ if(leg&&((leg.mode==='attack'&&(!target||gap<86||finish))||(leg.mode==='flank'&&!target))){
+  ship.arcadePassSide*=-1;
+  leg=null;
+  if(target){leg=pick('reset',target,ship.arcadePassSide);}
+ }else if(finish){
+  const next=leg.mode==='flank'&&target?'attack':null;
+  leg=next?pick(next,target,leg.side):null;
+ }
+ if(!leg&&target)leg=pick(gap<96?'reset':ship.arcadeAttackStyle==='rush'?'attack':'flank',target,ship.arcadePassSide);
+ ship.arcadePass=leg;
+ return leg;
+ function pick(mode,focus,preferred){
+  const dx=focus.x-ship.x,dy=focus.y-ship.y,d=Math.max(1,Math.hypot(dx,dy));
+  const ux=dx/d,uy=dy/d;
+  const lead=mode==='reset'?0:.22;
+  const lateral=mode==='flank'?142:mode==='attack'?82:130;
+  const depth=mode==='flank'?-128:mode==='attack'?105:-Math.max(220,d+118);
+  let best=null,bestCost=Infinity;
+  for(const side of [preferred,-preferred]){
+   const x=clamp(focus.x+clamp((focus.vx??0)*lead,-35,35)+ux*depth-uy*side*lateral,arena.left+margin,arena.right-margin);
+   const y=clamp(focus.y+clamp((focus.vy??0)*lead,-35,35)+uy*depth+ux*side*lateral,arena.top+margin,arena.bottom-margin);
+   const point={x,y};
+   const blocked=firstSightCover(ship,point,obstacles,ship.r+9);
+   let traffic=0;
+   for(const mate of vanduls){
+    if(mate===ship||mate.hp<=0||mate.arcadeEntry)continue;
+    const lane=mate.arcadePass??mate;
+    traffic+=Math.max(0,105-Math.hypot(x-lane.x,y-lane.y));
+   }
+   const room=Math.hypot(x-ship.x,y-ship.y);
+   const cost=(blocked?230:0)+traffic*.85+(side===preferred?0:22)+Math.max(0,85-room)*3;
+   if(cost<bestCost){bestCost=cost;best={x,y,side,mode,until:now+(mode==='reset'?1.05:mode==='flank'?1.6:1.8)+(ship.slot%3)*.13};}
+  }
+  return best;
+ }
+}
 function steerArcadeFlyby(ship,dt,obstacles){
  if(ship.gateLaunch){
   if(elapsed<ship.gateLaunch.until){
@@ -12274,20 +12316,10 @@ function steerArcadeFlyby(ship,dt,obstacles){
  const target=updateVandulSight(ship,obstacles,duelClock+dt,false);
  const craft=ship.arcadeRescue&&arcadeRun?.rescue?.craft;
  if(craft?.hp){steerArcadeResoluteAttacker(ship,craft,target,dt,obstacles);return;}
- const focus=p;
- const dx=focus.x-ship.x,dy=focus.y-ship.y,dist=Math.hypot(dx,dy);
  const cover=ship.arcadeCover;
- let pass=ship.arcadePass;
- if(pass&&((pass.x-ship.x)*pass.ux+(pass.y-ship.y)*pass.uy<24||duelClock>pass.until)){
-  ship.arcadePass=null;ship.arcadePassSide*=-1;pass=null;
- }
- if(!cover&&!pass&&dist>58&&target&&!ship.thermalTracking){
-  const style=ship.arcadeAttackStyle,offset=style==='flank'?104:style==='rush'?28:48;
-  const ux=dx/dist,uy=dy/dist,side=ship.arcadePassSide*offset,depth=style==='rush'?196:style==='flank'?113:155;
-  pass=ship.arcadePass={ux,uy,until:duelClock+(style==='flank'?3.15:2.7),
-   x:clamp(focus.x+ux*depth-uy*side,arena.left+ship.r+22,arena.right-ship.r-22),
-   y:clamp(focus.y+uy*depth+ux*side,arena.top+ship.r+22,arena.bottom-ship.r-22)};
- }
+ const optical=target&&!ship.thermalTracking?target:null;
+ const pass=cover?null:arcadeFighterLeg(ship,optical,obstacles);
+ if(!cover&&!pass){searchForTarget(ship,dt,obstacles);return;}
  const anchored=ship.lastSeen??ship.patrolAnchor;
  let holdX=cover&&clamp(cover.x+(cover.x-p.x)*.12,arena.left+ship.r+8,arena.right-ship.r-8);
  const holdY=cover&&Math.max(arena.top+ship.r+8,cover.y-cover.r-ship.r-26);
@@ -12308,7 +12340,9 @@ function steerArcadeFlyby(ship,dt,obstacles){
  const gy=cover?holdY:pass?.y??clamp(anchored.y-38,arena.top+55,arena.bottom-55);
  const forwardGap=Math.hypot(gx-ship.x,gy-ship.y);
  const heading=exposed&&forwardGap<46?bearing(ship,p):Math.atan2(gy-ship.y,gx-ship.x);
- queueHeading(ship,heading);
+ const shootWindow=pass?.mode==='attack'&&optical&&forwardGap<175&&
+  Math.hypot(optical.x-ship.x,optical.y-ship.y)<255;
+ queueHeading(ship,shootWindow?bearing(ship,optical):heading);
  const ux=Math.cos(ship.aim),uy=Math.sin(ship.aim),sx=-uy,sy=ux;
  const clear=(x,y)=>!firstSightCover(ship,{x:ship.x+x,y:ship.y+y},obstacles,ship.r+7);
  const turn=Math.sin(heading-ship.aim);

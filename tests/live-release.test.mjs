@@ -68,6 +68,8 @@ test('Worker rebuild serves every bundled route and preserves the redirect table
     "/arcade-art/pegasus-steel-two.webp",
     "/arcade-art/resolute-mechanic-comms.webp",
     "/arcade-art/resolute-bay-cutaway.webp",
+    "/arcade-art/resolute-bay-close.webp",
+    "/arcade-art/resolute-turret-entry.webp",
     "/arcade-storage.html",
     "/arcade-story.js"
   ];

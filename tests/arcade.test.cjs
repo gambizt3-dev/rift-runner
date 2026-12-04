@@ -405,12 +405,23 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
    const cut=until(q,x=>x.arcadeRun.phase==='bay-cutaway');
    assert.ok(!cut.arcadeRun.onTurret);
    const bayArt=q.sprites.find(image=>image.src?.endsWith('resolute-bay-cutaway.webp'));
-   assert.ok(bayArt);Object.assign(bayArt,{complete:true,naturalWidth:820,naturalHeight:1024});
+   const repairArt=q.sprites.find(image=>image.src?.endsWith('resolute-bay-close.webp'));
+   const turretArt=q.sprites.find(image=>image.src?.endsWith('resolute-turret-entry.webp'));
+   for(const asset of [bayArt,repairArt,turretArt]){
+    assert.ok(asset);Object.assign(asset,{complete:true,naturalWidth:820,naturalHeight:1024});
+   }
+   const cutAt=cut.elapsed;
    until(q,()=>!q.el['wing-radio'].hidden&&/hurry up with my ship/.test(q.el['wing-radio-caption'].textContent));
    q.spriteFrames.length=0;q.step(20);
    assert.ok(q.spriteFrames.some(frame=>frame.asset===bayArt),'bay art renders before the turret handover');
    repairLine=true;
+   const renders=(art)=>{q.spriteFrames.length=0;q.step();return q.spriteFrames.some(frame=>frame.asset===art);};
+   until(q,()=>renders(repairArt));
+   until(q,()=>renders(turretArt));
+   const exterior=until(q,x=>x.arcadeRun.phase==='bay-cutaway'&&x.arcadeRun.until<1.8);
+   assert.ok(!exterior.arcadeRun.onTurret,'the exterior reveal precedes live turret control');
    const aboard=until(q,x=>x.arcadeRun.onTurret);
+   assert.ok(aboard.elapsed-cutAt>=13.5,'the multi-shot scene holds before combat');
    assert.ok(aboard.camera.zoom>1.34,'turret starts close before it eases out');
    assert.equal(aboard.p.arcadeDockScale,.33);
    assert.equal(aboard.arcadeRun.onTurret,true);
@@ -776,9 +787,21 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  until(q,()=>!q.el['wing-radio'].hidden&&/On my way/.test(q.el['wing-radio-caption'].textContent));
  assert.match(q.el['wing-radio-contractor'].getAttribute('src'),/rift-rider-centered-comms/);
  const cruiseFrom=arcadeRun.scroll;
+ const arrival=until(q,x=>x.arcadeRun.phase==='pegasus-home');
+ assert.ok(arcadeRun.scroll>cruiseFrom,'Rider flies out of the battle before reaching Pegasus');
+ assert.equal(arrival.state,'play');
+ assert.equal(arrival.p.arcadeDockScale,1);
+ assert.ok(arcadeRun.homeDock.startY<arrival.camera.y,'Pegasus approaches from offscreen');
+ until(q,()=>!q.el['wing-radio'].hidden&&/Port lift is clear/.test(q.el['wing-radio-caption'].textContent));
+ const landing=until(q,()=>arcadeRun.homeDock.landed);
+ assert.ok(Math.abs(landing.p.arcadeDockScale-.33)<1e-8,'Rift-3 shrinks for the lift');
+ assert.ok(!arcadeRun.homeDock.secured);
+ const padX=landing.p.x;
+ const secured=until(q,()=>arcadeRun.homeDock.secured);
+ assert.ok(secured.p.x>padX+40,'the lift moves the fighter into the ship');
+ until(q,()=>!q.el['wing-radio'].hidden&&/Welcome home/.test(q.el['wing-radio-caption'].textContent));
  until(q,x=>x.state==='complete');
- assert.ok(arcadeRun.scroll>cruiseFrom,'results follow a real fly-out');
- assert.match(q.el.overlay.innerHTML,/Sector cleared.*Restart Arcade/);
+ assert.match(q.el.overlay.innerHTML,/Safely aboard Pegasus.*Restart Arcade/);
  q.choose('reset');
  const n=q.inspect();
  assert.equal(n.state,'arrive');assert.equal(n.arcadeRun.nextWave,1);

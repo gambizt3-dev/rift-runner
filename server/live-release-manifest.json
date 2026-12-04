@@ -141,12 +141,12 @@
     "/arcade-storage.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "raw",
-      "sha256": "c58f1e2bd4591409e386f3ffa779f44bee36a1f86828140dfe3cd3b709b9517c"
+      "sha256": "30e44a45a150c9cf20ab2a38cc27ba7478e6e7f13cb9e7b87a8af1cadeb54970"
     },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "eb6a67c597f6f046bb4575cf1e7ff814d9a26858d220f35ec6c97829e48b7cd7"
+      "sha256": "c123022f2b95d9b07f4de130eef5093a4bbc79507fbadb556e239568187d21b5"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -586,7 +586,7 @@
     "/director-mode.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "c1009641ea0e94addf7a260dd5e32b553c510a8c76ac3633a581da9296a573c8"
+      "sha256": "e65ce4c95062d2980034a89007f35d1986ba45105148c74c333e9846fb83dcdf"
     },
     "/director-scenes.js": {
       "type": "application/javascript; charset=utf-8",
@@ -761,7 +761,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "1fa6e8eef89f7128b6b258eeab5006248d268bfc8d4eb53e87bfef3d77dc1fa3"
+      "sha256": "30f3546a645541da8338b0d294a6323f625f073e80a13c4a59839b7a54430c14"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -776,7 +776,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "1bbf7a103e839b31dffb2128fbe7f7b84fb3632467920063548f586ebdf78f51"
+      "sha256": "0c699e96f2b213e8e8b4013cc67529d49472be7c45eeabb0b516fa96dc0683f1"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2267,6 +2267,16 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "c1895d2fbf4e38766e5377e4b965063fc2db7796d8f024b9dd32d5e5acb3d2dc"
+    },
+    "/arcade-art/resolute-bay-close.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "8dd204a01b7b03369b842752407a7a7078c6a8ba1c76224da3460876b1f93766"
+    },
+    "/arcade-art/resolute-turret-entry.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "fc17f349cd2f291e63a94f17a1b3a3d996ef55baa1fe85a85b8487a20537e3d1"
     },
     "/arcade-art/resolute-bay-cutaway.webp": {
       "type": "image/webp",

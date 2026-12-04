@@ -17,6 +17,8 @@
   mechanic:{id:'ARC-041',file:dir+'resolute-mechanic-comms.webp',name:'Rift Rider’s mechanic · Resolute bay comms'},
   darkside:{id:'ARC-042',file:'pirate-hideout-backdrop.webp',name:'Red asteroid backdrop · Darkside cave and Stargate'},
   resoluteShelf:{id:'ARC-043',file:'fleet-backdrop-ice-shelf.webp',name:'Ice shelf · Resolute defence background'},
+  bayRepairClose:{id:'ARC-046',file:dir+'resolute-bay-close.webp',name:'Resolute fighter bay · mechanic repair close-up'},
+  turretAccess:{id:'ARC-047',file:dir+'resolute-turret-entry.webp',name:'Resolute · Rift Rider enters the forward turret'},
   bayCutaway:{id:'ARC-044',file:dir+'resolute-bay-cutaway.webp',name:'Resolute fighter bay · Rift-3 repair cutaway'},
   previousPegasusOne:{id:'ARC-036',file:dir+'pegasus-fighter-one.webp',name:'Pegasus Fighter 1 · original olive gear'},
   previousPegasusTwo:{id:'ARC-037',file:dir+'pegasus-fighter-two.webp',name:'Pegasus Fighter 2 · original olive gear'},
@@ -58,7 +60,8 @@
   ],
   boardCutaway:[
    line('contractor',2.75,5.2,'Rift Rider: Chief, hurry up with my ship.','grin'),
-   line('mechanic',5.38,7.65,'Mechanic: Go. I’ll get her flying.')
+   line('mechanic',5.38,7.65,'Mechanic: Go. I’ll get her flying.'),
+   line('deck-chief',8.16,10.68,'Sato, Deck Chief: Forward turret. Through that hatch.')
   ],
   repair:[
    line('rook',.25,3.6,'Naomi: Welcome aboard. Sato runs the deck. Sato, he’s on your turret.'),
@@ -132,6 +135,10 @@
    line('rook',.25,4.3,'Naomi: They’ve stopped rallying. The ships coming in are turning back.'),
    line('bishop',4.55,8.5,'Bishop: New Sol holds. Bring our people home, Rift Rider.'),
    line('contractor',8.75,11,'Rift Rider: On my way.','relaxed','helmet-off')
+  ],
+  homeDock:[
+   line('bishop',1.0,3.9,'Bishop: Pegasus has you on approach. Port lift is clear.'),
+   line('bishop',8.05,10.25,'Bishop: Welcome home, Rift Rider.')
   ]
  };
  const portraitForCue=cue=>cue.speaker==='contractor'?(faces[cue.expression??'relaxed']):

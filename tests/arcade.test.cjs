@@ -47,6 +47,20 @@ function shoot(q,target){
  q.step(22);
 }
 
+test('Arcade Pegasus has depth haze in the wide opening; foreground stays unfiltered',()=>{
+ const q=setup({canvasBox:{width:390,height:720},flarePaint:[]});
+ q.menuAction('arcade');q.step(12);
+ const blueWash=()=>q.radialPaint.filter(paint=>paint.stops[0]==='#6cb1cd35');
+ assert.equal(q.inspect().arcadeRun.phase,'ingress');
+ assert.ok(q.inspect().camera.zoom<=.9);
+ assert.ok(blueWash().length>0,'the carrier wash is drawn on a narrow screen');
+ const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
+ const draw=source.slice(source.indexOf('function draw(t){'));
+ assert.ok(draw.indexOf('paintArcadePegasus(t,camera);')<draw.indexOf('paintAsteroid(asteroid)'),'foreground rocks draw after the wash');
+ assert.doesNotMatch(source.slice(source.indexOf('function paintArcadePegasus('),source.indexOf('const arcadeRockPivots=')),/filter|blur/);
+ until(q,x=>x.arcadeRun.phase==='approach'); const after=blueWash().length;
+ q.step(10);assert.equal(blueWash().length,after,'wash ends when the carrier leaves the scene');
+});
 test('existing main menu starts a supplied Rift Rider run without an account or saves',async()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  assert.match(html,/<button[^>]+data-rift="arcade"[^>]*><span>Arcade Mode<\/span>/);

@@ -7884,8 +7884,13 @@ function paintArcadePegasus(t,camera){
  const {carrierX:x,carrierY,hullScale,pad}=pose,y=carrierY+34*separation;
  const ship={x,y,aim:-Math.PI/2,vessel:pegasusCapital,pads:[pad],pad:0,phase:inBay?'launching':'flight',deckCrew:[],
   worldScale:{x:hullScale,y:hullScale}};
- g.save();g.globalAlpha*=1-smoothBerth((separation-3.7)/1.7);
- paintCapital(t,camera,ship,0,loadPegasusDetail());
+ // Reinstate the carrier's blue depth wash at wide zoom. Fade it as the
+ // camera closes on the pad, then deepen it as Pegasus drops behind Rider.
+ const farZoom=1-smoothBerth((camera.zoom-.9)/.30);
+ const receding=smoothBerth(separation/2.8);
+ const haze=Math.max(farZoom,receding);
+ g.save();g.globalAlpha*=(1-smoothBerth((separation-3.7)/1.7))*(1-.18*haze);
+ paintCapital(t,camera,ship,.98*haze,loadPegasusDetail());
  g.restore();
 }
 // Opaque-pixel centroids of the three atlas tiles, in source pixels.

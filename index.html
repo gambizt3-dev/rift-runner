@@ -42,7 +42,7 @@
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
 <script defer src="./hold-the-line.js?v=2"></script>
-<script src="game.js?v=serein-hangar-cargo-count-1-arcade-resolute-bay-1-sandbox-crosswind-1-worker-mix-1-pegasus-opening-2-pace1-rocks1-stage-flight-1-arcade-escort-hangar-audio-2-siege-wide-1-pace2-varuk-dockyard2-comms3-briefing1-escort2-gate3-foes1-score1-depth1-crew1-north1-berth1-recoil1-radar1-defence1-gate-formation-1-arcade-flow-1-turret-lens-1-opening-fade-1-first-contact-1-cave-variety-1-suspense-mix-1-player-five-1-wave1-beat-1-homecoming-1-naomi-arrival-1-flight-comms-1-story-payoff-1-arcade-voice-18-pegasus-hangar-doors-2-corvette-gate5-1-stargate-patrols-2-arcade-hud-suspense-1-red-grin-floodlights-1-hold-line-2-damage-aim-1-hold-escort-1" defer></script>
+<script src="game.js?v=serein-hangar-cargo-count-1-arcade-resolute-bay-1-sandbox-crosswind-1-worker-mix-1-pegasus-opening-2-pace1-rocks1-stage-flight-1-arcade-escort-hangar-audio-2-siege-wide-1-pace2-varuk-dockyard2-comms3-briefing1-escort2-gate3-foes1-score1-depth1-crew1-north1-berth1-recoil1-radar1-defence1-gate-formation-1-arcade-flow-1-turret-lens-1-opening-fade-1-first-contact-1-cave-variety-1-suspense-mix-1-player-five-1-wave1-beat-1-homecoming-1-naomi-arrival-1-flight-comms-1-story-payoff-1-arcade-voice-18-pegasus-hangar-doors-2-corvette-gate5-1-stargate-patrols-2-arcade-hud-suspense-1-red-grin-floodlights-1-hold-line-2-damage-aim-1-hold-escort-1-bison-wing-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -786,6 +786,7 @@ body:has(#main-menu.menu-v2:not([hidden])){overflow:hidden;overscroll-behavior:n
 #hold-line-top:has(#hold-line-fleet:not([hidden])){display:flex;position:absolute;z-index:3;top:clamp(6px,2.5%,14px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 18px);flex-direction:column;align-items:center;gap:5px;pointer-events:none}
 #hold-line-top:has(#hold-line-fleet:not([hidden]))>#vandul-countdown{position:static;transform:none;max-width:100%}
 #hold-line-fleet:not([hidden]){display:flex;gap:4px;max-width:100%}
+#hold-line-fleet>[hidden]{display:none!important}
 #hold-line-fleet>[data-hold-line-status]{display:grid;grid-template-columns:clamp(17px,5.5vw,25px) auto;align-items:center;gap:3px;padding:3px 5px;border:1px solid #407381;border-radius:5px;background:#0a1d2deb;color:#eefbff;font:600 clamp(9px,2.7vw,12px)/1.05 system-ui,sans-serif}
 #hold-line-fleet img{width:100%;height:21px;object-fit:contain}
 #hold-line-fleet small{display:block;margin-top:2px;color:#a9e3ef;font:inherit;font-variant-numeric:tabular-nums}
@@ -1023,6 +1024,7 @@ body:has(#main-menu.menu-v2:not([hidden])){overflow:hidden;overscroll-behavior:n
  <span data-hold-line-status="rift"><img alt="" width="25" height="21"><span>Rift-3<small>Flying</small></span></span>
  <span data-hold-line-status="bison"><img src="./stocky-light-fighter.webp" alt="" width="25" height="21"><span>Bison<small>Ready</small></span></span>
  <span data-hold-line-status="swift"><img src="./bastion-9-fighter.webp" alt="" width="25" height="21"><span>Swift<small>Ready</small></span></span>
+ <span data-hold-line-status="wing" hidden><img src="./stocky-light-fighter.webp" alt="" width="25" height="21"><span>Bison Wing<small>Launching</small></span></span>
 </aside></div>
 <div id="arcade-opening-logo" role="img" aria-label="Rift Rider" hidden>
  <svg viewBox="0 0 380 148" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">

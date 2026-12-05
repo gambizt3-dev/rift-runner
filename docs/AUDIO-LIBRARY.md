@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-138 / ARC-VO-44:** Naomi, Shield’s down. Take your shot. Original: `arcade-audio/ARC-VO-44.mp3`; plays 0.090–2.076 seconds.
+
 - **AUD-137 / ARC-VO-43:** Naomi, That’s the invasion fleet’s gate. Original: `arcade-audio/ARC-VO-43.mp3`; plays 0.014–4.613 seconds.
 
 - **AUD-136 / ARC-VO-37:** Naomi, Survivors from the patrol. Original: `arcade-audio/ARC-VO-37.mp3`; plays 0.037–3.540 seconds.

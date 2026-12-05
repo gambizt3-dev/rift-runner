@@ -145,7 +145,7 @@
    line('rook',4.05,8.5,'Naomi: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.',undefined,undefined,recorded('ARC-VO-43','arcade-audio/ARC-VO-43.mp3',0.014,4.613))
   ],
   gateSupport:[
-   line('rook',.25,2.55,'Naomi: Shield’s down. Take your shot.'),
+   line('rook',.25,2.55,'Naomi: Shield’s down. Take your shot.',undefined,undefined,recorded('ARC-VO-44','arcade-audio/ARC-VO-44.mp3',0.09,2.076)),
    line('bishop',2.8,6.1,'Bishop: Pegasus wing, you’re clear to come in.',undefined,undefined,recorded('ARC-VO-45','arcade-audio/ARC-VO-45.mp3',0.062,2.381))
   ],
   gateArrival:[

@@ -351,7 +351,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const rallyTakes=[[37, 3.7104], [38, 3.3969], [39, 4.3634], [40, 1.5683]];
  const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
  const wingTakes=[[59, 2.6916], [60, 2.9267], [61, 2.352]];
- const gateTakes=[[42, 4.5201], [43, 4.6769], [45, 2.5871], [46, 3.4752], [47, 3.0051]];
+ const gateTakes=[[42, 4.5201], [43, 4.6769], [44, 2.2736], [45, 2.5871], [46, 3.4752], [47, 3.0051]];
  const homeTakes=[[49, 6.3487], [50, 1.4899], [51, 3.4752], [52, 2.4304]];
  const voiceAssets=[...radarIds.map(n=>[n,radarDurations[n]]),...repairTakes,...bisonTakes,...launchTakes,...wreckTakes,...caveTakes,...cacheTakes,...rallyTakes,...corvetteTakes,...wingTakes,...gateTakes,...homeTakes].map(([n,duration])=>{
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';

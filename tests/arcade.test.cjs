@@ -818,6 +818,21 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   }else{
    assert.equal(q.inspect().vanduls.length,0,'navigation-only sections require no kills');
   }
+  if(i===4){
+   const contact=until(q,x=>!!x.arcadeRun.corvetteScout),scout=contact.arcadeRun.corvetteScout;
+   assert.ok(scout.y+89<contact.camera.y,'the first sighting starts offscreen north of the Inner Gate');
+   assert.equal(scout.identity,'varuk-corvette');
+   assert.equal(contact.arcadeRun.varuk,undefined,'the actual boss has not spawned');
+   const seen=until(q,()=>scout.visible);
+   assert.equal(gauntlet.gapIndex,4);
+   assert.equal(seen.vanduls.length,0,'Gate 5 does not require another kill');
+   assert.equal(q.el['fire-button'].disabled,false,'the player stays in control');
+   const leaving=until(q,()=>scout.retreating);
+   assert.match(q.el['vandul-countdown'].textContent,/VARUK CORVETTE RETREATING NORTH/);
+   const y=scout.y;q.step(110);assert.ok(scout.y<y,'the contact visibly departs north');
+   until(q,()=>gauntlet.corvetteScoutCleared);
+   assert.equal(gauntlet.corvetteScout,undefined,'no corvette remains after Gate 5');
+  }
   until(q,()=>gauntlet.gapIndex>i);
   if(i<gauntlet.gapPlan.length-1){
    assert.equal(gauntlet.phase,'belt-rest');
@@ -910,6 +925,8 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(finale.arcadeRun.named,false);
  assert.ok(finale.arcadeRun.varuk.arcadeVaruk);
  const boss=finale.arcadeRun.varuk;
+ assert.ok(finale.arcadeRun.corvetteScoutCleared,'the earlier corvette has retreated by the final fight');
+ assert.equal(boss.identity,'varuk-corvette','the same hull returns for the rematch');
  assert.ok(finale.formationEscorts.every(s=>s.fit.weapons.length>0),'repaired Bison-2 wingmen can support the final fight');
  for(const wing of finale.formationEscorts)wing.fireWait=1e6;
  assert.equal(boss.maxHp,160);

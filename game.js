@@ -7013,6 +7013,7 @@ function updateDuelCountdown(){
     duelCountdownBadge.textContent='Stage 3 · '+plan.name+' · '+(arcadeRun.gapIndex+1)+'/'+arcadeRun.gapPlan.length+' · '+
      (gap.awaitingGuard&&plan.encounter==='ambush'?'DEFEAT THE GUARD':
       gap.awaitingGuard&&plan.encounter==='intercept'?'CLEAR THE INTERCEPTORS':
+      arcadeRun.corvetteScout?.visible?(arcadeRun.corvetteScout.retreating?'VARUK CORVETTE RETREATING NORTH':'VARUK CORVETTE · CONTACT AHEAD'):
       plan.label+' GAP / '+gap.flank+' FLANK · '+(plan.encounter==='ambush'?(gap.defeated?'GUARD DOWN':'WATCH THE ROCKS'):plan.cue));
     return;
    }
@@ -8312,7 +8313,41 @@ function stageArcadeGapGuard(row){
   }
  }
 }
-function advanceArcadeGap(run){
+// The Inner Gate sighting is not a second boss fight. The player keeps the
+// controls and sees the same hull leave under thrust before the dockyard.
+function stepArcadeCorvetteSighting(run,dt){
+ if(run.corvetteScoutCleared)return false;
+ const view=arcadeCamera(p),half=arcadeVarukLength/2;
+ let ship=run.corvetteScout;
+ if(!ship){
+  const x=clamp(view.x+view.w*.5,arena.left+68,arena.right-68),y=view.y-half-20;
+  ship=run.corvetteScout={x,y,startX:x,startY:y,passY:view.y+Math.min(view.h*.24,132),
+   side:x>view.x+view.w*.5?1:-1,aim:Math.PI/2,at:elapsed,hp:arcadeVarukHull,maxHp:arcadeVarukHull,shield:0,
+   identity:'varuk-corvette',visible:false,retreating:false};
+  return true;
+ }
+ const age=elapsed-ship.at;
+ if(age<4.8){
+  const approach=smoothBerth(age/2.85),turn=smoothBerth((age-3.15)/1.65);
+  ship.x=ship.startX+ship.side*(23*approach+52*turn);
+  ship.y=ship.startY+(ship.passY-ship.startY)*approach-32*turn;
+  ship.aim=Math.PI/2+ship.side*Math.PI*turn;
+  if(!ship.visible&&withinCamera(ship,view,half)){
+   ship.visible=true;
+   playEventFx('story',.31);
+  }
+  if(age>=3.15)ship.retreating=true;
+  return true;
+ }
+ ship.retreating=true;
+ ship.aim=-Math.PI/2;
+ ship.y-=(320+Math.min(330,Math.max(0,-p.vy)))*dt;
+ if(ship.y+half>=view.y-24)return true;
+ delete run.corvetteScout;
+ run.corvetteScoutCleared=true;
+ return false;
+}
+function advanceArcadeGap(run,dt){
  const row=run.gap;
  if(row.guard&&row.guard.hp<=0)row.defeated=true;
  if(!row.awaitingGuard){
@@ -8347,6 +8382,7 @@ function advanceArcadeGap(run){
   }
   if(row.interceptors.length<2||row.interceptors.some(ship=>ship.hp>0))return;
  }
+ if(row.final&&stepArcadeCorvetteSighting(run,dt))return;
  run.gapIndex++;
  if(run.gapIndex===run.gapPlan.length){
   beginArcadeEdgeExit('cache');
@@ -8503,7 +8539,7 @@ function beginArcadeRally(run){
 const arcadeVarukLength=178,arcadeVarukWidth=78;
 const arcadeVarukHull=160,arcadeVarukShieldHp=20,arcadeVarukDome=Object.freeze({rx:66,ry:109});
 function fitArcadeVaruk(ship){
- Object.assign(ship,{arcadeVaruk:true,hp:arcadeVarukHull,maxHp:arcadeVarukHull,shield:arcadeVarukShieldHp,shieldMax:arcadeVarukShieldHp,shieldHitAt:-Infinity,weight:196,invMass:1/196,r:42,
+ Object.assign(ship,{arcadeVaruk:true,identity:'varuk-corvette',hp:arcadeVarukHull,maxHp:arcadeVarukHull,shield:arcadeVarukShieldHp,shieldMax:arcadeVarukShieldHp,shieldHitAt:-Infinity,weight:196,invMass:1/196,r:42,
   arcadeEntry:true,arcadeEntrySpeed:88,nextLaser:duelClock+3,varukReady:duelClock+3,arcadeAttackGrace:2.8,
   prevX:ship.x,prevY:ship.y});
 }
@@ -8934,6 +8970,18 @@ function arcadeLateObjective(run){
 }
 function paintArcadeStoryProps(camera){
  const run=arcadeRun,age=elapsed-(run.wreckAt??-999);
+ if(run.corvetteScout&&withinCamera(run.corvetteScout,camera,arcadeVarukLength/2)){
+  const ship=run.corvetteScout;
+  if(ship.retreating){
+   g.save();g.translate(ship.x,ship.y);g.rotate(ship.aim+Math.PI/2);
+   const trail=g.createLinearGradient(0,78,0,128);
+   trail.addColorStop(0,'#c9a0ffb0');trail.addColorStop(1,'#8d4bff00');
+   g.fillStyle=trail;
+   for(const x of [-13,13]){g.beginPath();g.ellipse(x,97,5,27,0,0,TAU);g.fill();}
+   g.restore();
+  }
+  paintArcadeVaruk(ship,elapsed);
+ }
  if(run.caveDepot)paintArcadeCache(run.caveDepot,camera);
  if(run.phase==='stargate'||run.phase==='hideout'&&run.stargate){
   const gate=run.stargate;
@@ -9205,7 +9253,7 @@ function advanceArcade(dt){
    const line=row.y+(rock.arcadeRowOffset??0);
    rock.y=line+clamp(rock.y-rock.arcadeRowY,-8,8);rock.arcadeRowY=line;
   }
-  advanceArcadeGap(run);updateDuelCountdown();return;
+  advanceArcadeGap(run,dt);updateDuelCountdown();return;
  }
  if(arcadeCruising()){
   if(run.phase==='dock-ready'){updateDuelCountdown();return;}

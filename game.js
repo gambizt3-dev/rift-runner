@@ -8751,7 +8751,7 @@ function steerArcadeVaruk(ship,dt,obstacles){
 function fireArcadeVaruk(ship,obstacles,end){
  const target=updateVandulSight(ship,obstacles,end,true);
  if(!target||ship.varukReady>end||!noseReady(ship,bearing(ship,target))||firstSightCover(ship,target,obstacles,5))return;
- const bearingToTarget=bearing(ship,target),distance=Math.hypot(target.x-ship.x,target.y-ship.y);
+ const bearingToTarget=bearing(ship,target)+arcadeEnemyAimDrift(ship,elapsed),distance=Math.hypot(target.x-ship.x,target.y-ship.y);
  if(distance<115||distance>520)return;
  for(const side of [-1,1]){
   const a=bearingToTarget+side*.12,u=Math.cos(a),v=Math.sin(a);
@@ -13226,7 +13226,7 @@ function emitVandulLaser(ship,aim,firedAt,blindGuess=false,second=false){
  if(ship.heat>=vandulHeat.max){ship.overheated=true;ship.blindShot=null;ship.laserBurst=null;}
  const {laser}=vandulProfile,bonus=ship.stacks.filter(stack=>stack.hitAt<=firedAt&&firedAt<stack.expiresAt).length;
  const pattern=(ship.laserIndex+ship.laserPhase)%laserPattern.length;ship.laserIndex++;
- const a=aim+(laser.baseSpread+bonus)*degrees*laserPattern[pattern];
+ const a=aim+(laser.baseSpread+bonus)*degrees*laserPattern[pattern]+arcadeEnemyAimDrift(ship,elapsed);
  const muzzle=ship.r+3,rail=second?5:-5;
  const x=ship.x+Math.cos(aim)*muzzle-Math.sin(aim)*rail,y=ship.y+Math.sin(aim)*muzzle+Math.cos(aim)*rail;
  vandulLasers.push({x,y,vx:Math.cos(a)*laser.speed,vy:Math.sin(a)*laser.speed,a,aim,bonus,kind:laser.kind,damage:laser.damage,
@@ -17533,12 +17533,17 @@ function smokeEligible(ship){
  return ship&&Number.isFinite(ship.hp)&&Number.isFinite(ship.maxHp)&&ship.maxHp>0&&ship.hp>0&&ship.hp<ship.maxHp*.5;
 }
 const noArcadeWobble=[0,0,0];
-function arcadeDamageWobble(ship,t){
- if(!arcadeRun||motion?.matches||!smokeEligible(ship)||ship.hp*4>ship.maxHp)return noArcadeWobble;
+function arcadeDamageWobble(ship,t,visual=true){
+ if(!arcadeRun||(visual&&motion?.matches)||!smokeEligible(ship)||ship.hp*4>ship.maxHp)return noArcadeWobble;
  const capital=ship.arcadeRescue,phase=t*(capital?3.7:8.1)+(ship.slot??0)*2.39+(ship===p?.7:0);
  const strength=.68+.32*(1-4*ship.hp/ship.maxHp);
  return [Math.sin(phase)*strength*(capital?3:4.6),Math.cos(phase*1.37)*strength*(capital?2:3.2),
   (.68*Math.sin(phase)+.32*Math.sin(phase*1.83))*strength*(capital?.055:.15)];
+}
+// Apply only to new hostile bolts, after the normal targeting and fire checks.
+// Reduced motion hides the hull shake without changing Arcade difficulty.
+function arcadeEnemyAimDrift(ship,t){
+ return arcadeDamageWobble(ship,t,false)[2]*.85;
 }
 function emitDamageSmoke(ship,heading,size,reduced,armadaRole){
  if(!smokeEligible(ship)||!Number.isFinite(heading)||!Number.isFinite(ship.x)||!Number.isFinite(ship.y))return;

@@ -6,6 +6,12 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-134 / ARC-VO-30:** Naomi, Expedition ships. Original: `arcade-audio/ARC-VO-30.mp3`; plays 0.080–4.267 seconds.
+
+- **AUD-133 / ARC-VO-24:** Naomi, Cover Bison One. Original: `arcade-audio/ARC-VO-24.mp3`; plays 0.000–3.999 seconds.
+
+- **AUD-102 / ARC-VO-57:** Naomi, Can you keep her flying. Original: `arcade-audio/ARC-VO-57.mp3`; plays 0.030–1.566 seconds.
+
 - **AUD-132 / ARC-VO-52:** Admiral Bishop, Good to have you back, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-52.mp3`; plays 0.040–2.174 seconds.
 
 - **AUD-131 / ARC-VO-51:** Admiral Bishop, Port lift is clear, during the Pegasus homecoming. Original: `arcade-audio/ARC-VO-51.mp3`; plays 0.130–3.333 seconds.

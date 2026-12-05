@@ -80,7 +80,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.rally,cue=>cue.recording?.id??null),[null, "ARC-VO-38", "ARC-VO-39", "ARC-VO-40"]);
  assert.match(c.home[1].text,/earned a name today. Rift Rider/);
  assert.ok(c.opening[3].end-c.opening[3].start>=3.1);
- assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", null, "ARC-VO-62", "ARC-VO-31"]);
+ assert.deepEqual(Array.from(c.wrecks,cue=>cue.recording?.id??null),["ARC-VO-27", "ARC-VO-28", "ARC-VO-29", "ARC-VO-30", "ARC-VO-62", "ARC-VO-31"]);
  assert.match(c.wrecks.find(l=>l.speaker==='bishop').text,/Bison came after New Sol/);
  assert.ok(c.wingFight.at(-1).end<10.5);
  assert.match(c.home[0].text,/turning back/);
@@ -91,13 +91,13 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.deepEqual(Array.from(c.rescueFight,x=>x.speaker),['rook','contractor']);
  assert.equal(c.bisonCover[0].recording?.id??null,"ARC-VO-22");
  assert.equal(c.bisonFighting[0].recording?.id??null,"ARC-VO-23");
- assert.equal(c.bisonFighting[1].recording,undefined);
+ assert.equal(c.bisonFighting[1].recording?.id,'ARC-VO-24');
  assert.deepEqual(Array.from(c.turretFight,x=>x.speaker),['mechanic','rook','mechanic']);
  assert.deepEqual(Array.from(c.wingFight,x=>x.speaker),['resolute-one','bishop','resolute-two']);
  for(const key of ['rescueFight','turretFight','wingFight']){
   assert.ok(c[key].every((line,i)=>!i||line.start>c[key][i-1].end));
   if(key==='wingFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-59", "ARC-VO-60", "ARC-VO-61"]);
-  if(key==='turretFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-56", null, "ARC-VO-58"]);
+  if(key==='turretFight')assert.deepEqual(Array.from(c[key],cue=>cue.recording?.id??null),["ARC-VO-56", "ARC-VO-57", "ARC-VO-58"]);
  }
  assert.match(c.homeDock[0].text,/Port lift is clear/);
  assert.match(c.homeDock[1].text,/Good to have you back/);

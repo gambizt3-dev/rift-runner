@@ -69,3 +69,6 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-130** · [ARC-VO-50](ARC-VO-50.mp3) · Rift Rider · On my way.
 - **AUD-131** · [ARC-VO-51](ARC-VO-51.mp3) · Admiral Bishop · Port lift is clear.
 - **AUD-132** · [ARC-VO-52](ARC-VO-52.mp3) · Admiral Bishop · Good to have you back.
+- **AUD-102** · [ARC-VO-57](ARC-VO-57.mp3) · Naomi · Can you keep her flying.
+- **AUD-133** · [ARC-VO-24](ARC-VO-24.mp3) · Naomi · Cover Bison One.
+- **AUD-134** · [ARC-VO-30](ARC-VO-30.mp3) · Naomi · Expedition ships.

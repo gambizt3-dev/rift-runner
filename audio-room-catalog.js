@@ -124,5 +124,8 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-129", "file": "arcade-audio/ARC-VO-49.mp3", "title": "ARC-VO-49 · Admiral Bishop: You earned a name today", "category": "voices", "collection": "arcade"},
  {"id": "AUD-130", "file": "arcade-audio/ARC-VO-50.mp3", "title": "ARC-VO-50 · Rift Rider: On my way", "category": "voices", "collection": "arcade"},
  {"id": "AUD-131", "file": "arcade-audio/ARC-VO-51.mp3", "title": "ARC-VO-51 · Admiral Bishop: Port lift is clear", "category": "voices", "collection": "arcade"},
- {"id": "AUD-132", "file": "arcade-audio/ARC-VO-52.mp3", "title": "ARC-VO-52 · Admiral Bishop: Good to have you back", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-132", "file": "arcade-audio/ARC-VO-52.mp3", "title": "ARC-VO-52 · Admiral Bishop: Good to have you back", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-102", "file": "arcade-audio/ARC-VO-57.mp3", "title": "ARC-VO-57 · Naomi: Can you keep her flying", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-133", "file": "arcade-audio/ARC-VO-24.mp3", "title": "ARC-VO-24 · Naomi: Cover Bison One", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-134", "file": "arcade-audio/ARC-VO-30.mp3", "title": "ARC-VO-30 · Naomi: Expedition ships", "category": "voices", "collection": "arcade"}
 ]);

@@ -92,15 +92,15 @@
   ],
   turretFight:[
    line('mechanic',0.160,4.765,'Mechanic: She was built to explore New Sol. Never meant for combat.',undefined,undefined,recorded('ARC-VO-56','arcade-audio/ARC-VO-56.mp3',0,4.445)),
-   line('rook',5.035,6.315,'Naomi: Can you keep her flying?'),
-   line('mechanic',6.585,11.263,'Mechanic: Affirmative. Parts are cheap. Mercs and freedom fighters keep spares everywhere.',undefined,undefined,recorded('ARC-VO-58','arcade-audio/ARC-VO-58.mp3',0.082,4.6))
+   line('rook',5.035,6.731,'Naomi: Can you keep her flying?',undefined,undefined,recorded('ARC-VO-57','arcade-audio/ARC-VO-57.mp3',0.03,1.566)),
+   line('mechanic',7.001,11.679,'Mechanic: Affirmative. Parts are cheap. Mercs and freedom fighters keep spares everywhere.',undefined,undefined,recorded('ARC-VO-58','arcade-audio/ARC-VO-58.mp3',0.082,4.6))
   ],
   bisonCover:[
    line('resolute-one',.1,3,'Pegasus Fighter 1: Bison One clear of the deck. I’m with you.',undefined,undefined,recorded('ARC-VO-22','arcade-audio/ARC-VO-22.mp3',0.069,2.791))
   ],
   bisonFighting:[
    line('resolute-one',.2,2.9,'Pegasus Fighter 1: Varuk fighters on my tail. I can’t shake them.',undefined,undefined,recorded('ARC-VO-23','arcade-audio/ARC-VO-23.mp3',0.049,3.274)),
-   line('rook',3.12,6.2,'Naomi: Cover Bison One. Four more are coming for Resolute.')
+   line('rook',3.12,6.2,'Naomi: Cover Bison One. Four more Varuk fighters are coming for Resolute.',undefined,undefined,recorded('ARC-VO-24','arcade-audio/ARC-VO-24.mp3',0,3.999))
   ],
   repairReady:[
    line('mechanic',.25,3.65,'Mechanic: All three fighters are green. Your Rift-3 is ready.',undefined,undefined,recorded('ARC-VO-25','arcade-audio/ARC-VO-25.mp3',0.089,3.565)),
@@ -110,7 +110,7 @@
    line('resolute-one',.4,2.85,'Pegasus Fighter 1: I’ve got your left.',undefined,undefined,recorded('ARC-VO-27','arcade-audio/ARC-VO-27.mp3',0.074,1.184)),
    line('resolute-two',3.05,5.7,'Pegasus Fighter 2: On your right. Repairs are holding.',undefined,undefined,recorded('ARC-VO-28','arcade-audio/ARC-VO-28.mp3',0.031,2.258)),
    line('resolute-one',5.9,9.5,'Pegasus Fighter 1: Wrecks dead ahead. Those are Navy markings.',undefined,undefined,recorded('ARC-VO-29','arcade-audio/ARC-VO-29.mp3',0.094,3.016)),
-   line('rook',9.7,13.2,'Naomi: Expedition ships. Some made it into the belt.'),
+   line('rook',9.7,13.2,'Naomi: Expedition ships. Some made it into the belt.',undefined,undefined,recorded('ARC-VO-30','arcade-audio/ARC-VO-30.mp3',0.08,4.267)),
    line('bishop',13.45,17.65,'Bishop: The Bison came after New Sol was founded. It’s our standard now.',undefined,undefined,recorded('ARC-VO-62','arcade-audio/ARC-VO-62.mp3',0.158,4.243)),
    line('bishop',17.95,21.2,'Bishop: Take the gaps. Follow their beacon.',undefined,undefined,recorded('ARC-VO-31','arcade-audio/ARC-VO-31.mp3',0.028,2.523))
   ],

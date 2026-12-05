@@ -155,7 +155,7 @@
    line('resolute-one',.25,3.2,'Pegasus Fighter 1: Gate’s down. Clear the remaining Varuk fighters.',undefined,undefined,recorded('ARC-VO-47','arcade-audio/ARC-VO-47.mp3',0.032,2.94))
   ],
   home:[
-   line('rook',.25,4.3,'Naomi: The Varuk are turning back. The patrol survivors are ready to come home.'),
+   line('rook',.25,4.3,'Naomi: The Varuk are turning back. The patrol survivors are ready to come home.',undefined,undefined,recorded('ARC-VO-48','arcade-audio/ARC-VO-48.mp3',0.014,4.909)),
    line('bishop',4.55,8.5,'Bishop: New Sol holds. You earned a name today. Rift Rider. Bring them home.',undefined,undefined,recorded('ARC-VO-49','arcade-audio/ARC-VO-49.mp3',0.159,6.21)),
    line('contractor',8.75,11,'Rift Rider: On my way.','relaxed','helmet-off',recorded('ARC-VO-50','arcade-audio/ARC-VO-50.mp3',0.054,1.248))
   ],

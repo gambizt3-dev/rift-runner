@@ -76,3 +76,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-136** · [ARC-VO-37](ARC-VO-37.mp3) · Naomi · Survivors from the patrol.
 - **AUD-137** · [ARC-VO-43](ARC-VO-43.mp3) · Naomi · That’s the invasion fleet’s gate.
 - **AUD-138** · [ARC-VO-44](ARC-VO-44.mp3) · Naomi · Shield’s down. Take your shot.
+- **AUD-139** · [ARC-VO-48](ARC-VO-48.mp3) · Naomi · The Varuk are turning back.

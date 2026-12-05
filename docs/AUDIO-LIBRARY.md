@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-139 / ARC-VO-48:** Naomi, The Varuk are turning back. Original: `arcade-audio/ARC-VO-48.mp3`; plays 0.014–4.909 seconds.
+
 - **AUD-138 / ARC-VO-44:** Naomi, Shield’s down. Take your shot. Original: `arcade-audio/ARC-VO-44.mp3`; plays 0.090–2.076 seconds.
 
 - **AUD-137 / ARC-VO-43:** Naomi, That’s the invasion fleet’s gate. Original: `arcade-audio/ARC-VO-43.mp3`; plays 0.014–4.613 seconds.

@@ -66,41 +66,9 @@ test('board publishes only callsign and highest cleared wave and never lowers a 
  assert.deepEqual(await get(),[{name:'Other Pilot',wave:11},{name:'Test Pilot',wave:7}]);
 });
 
-test('Resolute II joins exactly after wave ten, trails the lead, and does not respawn',()=>{
- const g=fs.readFileSync('game.js','utf8');
- const first=g.indexOf('const holdLineRestPos='),last=g.indexOf('function holdLineContact',first);
- const build=new Function(`const arcadeRun=null,p={};
- const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
- const headingDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
- const smoothBerth=x=>{const t=clamp(x,0,1);return t*t*(3-2*t)};
- const fitArcadeResoluteShields=c=>c.shield=25,positionResoluteHull=c=>c.hullSections=[];
- const placeArcadeResolute=(c,x,y)=>Object.assign(c,{x,y});\n`+g.slice(first,last)+
- 'return {admitHoldLineEscort,stepHoldLinePatrol,holdLineEscort,holdLinePatrolPose};');
- const api=build();
- const h=mode.create(), lead={hp:118,heading:0};const r={hold:h,patrol:{x:0,y:0},rescue:{craft:lead}};
- h.cleared=9;api.admitHoldLineEscort(r);assert.equal(api.holdLineEscort(r),null);
- h.cleared=10;h.time=45;api.admitHoldLineEscort(r);
- const wing=api.holdLineEscort(r);
- assert.equal(wing.hp,118);assert.equal(wing.shield,25);assert.notEqual(wing,lead);
- let minimum=Infinity;
- for(let i=0;i<1200;i++){
-  h.time+=.05;api.stepHoldLinePatrol(r,.05);
-  minimum=Math.min(minimum,Math.hypot(lead.x-wing.x,lead.y-wing.y));
- }
- assert(minimum>320);assert(Math.hypot(lead.x-wing.x,lead.y-wing.y)<390);
- const expected=api.holdLinePatrolPose(r.patrol,h.time*.059-.6);
- assert(Math.hypot(wing.x-expected.x,wing.y-expected.y)<1e-8);
- wing.hp=0;h.cleared=11;api.admitHoldLineEscort(r);
- assert.equal(r.escortResolute,wing);assert.equal(api.holdLineEscort(r),null);
- assert.equal(r.rescue.craft,lead);
- assert.match(g,/admitHoldLineEscort\(run\);\s*holdLineApi\(\).save\(h.cleared\)/);
- assert.match(g,/advanceResoluteGun\(dt,rivals,obstacles,escort\)/);
- assert.match(g,/queueArcadeResoluteBarrier\(t,escortCorvette,events\)/);
-});
-
 test('Bison wing launches after Wave 5, repairs fully inside, then returns to loose escort',()=>{
  const g=fs.readFileSync('game.js','utf8');
- const first=g.indexOf('const holdBisonActive='),last=g.indexOf('function paintHoldBisonBay',first);
+ const first=g.indexOf('const holdBisonActive='),last=g.indexOf('const holdReserveCost=',first);
  const build=new Function(`const arcadeRun=null;let formationEscorts=[];
  const resolutePad={center:56,y:0},arcadeBay={scale:.33},wingmanFormations={'echelon-right':{}};
  const arcadeBisonFit=()=>({he3Capacity:25});
@@ -130,4 +98,28 @@ test('Bison wing launches after Wave 5, repairs fully inside, then returns to lo
  s.hp=0;api.stepHoldBison(run);assert.equal(b.phase,'lost');assert.equal(api.active().length,0);
  assert.match(g,/formation=!ally.holdBison&&wingmanOrder==='formation'/);
  assert.match(g,/point.x=craft.x\+196\*Math.cos/);
+});
+
+test('five salvage calls one reserve without restoring the original Bison',()=>{
+ const game=fs.readFileSync('game.js','utf8');
+ const setup=`const arcadeRun=null;let formationEscorts=[];
+ const p={x:50,y:50,r:15,hp:20},arena={left:0,right:600,top:0,bottom:600};
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const burstRing=()=>{},playEventFx=()=>{},holdSalvageAction=null;
+ const wingTestFit=()=>({he3Capacity:10}),wingmanFormations={'echelon-left':{}};
+ const resoluteOffset=(c,a,x,y)=>({x:c.x+x,y:c.y+y});
+ const makeAlliedFighter=(x,y,form,role,displayName,fit)=>({x,y,displayName,fit,hp:10});\n`;
+ const api=new Function(setup+game.slice(game.indexOf('const holdReserveCost='),game.indexOf('function paintHoldSalvage'))+'return {stepHoldSalvage,callHoldReserve,formation:()=>formationEscorts};')();
+ const loot={cargo:0,nextAt:100,drops:Array.from({length:5},()=>({x:50,y:50,vx:0,vy:0,until:30})),reserve:null};
+ const run={hold:{time:10,docked:true,phase:'combat'},salvage:loot,rescue:{craft:{x:300,y:300,hp:118,heading:0}},bison:{phase:'lost'}};
+ api.stepHoldSalvage(run,0);assert.equal(loot.cargo,0);
+ run.hold.docked=false;api.stepHoldSalvage(run,0);
+ assert.equal(loot.cargo,5);assert.equal(loot.drops.length,0);
+ assert.equal(api.callHoldReserve(run),true);assert.equal(loot.cargo,0);
+ assert.equal(loot.reserve.displayName,'Swift-2 Reserve');
+ loot.cargo=5;assert.equal(api.callHoldReserve(run),false);
+ const first=loot.reserve;first.hp=0;assert.equal(api.callHoldReserve(run),true);
+ assert.notEqual(first,loot.reserve);assert.equal(api.formation().length,1);
+ assert.equal(run.bison.phase,'lost');
+ assert.doesNotMatch(game,/admitHoldLineEscort|escortResolute|Resolute II/);
 });

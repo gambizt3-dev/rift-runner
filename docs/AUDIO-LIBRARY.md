@@ -6,6 +6,10 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-137 / ARC-VO-43:** Naomi, That’s the invasion fleet’s gate. Original: `arcade-audio/ARC-VO-43.mp3`; plays 0.014–4.613 seconds.
+
+- **AUD-136 / ARC-VO-37:** Naomi, Survivors from the patrol. Original: `arcade-audio/ARC-VO-37.mp3`; plays 0.037–3.540 seconds.
+
 - **AUD-135 / ARC-VO-36:** Naomi, Clear the first bank. Original: `arcade-audio/ARC-VO-36.mp3`; plays 0.075–3.191 seconds.
 
 - **AUD-134 / ARC-VO-30:** Naomi, Expedition ships. Original: `arcade-audio/ARC-VO-30.mp3`; plays 0.080–4.267 seconds.

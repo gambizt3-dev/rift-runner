@@ -128,5 +128,7 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-102", "file": "arcade-audio/ARC-VO-57.mp3", "title": "ARC-VO-57 · Naomi: Can you keep her flying", "category": "voices", "collection": "arcade"},
  {"id": "AUD-133", "file": "arcade-audio/ARC-VO-24.mp3", "title": "ARC-VO-24 · Naomi: Cover Bison One", "category": "voices", "collection": "arcade"},
  {"id": "AUD-134", "file": "arcade-audio/ARC-VO-30.mp3", "title": "ARC-VO-30 · Naomi: Expedition ships", "category": "voices", "collection": "arcade"},
- {"id": "AUD-135", "file": "arcade-audio/ARC-VO-36.mp3", "title": "ARC-VO-36 · Naomi: Clear the first bank", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-135", "file": "arcade-audio/ARC-VO-36.mp3", "title": "ARC-VO-36 · Naomi: Clear the first bank", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-136", "file": "arcade-audio/ARC-VO-37.mp3", "title": "ARC-VO-37 · Naomi: Survivors from the patrol", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-137", "file": "arcade-audio/ARC-VO-43.mp3", "title": "ARC-VO-43 · Naomi: That’s the invasion fleet’s gate", "category": "voices", "collection": "arcade"}
 ]);

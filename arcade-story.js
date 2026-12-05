@@ -124,7 +124,7 @@
    line('rook',5.250,8.900,'Naomi: Clear the first bank, then move up to the second.',undefined,undefined,recorded('ARC-VO-36','arcade-audio/ARC-VO-36.mp3',0.075,3.191))
   ],
   rally:[
-   line('rook',.1,4.6,'Naomi: Resolute picked up survivors from the patrol. They’re aboard.'),
+   line('rook',.1,4.6,'Naomi: Resolute picked up survivors from the patrol. They’re aboard.',undefined,undefined,recorded('ARC-VO-37','arcade-audio/ARC-VO-37.mp3',0.037,3.54)),
    line('varuk',4.85,7.8,'Varuk Commander: Advance ships, rally on my signal.',undefined,undefined,recorded('ARC-VO-38','arcade-audio/ARC-VO-38.mp3',0.077,3.172)),
    line('bishop',8,11.8,'Bishop: All wings, form on the Rift-3. The Varuk are falling back.',undefined,undefined,recorded('ARC-VO-39','arcade-audio/ARC-VO-39.mp3',0.085,4.29)),
    line('contractor',12,14.4,'Pilot: On my wing.','grin',undefined,recorded('ARC-VO-40','arcade-audio/ARC-VO-40.mp3',0.095,1.336))
@@ -142,7 +142,7 @@
   ],
   stargate:[
    line('resolute-two',.25,3.85,'Pegasus Fighter 2: Varuk corvette’s down. The gate’s unfinished, but it’s still launching fighters.',undefined,undefined,recorded('ARC-VO-42','arcade-audio/ARC-VO-42.mp3',0,4.306)),
-   line('rook',4.05,8.5,'Naomi: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.')
+   line('rook',4.05,8.5,'Naomi: That’s the invasion fleet’s gate. Keep the fighters busy. I’ll crack the shield.',undefined,undefined,recorded('ARC-VO-43','arcade-audio/ARC-VO-43.mp3',0.014,4.613))
   ],
   gateSupport:[
    line('rook',.25,2.55,'Naomi: Shield’s down. Take your shot.'),

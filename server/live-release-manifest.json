@@ -443,10 +443,20 @@
       "encoding": "raw",
       "sha256": "1061c10daae6ea579055f97c9eb55d062f041ab29caa15fa64cba40515a01f76"
     },
+    "/arcade-audio/ARC-VO-37.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "3b8b976bef52a2cf67276bba0978df56cfae177f66e83961cde5a828c309868d"
+    },
+    "/arcade-audio/ARC-VO-43.mp3": {
+      "type": "audio/mpeg",
+      "encoding": "raw",
+      "sha256": "05bfa403d89bdbecb303ecf792e2c6661fd701373652736d2f78aa9fb1318a3f"
+    },
     "/arcade-story.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "raw",
-      "sha256": "ecd62649b82171c6bbeedf074cc903b0d052e3e6a1c8052dcaaf5c9da701e4a9"
+      "sha256": "ec0fd232fdb9f2c830070e685965138c22498b42110bcd6c651da9849f5efc2a"
     },
     "/admiral-adaline.webp": {
       "type": "image/webp",
@@ -1076,7 +1086,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "ec7fe7d79e6dc1dfc631a0a6b98ec4f64c0e74fd0335380821f98ae3786b8743"
+      "sha256": "e88e55cf59ad3a947e711312310066441c8c635614b4f6b0db6b9c20909da638"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2416,7 +2426,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "e2b978790cd443fe1034fa00f73e42de7384edf936b34140759b3abf678d3179"
+      "sha256": "231b885ce5b2d5f06dfbbc18318bcacc35f60109a16b05d51191af4476622cf1"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2431,7 +2441,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "064f9c4bd3178f287c6dd16686a347c0ee742dd917bfc5509fb3599b38bf0532"
+      "sha256": "0a80964cfd45f586f46aa337c6ad138752c6a26780d8f33572c0d677cc0a29b8"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",

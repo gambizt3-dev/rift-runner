@@ -73,3 +73,5 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-133** · [ARC-VO-24](ARC-VO-24.mp3) · Naomi · Cover Bison One.
 - **AUD-134** · [ARC-VO-30](ARC-VO-30.mp3) · Naomi · Expedition ships.
 - **AUD-135** · [ARC-VO-36](ARC-VO-36.mp3) · Naomi · Clear the first bank.
+- **AUD-136** · [ARC-VO-37](ARC-VO-37.mp3) · Naomi · Survivors from the patrol.
+- **AUD-137** · [ARC-VO-43](ARC-VO-43.mp3) · Naomi · That’s the invasion fleet’s gate.

@@ -2474,7 +2474,7 @@ function prepareEventFx(context){
   }).catch(()=>{});
  }
 }
-function playEventFx(name,gain=1,spotlight=0){
+function playEventFx(name,gain=1,spotlight=0,attackBoost=1){
  const buffer=eventFxContext===audio&&eventFxBuffers.get(name);
  if(!buffer||!battleAudioOpen()||!spotlight&&voices.size>8||!(gain>0))return false;
  // A timed spotlight can trim the silent tail just for the Arcade mix.
@@ -2484,8 +2484,10 @@ function playEventFx(name,gain=1,spotlight=0){
   source=audio.createBufferSource();source.buffer=buffer;level=audio.createGain();
   if(arcadeRun){
    const t=audio.currentTime,peak=.43*gain,attack=Math.min(.012,length*.18);
-   level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(peak,t+attack);
-   level.gain.setValueAtTime(peak,t+Math.max(attack,length-.075));level.gain.linearRampToValueAtTime(0,t+length);
+   const release=Math.max(attack,length-.075);
+   level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(attackBoost>1?Math.min(.93,peak*attackBoost):peak,t+attack);
+   if(attackBoost>1&&release>attack)level.gain.linearRampToValueAtTime(peak,t+Math.min(release,.34));
+   level.gain.setValueAtTime(peak,t+release);level.gain.linearRampToValueAtTime(0,t+length);
   }else level.gain.value=.43*gain;
   source.connect(level);level.connect(master);voices.add(source);
   source.onended=()=>{voices.delete(source);try{source.disconnect();level.disconnect();}catch{}};
@@ -9213,7 +9215,7 @@ function stepArcadeAccent(run){
  if(run.phase==='approach'&&run.nextWave===1){
   const index=run.firstContactBeatsPlayed??0,next=arcadeFirstContactBeats[index];
   if(next!==undefined&&run.until<=next&&run.until>=1.24&&elapsed>=(run.firstContactBeatReady??0)&&
-   playEventFx('player',1.35,1.12)){
+   playEventFx('player',1.35,1.12,1.55)){
    run.firstContactBeatsPlayed=index+1;
    run.firstContactBeatReady=elapsed+1.44;
   }

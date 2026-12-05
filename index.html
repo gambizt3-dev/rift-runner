@@ -41,7 +41,7 @@
 <script src="solo-cross-map.js?v=1" defer></script>
 <script src="./player-character-roster.js?v=flight-comms-1" defer></script>
 <script src="./radio-codec.js?v=1" defer></script>
-<script src="game.js?v=serein-hangar-cargo-count-1-arcade-resolute-bay-1-sandbox-crosswind-1-worker-mix-1-pegasus-opening-2-pace1-rocks1-stage-flight-1-arcade-escort-hangar-audio-2-siege-wide-1-pace2-varuk-dockyard2-comms3-briefing1-escort2-gate3-foes1-score1-depth1-crew1-north1-berth1-recoil1-radar1-defence1-gate-formation-1-arcade-flow-1-turret-lens-1-opening-fade-1-first-contact-1-cave-variety-1-suspense-mix-1-player-five-1-wave1-beat-1-homecoming-1-naomi-arrival-1-flight-comms-1-story-payoff-1-arcade-voice-18-pegasus-hangar-doors-2-corvette-gate5-1-stargate-patrols-2" defer></script>
+<script src="game.js?v=serein-hangar-cargo-count-1-arcade-resolute-bay-1-sandbox-crosswind-1-worker-mix-1-pegasus-opening-2-pace1-rocks1-stage-flight-1-arcade-escort-hangar-audio-2-siege-wide-1-pace2-varuk-dockyard2-comms3-briefing1-escort2-gate3-foes1-score1-depth1-crew1-north1-berth1-recoil1-radar1-defence1-gate-formation-1-arcade-flow-1-turret-lens-1-opening-fade-1-first-contact-1-cave-variety-1-suspense-mix-1-player-five-1-wave1-beat-1-homecoming-1-naomi-arrival-1-flight-comms-1-story-payoff-1-arcade-voice-18-pegasus-hangar-doors-2-corvette-gate5-1-stargate-patrols-2-arcade-hud-suspense-1" defer></script>
 <style>
  #fit-claim-hull:not([hidden]):not(:disabled),#fit-repair-hull:not([hidden]):not(:disabled){
   border-color:#f9d589;outline:1px solid #f9d58955;outline-offset:2px;
@@ -316,6 +316,35 @@
  #battle-pilot-tally[data-presentation="victory"]:not([hidden]){inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max-content;max-width:min(310px,calc(100% - 34px));padding:14px 17px;text-align:center;gap:5px;background:#102634f2;box-shadow:0 8px 30px #050e2099;font-size:14px}
  #battle-pilot-tally[data-presentation="victory"] strong{font-size:17px}
  #battle-tally-title{font-size:13px}#battle-tally-hint{color:#ffd2c5;font-size:10px}
+ /* Arcade portrait only: keep the dash in the instrument stack and float the
+    original weapon buttons over the lower-left edge of the battlefield. */
+ @media (orientation:portrait) and (pointer:coarse),
+        (orientation:portrait) and (hover:none){
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden])){
+   position:relative;grid-template-rows:minmax(0,1fr) auto auto
+  }
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden]))>#flight-canopy:not([hidden]){
+   margin-block-start:0
+  }
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden]))>#flight-action-strip{
+   display:contents
+  }
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden]))>#flight-action-strip>.flight-cockpit-id{display:none}
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden]))>#flight-action-strip>.weapon-rack{
+   position:absolute;grid-area:1 / 1 / 2 / 2;inset:auto auto 9px 9px;z-index:3;
+   display:flex;width:min(204px,56%);max-width:calc(100% - 18px);min-width:0;flex-wrap:nowrap;
+   justify-content:flex-start;gap:6px;padding:0;background:none;border:0;pointer-events:none
+  }
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden]))>#flight-action-strip>.weapon-rack>.weapon-button:not([hidden]){
+   flex:1 1 0;min-width:44px;min-height:44px;background:#102634dd;pointer-events:auto
+  }
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(>#flight-canopy:not([hidden]))>#flight-action-strip>.weapon-rack>.weapon-button[aria-pressed=true]{
+   background:#173e47eb
+  }
+  #game-cabinet #arena-screen:not([data-watch]):not([data-online]):not([data-arcade-turret]):has(#move-pad[data-arcade]) .machine:has(#arcade-dock-action:not([hidden])):has(>#flight-canopy:not([hidden]))>#flight-action-strip>.weapon-rack{
+   inset-block-end:calc(max(16px,env(safe-area-inset-bottom)) + 62px)
+  }
+ }
  /* Fleet actions sit on the stage for every hull. Keep the backdrop and dashboard in separate layers. */
  #arena-screen .stage>.capital-dock-controls{
   position:absolute;z-index:1;inset-inline:7px;inset-block-end:clamp(32px,10vw,62px);max-width:max-content;

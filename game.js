@@ -8793,18 +8793,22 @@ function beginArcadeHome(run){
  clearInput();shots=[];vandulLasers=[];endWingRadio();(arcadeRun.until=armArcadeRadio(arcadeLines('home'))||arcadeRun.until);
  run.until=Math.max(run.until,5);syncArrivalControls();
 }
-const arcadePegasusReturnLength=10.4;
+const arcadePegasusTouchdownAt=5.85,arcadePegasusStowAt=7.0,arcadePegasusStowSeconds=1.8;
+const arcadePegasusSecureAt=arcadePegasusStowAt+arcadePegasusStowSeconds;
+const arcadePegasusSealSeconds=.94,arcadePegasusFarewellBeat=1.85;
 function beginArcadePegasusReturn(run){
  const from={x:p.x,y:p.y,aim:p.aim};
  const [px,py]=shipDefinitions.get('pegasus').pads[2],scale=.83;
  const pad=[(px/512-.5)*capitalCourse.width,(py/768-.5)*capitalCourse.height];
  const x=clamp(from.x+66,arena.left+145,arena.right-145);
  const startY=from.y-Math.max(420,frameH/.92*.34+capitalCourse.height*scale*.54+22);
- Object.assign(run,{phase:'pegasus-home',sector:'pegasus-home',until:arcadePegasusReturnLength,
+ const lines=arcadeLines('homeDock');
+ const finishAt=Math.max(arcadePegasusSecureAt+arcadePegasusSealSeconds,lines.at(-1)?.end??0)+arcadePegasusFarewellBeat;
+ Object.assign(run,{phase:'pegasus-home',sector:'pegasus-home',until:finishAt,
   homeDock:{from,x,startY,at:elapsed,scale,pad,secured:false},northLook:0});
  clearArcadeSector();formationEscorts=[];preloadArcadePegasus();
  arena.top=Math.min(arena.top,startY-520);arena.bottom=Math.max(arena.bottom,from.y+470);
- endWingRadio();const lines=arcadeLines('homeDock');if(lines.length)armWingRadio(lines);
+ endWingRadio();if(lines.length)armWingRadio(lines);
  clearInput();syncArrivalControls();syncArenaMusic();
 }
 function arcadePegasusReturnPose(dock,age){
@@ -8812,13 +8816,13 @@ function arcadePegasusReturnPose(dock,age){
  const meet=smoothBerth(age/4.15);
  const y=startY+(from.y-154-startY)*meet-18*smoothBerth((age-4.15)/6.1);
  const padX=x+pad[0]*scale,padY=y+pad[1]*scale;
- const guide=smoothBerth(age/3.65),touch=smoothBerth((age-3.65)/2.20),stow=smoothBerth((age-6.30)/1.56);
+ const guide=smoothBerth(age/3.65),touch=smoothBerth((age-3.65)/(arcadePegasusTouchdownAt-3.65)),stow=smoothBerth((age-arcadePegasusStowAt)/arcadePegasusStowSeconds);
  const laneX=x-capitalCourse.width*.47*scale-24,laneY=from.y-50;
  const shipX=from.x+(laneX-from.x)*guide+(padX-laneX)*touch+58*stow;
  const shipY=from.y+(laneY-from.y)*guide+(padY-laneY)*touch;
  const shrink=smoothBerth((age-3.27)/2.28);
  return {x,y,padX,padY,shipX,shipY,heading:-Math.PI/2-.36*Math.sin(Math.PI*guide)+.74*Math.sin(Math.PI*touch),
-  fighterScale:1-.67*shrink,open:smoothBerth((age-2.25)/1.05)*(1-smoothBerth((age-7.86)/.82)),
+  fighterScale:1-.67*shrink,open:smoothBerth((age-2.25)/1.05)*(1-smoothBerth((age-arcadePegasusSecureAt)/arcadePegasusSealSeconds)),
   stow,hideFighter:stow>=.92};
 }
 function stepArcadePegasusHome(run,dt){
@@ -8826,8 +8830,8 @@ function stepArcadePegasusHome(run,dt){
  Object.assign(p,{x:pose.shipX,y:pose.shipY,prevX:p.x,prevY:p.y,vx:0,vy:0,
   arcadeDockScale:pose.fighterScale,mainThrustActive:age<4.75});
  snapAim(pose.heading);run.scroll+=dt*(age<4.3?36:10);
- if(age>=5.85&&!dock.landed){dock.landed=true;playEventFx('dock',.52);}
- if(age>=7.86)dock.secured=true;
+ if(age>=arcadePegasusTouchdownAt&&!dock.landed){dock.landed=true;playEventFx('dock',.52);}
+ if(age>=arcadePegasusSecureAt)dock.secured=true;
 }
 function paintArcadePegasusReturn(t,camera,dock){
  const pose=arcadePegasusReturnPose(dock,elapsed-dock.at);

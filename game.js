@@ -15056,6 +15056,21 @@ function inPlayerFireLane(point,radius){
  return forward>0&&forward<240&&Math.abs(-dx*uy+dy*ux)<radius+18;
 }
 const arcadeEscortSlots=[[-74,73],[74,73],[-144,119],[144,119],[-220,164],[220,164],[0,178]];
+function arcadeGateEscortPoint(gate,slot,t){
+ const c=gate.resolute;
+ if(slot===0&&c?.hp>0){
+  // Screen the carrier from its aft port quarter; never sit on its hull.
+  return {x:c.x-142+23*Math.sin(t*.58),y:c.y+90+34*Math.cos(t*.58),role:'screen'};
+ }
+ const side=slot===1?1:-1,phase=t*TAU/11.6+(slot===1?0:1.12);
+ const depth=28+246*Math.cos(phase);
+ const room=side<0?gate.x-arena.left-82:arena.right-82-gate.x;
+ // In a narrow flank, bank inward beyond the ring rather than tracing
+ // the wall. The gate itself has a wide clearance band at its latitude.
+ const shoulder=Math.min(204+43*Math.sin(phase),Math.max(96,room));
+ const bank=52*smoothBerth((Math.abs(depth)-96)/142);
+ return {x:gate.x+side*(shoulder-bank),y:gate.y+depth,role:'sweep'};
+}
 function flyArcadeEscort(ally,dt,obstacles,rivals){
  const run=arcadeRun,slot=ally.arcadeWingSlot,[ox,oy]=arcadeEscortSlots[slot]??arcadeEscortSlots[0];
  const gate=run.stargate,keep=ally.r+14,pointY=p.y+oy;
@@ -15065,11 +15080,8 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  const point={x:p.x+ox*f,y:tail?pointY:p.y+(arena.bottom-p.y-keep)*oy/184};
  const side=Math.sign(ox)||1,cycle=elapsed*.84+slot*1.86;
  if(siege){
-  // Positions are tied to the gate, not to Rider; leave its centre lane open.
-  const stations=[[-168,196],[116,196],[217,268]];
-  const [sx,sy]=stations[slot]??stations[2];
-  point.x=clamp(gate.x,arena.left+189,arena.right-245)+sx;
-  point.y=gate.y+sy;
+  const task=arcadeGateEscortPoint(gate,slot,Math.max(0,elapsed-gate.supportOn));
+  point.x=task.x;point.y=task.y;ally.arcadeGateRole=task.role;
  }else if(ally.arcadeTurretCover&&run.rescue?.craft){
   const craft=run.rescue.craft;
   point.x=craft.x-144+45*Math.sin(cycle);point.y=craft.y-135+79*Math.cos(cycle*.81);
@@ -15129,14 +15141,20 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
   if(gap<(enemy===caveGuard?72:105)||gap>=distance||firstSightCover(ally,enemy,shotCover,5))continue;
   target=enemy;distance=gap;
  }
- if(gate?.hp&&!gate.shield&&gate.pegasusAt!==undefined&&(gate.hp>8||!gate.volley)){
-  const side=ally.x<gate.x?-1:1,mark={x:gate.x+side*39,y:gate.y+63,hp:gate.hp};
+ if(gate?.hp&&!gate.shield&&gate.pegasusAt!==undefined&&ally.arcadeGateRole==='sweep'&&(gate.hp>8||!gate.volley)){
+  const side=ally.x<gate.x?-1:1,mark={x:gate.x+side*70,y:gate.y+18,hp:gate.hp};
   const range=Math.hypot(mark.x-ally.x,mark.y-ally.y);
-  // During the siege the outer pairs screen the gate fighters when threatened.
-  if((!target||distance>215||slot>=6)&&range>=118&&range<470&&!firstSightCover(ally,mark,shotCover,5))target=mark;
+  // Only flankers hit the ring, while closing on their own side.
+  const closing=(mark.x-ally.x)*ally.vx+(mark.y-ally.y)*ally.vy;
+  if((!target||distance>215)&&range>=104&&range<350&&closing>0&&!firstSightCover(ally,mark,shotCover,5))target=mark;
  }
- const ready=target&&(target===caveGuard||ally.arcadeTurretCover||(siege?ally.y>=gate.y+150:!formation||ally.y>=Math.min(p.y+13,arena.bottom-keep-2)));
- if(!ready){queueHeading(ally,-Math.PI/2);advanceHeading(ally,dt);}
+ const ready=target&&(target===caveGuard||ally.arcadeTurretCover||(siege?
+  ally.arcadeGateRole==='screen'?distance<330:Math.hypot(ally.vx,ally.vy)>43:
+  !formation||ally.y>=Math.min(p.y+13,arena.bottom-keep-2)));
+ if(!ready){
+  queueHeading(ally,siege&&Math.hypot(ally.vx,ally.vy)>12?Math.atan2(ally.vy,ally.vx):-Math.PI/2);
+  advanceHeading(ally,dt);
+ }
  const count=shots.length;
  advanceAllyWeapon(ally,dt,ready?target:null,shotCover,!!ready);
  if(shots.length>count){

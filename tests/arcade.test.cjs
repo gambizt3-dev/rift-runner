@@ -1010,6 +1010,15 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  until(q,()=>!q.el['wing-radio'].hidden&&/Three in formation/.test(q.el['wing-radio-caption'].textContent));
  assert.equal(gate.pegasusAdmitted,1,'wing count follows actual arrivals');
  assert.ok(gate.resolute?.allyShip,'Resolute is a real allied craft, not a backdrop');
+ const screen=fullWing.formationEscorts.find(s=>s.arcadeWingSlot===0);
+ const sweepers=fullWing.formationEscorts.filter(s=>s.arcadeWingSlot===1||s.arcadeWingSlot===2);
+ const beyond=new Set();
+ until(q,()=>{
+  for(const wing of sweepers)if(wing.y<gate.y-70&&Math.abs(wing.x-gate.x)>92&&Math.hypot(wing.vx,wing.vy)>43)beyond.add(wing);
+  return beyond.size===2&&Math.abs(screen.x-gate.resolute.x)<210&&screen.y>gate.resolute.y+25;
+ },1800);
+ assert.equal(screen.arcadeGateRole,'screen','one fighter protects Resolute instead of sniping the gate');
+ assert.ok(sweepers.every(s=>s.arcadeGateRole==='sweep'),'the other two fly wide passes beyond the gate');
  assert.equal(gate.holdY,previewHoldY,'the gate does not move to a second location after the corvette');
  until(q,()=>gate.rearAdmitted>=1);
  assert.ok(q.inspect().vanduls.some(ship=>ship.arcadeGateRear),'additional enemies enter beyond the gate');

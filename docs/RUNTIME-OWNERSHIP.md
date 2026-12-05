@@ -79,3 +79,5 @@ Serein Story and Replay now prompt for Dock outside the side opening. The freigh
 ## Bifrost scale in the Battle Fleet Map
 
 Regular streamed Battle Fleet flight and carrier handoffs use the same visible Bifrost hull dimensions as Sandbox. The moving hull, collision circles, docking approach and four existing pad positions transform together. The close view uses the Bifrost detail art rather than Pegasus art. This does not change Bifrost's shield loadout or vessel and pilot persistence. The explicitly labelled isolated Carrier Test retains its original geometry.
+
+| Hold the Line | Main Menu → Arcade → Hold the Line | Isolated loaner run; fleet combat and repairs are session state. The opt-in scores endpoint only stores a public callsign and best wave per device. |

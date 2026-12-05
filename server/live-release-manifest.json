@@ -1,7 +1,7 @@
 {
   "version": "7999e795-678b-490e-ae00-f4d7686866ac",
   "sourceSha256": "9fd2adc9eaeab94d61368a86c5eca2adfd9d19fed23207f4b327891231c7021a",
-  "workerBodySha256": "49ab6d3afc91de6cd01d00cb3499281f23fe3a7c5a144c07c6adb997a196cfd9",
+  "workerBodySha256": "8917df946726b9f60ea78b50250c3409632eac1e60177d44a51e10947715165d",
   "files": {
     "/arcade-art/varuk-stargate.webp": {
       "type": "image/webp",
@@ -1081,7 +1081,7 @@
     "/game.js": {
       "type": "application/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "8510a56d42a55dc9f57efaa42720c2cfab46c003e9251e26609fb6e6665a9081"
+      "sha256": "6e6295a23a7483962594b7795e88f6e2777a89f67cb74ef5c71e2f57fd5bd783"
     },
     "/guild-vessel-identity.js": {
       "type": "text/javascript; charset=utf-8",
@@ -1096,7 +1096,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "ce2297a0554f3ca9d0c99458c9b40fe9f1f8cdce861894211b8c8c7f16b38dff"
+      "sha256": "ce4601371e764a22bf49e733ac62c97d2fc8a71bde1e661110addf4a578a6c8a"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2617,6 +2617,11 @@
       "type": "audio/mp4",
       "encoding": "raw",
       "sha256": "08e1d4bf50c4cfc3a21435b5b730116e241eb06b3f4d115bfc982775f31ac41c"
+    },
+    "/hold-the-line.js": {
+      "type": "text/javascript; charset=utf-8",
+      "encoding": "gzip",
+      "sha256": "f22d77d376a10c3042fd50797e926358a089e171ee047eb496338e6d1c80c5c3"
     }
   },
   "redirects": {

@@ -1,0 +1,67 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {DatabaseSync}=require('node:sqlite');
+const mode=require('../hold-the-line.js');
+test('endless combat uses one sector and a real between-wave countdown',()=>{
+ const r=mode.create();
+ assert.equal(mode.tick(r,4,0),null);
+ assert.equal(mode.tick(r,1,0),'incoming');
+ for(let i=1;i<=150;i++){
+  assert.equal(r.wave,i);
+  assert.equal(mode.tick(r,.25,1),null);
+  assert.equal(mode.tick(r,.25,0),'clear');
+  assert.equal(r.cleared,i);
+  assert.equal(mode.tick(r,mode.breakSeconds-.1,0),null);
+  assert.equal(mode.tick(r,.1,0),'incoming');
+ }
+ assert(mode.wave(100).hp>mode.wave(1).hp);
+ assert(mode.wave(100).count>mode.wave(1).count);
+});
+test('all three fighters repair independently for four minutes and can rotate mid-wave',()=>{
+ const r=mode.create();
+ mode.tick(r,5,0);assert.equal(r.phase,'combat');
+ for(const [expected,choice] of [['rift','bison'],['bison','swift']]){
+  assert.equal(r.active,expected);assert(mode.dock(r,true));assert.equal(mode.remaining(r,expected),240);
+  assert.equal(mode.launch(r,expected),false);assert(mode.launch(r,choice));mode.tick(r,30,1);
+ }
+ assert(mode.dock(r,true));
+ assert.equal(mode.remaining(r,'rift'),180);
+ assert.equal(mode.remaining(r,'bison'),210);
+ assert.equal(mode.remaining(r,'swift'),240);
+ assert.equal(mode.launch(r,'rift'),false);
+ mode.tick(r,180,1);assert(mode.launch(r,'rift'));
+ assert(mode.dock(r,false));assert(mode.launch(r,'rift'));
+ assert.equal(r.phase,'combat');
+});
+test('uses existing flight runtime with separate Arcade entry and no career or asset mutations',()=>{
+ const h=fs.readFileSync('index.html','utf8'), g=fs.readFileSync('game.js','utf8');
+ assert.match(h,/data-rift="arcade">The Silent Wing/);
+ assert.match(h,/data-rift="hold-line">Hold the Line/);
+ assert.match(g,/if\(run\.hold\)\{advanceHoldLine\(run,dt\);return;\}/);
+ assert.match(g,/holdLineFlight=Object\.freeze\(\{\.\.\.arcadeFlight,id:'hold-the-line',holdLine:true\}\)/);
+ assert.match(g,/arena\.bottom-2380/);
+ assert.match(g,/stepHoldLinePatrol\(run,dt\)/);
+});
+test('board publishes only callsign and highest cleared wave and never lowers a record',async()=>{
+ const {handleHoldLine}=await import('../server/hold-line-leaderboard.mjs');
+ const db=new DatabaseSync(':memory:');
+ db.exec(fs.readFileSync('migrations/999_hold_line_scores.sql','utf8'));
+ const env={GALAXY_DB:{prepare(sql){
+  const statement=db.prepare(sql);
+  const bind=(...args)=>({all:()=>({results:statement.all(...args)}),first:()=>statement.get(...args),run:()=>({meta:statement.run(Object.fromEntries(args.map((a,i)=>[String(i+1),a])))})});
+  return {...bind(),bind};
+ }}};
+ const origin='https://game.test',url=origin+'/api/hold-line';
+ const post=(id,name,wave,ref=origin)=>handleHoldLine(new Request(url,{method:'POST',headers:{origin:ref,'content-type':'application/json'},body:JSON.stringify({id,name,wave})}),env);
+ const get=async()=> (await (await handleHoldLine(new Request(url),env)).json()).scores;
+ assert.equal(await handleHoldLine(new Request(origin),env),null);
+ assert.equal((await post('a'.repeat(48),'Test Pilot',2,'https://other.test')).status,403);
+ assert.equal((await post('a'.repeat(48),'<no>',2)).status,400);
+ assert.equal((await post('a'.repeat(48),'Test Pilot',0)).status,400);
+ assert.equal((await post('a'.repeat(48),'Test Pilot',7)).status,200);
+ assert.equal((await post('a'.repeat(48),'Lower',3)).status,200);
+ assert.equal((await post('b'.repeat(48),'Other Pilot',9)).status,200);
+ assert.equal((await post('b'.repeat(48),'Other Pilot',11)).status,200);
+ assert.deepEqual(await get(),[{name:'Other Pilot',wave:11},{name:'Test Pilot',wave:7}]);
+});

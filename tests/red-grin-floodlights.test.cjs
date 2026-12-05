@@ -1,0 +1,23 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const js=fs.readFileSync(path.join(__dirname,'..','game.js'),'utf8');
+const read=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
+test('Red Grin has three outward floodlights on each side, in its own rotating visual pass',()=>{
+ const lights=read('const redGrinFloodMounts=','function paintRedGrinSolo(');
+ const pose=read('function paintRedGrinSolo(','function paintRedGrinConvoy(');
+ const calls=[],stops=[];
+ const gradient={addColorStop:(...x)=>stops.push(x)};
+ const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(s,k)=>k in s?s[k]:(...args)=>calls.push([k,...args])});
+ vm.runInNewContext(lights+'\npaintRedGrinSideLights(160,520);',{g});
+ assert.equal(calls.filter(([k])=>k==='save').length,6);
+ assert.equal(calls.filter(([k])=>k==='restore').length,6);
+ const directions=calls.filter(([k])=>k==='scale').map(x=>x[1]);
+ assert.equal(directions.filter(x=>x===1).length,3);
+ assert.equal(directions.filter(x=>x===-1).length,3);
+ assert.equal(stops.filter(([offset,color])=>offset===1&&color.endsWith('00')).length,12);
+ assert.match(pose,/g\.translate\(ship\.x,ship\.y\);g\.rotate\(ship\.yaw\)/);
+ assert.match(pose,/if\(ship\.hp\)paintRedGrinSideLights\(w,h\)/);
+ assert.equal([...js.matchAll(/paintRedGrinSideLights\(/g)].length,2);
+});

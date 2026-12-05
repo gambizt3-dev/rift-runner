@@ -13620,12 +13620,45 @@ function paintRedGrinCannonStreak(bolt){
  g.moveTo(-19,0);g.quadraticCurveTo(-5,-3.2,2,-2.4);g.quadraticCurveTo(8,0,2,2.4);
  g.quadraticCurveTo(-5,3.2,-19,0);g.fill();g.restore();
 }
+// Hull-local maintenance floods, separate from the orange weapon flashes.
+const redGrinFloodMounts=[
+ [-1,.181,.25,.84,-.09],[1,.772,.25,.96,-.09],
+ [-1,.095,.65,1,.045],[1,.855,.65,.88,.045],
+ [-1,.170,.84,.76,.15],[1,.801,.84,.82,.15]
+];
+function paintRedGrinSideLights(w,h){
+ for(const [side,u,v,strength,tilt] of redGrinFloodMounts){
+  const reach=w*.41*strength,spread=w*.074*strength,fixture=Math.max(1.4,w*.013);
+  g.save();g.translate((u-.5)*w,(v-.5)*h);g.scale(side,1);g.rotate(tilt);
+  const flood=g.createLinearGradient(0,0,reach,0);
+  flood.addColorStop(0,'#fff4cb88');flood.addColorStop(.18,'#ebdfb74f');
+  flood.addColorStop(.56,'#c4d6c92a');flood.addColorStop(1,'#a5cac000');
+  g.fillStyle=flood;
+  for(const [width,alpha] of [[1,.56],[.52,.8]]){
+   g.globalAlpha=alpha;
+   g.beginPath();g.moveTo(0,-fixture*.8);
+   g.quadraticCurveTo(reach*.49,-spread*width,reach,-spread*width);
+   g.lineTo(reach,spread*width);g.quadraticCurveTo(reach*.49,spread*width,0,fixture*.8);
+   g.closePath();g.fill();
+  }
+  g.globalAlpha=1;
+  const spill=g.createRadialGradient(0,0,0,0,0,fixture*3.6);
+  spill.addColorStop(0,'#fff4d09a');spill.addColorStop(.47,'#fff0b341');spill.addColorStop(1,'#e6e4a800');
+  g.fillStyle=spill;g.fillRect(-fixture*3.6,-fixture*3.6,fixture*7.2,fixture*7.2);
+  g.fillStyle='#302d27';g.fillRect(-fixture*1.7,-fixture*1.18,fixture*2.15,fixture*2.36);
+  g.fillStyle='#fff4cf';g.fillRect(-fixture*.61,-fixture*.78,fixture*1.22,fixture*1.56);
+  g.restore();
+ }
+}
 function paintRedGrinSolo(ship,camera){
  const {w,h,sx,sy}=ship.simSize;
  if(ship.hp&&state==='play'&&!withinCamera(ship,camera,-30))paintRedGrinContact(ship,camera);
  if(!withinCamera(ship,camera,h*.55))return;
  g.save();g.translate(ship.x,ship.y);g.rotate(ship.yaw);if(!ship.hp)g.globalAlpha=.46;
- if(redGrinSoloArt?.complete&&redGrinSoloArt.naturalWidth>0)g.drawImage(redGrinSoloArt,-w/2,-h/2,w,h);
+ if(redGrinSoloArt?.complete&&redGrinSoloArt.naturalWidth>0){
+  g.drawImage(redGrinSoloArt,-w/2,-h/2,w,h);
+  if(ship.hp)paintRedGrinSideLights(w,h);
+ }
  else{
   g.fillStyle='#482027';g.fillRect(-w*.45,-h*.4,w*.9,h*.83);
   g.fillStyle='#141b22';g.fillRect(-w*.18,-h*.4,w*.36,h*.83);

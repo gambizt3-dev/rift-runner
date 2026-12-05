@@ -121,7 +121,7 @@
   ],
   cache:[
    line('resolute-two',0.300,5.050,'Pegasus Fighter 2: Forty unmanned Varuk fighters. Some are still clamped to the spars.',undefined,undefined,recorded('ARC-VO-35','arcade-audio/ARC-VO-35.mp3',0.024,4.624)),
-   line('rook',5.250,8.900,'Naomi: Clear the first bank, then move up to the second.')
+   line('rook',5.250,8.900,'Naomi: Clear the first bank, then move up to the second.',undefined,undefined,recorded('ARC-VO-36','arcade-audio/ARC-VO-36.mp3',0.075,3.191))
   ],
   rally:[
    line('rook',.1,4.6,'Naomi: Resolute picked up survivors from the patrol. They’re aboard.'),

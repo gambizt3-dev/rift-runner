@@ -72,3 +72,4 @@ Send one exchange at a time. For each cue, give the speaker, exact `ARC-VO-NN.mp
 - **AUD-102** · [ARC-VO-57](ARC-VO-57.mp3) · Naomi · Can you keep her flying.
 - **AUD-133** · [ARC-VO-24](ARC-VO-24.mp3) · Naomi · Cover Bison One.
 - **AUD-134** · [ARC-VO-30](ARC-VO-30.mp3) · Naomi · Expedition ships.
+- **AUD-135** · [ARC-VO-36](ARC-VO-36.mp3) · Naomi · Clear the first bank.

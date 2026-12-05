@@ -111,7 +111,7 @@ test('Rift Rider earns the callsign after the gate; only supplied Arcade takes p
  assert.ok(JSON.parse(file('npc-roster.json')).some(n=>n.id==='npc29'&&n.portrait===S.art.sato.file));
  assert.match(c.boardCutaway[2].text,/Through that hatch/);
  assert.deepEqual(Array.from(c.cave,cue=>cue.recording?.id??null),["ARC-VO-32", "ARC-VO-33", "ARC-VO-34"]);
- assert.deepEqual(Array.from(c.cache,cue=>cue.recording?.id??null),['ARC-VO-35',null]);
+ assert.deepEqual(Array.from(c.cache,cue=>cue.recording?.id??null),['ARC-VO-35','ARC-VO-36']);
  assert.equal(c.corvetteContact[0].recording?.id,'ARC-VO-63');
  assert.equal(c.corvetteSupport[0].recording?.id,'ARC-VO-41');
  assert.match(c.corvetteContact[0].text,/Varuk corvette, twelve o’clock/);

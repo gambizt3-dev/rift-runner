@@ -347,7 +347,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  const launchTakes=[[25, 3.632], [26, 3.7887]];
  const wreckTakes=[[27, 1.4116], [28, 2.5088], [29, 3.0834], [30, 4.3634], [62, 4.3634], [31, 2.5871]];
  const caveTakes=[[32, 4.5201], [33, 1.4899], [34, 1.5683]];
- const cacheTakes=[[35, 4.6769]];
+ const cacheTakes=[[35, 4.6769], [36, 3.3969]];
  const rallyTakes=[[38, 3.3969], [39, 4.3634], [40, 1.5683]];
  const corvetteTakes=[[63, 2.1952], [41, 3.0051]];
  const wingTakes=[[59, 2.6916], [60, 2.9267], [61, 2.352]];

@@ -6,6 +6,8 @@ Use this as the master index for recordings. Keep the original upload and its ga
 
 ## Arcade
 
+- **AUD-135 / ARC-VO-36:** Naomi, Clear the first bank. Original: `arcade-audio/ARC-VO-36.mp3`; plays 0.075–3.191 seconds.
+
 - **AUD-134 / ARC-VO-30:** Naomi, Expedition ships. Original: `arcade-audio/ARC-VO-30.mp3`; plays 0.080–4.267 seconds.
 
 - **AUD-133 / ARC-VO-24:** Naomi, Cover Bison One. Original: `arcade-audio/ARC-VO-24.mp3`; plays 0.000–3.999 seconds.

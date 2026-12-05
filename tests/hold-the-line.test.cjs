@@ -18,20 +18,20 @@ test('endless combat uses one sector and a real between-wave countdown',()=>{
  assert(mode.wave(100).hp>mode.wave(1).hp);
  assert(mode.wave(100).count>mode.wave(1).count);
 });
-test('all three fighters repair independently for four minutes and can rotate mid-wave',()=>{
+test('repair time is proportional to missing hull and the last flyable fighter cannot dock',()=>{
  const r=mode.create();
  mode.tick(r,5,0);assert.equal(r.phase,'combat');
- for(const [expected,choice] of [['rift','bison'],['bison','swift']]){
-  assert.equal(r.active,expected);assert(mode.dock(r,true));assert.equal(mode.remaining(r,expected),240);
-  assert.equal(mode.launch(r,expected),false);assert(mode.launch(r,choice));mode.tick(r,30,1);
- }
- assert(mode.dock(r,true));
- assert.equal(mode.remaining(r,'rift'),180);
- assert.equal(mode.remaining(r,'bison'),210);
- assert.equal(mode.remaining(r,'swift'),240);
- assert.equal(mode.launch(r,'rift'),false);
- mode.tick(r,180,1);assert(mode.launch(r,'rift'));
- assert(mode.dock(r,false));assert(mode.launch(r,'rift'));
+ assert(mode.dock(r,.5));assert.equal(mode.remaining(r,'rift'),120);
+ assert(mode.launch(r,'bison'));mode.tick(r,30,1);
+ assert(mode.dock(r,.25));assert.equal(mode.remaining(r,'bison'),60);
+ assert(mode.launch(r,'swift'));mode.tick(r,30,1);
+ assert.equal(mode.nextSpare(r),30);assert.equal(mode.clock(mode.nextSpare(r)),'0:30');
+ assert.equal(mode.dock(r,1),false);assert.equal(mode.dock(r,0),false);
+ assert.equal(r.docked,false);assert.equal(mode.remaining(r,'swift'),0);
+ mode.tick(r,29.99,1);assert.equal(mode.dock(r,1),false);
+ mode.tick(r,.01,1);
+ assert(mode.dock(r,1));assert.equal(mode.remaining(r,'swift'),240);
+ assert.equal(mode.launch(r,'rift'),false);assert(mode.launch(r,'bison'));
  assert.equal(r.phase,'combat');
 });
 test('uses existing flight runtime with separate Arcade entry and no career or asset mutations',()=>{

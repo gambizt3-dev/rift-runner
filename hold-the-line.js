@@ -12,12 +12,15 @@
   return {wave:1,cleared:0,until:5,time:0,phase:'break',active:'rift',
    berths:Object.fromEntries(hulls.map(h=>[h.key,0])),docked:false};
  }
- function dock(run,damaged){
-  if(run.docked||run.phase==='ended')return false;
-  run.berths[run.active]=damaged?run.time+repairSeconds:0;
+ const remaining=(run,key)=>Math.max(0,Math.ceil(run.berths[key]-run.time-1e-7));
+ const nextSpare=(run)=>Math.min(...hulls.filter(h=>h.key!==run.active).map(h=>remaining(run,h.key)));
+ const clock=(seconds)=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ function dock(run,missingHull){
+  if(run.docked||run.phase==='ended'||nextSpare(run)>0||!Number.isFinite(missingHull))return false;
+  const seconds=Math.min(1,Math.max(0,missingHull))*repairSeconds;
+  run.berths[run.active]=seconds?run.time+seconds:0;
   run.docked=true;return true;
  }
- const remaining=(run,key)=>Math.max(0,Math.ceil(run.berths[key]-run.time));
  function launch(run,key){
   if(!run.docked||run.phase==='ended'||!Object.hasOwn(run.berths,key)||remaining(run,key))return false;
   run.berths[key]=0;run.active=key;run.docked=false;return true;
@@ -34,7 +37,7 @@
   }
   return null;
  }
- const api={hulls,repairSeconds,breakSeconds,wave,create,dock,remaining,launch,tick};
+ const api={hulls,repairSeconds,breakSeconds,wave,create,dock,remaining,nextSpare,clock,launch,tick};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  window.RiftHoldLine=api;
  const board=document.getElementById('hold-line-board');

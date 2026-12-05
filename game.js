@@ -7368,6 +7368,10 @@ const practiceFlight=Object.freeze({id:'practice',duel:false,hull:'none',credits
 const arcadeFlight=Object.freeze({...practiceFlight,id:'arcade',duel:true,loaner:starterHullId,rehearsal:true});
 const holdLineFlight=Object.freeze({...arcadeFlight,id:'hold-the-line',holdLine:true});
 const holdLineBay=document.getElementById('hold-line-bay');
+const holdLineFleet=document.getElementById('hold-line-fleet');
+const holdLineFleetCards=Array.from(holdLineFleet?.querySelectorAll('[data-hold-line-status]')??[],card=>({
+ key:card.dataset.holdLineStatus,time:card.querySelector('small'),image:card.querySelector('img')
+}));
 const holdLineApi=()=>window.RiftHoldLine;
 function setupHoldLine(run){
  const x=launch.x,y=arena.bottom-1040;
@@ -7433,14 +7437,26 @@ function advanceHoldLine(run,dt){
  updateDuelCountdown();
 }
 function syncHoldLineBay(run){
- if(!holdLineBay)return;
  const h=run?.hold;
+ if(holdLineFleet){
+  holdLineFleet.hidden=!(h&&h.phase!=='ended'&&(state==='play'||state==='arrive')&&!document.hidden);
+  if(!holdLineFleet.hidden){
+   const api=holdLineApi();
+   for(const {key,time,image} of holdLineFleetCards){
+    if(key==='rift'&&!image.hasAttribute('src'))image.src=shipDefinitions.get('rift-fighter').artUrl;
+    const left=api.remaining(h,key);
+    const label=left?api.clock(left):key===h.active&&!h.docked?'Flying':'Ready';
+    if(time.textContent!==label)time.textContent=label;
+   }
+  }
+ }
+ if(!holdLineBay)return;
  holdLineBay.hidden=!(h?.docked&&state==='play'&&!document.hidden);
  if(holdLineBay.hidden)return;
  for(const b of holdLineBay.querySelectorAll('[data-hold-line-ship]')){
   const key=b.dataset.holdLineShip,name=holdLineApi().hulls.find(i=>i.key===key).name,t=holdLineApi().remaining(h,key);
   b.disabled=t>0;
-  const label=t?name+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):name+' · Launch';
+  const label=t?name+' · '+holdLineApi().clock(t):name+' · Launch';
   if(b.textContent!==label)b.textContent=label;
  }
 }
@@ -7752,9 +7768,13 @@ function syncArcadeDockAction(){
  if(arcadeRun?.hold){
   const h=arcadeRun.hold,c=arcadeRun.rescue?.craft,near=c?.hp&&Math.hypot(p.x-c.x,p.y-c.y)<255;
   arcadeDockAction.hidden=!(state==='play'&&!document.hidden&&!h.docked&&near);
-  arcadeDockAction.textContent=p.hp<p.maxHp?'Dock at Resolute · Repair':'Dock at Resolute · Change ship';
+  const api=holdLineApi(),wait=api.nextSpare(h);
+  const label=wait?'Dock locked · Spare ready in '+api.clock(wait):p.hp<p.maxHp?'Dock at Resolute · Repair':'Dock at Resolute · Change ship';
+  if(arcadeDockAction.disabled!==(wait>0))arcadeDockAction.disabled=wait>0;
+  if(arcadeDockAction.textContent!==label)arcadeDockAction.textContent=label;
   return;
  }
+ if(arcadeDockAction.disabled)arcadeDockAction.disabled=false;
  arcadeDockAction.textContent='Dock at Resolute · Take the turret';
  const canDock=state==='play'&&!document.hidden&&arcadeRun?.phase==='dock-ready'&&arcadeRun.rescue?.craft?.hp>0;
  arcadeDockAction.hidden=!canDock;
@@ -7763,7 +7783,7 @@ arcadeDockAction?.addEventListener('click',event=>{
  if(arcadeRun?.hold){
   const {hold:h,rescue}=arcadeRun;
   if(!event.isTrusted||state!=='play'||document.hidden||arcadeDockAction.hidden||!rescue.craft.hp)return;
-  if(!holdLineApi().dock(h,p.hp<p.maxHp))return;
+  if(!holdLineApi().dock(h,1-p.hp/p.maxHp))return;
   clearInput();p.mainThrustActive=false;updateDuelCountdown();
   holdLineBay?.querySelector('button:not([disabled])')?.focus({preventScroll:true});return;
  }

@@ -58,7 +58,7 @@ test('music and art are registered, and menu music loops independently of gamepl
  assert.match(menu,/if\(screen\.hidden\)\{wasHidden=true;fade\(\)/);
  assert.match(menu,/rift-runner\.sound\.v1/);
 });
-test('Story and Options pan right, nested Options retains the view, and Back resets it',()=>{
+test('Arcade, Story and Options pan right, nested Options retains the view, and Back resets it',()=>{
  const nodes={},listeners={};
  const panelNames=['root','story','options','assets','concept','account','arcade'];
  const panels=panelNames.map(name=>({dataset:{menuPanel:name},querySelector:()=>null}));
@@ -75,12 +75,12 @@ test('Story and Options pan right, nested Options retains the view, and Back res
  vm.runInNewContext(menu.match(/<script>([\s\S]*?)<\/script>/)[1],ctx);
  const click=name=>listeners.click({target:{closest:()=>({dataset:{menuOpen:name}})}});
  assert.equal(screen.dataset.menuCamera,'home');
- for(const name of ['story','options','assets','concept']){
+ for(const name of ['arcade','story','options','assets','concept']){
   click(name);assert.equal(screen.dataset.menuCamera,'pegasus');
   assert.equal(panels.find(p=>!p.hidden).dataset.menuPanel,name);
  }
  click('root');assert.equal(screen.dataset.menuCamera,'home');
- click('arcade');assert.equal(screen.dataset.menuCamera,'home');
+ click('account');assert.equal(screen.dataset.menuCamera,'home');
  click('root');
  const carrier=nodes['main-menu-carrier'];
  Object.assign(carrier,{origin:location.origin,href:'https://game.test/carrier.html'});

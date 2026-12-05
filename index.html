@@ -816,7 +816,7 @@ body:has(#main-menu.menu-v2:not([hidden])){overflow:hidden;overscroll-behavior:n
  const login=document.getElementById('menu-login');
  const create=document.getElementById('main-menu-create');
  const note=document.getElementById('menu-account-note');
- const pegasusPanels=new Set(['story','options','assets','concept','fly','watch','account-more']);
+ const pegasusPanels=new Set(['arcade','story','options','assets','concept','fly','watch','account-more']);
  let active='root',wasHidden=screen.hidden;
  if(location.search)screen.dataset.menuLinked='';
  function open(name,focus=true){

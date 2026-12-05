@@ -58,3 +58,36 @@ test('music and art are registered, and menu music loops independently of gamepl
  assert.match(menu,/if\(screen\.hidden\)\{wasHidden=true;fade\(\)/);
  assert.match(menu,/rift-runner\.sound\.v1/);
 });
+test('Story and Options pan right, nested Options retains the view, and Back resets it',()=>{
+ const nodes={},listeners={};
+ const panelNames=['root','story','options','assets','concept','account','arcade'];
+ const panels=panelNames.map(name=>({dataset:{menuPanel:name},querySelector:()=>null}));
+ const node=()=>({hidden:false,setAttribute(){},addEventListener(){}});
+ const screen={...node(),dataset:{},querySelector:()=>node(),querySelectorAll:()=>panels,
+  addEventListener(name,fn,capture){listeners[name+(capture?':capture':'')]=fn;}};
+ nodes['main-menu']=screen;
+ let next=null,delay=null;
+ const location={search:'',origin:'https://game.test',assign(href){next=href;}};
+ const window={addEventListener(){},matchMedia:()=>({matches:false})};
+ const ctx={document:{getElementById:id=>nodes[id]??=node(),addEventListener(){}},
+  location,window,localStorage:{getItem:()=>null},MutationObserver:class{observe(){}},
+  setTimeout(fn,ms){delay=ms;fn();}};
+ vm.runInNewContext(menu.match(/<script>([\s\S]*?)<\/script>/)[1],ctx);
+ const click=name=>listeners.click({target:{closest:()=>({dataset:{menuOpen:name}})}});
+ assert.equal(screen.dataset.menuCamera,'home');
+ for(const name of ['story','options','assets','concept']){
+  click(name);assert.equal(screen.dataset.menuCamera,'pegasus');
+  assert.equal(panels.find(p=>!p.hidden).dataset.menuPanel,name);
+ }
+ click('root');assert.equal(screen.dataset.menuCamera,'home');
+ click('arcade');assert.equal(screen.dataset.menuCamera,'home');
+ click('root');
+ const carrier=nodes['main-menu-carrier'];
+ Object.assign(carrier,{origin:location.origin,href:'https://game.test/carrier.html'});
+ let prevented=false;
+ listeners['click:capture']({isTrusted:true,ctrlKey:true,target:{closest:()=>carrier},preventDefault(){prevented=true;}});
+ assert.equal(prevented,false);
+ listeners['click:capture']({isTrusted:true,target:{closest:()=>carrier},preventDefault(){prevented=true;}});
+ assert.equal(prevented,true);assert.equal(delay,570);
+ assert.equal(next,carrier.href);assert.equal(screen.dataset.menuCamera,'pegasus');
+});

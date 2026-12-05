@@ -1096,7 +1096,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "73a840469cdd03c223f9af3681c885573f4fe0073b565d10c02f256ea37d5bf5"
+      "sha256": "b1a34a71bc1f1222199d055f0f59e455fbc3cfe7b9b0c9ea1b7c0d1114963cab"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",

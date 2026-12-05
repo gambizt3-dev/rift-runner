@@ -7011,7 +7011,8 @@ function updateDuelCountdown(){
     const bearingTo=Math.atan2(c.y-p.y,c.x-p.x),direction=['E','SE','S','SW','W','NW','N','NE'][(Math.round(bearingTo/(Math.PI/4))+8)%8];
     const wave='Wave '+h.wave+' · '+(h.phase==='combat'?holdLineApi().wave(h.wave).name+' · '+(vanduls.length+waitingVanduls())+' incoming or active':Math.ceil(h.until)+'s to launch');
     const resolute='Resolute '+Math.ceil(c.hp)+' HP'+(h.docked?' · Docked':' · '+direction+' '+Math.round(Math.hypot(c.x-p.x,c.y-p.y)/10)*10);
-    const status=wave+' · '+resolute;
+    const wing=run.escortResolute;
+    const status=wave+' · '+resolute+(wing?' · Resolute II '+(wing.hp>0?Math.ceil(wing.hp)+' HP':'lost'):'');
     if(duelCountdownBadge.textContent!==status)duelCountdownBadge.textContent=status;
     return;
    }
@@ -7386,12 +7387,31 @@ function setupHoldLine(run){
  }
 }
 const holdLineRestPos=c=>resoluteOffset(c,c.heading,96,64);
+const holdLineEscort=(run=arcadeRun)=>run?.hold&&run.escortResolute?.hp>0?run.escortResolute:null;
+function holdLinePatrolPose(patrol,phase){
+ return {x:patrol.x+560*Math.sin(phase),y:patrol.y+630*Math.cos(phase),
+  heading:Math.atan2(-630*Math.sin(phase),560*Math.cos(phase))+Math.PI/2};
+}
+function admitHoldLineEscort(run){
+ if(run.escortResolute||run.hold.cleared!==10)return;
+ const time=run.hold.time,pose=holdLinePatrolPose(run.patrol,time*.059-1.25);
+ const c={...pose,prevX:pose.x,prevY:pose.y,arcadeRescue:true,resoluteCombat:true,allyShip:true,
+  hp:118,maxHp:118,vx:0,vy:0,spin:0,slot:1,invMass:1/230,r:28,joinedAt:time};
+ run.escortResolute=c;
+ fitArcadeResoluteShields(c);positionResoluteHull(c);
+}
 function stepHoldLinePatrol(run,dt){
  const c=run.rescue.craft,t=run.hold.time,phase=t*.059;
- const x=run.patrol.x+560*Math.sin(phase),y=run.patrol.y+630*Math.cos(phase);
- const aim=Math.atan2(-630*Math.sin(phase),560*Math.cos(phase))+Math.PI/2;
- c.heading+=clamp(headingDelta(c.heading,aim),-.46*dt,.46*dt);
- placeArcadeResolute(c,x,y,dt);
+ const pose=holdLinePatrolPose(run.patrol,phase);
+ c.heading+=clamp(headingDelta(c.heading,pose.heading),-.46*dt,.46*dt);
+ placeArcadeResolute(c,pose.x,pose.y,dt);
+ const escort=holdLineEscort(run);
+ if(escort){
+  const lag=1.25-.65*smoothBerth((t-escort.joinedAt)/8);
+  const follow=holdLinePatrolPose(run.patrol,phase-lag);
+  escort.heading+=clamp(headingDelta(escort.heading,follow.heading),-.55*dt,.55*dt);
+  placeArcadeResolute(escort,follow.x,follow.y,dt);
+ }
  if(run.hold.docked){const at=holdLineRestPos(c);Object.assign(p,{...at,prevX:at.x,prevY:at.y,vx:0,vy:0,inv:1});}
 }
 function holdLineContact(run){
@@ -7399,7 +7419,7 @@ function holdLineContact(run){
  const cam=arcadeCamera(p),wide=duelWave%3!==1,anchor=cam.x+cam.w*.5;
  const bounds=[arena.left+55,arena.right-55];
  const across=Array.from({length:11},(_,i)=>clamp(anchor+side*((i%2?1:-1)*Math.ceil(i/2))*75,...bounds));
- const occupied=[...ingressBlockers(),...(c.hullSections??[])];
+ const occupied=[...ingressBlockers(),...(c.hullSections??[]),...(holdLineEscort(run)?.hullSections??[])];
  for(const [i,x] of across.entries()){
   const top=Math.max(arena.top-85,Math.min(cam.y-100,p.y-380,c.y-450));
   const y=top-(waveAdmitted%3)*34;
@@ -7420,12 +7440,14 @@ function advanceHoldLine(run,dt){
  const h=run.hold,c=run.rescue.craft;
  if(!c.hp){finishArcade(false,'Resolute lost');return;}
  stepArcadeResoluteShields(c,dt);
+ const escort=holdLineEscort(run);if(escort)stepArcadeResoluteShields(escort,dt);
  retireArcadeRocks();
  const event=holdLineApi().tick(h,dt,h.phase==='combat'?vanduls.length+waitingVanduls():-1);
  if(event==='incoming'){
   duelWave=h.wave;duelClock=0;waveAdmitted=0;waveEntryLanes=[];vandulIngress=null;entrySpacing=0;
   run.phase='combat';syncArenaMusic();
  }else if(event==='clear'){
+  admitHoldLineEscort(run);
   holdLineApi().save(h.cleared);run.phase='hold-break';run.nextWave=h.wave;run.cleared=false;
   for(const bolt of vandulLasers)bolt.life=0;
   syncArenaMusic();
@@ -12731,9 +12753,10 @@ const attackSelection=Object.freeze({allyBias:24,retainBias:32,allyRange:570});
 function chooseVandulTarget(ship,obstacles,playerVisible,maxRange=Infinity){
  let best=null,score=Infinity,withPilot;
  const resolute=ship.arcadeRescue&&arcadeRun?.rescue?.craft;
+ const escort=resolute&&holdLineEscort();
  const bison=resolute&&ship.arcadeAmbusher&&formationEscorts.find(ally=>ally.arcadeTurretCover&&ally.hp>0);
  const choices=isFourWayBattle()?[p,...vanduls.filter(other=>other!==ship)]:
-  resolute?(arcadeTurretActive()?(bison?[bison,resolute]:[resolute]):[p,resolute]):[p,...livingAllies()];
+  resolute?(escort?(arcadeRun.hold.docked?[resolute,escort]:[p,resolute,escort]):arcadeTurretActive()?(bison?[bison,resolute]:[resolute]):[p,resolute]):[p,...livingAllies()];
  for(const target of choices){
   if(!target.hp)continue;
   const distance=Math.hypot(target.x-ship.x,target.y-ship.y);
@@ -14036,7 +14059,7 @@ function damageTileImpact(a,b,left,right,pair){
  if(state==='play'&&!p.hp)disablePlayer(false);
 }
 function resolveTileShipContacts(fleetCorvette=null){
- const ships=[...(state==='watch'||arcadeTurretActive()?[]:[p]),...livingAllies(),fleetCorvette??battleResolute(),...pirateCapitals,...activeVanduls()].filter(ship=>ship?.hp>0);
+ const ships=[...(state==='watch'||arcadeTurretActive()?[]:[p]),...livingAllies(),fleetCorvette??battleResolute(),holdLineEscort(),...pirateCapitals,...activeVanduls()].filter(ship=>ship?.hp>0);
  for(let i=0;i<ships.length;i++)for(let j=i+1;j<ships.length;j++){
   const a=ships[i],b=ships[j],padding=a.pieces||b.pieces?9.04:0;
   if(fleetCorvette&&a!==fleetCorvette&&b!==fleetCorvette)continue;
@@ -14767,6 +14790,7 @@ function sweepProjectiles(dt,bodies,obstacles,fleetCorvette=null){
  const player=shots.map(b=>projectileTravel(b,dt,false));
  const hostile=vandulLasers.filter(b=>b.life>0).map(b=>projectileTravel(b,dt,true));
  const events=[],stations=rangeTargets.length?rangeTargets.filter(point=>!point.cleared):rangeTargets;
+ const escortCorvette=holdLineEscort();
  const shotCorvette=fleetCorvette??battleResolute(),squad=fighterBattle?fighterBattle.blue.filter(ship=>ship.hp>0&&inFighterBattleCenter(ship.y)):livingAllies();
  for(const t of player){
   queueArcadeVarukShield(t,arcadeRun?.varuk,events);
@@ -14790,7 +14814,10 @@ function sweepProjectiles(dt,bodies,obstacles,fleetCorvette=null){
   }
   if(t.b.ally&&shotCorvette?.hp>0&&t.b.owner!==shotCorvette&&!t.b.resoluteDrill)
    queueBodyContacts(t,shotCorvette.hullSections,events,true);
+  if(t.b.ally&&escortCorvette&&t.b.owner!==escortCorvette)
+   queueBodyContacts(t,escortCorvette.hullSections,events,true);
   if(!t.b.ally){
+   if(escortCorvette)queueBodyContacts(t,escortCorvette.hullSections,events);
    if(capitalShip?.shotHull)queueBodyContacts(t,capitalShip.shotHull,events);
    const support=capitalShip?.supportFleet;
    if(support){queueBodyContacts(t,support.hull,events);if(support.shotHull)queueBodyContacts(t,support.shotHull,events);}
@@ -14809,7 +14836,9 @@ function sweepProjectiles(dt,bodies,obstacles,fleetCorvette=null){
   if(wingman?.hp>0)targets.push(wingman);
   if(testLead?.hp>0)targets.push(testLead);
   if(shotCorvette?.hp>0)targets.push(...shotCorvette.hullSections);
+  if(escortCorvette)targets.push(...escortCorvette.hullSections);
   for(const t of hostile){
+   if(escortCorvette)queueArcadeResoluteBarrier(t,escortCorvette,events);
    if(fighterBattle)queueSimFrigateContact(t,events);
    queueBodyContacts(t,isFourWayBattle()?[...targets,...vanduls.filter(ship=>ship!==t.b.owner&&ship.hp>0)]:targets,events);
    if(fighterBattle)queueBodyContacts(t,bodies,events,true);
@@ -15739,6 +15768,8 @@ function physics(dt,moveX,moveY,powered,mainThrust,assist,boosted=false){
  for(const a of asteroids){capVelocity(a,a.arcadeClear>0?110:42);a.spin=clamp(a.spin,-.62,.62);}
  if(arcadeRun?.rescue?.craft?.hp>0)clearArcadeCapitalRocks(arcadeRun.rescue.craft);
  advanceResoluteGun(dt,battleResolute()?[...rivals,...pirateCapitals]:rivals,obstacles);
+ const escort=holdLineEscort();
+ if(escort){clearArcadeCapitalRocks(escort);advanceResoluteGun(dt,rivals,obstacles,escort);}
  sweepProjectiles(dt,bodies,obstacles,fleetCorvette);
  if(redGrinConvoy)finishRedGrinEscort(redGrinConvoy);
  if(state==='play')fireVandulLasers(dt);
@@ -16838,8 +16869,8 @@ function advanceBattleResolute(dt,obstacles){
  c.vx=(c.x-c.prevX)/dt;c.vy=(c.y-c.prevY)/dt;
  positionResoluteHull(c);
 }
-function advanceResoluteGun(dt,rivals,obstacles){
- const ship=capitalShip??battleResolute();if(!ship)return;
+function advanceResoluteGun(dt,rivals,obstacles,ship=capitalShip??battleResolute()){
+ if(!ship)return;
  const craft=ship.resoluteCombat?(ship.hp>0&&!duelResult?ship:null):ship.phase==='flight'&&!ship.transfer?resoluteFormation(ship,elapsed):null;
  if(!craft||ship.resoluteDrill&&elapsed>=ship.resoluteDrill.activityUntil)clearResoluteDrill(ship);
  if(!craft)return;
@@ -16854,7 +16885,7 @@ function advanceResoluteGun(dt,rivals,obstacles){
  }
  const turrets=ship.resoluteGuns??=resoluteMounts.map(m=>({yaw:m.rest,readyAt:0}));
  const sourceScale=resoluteFlightLength/459,sx=craft.worldScale?.x??1,sy=craft.worldScale?.y??1;
- const arcade=arcadeRun?.rescue?.craft===craft,mounts=arcade?arcadeResoluteMounts:resoluteMounts;
+ const arcade=arcadeRun?.rescue?.craft===craft||holdLineEscort()===craft,mounts=arcade?arcadeResoluteMounts:resoluteMounts;
  const cover=[...obstacles,...(ship.hull??[]),...(arcadeTurretActive()&&arcade?[]:[p]),...livingAllies()],targets=[...rivals,...drones],claimed=new Set();
  const aimAt=(mount,target)=>{const a=bearing(mount,target)-craft.heading;return Math.atan2(Math.sin(a)/sy,Math.cos(a)/sx)+Math.PI/2;};
  const fire=(slot,pose,barrel,target)=>{
@@ -17577,6 +17608,7 @@ function advanceDamageSmoke(dt){
   for(const ship of pirateCapitals)emitDamageSmoke(ship,ship.yaw-Math.PI/2,2,reduced);
   const corvette=battleResolute()??capitalShip?.resoluteEscort;
   if(corvette)emitDamageSmoke(corvette,corvette.heading-Math.PI/2,4.6,reduced,capitalShip?'corvette':undefined);
+  const escort=holdLineEscort();if(escort)emitDamageSmoke(escort,escort.heading-Math.PI/2,4.6,reduced);
   // Some formation scenery is not damageable yet. Use a real HP pair
   // when one exists rather than treating an undefined health as damage.
   for(const ship of [capitalShip,capitalShip?.supportFleet,escortShip])
@@ -19677,6 +19709,8 @@ function paintBattleHullLayers(t,camera,hazeOpacity=1,fleet=armadaVisibility(cap
   paintAtOpacity(f.group==='carrier'?fleet.carrier:fleet.corvette,paintLooseReference,f,capitalBerth.parkScale);
  const corvette=battleResolute();
  if(corvette){paintResolute(corvette,t,camera);paintArcadeResoluteBarrier(corvette,camera);}
+ const escort=holdLineEscort();
+ if(escort){paintResolute(escort,t,camera);paintArcadeResoluteBarrier(escort,camera);}
  if(hazeOpacity>0)paintBattleCloudBand(t,camera,1,hazeOpacity); // Thin mist covers the two tiers behind it.
  // Front: Vessel / Fighter. The smaller fighter actors finish the same tier
  // later in draw(), above the freighter hulls; no separate altitude simulation.

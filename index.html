@@ -685,73 +685,75 @@
 
 </style>
 <link rel="stylesheet" href="./intercom.css?v=1">
+<style>
+body:has(#main-menu.menu-v2:not([hidden])){overflow:hidden;overscroll-behavior:none}
+#main-menu.menu-v2:not([hidden]){
+ position:fixed;inset:0;z-index:30;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;
+ box-sizing:border-box;margin:0;border:0;border-radius:0;overflow:hidden;
+ padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+ display:flex;flex-direction:column;align-items:stretch;box-shadow:none;gap:0;color:#ecf7ff;
+ background:#081424 linear-gradient(90deg,#070f20e8 0%,#09172b77 44%,transparent 77%);
+ background-image:linear-gradient(90deg,#070f20df 0%,#09172b62 45%,transparent 77%),url('./rift-main-menu.webp?v=1');
+ background-position:center,center;background-size:cover;background-repeat:no-repeat
+}
+#main-menu.menu-v2 .menu-top{display:flex;justify-content:flex-end;position:relative;z-index:1}
+#main-menu.menu-v2 .menu-account{color:#edf7ff;background:#0c1b2dbc;border:1px solid #8eacc475;border-radius:7px;min-height:44px;font:650 13px/1 system-ui;padding:0 13px}
+#main-menu.menu-v2 .menu-body{width:min(100%,410px);margin:auto 0 auto clamp(0px,5.7vw,100px);min-height:0}
+#main-menu.menu-v2 .menu-brand{margin:0 0 clamp(12px,3vh,30px);text-shadow:0 2px 25px #020810}
+#main-menu.menu-v2 .menu-brand p{margin:0 0 5px;color:#9bbbd2;font:750 clamp(9px,1.6vw,11px)/1.25 system-ui;letter-spacing:.28em;text-transform:uppercase}
+#main-menu.menu-v2 #main-menu-title{margin:0;color:#f3f9ff;text-transform:uppercase;font:900 clamp(38px,8.4vw,82px)/.91 system-ui;letter-spacing:-.075em;white-space:nowrap}
+#main-menu.menu-v2 #main-menu-title span{color:#9fdfeb;margin-left:.13em}
+#main-menu.menu-v2 .menu-panel{margin:0;display:grid;gap:7px;min-width:0;padding:0;border:none;background:transparent}
+#main-menu.menu-v2 .menu-panel-title{margin:0;color:#bbd8e9;font:750 12px/1.25 system-ui;letter-spacing:.13em;text-transform:uppercase}
+#main-menu.menu-v2 .menu-tile{
+ appearance:none;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;box-sizing:border-box;
+ margin:0;padding:8px 13px;border:1px solid #7da1bc70;border-radius:7px;background:#0f2239e8;
+ color:#f1f8ff;font:680 clamp(14px,2.8vw,17px)/1.15 system-ui;text-align:left;text-decoration:none;cursor:pointer
+}
+#main-menu.menu-v2 .menu-tile:hover{background:#224765}
+#main-menu.menu-v2 .menu-tile:focus-visible,#main-menu.menu-v2 .menu-account:focus-visible{outline:2px solid #9aeeff;outline-offset:2px}
+#main-menu.menu-v2 .menu-tile[data-primary]{background:#b1e5ed;color:#081722;border-color:#d3f9ff}
+#main-menu.menu-v2 .menu-tile[data-primary]:hover{background:#d1f6fc}
+#main-menu.menu-v2 .menu-tile:disabled{opacity:.54;cursor:not-allowed}
+#main-menu.menu-v2 .menu-tile small{color:#bfd6e7;font:500 11px/1.2 system-ui;text-align:right}
+#main-menu.menu-v2 .menu-panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#main-menu.menu-v2 .menu-panel-grid .menu-tile{font-size:13px}
+#main-menu.menu-v2 .menu-return{width:max-content;min-height:35px;padding:6px 10px;font-size:13px;background:#0d1d30b8}
+#main-menu.menu-v2 .menu-inline-note{margin:0;color:#c1d5e4;font:500 12px/1.35 system-ui}
+#main-menu.menu-v2 #online-entry:not([hidden]){background:#0b172bfa;position:absolute;z-index:2;inset:0;display:grid;align-content:center;justify-content:center;gap:12px;padding:20px}
+#main-menu.menu-v2 #cross-watch-unavailable:not([hidden]){position:absolute;z-index:3;bottom:12px;right:20px}
+@media(orientation:portrait){
+ #main-menu.menu-v2:not([hidden]){background-image:linear-gradient(0deg,#070f20 3%,#091529ef 26%,transparent 68%),url('./rift-main-menu.webp?v=1');background-position:center,69% 28%}
+ #main-menu.menu-v2 .menu-body{margin:auto auto max(8px,3dvh)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #main-menu.menu-v2 .menu-top{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}
+ #main-menu.menu-v2 .menu-body{width:min(54%,420px)}
+ #main-menu.menu-v2 #main-menu-title{font-size:clamp(30px,6.9vw,64px)}
+ #main-menu.menu-v2 .menu-brand{margin-bottom:10px}
+ #main-menu.menu-v2 .menu-panel{gap:5px}
+ #main-menu.menu-v2 .menu-panel-grid{gap:5px}
+}
+@media(max-height:370px){
+ #main-menu.menu-v2 .menu-brand{margin-bottom:7px}
+ #main-menu.menu-v2 .menu-brand p{display:none}
+ #main-menu.menu-v2 .menu-tile{min-height:39px}
+ #main-menu.menu-v2 .menu-return{min-height:32px}
+}
+#main-menu.menu-v2 #menu-build-status{display:none}
+#main-menu.menu-v2[data-menu-linked] #menu-build-status{display:block;position:absolute;max-width:calc(100% - 32px);bottom:max(12px,env(safe-area-inset-bottom));left:16px}
+</style>
 </head>
 <body>
 <main class="cabinet" id="game-cabinet" data-view="menu">
-<section id="main-menu" class="main-menu menu-hub" aria-labelledby="main-menu-title">
- <div class="main-menu-intro">
-  <p class="menu-eyebrow">◆ Flight deck / R-01</p>
-  <h1 id="main-menu-title">Rift<span>Runner</span></h1>
-
-  <div class="menu-ship-art" aria-hidden="true">
-   <img src="./fighter-winged.png?v=23" width="128" height="84" alt="">
-   <img src="./vandul-ship.webp" width="116" height="116" alt="">
-  </div>
+<section id="main-menu" class="main-menu menu-hub menu-v2" aria-labelledby="main-menu-title">
+ <div class="menu-top"><button class="menu-account" type="button" data-menu-open="account" aria-controls="menu-account-panel" aria-expanded="false">Account</button></div>
+ <div class="menu-body">
+ <header class="menu-brand"><p>New Sol Flight Command</p><h1 id="main-menu-title">Rift<span>Runner</span></h1></header>
+ <div id="hangar-simulator"><nav class="menu-panel" data-menu-panel="root" aria-label="Main destinations"><button type="button" class="menu-tile" data-menu-open="arcade" data-primary>Arcade <span aria-hidden="true">›</span></button><button type="button" class="menu-tile" data-menu-open="story" id="menu-story">Story <span aria-hidden="true">›</span></button><a class="menu-tile" href="./carrier.html" id="main-menu-carrier" hidden>Continue</a><button type="button" class="menu-tile" data-menu-open="options" >Options <span aria-hidden="true">›</span></button></nav><section class="menu-panel" data-menu-panel="arcade" aria-label="Arcade" hidden><h2 class="menu-panel-title">Arcade</h2><button class="menu-tile" type="button" data-rift="arcade">The Silent Wing</button><button id="hangar-red-grin-simulator" class="menu-tile" type="button" aria-label="Start Red Grin simulator in a supplied fighter">Red Grin</button><button type="button" class="menu-tile menu-return" data-menu-open="root">← Back</button></section><section class="menu-panel" data-menu-panel="story" aria-label="Story" hidden><h2 class="menu-panel-title">Story</h2><a class="menu-tile" href="./pilot-profile.html" data-menu-create-story>Start Story</a><button type="button" class="menu-tile menu-return" data-menu-open="root">← Back</button></section><section class="menu-panel" data-menu-panel="options" aria-label="Options" hidden><h2 class="menu-panel-title">Options</h2><button type="button" class="menu-tile" data-menu-open="assets" >Game Assets</button><button type="button" class="menu-tile" data-menu-open="concept" >Concept &amp; Test</button><button type="button" class="menu-tile menu-return" data-menu-open="root">← Back</button></section><section class="menu-panel" id="menu-account-panel" data-menu-panel="account" aria-label="Account" hidden><h2 class="menu-panel-title">Account</h2><a class="menu-tile" href="./pilot-transfer.html" id="menu-login">Login</a><a class="menu-tile" href="./pilot-profile.html" id="main-menu-create">Create</a><p class="menu-inline-note" id="menu-account-note" hidden></p><button type="button" class="menu-tile menu-return" data-menu-open="root">← Back</button></section><section class="menu-panel" data-menu-panel="account-more" aria-label="Pilot &amp; sharing" hidden><h2 class="menu-panel-title">Pilot &amp; sharing</h2><div class="menu-panel-grid"><a class="menu-tile" href="./carrier-multicrew.html" id="main-menu-company-directory">Guild Directory</a><a class="menu-tile" href="./pilot-profile.html?view=status" id="main-menu-player-status">Player Status</a><a class="menu-tile" href="./pilot-transfer.html">Cloud Save Transfer</a><button class="menu-tile" type="button" id="main-menu-share">Share Rift Runner</button></div><button type="button" class="menu-tile menu-return" data-menu-open="concept">← Back</button></section><section class="menu-panel" data-menu-panel="assets" aria-label="Game Assets" hidden><h2 class="menu-panel-title">Game Assets</h2><div class="menu-panel-grid"><a class="menu-tile" href="./npc-storage-room.html">NPC Storage</a><a class="menu-tile" href="./arcade-storage.html">Arcade Storage</a><a class="menu-tile" href="./serein-asset-storage.html">Asset Storage</a><a class="menu-tile" href="./ship-catalogue.html?view=archive#ship-archive">Ship Archive</a><a class="menu-tile" href="./audio-room.html">Audio Room</a></div><button type="button" class="menu-tile menu-return" data-menu-open="options">← Back</button></section><section class="menu-panel" data-menu-panel="concept" aria-label="Concept &amp; Test" hidden><h2 class="menu-panel-title">Concept &amp; Test</h2><div class="menu-panel-grid"><a class="menu-tile" href="./director-mode.html">Director Mode</a><a class="menu-tile" href="./mechanic-training-v3.html">Mechanic Training V3</a><a class="menu-tile" href="./serein-dock-concept.html">Serein Dock</a><button type="button" class="menu-tile" data-menu-open="fly" >Fly simulators</button><button type="button" class="menu-tile" data-menu-open="watch" >Watch simulators</button><button type="button" class="menu-tile" data-menu-open="account-more" >Pilot &amp; sharing</button></div><button type="button" class="menu-tile menu-return" data-menu-open="options">← Back</button></section><section class="menu-panel" data-menu-panel="fly" aria-label="Fly simulators" hidden><h2 class="menu-panel-title">Fly simulators</h2><div class="menu-panel-grid"><button id="hangar-scale-free-fly" class="menu-tile" type="button">SANDBOX</button><button id="hangar-star-lancer" class="menu-tile" type="button">Test Fly Star Lancer</button><button id="hangar-large-scale-battle" class="menu-tile" type="button">Large-Scale Battle (25 vs 25)</button><button id="hangar-play-practice" class="menu-tile" type="button">Practice</button></div><button type="button" class="menu-tile menu-return" data-menu-open="concept">← Back</button></section><section class="menu-panel" data-menu-panel="watch" aria-label="Watch simulators" hidden><h2 class="menu-panel-title">Watch simulators</h2><div class="menu-panel-grid"><button id="hangar-watch-scale-free-fly" class="menu-tile" type="button">Watch SANDBOX</button><button id="hangar-watch-large-scale-battle" class="menu-tile" type="button">Watch Large-Scale Battle (25 vs 25)</button><button id="hangar-watch-red-grin-simulator" class="menu-tile" type="button">Watch Red Grin</button><button id="hangar-watch-practice" class="menu-tile" type="button">Watch Practice</button></div><button type="button" class="menu-tile menu-return" data-menu-open="concept">← Back</button></section></div>
+ <p id="menu-build-status" class="menu-inline-note" role="status"></p>
  </div>
- <div class="main-menu-actions">
-  <nav class="main-menu-destinations" aria-label="Main destinations">
-  <a class="menu-choice menu-choice-primary" id="main-menu-carrier" href="./carrier.html" hidden><span>Continue</span><small>Board your ship from the Deck Map</small></a>
-  <a class="menu-choice menu-choice-primary" id="main-menu-create" href="./pilot-profile.html"><span>Create New Account</span><small>Set up your pilot</small></a>
-  <button class="menu-choice" type="button" data-rift="arcade"><span>Arcade Mode</span><small>The Silent Wing · Find the lost expedition</small></button>
-  <a class="menu-choice" id="main-menu-company-directory" href="./carrier-multicrew.html"><span>Guild Directory</span><small>Find guilds and ships</small></a>
-  <a class="menu-choice" id="main-menu-player-status" href="./pilot-profile.html?view=status"><span>Player Status</span><small>Rank, credits and ship</small></a>
-  </nav>
-  <div class="main-menu-footer">
-   <p id="menu-build-status" class="menu-build-status" role="status">Checking flight readiness…</p>
-   <details class="main-menu-character" hidden>
-    <summary>Character</summary>
-    <a class="menu-choice" id="main-menu-pilot" href="./pilot-profile.html"><span>Manage Character</span><small>View or edit your saved pilot</small></a>
-   </details>
-  </div>
-  <a id="main-menu-share" class="main-menu-share" href="https://rift-runner.gambizt3.workers.dev/">
-   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h37v37H0z"/><path fill="#000" d="M4 4h7v1h-7zM12 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h3v1h-3zM20 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h3v1h-3zM16 6h2v1h-2zM20 6h1v1h-1zM23 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h3v1h-3zM17 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM18 8h1v1h-1zM20 8h4v1h-4zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM15 11h1v1h-1zM17 11h3v1h-3zM22 11h1v1h-1zM4 12h1v1h-1zM7 12h7v1h-7zM15 12h1v1h-1zM18 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM30 12h3v1h-3zM4 13h3v1h-3zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h2v1h-2zM21 13h3v1h-3zM28 13h1v1h-1zM30 13h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h4v1h-4zM14 14h3v1h-3zM19 14h4v1h-4zM24 14h1v1h-1zM26 14h3v1h-3zM30 14h1v1h-1zM4 15h6v1h-6zM12 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h4v1h-4zM28 15h2v1h-2zM32 15h1v1h-1zM5 16h3v1h-3zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h2v1h-2zM19 16h2v1h-2zM24 16h1v1h-1zM26 16h1v1h-1zM32 16h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM16 17h2v1h-2zM19 17h3v1h-3zM24 17h9v1h-9zM6 18h1v1h-1zM8 18h4v1h-4zM13 18h4v1h-4zM18 18h2v1h-2zM21 18h3v1h-3zM25 18h2v1h-2zM30 18h1v1h-1zM32 18h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h2v1h-2zM16 19h1v1h-1zM18 19h3v1h-3zM22 19h3v1h-3zM27 19h2v1h-2zM30 19h1v1h-1zM32 19h1v1h-1zM4 20h1v1h-1zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM27 20h1v1h-1zM29 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM11 21h2v1h-2zM14 21h2v1h-2zM17 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM23 21h3v1h-3zM28 21h1v1h-1zM30 21h2v1h-2zM4 22h3v1h-3zM9 22h2v1h-2zM12 22h5v1h-5zM19 22h3v1h-3zM23 22h1v1h-1zM26 22h1v1h-1zM28 22h2v1h-2zM32 22h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM16 23h2v1h-2zM19 23h1v1h-1zM22 23h2v1h-2zM25 23h1v1h-1zM29 23h2v1h-2zM4 24h2v1h-2zM10 24h2v1h-2zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM21 24h11v1h-11zM12 25h2v1h-2zM15 25h1v1h-1zM17 25h3v1h-3zM24 25h1v1h-1zM28 25h2v1h-2zM4 26h7v1h-7zM12 26h6v1h-6zM19 26h2v1h-2zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h2v1h-2zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h2v1h-2zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM16 28h2v1h-2zM20 28h1v1h-1zM22 28h8v1h-8zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM17 29h7v1h-7zM25 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h2v1h-2zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h2v1h-2zM27 30h2v1h-2zM30 30h3v1h-3zM4 31h1v1h-1zM10 31h1v1h-1zM17 31h3v1h-3zM22 31h1v1h-1zM25 31h1v1h-1zM29 31h2v1h-2zM32 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM16 32h1v1h-1zM19 32h2v1h-2zM23 32h7v1h-7z"/></svg>
-   <span class="main-menu-share-copy"><strong>Share Rift Runner</strong><small>Scan with another phone’s camera to open the game.</small></span>
-  </a>
-<p><a class="fit-shop-link" href="./director-mode.html">Story Director</a></p>
-<details id="hangar-simulator" class="hangar-simulator main-menu-simulator">
- <summary>Concept and Test</summary>
- <details id="asset-repository"><summary>Repository</summary><div class="hangar-simulator-fly" role="group" aria-label="Asset repository"><a class="fit-shop-link" href="./npc-storage-room.html">NPC Storage</a><a class="fit-shop-link" href="./arcade-storage.html">Arcade Storage</a><a class="fit-shop-link" href="./serein-asset-storage.html">Asset Storage</a><a class="fit-shop-link" href="./ship-catalogue.html?view=archive#ship-archive">Ship Archive</a><a class="fit-shop-link" href="./audio-room.html">Audio Room</a></div></details>
- <div class="hangar-simulator-fly" role="group" aria-label="Walkable concepts">
-  <a class="fit-shop-link" href="./mechanic-training-v3.html">Mechanic Training V3</a>
-  <a class="fit-shop-link" href="./serein-dock-concept.html">Serein Dock · Sprite Test</a>
- </div>
- <script>
-  {
-   const conceptMenu=document.currentScript.closest("details");
-   // A restored browser tab should start at the same collapsed menu as a fresh visit.
-   window.addEventListener("pageshow",event=>{if(event.persisted)conceptMenu.open=false;});
-  }
- </script>
- <p>Fly or watch without using your own ship. Nothing carries over.</p>
- <div class="hangar-simulator-fly" role="group" aria-label="Fly a simulator">
-  <button id="hangar-scale-free-fly" class="fit-shop-link" type="button">SANDBOX</button>
-  <button id="hangar-star-lancer" class="fit-shop-link" type="button">Test Fly Star Lancer</button>
-  <button id="hangar-large-scale-battle" class="fit-shop-link" type="button">Large-Scale Battle (25 vs 25)</button>
-  <button id="hangar-red-grin-simulator" class="fit-shop-link" type="button" aria-label="Start Red Grin simulator in a supplied fighter">Red Grin</button>
-  <button id="hangar-play-practice" class="fit-shop-link" type="button">Practice</button>
- </div>
- <details id="hangar-watch-options">
-  <summary>Watch simulators</summary>
-  <p>Let AI fly. No progress is saved.</p>
-  <div class="watch-options">
-   <button id="hangar-watch-scale-free-fly" class="fit-shop-link" type="button">Watch SANDBOX</button>
-   <button id="hangar-watch-large-scale-battle" class="fit-shop-link" type="button">Watch Large-Scale Battle (25 vs 25)</button>
-   <button id="hangar-watch-red-grin-simulator" class="fit-shop-link" type="button">Watch Red Grin</button>
-   <button id="hangar-watch-practice" class="fit-shop-link" type="button">Watch Practice</button>
-  </div>
- </details>
-</details>
-  <section id="online-entry" hidden>
+ <section id="online-entry" hidden>
    <strong id="online-title">Online Battle Test</strong><p id="online-brief" role="status">No career changes.</p>
    <div id="online-deployment" hidden>
     <label for="online-mode">Flight group</label>
@@ -766,12 +768,29 @@
    <a class="menu-choice" id="online-back" href="./galaxy-map.html">Back to Galaxy Map</a>
   </section>
   <a class="menu-choice" id="cross-watch-unavailable" href="./galaxy-map.html" hidden>Back to Galaxy Map</a>
- </div>
 </section>
 <script>
 (() => {
+ const screen=document.getElementById('main-menu');
+ const panels=[...screen.querySelectorAll('[data-menu-panel]')];
+ const account=screen.querySelector('.menu-account');
+ const story=document.getElementById('menu-story');
+ const carrier=document.getElementById('main-menu-carrier');
+ const login=document.getElementById('menu-login');
+ const create=document.getElementById('main-menu-create');
+ const note=document.getElementById('menu-account-note');
+ let active='root',wasHidden=screen.hidden;
+ if(location.search)screen.dataset.menuLinked='';
+ function open(name,focus=true){
+  const panel=panels.find(p=>p.dataset.menuPanel===name);
+  if(!panel)return;
+  panels.forEach(p=>{p.hidden=p!==panel});
+  active=name;
+  account.setAttribute('aria-expanded',String(name==='account'||name==='account-more'));
+  if(focus)panel.querySelector('button:not([disabled]):not([hidden]),a:not([hidden])')?.focus({preventScroll:true});
+ }
  const key='rift-runner.pilot-profile.v1';
- const update=()=>{
+ function update(){
   let saved=false;
   try{
    const p=JSON.parse(localStorage.getItem(key));
@@ -780,16 +799,90 @@
     p.iterations===310000&&typeof p.salt==='string'&&/^[a-f0-9]{32}$/.test(p.salt)&&
     typeof p.verifier==='string'&&/^[a-f0-9]{64}$/.test(p.verifier);
   }catch{}
-  document.getElementById('main-menu-carrier').hidden=!saved;
-  document.getElementById('main-menu-create').hidden=saved;
-  const character=document.querySelector('#main-menu .main-menu-character');
-  if(!saved)character.open=false;
-  character.hidden=!saved;
- };
+  carrier.hidden=!saved;
+  story.hidden=saved;
+  login.href=saved?'./pilot-profile.html':'./pilot-transfer.html';
+  create.hidden=saved;
+  note.hidden=saved;
+  note.textContent='On a new device, Login restores your existing pilot from a cloud transfer code.';
+  if(saved&&active==='story')open('root',false);
+ }
+ screen.addEventListener('click',e=>{
+  const request=e.target.closest('[data-menu-open]');
+  if(request)open(request===account&&(active==='account'||active==='account-more')?'root':request.dataset.menuOpen);
+ });
+ screen.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&active!=='root'){open('root');e.preventDefault();}
+ });
+ const share=document.getElementById('main-menu-share');
+ share.addEventListener('click',async()=>{
+  const url=new URL('./',location.href).href;
+  try{
+   if(navigator.share)await navigator.share({title:'Rift Runner',url});
+   else {await navigator.clipboard.writeText(url);share.textContent='Link copied';}
+  }catch(e){if(e.name!=='AbortError')share.textContent='Share unavailable';}
+ });
+ let audio,buffer,loading,source,gain,enabled=false,leaving=false;
+ function canPlay(){
+  if(document.hidden||screen.hidden||leaving)return false;
+  if(!screen.querySelector('#online-entry').hidden||!screen.querySelector('#cross-watch-unavailable').hidden)return false;
+  try {return localStorage.getItem('rift-runner.sound.v1')!=='off';}catch{return true;}
+ }
+ function fade(seconds=.72){
+  if(!source)return;
+  const now=audio.currentTime;
+  if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(now);
+  else gain.gain.cancelScheduledValues(now);
+  gain.gain.setTargetAtTime(0,now,seconds/6);
+  source.stop(now+seconds);
+  source=null;gain=null;
+ }
+ async function play(){
+  if(!enabled||!canPlay()||source||!audio)return;
+  try {
+   buffer??=await (loading??=fetch('./rift-main-menu.m4a?v=1')
+    .then(r=>{if(!r.ok)throw Error('Menu music unavailable');return r.arrayBuffer()})
+    .then(bytes=>audio.decodeAudioData(bytes))
+    .finally(()=>{loading=null}));
+   if(!canPlay()||source)return;
+   const now=audio.currentTime;
+   source=audio.createBufferSource();gain=audio.createGain();
+   source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,now);
+   gain.gain.linearRampToValueAtTime(.46,now+.95);source.connect(gain);gain.connect(audio.destination);
+   source.start();
+  }catch{}
+ }
+ screen.addEventListener('click',e=>{
+  if(!e.isTrusted||!canPlay())return;
+  const link=e.target.closest('a[href]');
+  if(link&&source&&link.origin===location.origin&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&!e.defaultPrevented){
+   e.preventDefault();if(leaving)return;leaving=true;fade(.42);
+   setTimeout(()=>location.assign(link.href),430);return;
+  }
+  if(link||e.target.closest('[data-rift="arcade"],button[id^="hangar-"]'))return;
+  try {
+   const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!audio&&Ctx)audio=new Ctx();
+   if(audio){enabled=true;void audio.resume().then(play).catch(()=>{});}
+  }catch{}
+ },true);
+ new MutationObserver(()=>{
+  if(screen.hidden){wasHidden=true;fade();}
+  else if(wasHidden){wasHidden=false;open('root');update();void play();}
+ }).observe(screen,{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)fade(.2);else void play();});
+ window.addEventListener('pagehide',()=>fade(.15));
+ const entryPanel=()=>location.hash==='#asset-repository'?'assets':location.hash==='#hangar-simulator'?'concept':'root';
+ window.addEventListener('hashchange',()=>open(entryPanel(),false));
+ window.addEventListener('pageshow',()=>{leaving=false;open(entryPanel(),false);update();void play();});
+ window.addEventListener('storage',e=>{
+  if(e.key===key||e.key===null)update();
+  if(!canPlay())fade(.2);else void play();
+ });
  update();
- window.addEventListener('pageshow',update);
- window.addEventListener('storage',e=>{if(e.key===key||e.key===null)update()});
+ open(entryPanel(),false);
 })();
+
 </script>
 <div id="arena-screen" hidden>
 <aside id="career-promotion" hidden aria-live="polite" aria-atomic="true"><strong id="career-promotion-title"></strong><small id="career-promotion-detail"></small></aside>

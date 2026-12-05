@@ -1,8 +1,12 @@
 # Rift Runner audio library
 
-In game: **Concept and Test → Repository → Audio Room**. Walk to a music, sound effects, voices, or ambience station, search, and play the original file. The walkable room is a listening archive, not part of campaign progression. Its catalogue references the originals without copying or changing them. Unapproved draft voices are kept out of the room. Each entry has a permanent, visible `AUD-NNN` ID in `audio-room-catalog.js`. Search by ID or name. Keep the same ID if a title or file path changes; a separately archived take gets its own ID.
+In game: **Options → Game Assets → Audio Room**. Walk to a music, sound effects, voices, or ambience station, search, and play the original file. The walkable room is a listening archive, not part of campaign progression. Its catalogue references the originals without copying or changing them. Unapproved draft voices are kept out of the room. Each entry has a permanent, visible `AUD-NNN` ID in `audio-room-catalog.js`. Search by ID or name. Keep the same ID if a title or file path changes; a separately archived take gets its own ID.
 
 Use this as the master index for recordings. Keep the original upload and its game filename together. For each new recording, record its speaker or sound, exact line (if known), scene and trigger, take or variant, clip in/out points, and whether it is wired and verified live. A file in storage is not proof that the game plays it. Use supplied/approved recordings for voices. If a matching recording is missing, leave the caption, never substitute a browser voice or a draft. Keep music and sound effects separate from dialogue.
+
+## Main menu
+
+- **AUD-140:** New Sol Flight Command. Original 21.6-second title cue, `rift-main-menu.m4a`. Loops on the title screen after a tap; fades when leaving the menu.
 
 ## Arcade
 

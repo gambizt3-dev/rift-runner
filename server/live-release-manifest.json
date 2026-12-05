@@ -1096,7 +1096,7 @@
     "/index.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "24977efc82f0adb988585cb892faa12c182dde7b25f637e5140f946492950be2"
+      "sha256": "ee2d7b488850761d4918a6f3e8c8c37f64e25111cc9ca5ce92585442b4d43891"
     },
     "/kestrel-h20-cell.webp": {
       "type": "image/webp",
@@ -2436,7 +2436,7 @@
     "/audio-room.html": {
       "type": "text/html; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "f4a1eb35b40da9cf5cf808c5327f86a98b95791fb91182b4885c11b1c11ab95f"
+      "sha256": "71559cee9a91adbf62f047aa14c3ede27bc074812b898380d94dd2eaf6d73f75"
     },
     "/audio-room.js": {
       "type": "text/javascript; charset=utf-8",
@@ -2451,7 +2451,7 @@
     "/audio-room-catalog.js": {
       "type": "text/javascript; charset=utf-8",
       "encoding": "gzip",
-      "sha256": "bdd335108e705287ca319a7842f39e193b3374c200713eb7463dc067fc0da6dd"
+      "sha256": "4f4ceee5c75896e396d6f56c21fbc3c8974c81e19a55d94b4856f13b9316be73"
     },
     "/Serein-Hot-Mic-Angry-Man-Game-Mix.mp3": {
       "type": "audio/mpeg",
@@ -2607,6 +2607,16 @@
       "type": "image/webp",
       "encoding": "raw",
       "sha256": "a550ff700b6e4ed622f6a0a098098bb4c347df11169e0ef324f6d623564ef796"
+    },
+    "/rift-main-menu.webp": {
+      "type": "image/webp",
+      "encoding": "raw",
+      "sha256": "96f1862fb02c9a49c0ed496b240927a344b0b4de5aaa172265dc20d3f35f3d5c"
+    },
+    "/rift-main-menu.m4a": {
+      "type": "audio/mp4",
+      "encoding": "raw",
+      "sha256": "08e1d4bf50c4cfc3a21435b5b730116e241eb06b3f4d115bfc982775f31ac41c"
     }
   },
   "redirects": {

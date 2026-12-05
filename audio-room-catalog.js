@@ -132,5 +132,6 @@ window.RiftAudioArchive=Object.freeze([
  {"id": "AUD-136", "file": "arcade-audio/ARC-VO-37.mp3", "title": "ARC-VO-37 · Naomi: Survivors from the patrol", "category": "voices", "collection": "arcade"},
  {"id": "AUD-137", "file": "arcade-audio/ARC-VO-43.mp3", "title": "ARC-VO-43 · Naomi: That’s the invasion fleet’s gate", "category": "voices", "collection": "arcade"},
  {"id": "AUD-138", "file": "arcade-audio/ARC-VO-44.mp3", "title": "ARC-VO-44 · Naomi: Shield’s down. Take your shot", "category": "voices", "collection": "arcade"},
- {"id": "AUD-139", "file": "arcade-audio/ARC-VO-48.mp3", "title": "ARC-VO-48 · Naomi: The Varuk are turning back", "category": "voices", "collection": "arcade"}
+ {"id": "AUD-139", "file": "arcade-audio/ARC-VO-48.mp3", "title": "ARC-VO-48 · Naomi: The Varuk are turning back", "category": "voices", "collection": "arcade"},
+ {"id": "AUD-140", "file": "rift-main-menu.m4a", "title": "New Sol Flight Command · Main Menu", "category": "music"}
 ]);

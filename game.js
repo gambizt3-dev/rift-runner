@@ -8818,7 +8818,7 @@ function arcadePegasusReturnPose(dock,age){
  const shipY=from.y+(laneY-from.y)*guide+(padY-laneY)*touch;
  const shrink=smoothBerth((age-3.27)/2.28);
  return {x,y,padX,padY,shipX,shipY,heading:-Math.PI/2-.36*Math.sin(Math.PI*guide)+.74*Math.sin(Math.PI*touch),
-  fighterScale:1-.67*shrink,open:smoothBerth((age-2.25)/1.05)*(1-stow),
+  fighterScale:1-.67*shrink,open:smoothBerth((age-2.25)/1.05)*(1-smoothBerth((age-7.86)/.82)),
   stow,hideFighter:stow>=.92};
 }
 function stepArcadePegasusHome(run,dt){
@@ -8836,15 +8836,44 @@ function paintArcadePegasusReturn(t,camera,dock){
   deckCrew:[],worldScale:{x:scale,y:scale}};
  const haze=1-smoothBerth((elapsed-dock.at-1.1)/3.2);
  paintCapital(t,camera,carrier,.72*haze,loadPegasusDetail());
- if(open<=0&&!dock.secured)return;
+ // Keep the hull art intact. The bay, traveling lift, and armor are three
+ // separate layers; the armor slides into recessed tracks behind the frame.
  g.save();g.translate(padX,padY);
- const glow=dock.secured?'#83f4c4':'#ffc980';
- g.fillStyle='#182733';g.strokeStyle='#668699';g.lineWidth=1.5;g.beginPath();g.rect(-20,-29,91,58);g.fill();g.stroke();
- if(!dock.secured){
-  g.fillStyle='#0b121b';g.fillRect(43,-25,27,50);
-  g.fillStyle='#455a65';g.strokeStyle='#baa488';g.lineWidth=1.4;
-  g.fillRect(-19+58*stow,-23,54,46);g.strokeRect(-19+58*stow,-23,54,46);
+ const left=-20,right=71,top=-29,bottom=29,center=(top+bottom)/2;
+ const bayWidth=right-left,bayHeight=bottom-top;
+ g.save();g.beginPath();g.rect(left,top,bayWidth,bayHeight);g.clip();
+ if(open>0){
+  const depth=g.createLinearGradient(left,0,right,0);
+  depth.addColorStop(0,'#2b3d47');depth.addColorStop(.58,'#122530');depth.addColorStop(1,'#070e17');
+  g.fillStyle=depth;g.fillRect(left,top,bayWidth,bayHeight);
+  for(const side of [-1,1]){
+   g.fillStyle='#635440';g.fillRect(left,side*22-1,bayWidth,2);
+   g.fillStyle='#9c7849';
+   for(const x of [-15,7,33,59])g.fillRect(x,side*25-1,7,2);
+  }
+  // The elevator deck carries the fighter inboard under the hangar frame.
+  const lift=58*stow,leftLift=-19+lift;
+  g.fillStyle='#3c4c51';g.fillRect(leftLift,-19,54,38);
+  g.strokeStyle='#8c8773';g.lineWidth=1;g.strokeRect(leftLift+2,-17,50,34);
+  g.fillStyle='#878273';g.fillRect(leftLift+22,-1,10,2);
  }
+ const slide=open*bayHeight*.5;
+ for(const side of [-1,1]){
+  const edge=center+side*slide;
+  const y=side<0?edge-bayHeight*.5:edge;
+  const steel=g.createLinearGradient(left,0,right,0);
+  steel.addColorStop(0,'#53656b');steel.addColorStop(.22,'#718083');
+  steel.addColorStop(.75,'#58676e');steel.addColorStop(1,'#39474f');
+  g.fillStyle=steel;g.fillRect(left,y,bayWidth,bayHeight*.5);
+  g.fillStyle='#2a3840';g.fillRect(left,edge+(side<0?-2:0),bayWidth,2);
+  g.fillStyle='#8a9290';g.fillRect(left+3,edge+side*5-1,bayWidth-6,1);
+  for(const rib of [left+17,left+44,right-17]){
+   g.fillStyle='#44545b';g.fillRect(rib,y+4,2,bayHeight*.5-8);
+  }
+ }
+ g.restore();
+ g.strokeStyle='#56636a';g.lineWidth=1.4;g.strokeRect(left-1,top-1,bayWidth+2,bayHeight+2);
+ const glow=dock.secured?'#83b69f':open>0?'#e1b478':'#7b8d91';
  for(const side of [-1,1]){
   g.fillStyle=glow;g.fillRect(-16,side*26-1,4,2);g.fillRect(62,side*26-1,4,2);
  }

@@ -339,7 +339,7 @@ test('existing main menu starts a supplied Rift Rider run without an account or 
 });
 
 test('all three Arcade stages share the same fitted ship across sectors; victory restarts clean',async()=>{
- const aimPaint=[];
+ const aimPaint=[],pegasusDoorPaint=[];
  const radarDurations={19:1.882,20:2.847313,21:3.317500};
  const radarIds=[19, 20, 21];
  const repairTakes=[[56, 4.5201], [57, 1.8034], [58, 4.6769]];
@@ -357,7 +357,7 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
   const id='ARC-VO-'+n,file='arcade-audio/'+id+'.mp3';
   return {id,route:'./'+file,duration,data:fs.readFileSync(path.join(__dirname,'..',file))};
  });
- const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,voiceAssets,sprite:true,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
+ const q=setup({initialHe3:null,fieldSeed:2713,loadFighters:true,aimPaint,voiceAssets,pegasusDoorPaint,sprite:true,echoAsset:Buffer.from("fixture echo"),pilotCredits:{recordEnemyKill:()=>assert.fail('campaign kill credit'),awardVictory:()=>assert.fail('campaign reward')}});
  q.menuAction('arcade');await tick();
  const {p,asteroids,arcadeRun,arcadeWaves}=q.inspect();
  p.hp=p.maxHp-4;arcadeRun.repairWait=1e6;
@@ -1044,13 +1044,35 @@ test('all three Arcade stages share the same fitted ship across sectors; victory
  assert.equal(arrival.state,'play');
  assert.equal(arrival.p.arcadeDockScale,1);
  assert.ok(arcadeRun.homeDock.startY<arrival.camera.y,'Pegasus approaches from offscreen');
+ const poseAt=age=>arrival.arcadePegasusReturnPose(arcadeRun.homeDock,age);
+ const upperSkin='#53656b',bayDepth='#2b3d47',liftDeck='#3c4c51';
+ const sampleDoor=()=>{pegasusDoorPaint.length=0;q.step();return pegasusDoorPaint.slice();};
+ let drawn=sampleDoor();
+ assert.equal(poseAt(0).open,0);
+ assert.deepEqual(drawn.filter(x=>x.color===upperSkin).map(x=>x.y),[-29,0],'closed armor covers both halves');
+ assert.ok(!drawn.some(x=>x.color===bayDepth),'the hangar stays hidden while sealed');
+ until(q,x=>x.elapsed-arcadeRun.homeDock.at>=2.8);
+ drawn=sampleDoor();
+ const panelY=drawn.filter(x=>x.color===upperSkin).map(x=>x.y);
+ assert.ok(panelY[0]<-29&&panelY[1]>0,'the upper and lower doors slide apart');
+ assert.ok(drawn.some(x=>x.color===bayDepth),'the open doors reveal the bay beneath');
  until(q,()=>!q.el['wing-radio'].hidden&&/Port lift is clear/.test(q.el['wing-radio-caption'].textContent));
  const landing=until(q,()=>arcadeRun.homeDock.landed);
  assert.ok(Math.abs(landing.p.arcadeDockScale-.33)<1e-8,'Rift-3 shrinks for the lift');
  assert.ok(!arcadeRun.homeDock.secured);
+ assert.equal(poseAt(5.85).open,1,'hangar remains fully open for touchdown');
+ drawn=sampleDoor();
+ assert.ok(drawn.some(x=>x.color===liftDeck),'the lift is visible inside the open hangar');
+ assert.equal(poseAt(7.5).open,1,'doors cannot close while the fighter is still being stowed');
  const padX=landing.p.x;
  const secured=until(q,()=>arcadeRun.homeDock.secured);
  assert.ok(secured.p.x>padX+40,'the lift moves the fighter into the ship');
+ assert.equal(poseAt(7.86).hideFighter,true,'fighter is inside before the door closes');
+ assert.equal(poseAt(8.7).open,0,'the hatch is fully sealed after stow');
+ until(q,x=>x.elapsed-arcadeRun.homeDock.at>=8.7);
+ drawn=sampleDoor();
+ assert.deepEqual(drawn.filter(x=>x.color===upperSkin).map(x=>x.y),[-29,0]);
+ assert.ok(!drawn.some(x=>x.color===bayDepth||x.color===liftDeck),'no dark square or lift remains after closure');
  until(q,()=>!q.el['wing-radio'].hidden&&/Good to have you back/.test(q.el['wing-radio-caption'].textContent));
  until(q,x=>x.state==='complete');
  assert.ok(homeTakes.every(([n])=>q.decodes.some(d=>d.name==='ARC-VO-'+n)),'the homecoming voices preload before they are needed');

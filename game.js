@@ -7378,7 +7378,7 @@ function setupHoldLine(run){
  const x=launch.x,y=arena.bottom-1040;
  const c={x,y:y+630,prevX:x,prevY:y+630,heading:0,arcadeRescue:true,resoluteCombat:true,allyShip:true,hp:118,maxHp:118,vx:0,vy:0,spin:0,invMass:1/230,r:28};
  run.patrol={x,y};run.rescue={craft:c};
- run.salvage={cargo:0,drops:[],nextAt:2.5,reserve:null};
+ run.salvage={cargo:0,drops:[],nextAt:2.5,launched:0};
  fitArcadeResoluteShields(c);positionResoluteHull(c);
  setArcadeArrival(x-82,c.y+245);
  run.enemyFit={speed:p.speed,acceleration:p.acceleration,brakeDamping:p.brakeDamping,sideCoast:p.sideCoast,sideCounterThrust:p.sideCounterThrust};
@@ -7397,9 +7397,10 @@ function stepHoldLinePatrol(run,dt){
  if(run.hold.docked){const at=holdLineRestPos(c);Object.assign(p,{...at,prevX:at.x,prevY:at.y,vx:0,vy:0,inv:1});}
 }
 const holdReserveCost=5;
-const holdReserveActive=(run=arcadeRun)=>run?.hold&&run.salvage?.reserve?.hp>0?run.salvage.reserve:null;
+const holdReserveFleet=()=>formationEscorts.filter(s=>s.holdReserve&&s.hp>0);
 function stepHoldSalvage(run,dt){
  const loot=run.salvage,time=run.hold.time;
+ if(formationEscorts.some(s=>s.holdReserve&&!s.hp))formationEscorts=formationEscorts.filter(s=>!s.holdReserve||s.hp>0);
  for(let i=loot.drops.length-1;i>=0;i--){
   const drop=loot.drops[i];
   drop.x=clamp(drop.x+drop.vx*dt,arena.left+15,arena.right-15);
@@ -7425,13 +7426,14 @@ function stepHoldSalvage(run,dt){
 }
 function callHoldReserve(run){
  const loot=run?.salvage,c=run?.rescue?.craft;
- if(!run?.hold||!loot||run.hold.phase==='ended'||run.hold.docked||!c?.hp||!p.hp||loot.cargo<holdReserveCost||holdReserveActive(run))return false;
- const at=resoluteOffset(c,c.heading,181,-92),hull='bastion-9';
+ if(!run?.hold||!loot||run.hold.phase==='ended'||run.hold.docked||!c?.hp||!p.hp||loot.cargo<holdReserveCost)return false;
+ const n=loot.launched++,phase=n*2.39996323,radius=175+(n%4)*24,hull='bastion-9';
+ const pose=resoluteOffset(c,c.heading,Math.cos(phase)*radius,Math.sin(phase)*radius);
+ const at={x:clamp(pose.x,arena.left+30,arena.right-30),y:clamp(pose.y,arena.top+30,arena.bottom-30)};
  const fit={...wingTestFit(hull),hull,singleOnly:true};
  const s=makeAlliedFighter(at.x,at.y,wingmanFormations['echelon-left'],'wingman','Swift-2 Reserve',fit);
- Object.assign(s,{arcadeWing:true,arcadeWingSlot:2,holdReserve:true,he3:fit.he3Capacity,aim:c.heading-Math.PI/2});
- if(loot.reserve)formationEscorts=formationEscorts.filter(a=>a!==loot.reserve);
- loot.cargo-=holdReserveCost;loot.reserve=s;formationEscorts.push(s);
+ Object.assign(s,{arcadeWing:true,arcadeWingSlot:2+n%5,holdReserve:true,he3:fit.he3Capacity,aim:c.heading-Math.PI/2});
+ loot.cargo-=holdReserveCost;formationEscorts.push(s);
  playEventFx('hyper',.27);return true;
 }
 holdSalvageAction?.addEventListener('click',ev=>{
@@ -7495,9 +7497,9 @@ function syncHoldLineBay(run){
  if(holdSalvageAction){
   holdSalvageAction.hidden=!(run?.salvage&&h&&h.phase!=='ended'&&state==='play'&&!document.hidden);
   if(!holdSalvageAction.hidden){
-   const n=run.salvage.cargo,active=!!holdReserveActive(run);
-   const label=active?'Salvage '+n+' · Reserve flying':n>=holdReserveCost?'Call wingman · '+n+' salvage':'Salvage '+n+'/'+holdReserveCost;
-   const locked=active||n<holdReserveCost||h.docked;
+   const n=run.salvage.cargo;
+   const label=n>=holdReserveCost?'Call wingman · '+n+' salvage':'Salvage '+n+'/'+holdReserveCost;
+   const locked=n<holdReserveCost||h.docked;
    if(holdSalvageAction.disabled!==locked)holdSalvageAction.disabled=locked;
    if(holdSalvageAction.textContent!==label)holdSalvageAction.textContent=label;
   }
@@ -12797,7 +12799,7 @@ function chooseVandulTarget(ship,obstacles,playerVisible,maxRange=Infinity){
  const resolute=ship.arcadeRescue&&arcadeRun?.rescue?.craft;
  const bison=resolute&&ship.arcadeAmbusher&&formationEscorts.find(ally=>ally.arcadeTurretCover&&ally.hp>0);
  const holdTargets=resolute&&arcadeRun.hold?(arcadeRun.hold.docked?[resolute]:[p,resolute]):null;
- if(holdTargets)holdTargets.push(holdReserveActive());
+ if(holdTargets)for(const wing of holdReserveFleet())holdTargets.push(wing);
  const choices=isFourWayBattle()?[p,...vanduls.filter(other=>other!==ship)]:
   holdTargets??(resolute?(arcadeTurretActive()?(bison?[bison,resolute]:[resolute]):[p,resolute]):[p,...livingAllies()]);
 

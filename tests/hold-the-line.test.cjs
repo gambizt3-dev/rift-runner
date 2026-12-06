@@ -66,7 +66,7 @@ test('board publishes only callsign and highest cleared wave and never lowers a 
  assert.deepEqual(await get(),[{name:'Other Pilot',wave:11},{name:'Test Pilot',wave:7}]);
 });
 
-test('five salvage calls one reserve without automatic Wave 5 support',()=>{
+test('each five salvage calls another reserve with no active cap or automatic Wave 5 support',()=>{
  const game=fs.readFileSync('game.js','utf8');
  const setup=`const arcadeRun=null;let formationEscorts=[];
  const p={x:50,y:50,r:15,hp:20},arena={left:0,right:600,top:0,bottom:600};
@@ -76,16 +76,19 @@ test('five salvage calls one reserve without automatic Wave 5 support',()=>{
  const resoluteOffset=(c,a,x,y)=>({x:c.x+x,y:c.y+y});
  const makeAlliedFighter=(x,y,form,role,displayName,fit)=>({x,y,displayName,fit,hp:10});\n`;
  const api=new Function(setup+game.slice(game.indexOf('const holdReserveCost='),game.indexOf('function paintHoldSalvage'))+'return {stepHoldSalvage,callHoldReserve,formation:()=>formationEscorts};')();
- const loot={cargo:0,nextAt:100,drops:Array.from({length:5},()=>({x:50,y:50,vx:0,vy:0,until:30})),reserve:null};
+ const loot={cargo:0,nextAt:100,drops:Array.from({length:5},()=>({x:50,y:50,vx:0,vy:0,until:30})),launched:0};
  const run={hold:{time:10,docked:true,phase:'combat'},salvage:loot,rescue:{craft:{x:300,y:300,hp:118,heading:0}}};
  api.stepHoldSalvage(run,0);assert.equal(loot.cargo,0);
  run.hold.docked=false;api.stepHoldSalvage(run,0);
  assert.equal(loot.cargo,5);assert.equal(loot.drops.length,0);
  assert.equal(api.callHoldReserve(run),true);assert.equal(loot.cargo,0);
- assert.equal(loot.reserve.displayName,'Swift-2 Reserve');
- loot.cargo=5;assert.equal(api.callHoldReserve(run),false);
- const first=loot.reserve;first.hp=0;assert.equal(api.callHoldReserve(run),true);
- assert.notEqual(first,loot.reserve);assert.equal(api.formation().length,1);
+ assert.equal(api.formation()[0].displayName,'Swift-2 Reserve');
+ assert.equal(api.callHoldReserve(run),false);
+ loot.cargo=250;
+ for(let i=0;i<50;i++)assert.equal(api.callHoldReserve(run),true);
+ assert.equal(api.formation().length,51);assert.equal(loot.cargo,0);
+ assert.notEqual(api.formation()[0].x,api.formation()[1].x);
+ api.formation()[0].hp=0;api.stepHoldSalvage(run,0);assert.equal(api.formation().length,50);
  assert.doesNotMatch(game,/holdBison|stepHoldBison|Bison-2 Wingman/);
  assert.doesNotMatch(game,/admitHoldLineEscort|escortResolute|Resolute II/);
 });

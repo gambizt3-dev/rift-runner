@@ -15,14 +15,17 @@ assert(intercept(ai,run,[{...foe,arcadeVaruk:true}],[],1,0,25)===null,'no boss p
 assert(intercept(ai,run,[foe],[{x:846,y:402,r:360}],1,0,25)===null,'no intercept through rocks');
 assert(intercept(ai,run,[foe],[],-1,0,25)?.x===594,'wingmen flank on separate sides');
 const makeLens=Function('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let elapsed=7;const p={},motion={matches:false},vanduls=[],formationEscorts=[];let scans=0;const arcadeTurretActive=()=>false,withinCamera=()=>true,arcadeCamera=(a,l,b)=>{if(!l||!b)throw Error("uses changing frame");scans++;return {}};'+before('function arcadeCrowdTarget','function arcadeCamera(anchor')+'return {arcadeCrowdTarget,stepArcadeCrowdLens,vanduls,motion}')();
-assert(makeLens.arcadeCrowdTarget(6)===0&&makeLens.arcadeCrowdTarget(13)===.12&&makeLens.arcadeCrowdTarget(100)===.12,'small bounded zoom');
+assert(makeLens.arcadeCrowdTarget(0,20)===0&&makeLens.arcadeCrowdTarget(1,2)===.045&&Math.abs(makeLens.arcadeCrowdTarget(1,13)-.12)<1e-8&&Math.abs(makeLens.arcadeCrowdTarget(50,100)-.12)<1e-8,'small bounded zoom');
 for(const hold of [undefined,{}]){
  const run={phase:'combat',hold};
+ makeLens.vanduls.splice(0,makeLens.vanduls.length);
+ makeLens.stepArcadeCrowdLens(run,1/60);assert(run.crowdZoom===0,'quiet view remains normal');
+ makeLens.vanduls.push({hp:1});makeLens.stepArcadeCrowdLens(run,1/60);assert(run.crowdZoom>0&&run.crowdZoom<.01,'first hostile opens lens');
  makeLens.vanduls.splice(0,makeLens.vanduls.length,...Array.from({length:12},()=>({hp:1})));
  makeLens.stepArcadeCrowdLens(run,1/60);
  assert(run.crowdZoom>0&&run.crowdZoom<.01,'smooth wide lens in either mode');
  for(let i=0;i<180;i++)makeLens.stepArcadeCrowdLens(run,1/60);
- assert(run.crowdZoom>.11&&run.crowdZoom<.12,'approaches cap');
+ assert(run.crowdZoom>.11&&run.crowdZoom<=.12,'approaches cap');
  const large=run.crowdZoom;
  makeLens.vanduls.splice(0,makeLens.vanduls.length);
  makeLens.stepArcadeCrowdLens(run,1/60);

@@ -8165,25 +8165,30 @@ function arcadeTurretPerspective(t=elapsed){
 // Lens layering is visual only. The cannon, its pivot and actual shot paths
 // stay in the same projected world as the corvette and its hull.
 const arcadeTurretFighterScale=(t=elapsed)=>1-.11*arcadeTurretPerspective(t);
-function arcadeCrowdTarget(count){
- return clamp((count-6)/7,0,1)*.12;
+function arcadeCrowdTarget(enemies,count){
+ return enemies>0?.045+clamp((count-6)/7,0,1)*.075:0;
 }
 function stepArcadeCrowdLens(run,dt){
  const combat=['combat','gaps','stargate','hideout'].includes(run.phase);
- const active=combat&&!run.hold?.docked&&!run.edgeFlight&&!motion?.matches&&
-  (!arcadeTurretActive()||elapsed-run.turretFocusAt>=1.6);
- let count=0;
- if(active){
-  const view=arcadeCamera(p,true,true);
-  const seen=s=>s?.hp>0&&withinCamera(s,view,12);
-  count=1;
-  for(const s of vanduls)if(!s.arcadeEntry&&seen(s))count++;
-  for(const s of formationEscorts)if(!s.docked&&seen(s))count++;
-  const carrier=run.stargate?.resolute??run.rescue?.craft;
-  if(seen(carrier)&&!formationEscorts.includes(carrier))count++;
- }
+ const cinematic=run.hold?.docked||run.edgeFlight||motion?.matches||
+  (arcadeTurretActive()&&elapsed-run.turretFocusAt<1.6);
  const zoom=run.crowdZoom??0;
- run.crowdZoom=active?zoom+(arcadeCrowdTarget(count)-zoom)*(1-Math.exp(-dt*(count>=7?2.1:1.55))):0;
+ let enemies=0,count=0;
+ if(combat&&!cinematic){
+  const view=arcadeCamera(p,true,true);
+  const seen=(s,pad=12)=>s?.hp>0&&withinCamera(s,view,pad);
+  for(const s of vanduls)if(!s.arcadeEntry&&seen(s,zoom>.015?45:16))enemies++;
+  if(run.corvetteScout?.visible&&!run.corvetteScout.retreating&&withinCamera(run.corvetteScout,view,35))enemies++;
+  count=1+enemies;
+  if(enemies){
+   for(const s of formationEscorts)if(!s.docked&&seen(s))count++;
+   const carrier=run.stargate?.resolute??run.rescue?.craft;
+   if(seen(carrier)&&!formationEscorts.includes(carrier))count++;
+  }
+ }
+ const goal=arcadeCrowdTarget(enemies,count);
+ const value=zoom+(goal-zoom)*(1-Math.exp(-dt*(goal>zoom?2.8:1.9)));
+ run.crowdZoom=cinematic||(!goal&&value<.001)?0:value;
 }
 function arcadeCamera(anchor,lens=false,ignoreCrowd=false){
  const locked=arcadeRun.edgeFlight?.camera;

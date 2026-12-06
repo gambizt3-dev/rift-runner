@@ -6557,7 +6557,7 @@ function makeAlliedFighter(x,y,formation,role,displayName,fit=alliedFighterFit()
   loosePoint:null,looseContact:null,looseWait:0,formationBypass:null,formationClearFor:0};
 }
 const canCommandWingman=()=>!isCrossBattleArena()&&state==='play'&&!document.hidden&&!routeParked&&!hangarDialog?.open&&p?.hp>0&&
- livingAllies().some(ally=>!ally.holdBison)&&!waitingMissionRally();
+ livingAllies().some(ally=>!ally.holdReserve)&&!waitingMissionRally();
 function syncWingmanCommands(){
  const button=wingmanFormationButton;
  if(!button)return;
@@ -7371,7 +7371,7 @@ const holdLineBay=document.getElementById('hold-line-bay');
 const holdLineFleet=document.getElementById('hold-line-fleet');
 const holdSalvageAction=document.getElementById('hold-line-salvage');
 const holdLineFleetCards=Array.from(holdLineFleet?.querySelectorAll('[data-hold-line-status]')??[],card=>({
- key:card.dataset.holdLineStatus,card,time:card.querySelector('small'),image:card.querySelector('img')
+ key:card.dataset.holdLineStatus,time:card.querySelector('small'),image:card.querySelector('img')
 }));
 const holdLineApi=()=>window.RiftHoldLine;
 function setupHoldLine(run){
@@ -7395,49 +7395,6 @@ function stepHoldLinePatrol(run,dt){
  c.heading+=clamp(headingDelta(c.heading,aim),-.46*dt,.46*dt);
  placeArcadeResolute(c,x,y,dt);
  if(run.hold.docked){const at=holdLineRestPos(c);Object.assign(p,{...at,prevX:at.x,prevY:at.y,vx:0,vy:0,inv:1});}
-}
-const holdBisonActive=(run=arcadeRun)=>run?.hold&&run.bison?.phase==='patrol'&&run.bison.ship.hp>0?run.bison.ship:null;
-function holdBisonBayPose(wing,craft,time){
- const k=resolutePad,side=wing.side;
- const launch=wing.phase==='launch',age=time-wing.at;
- if(launch){
-  const slide=smoothBerth(age/1.05),boost=smoothBerth((age-.9)/1.8);
-  return {...resoluteOffset(craft,craft.heading,side*(k.center*slide+142*boost),k.y-80*boost),
-   aim:craft.heading-Math.PI/2,scale:arcadeBay.scale+(1-arcadeBay.scale)*boost};
- }
- const align=smoothBerth(age/2.7),capture=smoothBerth((age-2.7)/1.1);
- return {...resoluteOffset(craft,craft.heading,wing.from.x+(side*k.center-wing.from.x)*align-side*k.center*capture,
-  wing.from.y+(k.y-wing.from.y)*align),aim:craft.heading-Math.PI/2,
-  scale:1-(1-arcadeBay.scale)*smoothBerth((age-1.8)/1.9)};
-}
-function stepHoldBison(run){
- const h=run.hold,c=run.rescue.craft,time=h.time;
- if(!run.bison){
-  if(h.cleared<5||!c.hp)return;
-  const fit=arcadeBisonFit(),ship=makeAlliedFighter(c.x,c.y,wingmanFormations['echelon-right'],'wingman','Bison-2 Wingman',fit);
-  Object.assign(ship,{arcadeWing:true,arcadeWingSlot:1,holdBison:true,he3:fit.he3Capacity});
-  run.bison={ship,phase:'launch',side:-1,at:time};
-  return;
- }
- const b=run.bison,s=b.ship;
- if(!c.hp||b.phase==='lost')return;
- if(b.phase==='patrol'){
-  if(!s.hp){b.phase='lost';formationEscorts=formationEscorts.filter(a=>a!==s);return;}
-  if(s.hp/s.maxHp>.45)return;
-  b.from=resoluteOffset({x:0,y:0},-c.heading,s.x-c.x,s.y-c.y);
-  b.side=Math.sign(b.from.x)||-1;
-  b.phase='dock';b.at=time;s.volley=null;s.muzzleLight=0;
-  formationEscorts=formationEscorts.filter(a=>a!==s);
- }else if(b.phase==='dock'&&time-b.at>=3.8-1e-7){
-  b.phase='repair';b.readyAt=time+(1-s.hp/s.maxHp)*holdLineApi().repairSeconds;
- }else if(b.phase==='repair'&&time>=b.readyAt-1e-7){
-  s.hp=s.maxHp;s.he3=s.fit.he3Capacity;s.heat=0;s.hitGlow=0;s.fireWait=.45;
-  b.phase='launch';b.at=time;
- }else if(b.phase==='launch'&&time-b.at>=2.7-1e-7){
-  const pose=holdBisonBayPose(b,c,time);
-  Object.assign(s,{x:pose.x,y:pose.y,prevX:pose.x,prevY:pose.y,aim:pose.aim,vx:c.vx,vy:c.vy});
-  b.phase='patrol';formationEscorts.push(s);
- }
 }
 const holdReserveCost=5;
 const holdReserveActive=(run=arcadeRun)=>run?.hold&&run.salvage?.reserve?.hp>0?run.salvage.reserve:null;
@@ -7472,7 +7429,7 @@ function callHoldReserve(run){
  const at=resoluteOffset(c,c.heading,181,-92),hull='bastion-9';
  const fit={...wingTestFit(hull),hull,singleOnly:true};
  const s=makeAlliedFighter(at.x,at.y,wingmanFormations['echelon-left'],'wingman','Swift-2 Reserve',fit);
- Object.assign(s,{arcadeWing:true,arcadeWingSlot:2,holdBison:true,he3:fit.he3Capacity,aim:c.heading-Math.PI/2});
+ Object.assign(s,{arcadeWing:true,arcadeWingSlot:2,holdReserve:true,he3:fit.he3Capacity,aim:c.heading-Math.PI/2});
  if(loot.reserve)formationEscorts=formationEscorts.filter(a=>a!==loot.reserve);
  loot.cargo-=holdReserveCost;loot.reserve=s;formationEscorts.push(s);
  playEventFx('hyper',.27);return true;
@@ -7489,14 +7446,6 @@ function paintHoldSalvage(run,camera){
   g.shadowBlur=13;g.shadowColor='#ffc654';g.strokeStyle='#ffdc8d';g.fillStyle='#693d0c';
   g.fillRect(-8,-8,16,16);g.strokeRect(-8,-8,16,16);g.fillStyle='#fff0ae';g.fillRect(-2,-2,4,4);g.restore();
  }
-}
-function paintHoldBisonBay(run){
- const wing=run?.bison,c=run?.rescue?.craft;
- if(!run?.hold||!c?.hp||!wing||wing.phase!=='dock'&&wing.phase!=='launch')return;
- const pose=holdBisonBayPose(wing,c,run.hold.time);
- g.save();g.translate(pose.x,pose.y);g.rotate(pose.aim+Math.PI/2);
- if(!paintFighterArt(0,pose.scale,arcadeWingHull,wing.ship))paintFallbackFighter(pose.scale);
- g.restore();
 }
 function holdLineContact(run){
  const c=run.rescue.craft,side=Math.floor((duelWave-1)/2)%2?-1:1;
@@ -7534,7 +7483,7 @@ function advanceHoldLine(run,dt){
   for(const bolt of vandulLasers)bolt.life=0;
   syncArenaMusic();
  }
- stepHoldBison(run);stepHoldSalvage(run,dt);
+ stepHoldSalvage(run,dt);
  if(run.phase==='combat'){
   entrySpacing=Math.max(0,entrySpacing-dt);
   if(entrySpacing===0&&waitingVanduls()>0)holdLineContact(run);
@@ -7557,16 +7506,7 @@ function syncHoldLineBay(run){
   holdLineFleet.hidden=!(h&&h.phase!=='ended'&&(state==='play'||state==='arrive')&&!document.hidden);
   if(!holdLineFleet.hidden){
    const api=holdLineApi();
-   for(const {key,time,image,card} of holdLineFleetCards){
-    if(key==='wing'){
-     const b=run.bison;card.hidden=!b;
-     if(b){
-      const label=b.phase==='repair'?api.clock(Math.max(0,Math.ceil(b.readyAt-h.time-1e-7))):
-       ({patrol:'Patrol',dock:'Docking',launch:'Launching',lost:'Lost'})[b.phase];
-      if(time.textContent!==label)time.textContent=label;
-     }
-     continue;
-    }
+   for(const {key,time,image} of holdLineFleetCards){
     if(key==='rift'&&!image.hasAttribute('src'))image.src=shipDefinitions.get('rift-fighter').artUrl;
     const left=api.remaining(h,key);
     const label=left?api.clock(left):key===h.active&&!h.docked?'Flying':'Ready';
@@ -12857,7 +12797,7 @@ function chooseVandulTarget(ship,obstacles,playerVisible,maxRange=Infinity){
  const resolute=ship.arcadeRescue&&arcadeRun?.rescue?.craft;
  const bison=resolute&&ship.arcadeAmbusher&&formationEscorts.find(ally=>ally.arcadeTurretCover&&ally.hp>0);
  const holdTargets=resolute&&arcadeRun.hold?(arcadeRun.hold.docked?[resolute]:[p,resolute]):null;
- if(holdTargets)holdTargets.push(holdBisonActive(),holdReserveActive());
+ if(holdTargets)holdTargets.push(holdReserveActive());
  const choices=isFourWayBattle()?[p,...vanduls.filter(other=>other!==ship)]:
   holdTargets??(resolute?(arcadeTurretActive()?(bison?[bison,resolute]:[resolute]):[p,resolute]):[p,...livingAllies()]);
 
@@ -15382,7 +15322,7 @@ function arcadeGateEscortPoint(gate,slot,t){
 function flyArcadeEscort(ally,dt,obstacles,rivals){
  const run=arcadeRun,slot=ally.arcadeWingSlot,[ox,oy]=arcadeEscortSlots[slot]??arcadeEscortSlots[0];
  const gate=run.stargate,keep=ally.r+14,pointY=p.y+oy;
- const siege=run.phase==='stargate'&&gate?.supportOn!==undefined,formation=!ally.holdBison&&wingmanOrder==='formation';
+ const siege=run.phase==='stargate'&&gate?.supportOn!==undefined,formation=!ally.holdReserve&&wingmanOrder==='formation';
  const f=Math.max(.36,Math.min(1,(p.x-arena.left-keep)/225,(arena.right-keep-p.x)/225));
  const tail=Math.max(0,arena.bottom-pointY-keep),view=arcadeCamera(p);
  const point={x:p.x+ox*f,y:tail?pointY:p.y+(arena.bottom-p.y-keep)*oy/184};
@@ -15390,7 +15330,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  if(siege){
   const task=arcadeGateEscortPoint(gate,slot,Math.max(0,elapsed-gate.supportOn));
   point.x=task.x;point.y=task.y;ally.arcadeGateRole=task.role;
- }else if(ally.holdBison){
+ }else if(ally.holdReserve){
   const craft=run.rescue.craft;
   point.x=craft.x+196*Math.cos(cycle*.67);point.y=craft.y+176*Math.sin(cycle*.61);
   // Intercept locally, but never chase beyond the corvette's patrol screen.
@@ -15432,7 +15372,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  point.x=clamp(point.x,arena.left+keep,arena.right-keep);
  point.y=clamp(point.y,arena.top+keep,arena.bottom-keep);
  const mates=livingAllies().filter(a=>a!==ally),cover=[...obstacles,...mates,p,...(siege?gate.resolute?.hullSections??[]:[]),
-  ...(ally.holdBison?run.rescue.craft.hullSections:[])];
+  ...(ally.holdReserve?run.rescue.craft.hullSections:[])];
  let vx=(point.x-ally.x)*2.6+(formation&&!siege?p.vx*.46:0),
      vy=(point.y-ally.y)*2.6+(formation&&!siege?p.vy*.46:0);
  const ahead={x:ally.x+vx*.50,y:ally.y+vy*.50};
@@ -19969,7 +19909,7 @@ function draw(t){
   g.restore();
  }
  if(onlineBattle)paintOnlineBattle(camera);
- if(arcadeRun){paintArcadeWingRecovery(arcadeRun);paintHoldBisonBay(arcadeRun);paintHoldSalvage(arcadeRun,camera);}
+ if(arcadeRun){paintArcadeWingRecovery(arcadeRun);paintHoldSalvage(arcadeRun,camera);}
  paintWingman(testLead);paintWingman(wingman);for(const escort of formationEscorts)paintWingman(escort);
  const leena=sereinLeenaTrafficCraft(!supplyZone&&capitalShip?.sereinReturnEscort,t);
  if(leena)paintSupplyCivilianTraffic([leena],camera,false);

@@ -66,41 +66,7 @@ test('board publishes only callsign and highest cleared wave and never lowers a 
  assert.deepEqual(await get(),[{name:'Other Pilot',wave:11},{name:'Test Pilot',wave:7}]);
 });
 
-test('Bison wing launches after Wave 5, repairs fully inside, then returns to loose escort',()=>{
- const g=fs.readFileSync('game.js','utf8');
- const first=g.indexOf('const holdBisonActive='),last=g.indexOf('const holdReserveCost=',first);
- const build=new Function(`const arcadeRun=null;let formationEscorts=[];
- const resolutePad={center:56,y:0},arcadeBay={scale:.33},wingmanFormations={'echelon-right':{}};
- const arcadeBisonFit=()=>({he3Capacity:25});
- const makeAlliedFighter=(x,y,form,role,displayName,fit)=>({x,y,hp:20,maxHp:20,fit});
- const holdLineApi=()=>({repairSeconds:240});
- const smoothBerth=n=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t);};
- const resoluteOffset=(c,a,x,y)=>({x:c.x+Math.cos(a)*x-Math.sin(a)*y,y:c.y+Math.sin(a)*x+Math.cos(a)*y});\n`+
- g.slice(first,last)+'return {stepHoldBison,holdBisonBayPose,holdBisonActive,active:()=>formationEscorts};');
- const api=build(),h=mode.create(),lead={x:100,y:200,heading:0,hp:118,vx:0,vy:0},run={hold:h,rescue:{craft:lead}};
- h.cleared=4;api.stepHoldBison(run);assert.equal(run.bison,undefined);
- h.cleared=5;api.stepHoldBison(run);assert.equal(run.bison.phase,'launch');
- assert.equal(api.active().length,0);
- h.time=2.7;api.stepHoldBison(run);
- const b=run.bison,s=api.holdBisonActive(run);
- assert.equal(api.active().length,1);assert.equal(s.holdBison,true);
- s.hp=10;api.stepHoldBison(run);assert.equal(b.phase,'patrol');
- s.hp=9;api.stepHoldBison(run);assert.equal(b.phase,'dock');assert.equal(api.active().length,0);
- const capture=api.holdBisonBayPose(b,lead,6.5);
- assert(Math.hypot(capture.x-lead.x,capture.y-lead.y)<1e-6);
- h.time=6.5;api.stepHoldBison(run);assert.equal(b.phase,'repair');
- assert(Math.abs(b.readyAt-h.time-132)<1e-6);
- h.time=b.readyAt-.01;api.stepHoldBison(run);assert.equal(b.phase,'repair');assert.equal(s.hp,9);
- h.time=b.readyAt;api.stepHoldBison(run);assert.equal(b.phase,'launch');assert.equal(s.hp,20);
- h.time+=2.7;api.stepHoldBison(run);assert.equal(api.active()[0],s);
- api.stepHoldBison(run);assert.equal(api.active().length,1);
- assert.equal(h.berths.bison,0);
- s.hp=0;api.stepHoldBison(run);assert.equal(b.phase,'lost');assert.equal(api.active().length,0);
- assert.match(g,/formation=!ally.holdBison&&wingmanOrder==='formation'/);
- assert.match(g,/point.x=craft.x\+196\*Math.cos/);
-});
-
-test('five salvage calls one reserve without restoring the original Bison',()=>{
+test('five salvage calls one reserve without automatic Wave 5 support',()=>{
  const game=fs.readFileSync('game.js','utf8');
  const setup=`const arcadeRun=null;let formationEscorts=[];
  const p={x:50,y:50,r:15,hp:20},arena={left:0,right:600,top:0,bottom:600};
@@ -111,7 +77,7 @@ test('five salvage calls one reserve without restoring the original Bison',()=>{
  const makeAlliedFighter=(x,y,form,role,displayName,fit)=>({x,y,displayName,fit,hp:10});\n`;
  const api=new Function(setup+game.slice(game.indexOf('const holdReserveCost='),game.indexOf('function paintHoldSalvage'))+'return {stepHoldSalvage,callHoldReserve,formation:()=>formationEscorts};')();
  const loot={cargo:0,nextAt:100,drops:Array.from({length:5},()=>({x:50,y:50,vx:0,vy:0,until:30})),reserve:null};
- const run={hold:{time:10,docked:true,phase:'combat'},salvage:loot,rescue:{craft:{x:300,y:300,hp:118,heading:0}},bison:{phase:'lost'}};
+ const run={hold:{time:10,docked:true,phase:'combat'},salvage:loot,rescue:{craft:{x:300,y:300,hp:118,heading:0}}};
  api.stepHoldSalvage(run,0);assert.equal(loot.cargo,0);
  run.hold.docked=false;api.stepHoldSalvage(run,0);
  assert.equal(loot.cargo,5);assert.equal(loot.drops.length,0);
@@ -120,6 +86,6 @@ test('five salvage calls one reserve without restoring the original Bison',()=>{
  loot.cargo=5;assert.equal(api.callHoldReserve(run),false);
  const first=loot.reserve;first.hp=0;assert.equal(api.callHoldReserve(run),true);
  assert.notEqual(first,loot.reserve);assert.equal(api.formation().length,1);
- assert.equal(run.bison.phase,'lost');
+ assert.doesNotMatch(game,/holdBison|stepHoldBison|Bison-2 Wingman/);
  assert.doesNotMatch(game,/admitHoldLineEscort|escortResolute|Resolute II/);
 });

@@ -8165,7 +8165,27 @@ function arcadeTurretPerspective(t=elapsed){
 // Lens layering is visual only. The cannon, its pivot and actual shot paths
 // stay in the same projected world as the corvette and its hull.
 const arcadeTurretFighterScale=(t=elapsed)=>1-.11*arcadeTurretPerspective(t);
-function arcadeCamera(anchor,lens=false){
+function arcadeCrowdTarget(count){
+ return clamp((count-6)/7,0,1)*.12;
+}
+function stepArcadeCrowdLens(run,dt){
+ const combat=['combat','gaps','stargate','hideout'].includes(run.phase);
+ const active=combat&&!run.hold?.docked&&!run.edgeFlight&&!motion?.matches&&
+  (!arcadeTurretActive()||elapsed-run.turretFocusAt>=1.6);
+ let count=0;
+ if(active){
+  const view=arcadeCamera(p,true,true);
+  const seen=s=>s?.hp>0&&withinCamera(s,view,12);
+  count=1;
+  for(const s of vanduls)if(!s.arcadeEntry&&seen(s))count++;
+  for(const s of formationEscorts)if(!s.docked&&seen(s))count++;
+  const carrier=run.stargate?.resolute??run.rescue?.craft;
+  if(seen(carrier)&&!formationEscorts.includes(carrier))count++;
+ }
+ const zoom=run.crowdZoom??0;
+ run.crowdZoom=active?zoom+(arcadeCrowdTarget(count)-zoom)*(1-Math.exp(-dt*(count>=7?2.1:1.55))):0;
+}
+function arcadeCamera(anchor,lens=false,ignoreCrowd=false){
  const locked=arcadeRun.edgeFlight?.camera;
  if(locked){
   const w=frameW/locked.zoom,h=frameH/locked.zoom;
@@ -8236,6 +8256,7 @@ function arcadeCamera(anchor,lens=false){
   anchor={x:anchor.x+clamp(siege.x-anchor.x,-shift,shift)*pull,y:anchor.y};
   vertical+=(.66-vertical)*pull;
  }
+ if(lens&&!ignoreCrowd)zoom*=1-(arcadeRun.crowdZoom??0);
  const w=frameW/zoom,h=frameH/zoom;
  let left=anchor.x-w/2;
  if(craft){
@@ -9304,7 +9325,7 @@ function arcadeAdmission(row=null,interceptSide=0){
   if(waveEntryLanes.some(lane=>Math.abs(lane-x)<58&&vanduls.some(v=>v.arcadeEntry&&Math.abs(v.x-lane)<4)))continue;
   if(occupied.some(b=>sweptCircle(x-b.x,y-b.y,0,finishY-y,r+b.r+(b===p?68:14))!==null))continue;
   const before=vanduls.length;
-  const entrySpeed=craft?78+Math.random()*20:145;
+  const entrySpeed=craft?110+Math.random()*20:145;
   admitVandul(x,y,0,entrySpeed,null,Math.PI/2,row?true:null);
   if(vanduls.length===before)continue;
   const foe=vanduls.at(-1);
@@ -9314,9 +9335,9 @@ function arcadeAdmission(row=null,interceptSide=0){
   const cadence=arcadeEntryCadence[duelWave];
   if(cadence&&!row)entrySpacing=cadence[(waveAdmitted-1)%cadence.length]+(craft?Math.random()*.48:0);
   if(craft){
-   foe.arcadeEntrySpeed=entrySpeed;foe.arcadeAttackGrace=3.8+Math.random()*1.6;
+   foe.arcadeEntrySpeed=entrySpeed;foe.arcadeAttackGrace=2.05+Math.random()*.65;
    if(duelWave===8){
-    foe.arcadeAttackGrace=2.7+Math.random()*.7;
+    foe.arcadeAttackGrace=1.8+Math.random()*.55;
     foe.arcadeAmbusher=waveAdmitted<=3;
     foe.arcadeRockAmbusher=waveAdmitted===1;
    }
@@ -9435,6 +9456,7 @@ function stepArcadeAccent(run){
 function advanceArcade(dt){
  if(state!=='play'||dt<=0)return;
  const run=arcadeRun;
+ stepArcadeCrowdLens(run,dt);
  if(run.hold){advanceHoldLine(run,dt);return;}
  stepArcadeResoluteRadio(run);
  stepArcadeCombatComms(run);
@@ -15321,6 +15343,24 @@ function arcadeGateEscortPoint(gate,slot,t){
  const bank=52*smoothBerth((Math.abs(depth)-96)/142);
  return {x:gate.x+side*(shoulder-bank),y:gate.y+depth,role:'sweep'};
 }
+function silentWingIntercept(ally,run,rivals,obstacles,side,cycle,keep){
+ if(run.hold||ally.holdReserve||!['combat','gaps','stargate'].includes(run.phase))return null;
+ const radius=ally.arcadeTurretCover?390:420,anchor=ally.arcadeTurretCover&&run.rescue?.craft||p;
+ const threats=rivals.filter(e=>e.hp>0&&!e.arcadeEntry&&!e.arcadeVaruk&&
+  !(ally.arcadeTurretCover&&e.hp<=1)&&Math.hypot(e.x-anchor.x,e.y-anchor.y)<radius);
+ const best=threats.reduce((pick,e)=>!pick||Math.hypot(e.x-ally.x,e.y-ally.y)<Math.hypot(pick.x-ally.x,pick.y-ally.y)?e:pick,null);
+ const lat=126+28*Math.sin(cycle),k=ally.arcadeTurretCover?170:138;
+ if(!best||Math.hypot(best.x-ally.x,best.y-ally.y)>510)return null;
+ const x=clamp(best.x+side*lat,arena.left+keep,arena.right-keep);
+ for(const offset of [k,k+85,k-70]){
+  const point={x,y:clamp(best.y+offset,arena.top+keep,arena.bottom-keep)};
+  if(Math.hypot(point.x-p.x,point.y-p.y)<105||inPlayerFireLane(point,ally.r))continue;
+  if(ally.arcadeTurretCover&&Math.hypot(point.x-anchor.x,point.y-anchor.y)<185)continue;
+  if(obstacles.some(o=>Math.hypot(point.x-o.x,point.y-o.y)<o.r+keep)||firstSightCover(point,best,obstacles,5))continue;
+  return point;
+ }
+ return null;
+}
 function flyArcadeEscort(ally,dt,obstacles,rivals){
  const run=arcadeRun,slot=ally.arcadeWingSlot,[ox,oy]=arcadeEscortSlots[slot]??arcadeEscortSlots[0];
  const gate=run.stargate,keep=ally.r+14,pointY=p.y+oy;
@@ -15359,6 +15399,9 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
   point.y=ally.arcadePatrolY-42+96*Math.cos(cycle*.91);
  }
  const caveGuard=run.phase==='gaps'&&run.gap?.guard?.hp>0&&!run.gap.guard.arcadeEntry?run.gap.guard:null;
+ const intercept=!caveGuard&&(!siege||ally.arcadeGateRole==='sweep')&&
+  silentWingIntercept(ally,run,rivals,obstacles,side,cycle,keep);
+ if(intercept)Object.assign(point,intercept);
  if(caveGuard&&firstSightCover(ally,caveGuard,obstacles,5)){
   // Look for a shot from this wingman's own side without crossing Rider's lane.
   for(const [flank,depth] of [[128,96],[192,55],[128,-50],[220,-72]]){
@@ -15375,8 +15418,8 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  point.y=clamp(point.y,arena.top+keep,arena.bottom-keep);
  const mates=livingAllies().filter(a=>a!==ally),cover=[...obstacles,...mates,p,...(siege?gate.resolute?.hullSections??[]:[]),
   ...(ally.holdReserve?run.rescue.craft.hullSections:[])];
- let vx=(point.x-ally.x)*2.6+(formation&&!siege?p.vx*.46:0),
-     vy=(point.y-ally.y)*2.6+(formation&&!siege?p.vy*.46:0);
+ let vx=(point.x-ally.x)*2.6+(formation&&!siege&&!intercept?p.vx*.46:0),
+     vy=(point.y-ally.y)*2.6+(formation&&!siege&&!intercept?p.vy*.46:0);
  const ahead={x:ally.x+vx*.50,y:ally.y+vy*.50};
  const block=firstSightCover(ally,ahead,obstacles,keep*.85);
  if(block){
@@ -15390,7 +15433,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
   const gap=body.r+keep+(!formation&&(body===p||mates.includes(body))?40:0);
   if(d>.1&&d<gap){const push=(gap-d)*7/d;vx+=x*push;vy+=y*push;}
  }
- if(formation&&!siege&&!caveGuard&&ally.y<p.y+28&&vy<65)vy=65;
+ if(formation&&!siege&&!caveGuard&&!intercept&&ally.y<p.y+28&&vy<65)vy=65;
  ally.prevX=ally.x;ally.prevY=ally.y;ally.hitGlow=Math.max(0,ally.hitGlow-dt);
  advanceFlightHeat(dt,ally);
  const speed=Math.hypot(vx,vy),cap=Math.min(244,ally.fit.speed+54),gain=1-Math.exp(-7.8*dt);
@@ -15415,7 +15458,7 @@ function flyArcadeEscort(ally,dt,obstacles,rivals){
  }
  const ready=target&&(target===caveGuard||ally.arcadeTurretCover||(siege?
   ally.arcadeGateRole==='screen'?distance<330:Math.hypot(ally.vx,ally.vy)>43:
-  !formation||ally.y>=Math.min(p.y+13,arena.bottom-keep-2)));
+  intercept||!formation||ally.y>=Math.min(p.y+13,arena.bottom-keep-2)));
  if(!ready){
   queueHeading(ally,siege&&Math.hypot(ally.vx,ally.vy)>12?Math.atan2(ally.vy,ally.vx):-Math.PI/2);
   advanceHeading(ally,dt);
